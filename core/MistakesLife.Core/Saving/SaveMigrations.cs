@@ -747,6 +747,10 @@ namespace MistakesLife.Core.Saving
             // 127 → 128: MiTubo parte 4, el directo (MiTuboStudio.Live y lo que queda de él). Los canales guardados se
             // leen sin directos hechos.
             [127] = save => { },
+
+            // 128 → 129 (D7b-3d-4): tu pareja paga la cuota de la casa contigo (OwnedHome.PartnerPaysId y
+            // PartnerRefusedWeek). Las partidas guardadas se leen pagándola solo.
+            [128] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

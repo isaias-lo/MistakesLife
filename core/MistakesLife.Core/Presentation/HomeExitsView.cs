@@ -46,6 +46,45 @@ namespace MistakesLife.Core.Presentation
 
         public string CancelLabel { get; internal set; } = string.Empty;
 
+        /// <summary>Si puedes sumar a tu pareja a la cuota (o ya la paga contigo no sale: va arriba, con tu cuota).</summary>
+        public bool ShowPartner { get; internal set; }
+
+        public string PartnerTitle { get; internal set; } = string.Empty;
+
+        public int? PartnerId { get; internal set; }
+
+        public string PartnerName { get; internal set; } = string.Empty;
+
+        /// <summary>Cuánto gana y qué parte pondría.</summary>
+        public string PartnerLine { get; internal set; } = string.Empty;
+
+        /// <summary>Lo bueno: "Tú pagas $306.000 en vez de $612.000".</summary>
+        public string PartnerGain { get; internal set; } = string.Empty;
+
+        /// <summary>Lo malo: si se separan, vuelves a pagarla completa.</summary>
+        public string PartnerLoss { get; internal set; } = string.Empty;
+
+        /// <summary>Por qué no le puedes pedir hoy (vacío si puedes).</summary>
+        public string PartnerBlocked { get; internal set; } = string.Empty;
+
+        public string PartnerButton { get; internal set; } = string.Empty;
+
+        /// <summary>Si sale la salida de vender la casa antes de la subasta.</summary>
+        public bool ShowSell { get; internal set; }
+
+        public string SellTitle { get; internal set; } = string.Empty;
+
+        public string SellNote { get; internal set; } = string.Empty;
+
+        /// <summary>Lo que te quedaría vendiéndola a lo que vale, después de pagarle al banco.</summary>
+        public string SellNetTitle { get; internal set; } = string.Empty;
+
+        public string SellNet { get; internal set; } = string.Empty;
+
+        public bool SellNetGood { get; internal set; }
+
+        public string SellButton { get; internal set; } = string.Empty;
+
         /// <summary>Si hay a quién pedirle plata en este país (si no, no sale el bloque).</summary>
         public bool ShowPeople { get; internal set; }
 

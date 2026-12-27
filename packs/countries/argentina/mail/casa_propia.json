@@ -45,5 +45,13 @@
   {"id": "correo.argentina.casa.ofertas", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.ofertas"]},
   {"id": "correo.argentina.casa.venta_cae", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.venta_cae"]},
   {"id": "correo.argentina.casa.venta_arrepentida", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.venta_arrepentida"]},
-  {"id": "correo.argentina.casa.vendida", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.vendida"]}
+  {"id": "correo.argentina.casa.vendida", "remitente": "remitente.mudate", "tema": "personal", "al_anotar": ["diario.casa.vendida"]},
+  {"id": "correo.argentina.remate.demanda", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.remate.demanda"]},
+  {"id": "correo.argentina.remate.aviso", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.remate.aviso"]},
+  {"id": "correo.argentina.remate.desierto", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.remate.desierto"]},
+  {"id": "correo.argentina.remate.rematada", "remitente": "remitente.juzgado", "tema": "juzgado", "al_anotar": ["diario.remate.rematada"]},
+  {"id": "correo.argentina.remate.pagado", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.remate.pagado"]},
+  {"id": "correo.argentina.remate.repactado", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.remate.repactado"]},
+  {"id": "correo.argentina.remate.repactar_no", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.remate.repactar_no"]},
+  {"id": "correo.argentina.remate.pareja_deja", "remitente": "remitente.banco", "tema": "banco", "al_anotar": ["diario.remate.pareja_deja"]}
 ]

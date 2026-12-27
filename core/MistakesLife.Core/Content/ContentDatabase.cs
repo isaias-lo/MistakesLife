@@ -4025,6 +4025,11 @@ namespace MistakesLife.Core.Content
                                 });
                             }
 
+                            if (foreclosure.PartnerShare > 0)
+                            {
+                                exits.AddRange(new[] { Economy.HomePartnerPayRules.PaysJournal, Economy.HomePartnerPayRules.StopsJournal, Economy.HomePartnerPayRules.PaysMovement });
+                            }
+
                             if (foreclosure.AskPeople != null)
                             {
                                 exits.AddRange(new[] { Economy.HomeLoanRules.LentJournal, Economy.HomeLoanRules.LoanMovement, Economy.HomeLoanRules.RepayMovement });
