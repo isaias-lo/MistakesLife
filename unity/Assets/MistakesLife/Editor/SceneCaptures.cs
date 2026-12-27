@@ -4440,29 +4440,38 @@ namespace MistakesLife.Unity.Editor
         {
             MistakesLife.Core.Worlds.World world = life.Session.World;
             MistakesLife.Core.Characters.Character player = world.Player;
-            if (content.FertilityCare("pais.chile") == null || player.Residence?.CountryId != "pais.chile" || player.PartnerId.HasValue || player.Pregnancy != null)
+            if (content.FertilityCare("pais.chile") == null || player.Residence?.CountryId != "pais.chile")
             {
-                Debug.LogWarning("Capturas: esta vida no es de Chile o ya tiene pareja; no sale pantalla-fertilidad.png.");
+                Debug.LogWarning("Capturas: esta vida no es de Chile; no salen pantalla-fertilidad-caminos.png ni pantalla-embarazo-*.png.");
                 return 0;
             }
 
-            // Pareja de prueba: alguien del otro sexo que ya conoce; sin nadie así, no hay captura.
-            MistakesLife.Core.Characters.Character? partner = world.Characters
+            // Con su pareja si es del otro sexo; si no, una de prueba: alguien del otro sexo que ya conoce.
+            int? before = player.PartnerId;
+            MistakesLife.Core.Characters.Pregnancy? pregnancy = player.Pregnancy;
+            MistakesLife.Core.Time.GameDate? trying = player.TryingSince;
+            MistakesLife.Core.Characters.Character? partner = before.HasValue && world.TryGetCharacter(before.Value, out MistakesLife.Core.Characters.Character? current)
+                && current.IsAlive && current.Sex != player.Sex ? current : world.Characters
                 .Where(c => c.IsAlive && c.Id != player.Id && c.Sex != player.Sex && !c.PartnerId.HasValue && c.Id != player.MotherId && c.Id != player.FatherId)
+                // Nunca alguien de su familia: ni hermanos ni hijos.
+                .Where(c => !(c.MotherId.HasValue && c.MotherId == player.MotherId) && !(c.FatherId.HasValue && c.FatherId == player.FatherId))
+                .Where(c => c.MotherId != player.Id && c.FatherId != player.Id)
                 .Where(c => c.AgeInYears(world.Date) >= 25 && c.AgeInYears(world.Date) <= 40)
                 .OrderBy(c => c.Id)
                 .FirstOrDefault();
             if (partner == null)
             {
-                Debug.LogWarning("Capturas: nadie puede ser su pareja de prueba; no sale pantalla-fertilidad.png.");
+                Debug.LogWarning("Capturas: nadie puede ser su pareja de prueba; no salen pantalla-fertilidad-caminos.png ni pantalla-embarazo-*.png.");
                 return 0;
             }
 
             decimal money = player.Money;
+            int? partnerBefore = partner.PartnerId;
             player.Money = 4000000;
+            player.Pregnancy = null;
             player.PartnerId = partner.Id;
             partner.PartnerId = player.Id;
-            string[] flags = { "buscando_hijo", "fertilidad.examinada", "fertilidad.hallazgo.ovulos" };
+            string[] flags = new[] { "buscando_hijo", "fertilidad.examinada", "fertilidad.hallazgo.ovulos" }.Where(f => !player.HasFlag(f)).ToArray();
             foreach (string flag in flags)
             {
                 player.SetFlag(flag);
@@ -4484,15 +4493,15 @@ namespace MistakesLife.Unity.Editor
                 }
             }
 
-            player.Pregnancy = null;
-            player.TryingSince = null;
+            player.Pregnancy = pregnancy;
+            player.TryingSince = trying;
             foreach (string flag in flags)
             {
                 player.ClearFlag(flag);
             }
 
-            player.PartnerId = null;
-            partner.PartnerId = null;
+            player.PartnerId = before;
+            partner.PartnerId = partnerBefore;
             player.Money = money;
             return count;
         }
