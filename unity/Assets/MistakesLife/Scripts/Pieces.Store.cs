@@ -15,8 +15,9 @@ namespace MistakesLife.Unity
         /// es tuyo o espera el pago, su timbre (siempre con la palabra, nunca solo el color).
         /// </summary>
         /// <param name="spot">La zona, en partes de la foto: izquierda, arriba, ancho y alto (de 0 a 1).</param>
+        /// <param name="waiting">Si espera el pago: su timbre va en amarillo y no en verde.</param>
         /// <param name="tag">A qué altura de la zona va la etiqueta (0 arriba, 1 abajo).</param>
-        public static RectTransform ShelfSpot(Transform shelf, Rect spot, float tag, string name, string price, string? stamp, UnityAction onClick)
+        public static RectTransform ShelfSpot(Transform shelf, Rect spot, float tag, string name, string price, string? stamp, bool waiting, UnityAction onClick)
         {
             RectTransform zone = UiFactory.Child(shelf, name + ", " + price);
             zone.anchorMin = new Vector2(spot.x, 1f - spot.y - spot.height);
@@ -55,7 +56,7 @@ namespace MistakesLife.Unity
 
             if (stamp != null)
             {
-                Stamp(zone, stamp, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), Theme.StoreOwned, Theme.StoreBack, Face.Mono);
+                Stamp(zone, stamp, new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), waiting ? Theme.Accent : Theme.StoreOwned, Theme.StoreBack, Face.Mono);
             }
 
             return zone;
@@ -83,7 +84,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Una compra en Tus compras: su foto, qué es, para qué sirve y su timbre.</summary>
-        public static RectTransform StorePurchase(Transform parent, string picture, float aspect, string name, string detail, string? stamp, UnityAction onClick)
+        public static RectTransform StorePurchase(Transform parent, string picture, float aspect, string name, string detail, string? stamp, bool waiting, UnityAction onClick)
         {
             RectTransform card = UiFactory.Child(parent, name);
             Image back = UiFactory.RoundedImage(card.gameObject, Theme.StoreCard);
@@ -109,8 +110,8 @@ namespace MistakesLife.Unity
             {
                 // Un lugar propio debajo del texto, para que el timbre no tape ninguna palabra.
                 RectTransform room = UiFactory.Child(words, "Lugar del timbre");
-                room.gameObject.AddComponent<LayoutElement>().minHeight = 92;
-                Stamp(room, stamp, new Vector2(0f, 0.5f), new Vector2(6f, 0f), Theme.StoreOwned, Theme.StoreBack, Face.Mono);
+                room.gameObject.AddComponent<LayoutElement>().minHeight = 132;
+                Stamp(room, stamp, new Vector2(0f, 0.5f), new Vector2(6f, 0f), waiting ? Theme.Accent : Theme.StoreOwned, Theme.StoreBack, Face.Mono);
             }
 
             return card;

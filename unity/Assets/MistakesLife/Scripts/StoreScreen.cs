@@ -53,6 +53,9 @@ namespace MistakesLife.Unity
         private const float ScreenWidth = 1080f;
         private const int ProductPhotoHeight = 600;
 
+        /// <summary>Lo que las etiquetas de abajo cuelgan por debajo de la foto.</summary>
+        private const int TagOverhang = 60;
+
         /// <summary>El historial de compras de Google Play, donde se pide una devolución.</summary>
         private const string RefundPage = "https://play.google.com/store/account/orderhistory";
 
@@ -66,8 +69,8 @@ namespace MistakesLife.Unity
                 [StoreCatalog.Creator] = (new Rect(0.05f, 0.03f, 0.90f, 0.40f), 0.89f, "Tienda/creador", 1.5f),
                 [StoreCatalog.TimeMachine] = (new Rect(0.05f, 0.46f, 0.42f, 0.28f), 0.80f, "Tienda/volver_al_pasado", 1f),
                 [StoreCatalog.SecondWind] = (new Rect(0.52f, 0.46f, 0.42f, 0.28f), 0.80f, "Tienda/segundo_aliento", 1f),
-                [StoreCatalog.NoAds] = (new Rect(0.05f, 0.77f, 0.42f, 0.23f), 0.68f, "Tienda/sin_anuncios", 1f),
-                [StoreCatalog.Countries] = (new Rect(0.52f, 0.77f, 0.42f, 0.23f), 0.68f, "Tienda/paises", 1f),
+                [StoreCatalog.NoAds] = (new Rect(0.05f, 0.77f, 0.42f, 0.23f), 0.83f, "Tienda/sin_anuncios", 1f),
+                [StoreCatalog.Countries] = (new Rect(0.52f, 0.77f, 0.42f, 0.23f), 0.83f, "Tienda/paises", 1f),
             };
 
         private readonly Transform _parent;
@@ -157,6 +160,10 @@ namespace MistakesLife.Unity
                     DrawShelf();
                     break;
             }
+
+            // Toda página empieza arriba, aunque sea más larga que la pantalla.
+            Canvas.ForceUpdateCanvases();
+            _layer.GetComponentInChildren<ScrollRect>().verticalNormalizedPosition = 1f;
         }
 
         private StoreProduct Product => StoreCatalog.Find(_product)!;
@@ -183,22 +190,27 @@ namespace MistakesLife.Unity
             pad.childAlignment = TextAnchor.MiddleCenter;
             pad.childControlWidth = true;
             pad.childControlHeight = true;
+            pad.childForceExpandWidth = false;
             pad.childForceExpandHeight = false;
             mine.gameObject.AddComponent<LayoutElement>().minHeight = Pieces.ButtonHeight;
             TextMeshProUGUI word = UiFactory.Label(mine, Text("ui.tienda.tus_compras"), TextSize.Body, Theme.BrandInk, FontStyles.Bold);
             word.textWrappingMode = TextWrappingModes.NoWrap;
 
             RectTransform page = Scroll(0, 0);
-            RectTransform shelf = Pieces.StorePhoto(page, "Tienda/repisa", 1f / ShelfRatio, Mathf.RoundToInt(ScreenWidth * ShelfRatio));
+            // Las etiquetas van sobre la foto y no dentro: las de abajo cuelgan del borde de la repisa sin tapar los objetos.
+            RectTransform shelf = UiFactory.Child(page, "Repisa");
+            int height = Mathf.RoundToInt(ScreenWidth * ShelfRatio);
+            shelf.gameObject.AddComponent<LayoutElement>().minHeight = height;
+            UiFactory.Stretch(Pieces.StorePhoto(shelf, "Tienda/repisa", 1f / ShelfRatio, height));
             foreach (StoreProduct product in StoreCatalog.All)
             {
                 (Rect spot, float tag, _, _) = Spots[product.Id];
                 string id = product.Id;
-                Pieces.ShelfSpot(shelf, spot, tag, Text(product.TextKey + ".nombre"), PriceLine(product), StampOf(product), () => OpenProduct(id));
+                Pieces.ShelfSpot(shelf, spot, tag, Text(product.TextKey + ".nombre"), PriceLine(product), StampOf(product), PurchaseStore.Book.IsPending(id), () => OpenProduct(id));
             }
 
             RectTransform note = UiFactory.Column(page, "Nota", 0, 12);
-            note.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(44, 44, 32, 40);
+            note.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(44, 44, 32 + TagOverhang, 40);
             UiFactory.Label(note, Text("ui.tienda.nota"), TextSize.Note, Theme.BrandInk);
             UiFactory.Label(note, Text(PurchaseStore.IsTest ? "ui.tienda.de_prueba" : "ui.tienda.cerrada"), TextSize.Note, Theme.BrandInk);
         }
@@ -220,6 +232,11 @@ namespace MistakesLife.Unity
             if (book.Unused(product.Id) > 0)
             {
                 return Text("ui.tienda.te_quedan", book.Unused(product.Id));
+            }
+
+            if (book.IsPending(product.Id))
+            {
+                return Text("ui.tienda.falta_pago");
             }
 
             return IsComing(product) ? Text("ui.tienda.pronto") : PurchaseStore.PriceOf(product);
@@ -264,7 +281,7 @@ namespace MistakesLife.Unity
 
             if (product.Status != StoreProductStatus.Ready)
             {
-                Pieces.StoreBox(body, Text("ui.tienda.falta_titulo"), Text(product.TextKey + ".falta"));
+                Pieces.StoreBox(body, Text(product.Status == StoreProductStatus.Partial ? "ui.tienda.falta_parte" : "ui.tienda.falta_titulo"), Text(product.TextKey + ".falta"));
             }
 
             Buy(product);
@@ -379,7 +396,7 @@ namespace MistakesLife.Unity
             RectTransform paper = Pieces.Receipt(page, Text(product.TextKey + ".nombre"), null,
                 Array.Empty<(string, string, bool, UnityEngine.Events.UnityAction?)>(),
                 (Text("ui.tienda.boleta.total"), waiting?.Price ?? PurchaseStore.PriceOf(product), true), null);
-            Pieces.ReceiptStamp(paper, Text("ui.tienda.timbre_espera"), true, true);
+            Pieces.ReceiptStamp(paper, Text("ui.tienda.timbre_espera"), false, true, Theme.PaperInk);
             UiFactory.Label(page, Text("ui.tienda.espera_linea"), TextSize.Body, Theme.BrandInk);
             Pieces.StorePhoto(page, Spots[product.Id].Picture, Spots[product.Id].Aspect, 460);
             RectTransform foot = ContinueFoot(ButtonKind.Secondary);
@@ -430,7 +447,7 @@ namespace MistakesLife.Unity
                 string? stamp = pending ? Text("ui.tienda.timbre_espera")
                     : product.Kind == StoreProductKind.Included ? null : Text("ui.tienda.timbre_pagado");
                 string id = product.Id;
-                Pieces.StorePurchase(page, Spots[product.Id].Picture, Spots[product.Id].Aspect, Text(product.TextKey + ".nombre"), detail, stamp, () => OpenProduct(id));
+                Pieces.StorePurchase(page, Spots[product.Id].Picture, Spots[product.Id].Aspect, Text(product.TextKey + ".nombre"), detail, stamp, pending, () => OpenProduct(id));
             }
 
             UiFactory.Label(page, Text("ui.tienda.compras_nuevo"), TextSize.Note, Theme.BrandInk);

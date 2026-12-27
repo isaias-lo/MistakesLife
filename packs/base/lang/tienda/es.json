@@ -19,6 +19,8 @@
   "ui.tienda.por_uso": "Se gasta al usarlo. El cobro lo hace Google Play.",
   "ui.tienda.ya_es_tuyo": "Ya es tuyo",
   "ui.tienda.falta_titulo": "Todavía no se vende",
+  "ui.tienda.falta_parte": "Todavía no está completo",
+  "ui.tienda.falta_pago": "Falta tu pago",
   "ui.tienda.precio_sera": "Va a costar {0}",
   "ui.tienda.pago_titulo": "Aquí se abre Google Play",
   "ui.tienda.pago_linea": "En el juego publicado, esta ventana la pone Google con el precio en tu moneda. En esta versión de prueba nadie te cobra.",
