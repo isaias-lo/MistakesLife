@@ -586,3 +586,12 @@ Todo lo que este documento no cambia sigue igual: el ritmo "rutina + momentos" (
 
 1. **Bocetos antes de programar** cada módulo, con opciones para que Isaias elija: los botones de avanzar ya están elegidos; siguen la ficha de persona, Estudios y Dinero.
 2. Recién con bocetos aprobados se programa, un módulo por PR (ver la serie D en `docs/roadmap.md`).
+
+## La casa viva (ideas 1 a 3 aprobadas el 27-12-2026)
+
+Crítica de Isaias tras jugar: la gente del 3D estaba parada, "es solo una imagen que se puede mover en 360". Prueba en una sola escena, tu casa:
+
+- **Cada persona hace algo que sale de su vida**, no de un dado: tú, lo que pusiste en tu horario; quien busca pega mira avisos en el celular; quien va al colegio hace tareas o juega; quien jubiló lee o ve tele; los adultos se turnan para cocinar. Cambia una vez al mes. Lo elige el núcleo (`HomeActivityRules`) y no cambia nada de la partida. Una actividad nueva lleva: su valor en `HomeActivity`, su postura en `PersonPoses.cs`, su lugar en `HomePeople.cs` y su frase `ui.casa.haciendo.*`.
+- **Se toca a una persona** y sale una ventanita con su cara, lo que hace, cómo está contigo y hasta tres cosas para hacer juntos.
+- **La luz sigue la estación** (`SeasonLight.cs`): sol alto en verano, dorado en otoño, bajo y pálido en invierno.
+- Con "Menos movimiento" la gente queda quieta en su postura. Los movimientos son lentos y nada parpadea.

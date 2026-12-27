@@ -1141,13 +1141,13 @@ namespace MistakesLife.Unity
             Canvas.willRenderCanvases -= Slide;
         }
 
-        /// <summary>Abajo del hueco, un aviso chico: "Arrastra para girar". Se va cuando el jugador gira una vez.</summary>
+        /// <summary>Abajo del hueco, un aviso chico: "Arrastra para girar, toca a alguien". Se va cuando el jugador gira una vez.</summary>
         private void BuildOrbitHint(RectTransform window)
         {
             _orbitHint = UiFactory.Child(window, "Aviso de girar");
             _orbitHint.anchorMin = _orbitHint.anchorMax = new Vector2(0.5f, 0f);
             _orbitHint.pivot = new Vector2(0.5f, 0f);
-            _orbitHint.sizeDelta = new Vector2(460f, 72f);
+            _orbitHint.sizeDelta = new Vector2(760f, 72f);
             // Encima de la etiqueta del lugar, que va abajo del todo.
             _orbitHint.anchoredPosition = new Vector2(0f, PlaceHeight + PillInset + 24f);
             UiFactory.RoundedImage(_orbitHint.gameObject, Translucent(Theme.Background, 0.75f)).raycastTarget = false;
@@ -1183,7 +1183,13 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            if (id.StartsWith("escena.casa.celular", System.StringComparison.Ordinal))
+            if (id.StartsWith(RoomBuilder.FamilyPrefix, System.StringComparison.Ordinal)
+                && int.TryParse(id.Substring(RoomBuilder.FamilyPrefix.Length), out int person))
+            {
+                Sounds.Play(Sound.PhotoClick);
+                OpenHomePerson(person);
+            }
+            else if (id.StartsWith("escena.casa.celular", System.StringComparison.Ordinal))
             {
                 PhoneView phone = presenter.Phone();
                 if (phone.HasPhone || phone.HasMail)

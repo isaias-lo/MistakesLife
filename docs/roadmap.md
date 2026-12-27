@@ -205,7 +205,7 @@ Cada tarea empieza con bocetos con opciones que Isaias aprueba; recién después
 | D15-3 | Sección por sección con las piezas (Estudios, Dinero, Trabajo...), cada una con sus bocetos | Pendiente |
 | D15-4 | Configuración al final, con el interruptor del modo blanco (D14b) | Pendiente |
 | D16a | Repuntar después del APK (críticas de Isaias del 26-12-2026): día claro y Pacífico como modo oscuro en todo el juego; pantalla principal nueva (3D grande, una noticia, estadísticas en línea, ventanita); carta de decisión con foto del lugar, también para las decisiones que seguían bajo el 3D; tu cara reacciona y los cambios saltan; el 3D ya no se cae; las apps ya no abren en negro | En revisión |
-| D16b | Escena 3D viva, de prueba (ideas 1 a 4): la gente hace cosas, se toca a una persona, luz por estación, sonido de ambiente y música | Pendiente |
+| D16b | Escena 3D viva, de prueba (ideas 1 a 4), solo en tu casa. Hecho: los cuerpos tienen esqueleto y cada persona se mueve haciendo algo de su vida real (`HomeActivityRules`), tocar a alguien abre su ventanita con cosas para hacer juntos, y la luz sigue la estación. Falta: lluvia en la ventana (con los días de lluvia oficiales de cada ciudad), y llevarlo a la sala, la pega y la calle si a Isaias le gusta | En revisión |
 | D16b-2 | Música y sonido: tema del menú y dos temas de la vida (propios, `tools/sonido`), el sonido del lugar que se ve en 3D (8 lugares, con detalles al azar), un toque suave en todos los botones y volumen aparte de música y lugar en Configuración | En revisión |
 | D16c | Los módulos de la barra de abajo con vida, y rediseño de Más | Pendiente |
 | D16d | Entrada del juego: idioma, menú con música, el resumen de la infancia y Configuración | Pendiente |

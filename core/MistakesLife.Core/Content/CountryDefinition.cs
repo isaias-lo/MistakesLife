@@ -34,6 +34,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("al_azar_del_jugador")]
         public bool PlayerLottery { get; set; }
 
+        /// <summary>Si el país está en el hemisferio norte: su verano es en junio, julio y agosto (la luz de la escena, D16b).</summary>
+        [JsonProperty("hemisferio_norte")]
+        public bool Northern { get; set; }
+
         /// <summary>Edad mínima y máxima de la madre al tener un hijo.</summary>
         [JsonProperty("edad_madre_min")]
         public int MotherAgeMin { get; set; } = 18;
