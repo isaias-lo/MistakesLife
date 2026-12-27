@@ -125,7 +125,7 @@ namespace MistakesLife.Unity
                 return false;
             }
 
-            string key = pending.EventId + "|" + pending.Text + "|" + presenter.Header().Date;
+            string key = MomentKey(presenter, pending);
             if (_momentLayer != null && _momentKey == key)
             {
                 return true;
@@ -403,6 +403,38 @@ namespace MistakesLife.Unity
             }
 
             return _placePhoto;
+        }
+
+        /// <summary>El nombre de un momento para saber si la carta abierta es la suya.</summary>
+        private static string MomentKey(LifePresenter presenter, EventView pending) =>
+            pending.EventId + "|" + pending.Text + "|" + presenter.Header().Date;
+
+        /// <summary>
+        /// Solo para las capturas: vuelve a armar la carta del momento con el tamaño final de la pantalla, en su mismo
+        /// lugar entre las capas. Devuelve si había una carta que armar (no la hay si ya se respondió).
+        /// </summary>
+        public bool RefitMomentCardForCapture()
+        {
+            LifePresenter? presenter = _presenter;
+            EventView? pending = presenter?.Snapshot().PendingEvent;
+            if (presenter == null || pending == null || _momentLayer == null || _monthCardMode || _momentPeek
+                || _momentKey != MomentKey(presenter, pending) || presenter.MomentCard() == null)
+            {
+                return false;
+            }
+
+            string key = _momentKey!;
+            int layer = _momentLayer.GetSiblingIndex();
+            CloseMomentCard();
+            _momentKey = key;
+            _noPhotoKey = null;
+            RebuildMomentCard(presenter);
+            if (_momentLayer != null)
+            {
+                _momentLayer.SetSiblingIndex(layer);
+            }
+
+            return true;
         }
 
         /// <summary>De qué momento es la carta que resultó muy larga para llevar la foto del lugar.</summary>
