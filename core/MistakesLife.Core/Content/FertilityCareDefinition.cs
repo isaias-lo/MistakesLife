@@ -25,6 +25,14 @@ namespace MistakesLife.Core.Content
         [JsonProperty("lugar_examenes")]
         public string? ExamPlace { get; set; }
 
+        /// <summary>Lo que cuesta congelar óvulos en una clínica (D8-5b-2, boceto F), en dinero de los paquetes; 0 = no se puede.</summary>
+        [JsonProperty("precio_congelar_ovulos")]
+        public decimal FreezeEggsPrice { get; set; }
+
+        /// <summary>La opción de servicio (cuota mensual) que mantiene los óvulos congelados; si se cancela, se pierden.</summary>
+        [JsonProperty("mantencion_congelados")]
+        public string? FrozenUpkeep { get; set; }
+
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
 

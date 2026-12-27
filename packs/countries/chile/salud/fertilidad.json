@@ -94,6 +94,8 @@
         "hasta": 45,
         "valor": 0.03
       }
-    ]
+    ],
+    "precio_congelar_ovulos": 3000000,
+    "mantencion_congelados": "servicio.criopreservacion.mantencion"
   }
 }
