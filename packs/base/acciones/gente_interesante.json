@@ -16,6 +16,7 @@
   {
     "id": "accion.consejo_pega",
     "grupo": "gente",
+    "icono": "pega",
     "con": "cualquiera",
     "solo_en_ficha": true,
     "edad_minima": 18,
@@ -37,6 +38,7 @@
   {
     "id": "accion.consejo_estudios",
     "grupo": "gente",
+    "icono": "libro",
     "con": "cualquiera",
     "solo_en_ficha": true,
     "edad_minima": 17,
@@ -55,6 +57,7 @@
   {
     "id": "accion.recomendacion_ascenso",
     "grupo": "gente",
+    "icono": "pega",
     "con": "cualquiera",
     "solo_en_ficha": true,
     "edad_minima": 18,

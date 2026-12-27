@@ -4439,6 +4439,29 @@ namespace MistakesLife.Unity.Editor
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-gente.png"), people: 0);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-gente-ficha.png"), people: 1);
+            // D16c: la ventanita de alguien, una salida con alguien elegido, toda tu gente y lo que pasó (al final: hace algo).
+            foreach (string page in new[] { "persona", "mas", "salir", "todos" })
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-gente-" + page + ".png"), peoplePage: page);
+            }
+
+            Theme.LightMode = false;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-gente-noche.png"), people: 0);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-gente-persona-noche.png"), peoplePage: "persona");
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-gente-salir-noche.png"), peoplePage: "salir");
+            }
+            finally
+            {
+                Theme.LightMode = true;
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-gente-hecho.png"), peoplePage: "hecho");
+            // El mismo joven con una pega por su cuenta: el botón de la barra pregunta a cuál entra.
+            life.Session.World.Player.Job = new Core.Economy.Job(Core.Economy.JobKind.Freelance, 250000m, 1);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-barra-estudias-trabajas.png"), daily: true);
+            life.Session.World.Player.Job = null;
             // D5c2: el mapa de tu barrio, el mall con el cine elegido, elegir con quién y la salida (esta va al final: hace la salida).
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-barrio.png"), map: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-barrio-lugar.png"), map: true, mapPlace: "lugar.barrio.mall");
@@ -5293,7 +5316,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, bool emptyMenu = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, string? peoplePage = null, bool daily = false, bool emptyMenu = false)
         {
             if (!_keepVitrina)
             {
@@ -5644,6 +5667,16 @@ namespace MistakesLife.Unity.Editor
                     screen.OpenPeopleForCapture(people == 1);
                 }
 
+                if (daily)
+                {
+                    screen.OpenDailyForCapture();
+                }
+
+                if (peoplePage != null)
+                {
+                    screen.OpenPeoplePageForCapture(peoplePage);
+                }
+
                 if (family != null)
                 {
                     screen.OpenFamilyForCapture(family);
@@ -5718,7 +5751,9 @@ namespace MistakesLife.Unity.Editor
                 var scrolled = new List<(UnityEngine.UI.ScrollRect Scroll, float Position)>();
                 foreach (UnityEngine.UI.ScrollRect scroll in UnityEngine.Object.FindObjectsByType<UnityEngine.UI.ScrollRect>(FindObjectsSortMode.None))
                 {
-                    if (scroll.vertical && scroll.verticalNormalizedPosition < 0.999f)
+                    // Una lista recién armada todavía no tiene medidas y dice estar "abajo": solo cuenta la que de verdad se puede bajar.
+                    bool longer = scroll.content != null && scroll.viewport != null && scroll.content.rect.height > scroll.viewport.rect.height;
+                    if (scroll.vertical && longer && scroll.verticalNormalizedPosition < 0.999f)
                     {
                         scrolled.Add((scroll, scroll.verticalNormalizedPosition));
                     }

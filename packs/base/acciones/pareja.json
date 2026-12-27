@@ -2,6 +2,7 @@
   {
     "id": "accion.pareja.invitar_cita",
     "grupo": "gente",
+    "icono": "corazon",
     "con": "cualquiera",
     "solo_en_ficha": true,
     "edad_minima": 14,
@@ -24,6 +25,7 @@
   {
     "id": "accion.pareja.pedir_pololeo",
     "grupo": "gente",
+    "icono": "corazon",
     "con": "pareja",
     "solo_en_ficha": true,
     "edad_minima": 14,
@@ -44,6 +46,7 @@
   {
     "id": "accion.pareja.vivir_juntos",
     "grupo": "gente",
+    "icono": "casa",
     "con": "pareja",
     "solo_en_ficha": true,
     "edad_minima": 18,
@@ -65,6 +68,7 @@
   {
     "id": "accion.pareja.escapada",
     "grupo": "gente",
+    "icono": "viaje",
     "con": "pareja",
     "solo_en_ficha": true,
     "edad_minima": 18,
@@ -83,6 +87,7 @@
   {
     "id": "accion.pareja.viaje",
     "grupo": "gente",
+    "icono": "viaje",
     "con": "pareja",
     "solo_en_ficha": true,
     "edad_minima": 18,
@@ -102,6 +107,7 @@
   {
     "id": "accion.pareja.terminar",
     "grupo": "gente",
+    "icono": "adios",
     "con": "pareja",
     "solo_en_ficha": true,
     "edad_minima": 14,

@@ -2,6 +2,7 @@
   {
     "id": "accion.barrio.plaza.vuelta",
     "grupo": "gente",
+    "icono": "arbol",
     "lugar": "lugar.barrio.plaza",
     "con": "cualquiera",
     "solo": true,
@@ -15,6 +16,7 @@
   {
     "id": "accion.barrio.plaza.pelota",
     "grupo": "gente",
+    "icono": "pelota",
     "lugar": "lugar.barrio.plaza",
     "con": "cualquiera",
     "edad_minima": 6,
@@ -30,6 +32,7 @@
   {
     "id": "accion.barrio.mall.cine",
     "grupo": "gente",
+    "icono": "cine",
     "lugar": "lugar.barrio.mall",
     "con": "cualquiera",
     "solo": true,
@@ -48,6 +51,7 @@
   {
     "id": "accion.barrio.mall.comer",
     "grupo": "gente",
+    "icono": "comida",
     "lugar": "lugar.barrio.mall",
     "con": "cualquiera",
     "edad_minima": 6,
@@ -64,6 +68,7 @@
   {
     "id": "accion.barrio.gimnasio.entrenar",
     "grupo": "gente",
+    "icono": "pesas",
     "lugar": "lugar.barrio.gimnasio",
     "con": "cualquiera",
     "solo": true,
@@ -84,6 +89,7 @@
   {
     "id": "accion.barrio.parque.trotar",
     "grupo": "gente",
+    "icono": "pelota",
     "lugar": "lugar.barrio.parque",
     "con": "cualquiera",
     "solo": true,
@@ -99,6 +105,7 @@
   {
     "id": "accion.barrio.parque.picnic",
     "grupo": "gente",
+    "icono": "sol",
     "lugar": "lugar.barrio.parque",
     "con": "cualquiera",
     "edad_minima": 6,
@@ -116,6 +123,7 @@
   {
     "id": "accion.barrio.cafe.conversar",
     "grupo": "gente",
+    "icono": "cafe",
     "lugar": "lugar.barrio.cafe",
     "con": "cualquiera",
     "edad_minima": 14,
@@ -132,6 +140,7 @@
   {
     "id": "accion.barrio.bar.tomar",
     "grupo": "gente",
+    "icono": "copa",
     "lugar": "lugar.barrio.bar",
     "con": "cualquiera",
     "edad_minima": 18,
