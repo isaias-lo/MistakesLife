@@ -223,6 +223,7 @@
     "opciones": [
       {
         "texto": "opcion.vendedor.merma.decir",
+        "icono": "🗣️",
         "tendencia": "jugador.responsabilidad / 3 + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "persona.respeto += 1",
@@ -232,6 +233,7 @@
       },
       {
         "texto": "opcion.vendedor.merma.vigilar",
+        "icono": "👀",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.desempeno += 2",
@@ -240,6 +242,7 @@
       },
       {
         "texto": "opcion.vendedor.merma.callar",
+        "icono": "🤐",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "jugador.felicidad -= 2"

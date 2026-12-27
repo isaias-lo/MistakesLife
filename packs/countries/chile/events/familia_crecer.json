@@ -89,6 +89,7 @@
     "opciones": [
       {
         "texto": "opcion.familia.hermano_papa.en_brazos",
+        "icono": "👶",
         "tendencia": "40 + jugador.amabilidad / 3",
         "efectos": [
           "jugador.padre.tener_hijo()",
@@ -99,6 +100,7 @@
       },
       {
         "texto": "opcion.familia.hermano_papa.celos",
+        "icono": "😔",
         "tendencia": "15 + jugador.neuroticismo / 3",
         "efectos": [
           "jugador.padre.tener_hijo()",

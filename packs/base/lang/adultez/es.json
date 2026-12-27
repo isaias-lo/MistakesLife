@@ -1,7 +1,9 @@
 {
   "evento.perder_trabajo": "Tu jefatura te cita a una reunión a última hora. \"Por necesidades de la empresa\", dicen, y te pasan la carta de despido.",
   "opcion.perder_trabajo.buscar": "Al otro día actualizas tu currículum y empiezas a buscar.",
+  "opcion.perder_trabajo.buscar.corta": "Actualizar el currículum y buscar",
   "opcion.perder_trabajo.descansar": "Te quedas en la casa unos días, sin ganas de nada.",
+  "opcion.perder_trabajo.descansar.corta": "Quedarte en la casa unos días",
   "evento.crisis_mediana_edad": "Una mañana, frente al espejo, te preguntas si esta es la vida que querías. Ya pasaste la mitad.",
   "opcion.crisis_mediana_edad.cambiar": "Decides cambiar algo importante: un hobby nuevo, un curso, un viaje que siempre postergaste.",
   "opcion.crisis_mediana_edad.agradecer": "Miras lo que tienes y lo agradeces. No todo salió como pensabas, pero salió.",

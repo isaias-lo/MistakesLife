@@ -85,6 +85,7 @@
     "opciones": [
       {
         "texto": "opcion.estudios.nueva_carrera.trabajar",
+        "icono": "💼",
         "tendencia": "10",
         "efectos": [
           "jugador.marcar('buscando_trabajo')"

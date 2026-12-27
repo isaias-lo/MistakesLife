@@ -11,6 +11,7 @@
   "opcion.estudios.dudas.dejar": "Dejas de estudiar y te pones a trabajar.",
   "evento.estudios.nueva_carrera": "Dejaste la carrera anterior. ¿Qué vas a estudiar ahora?",
   "opcion.estudios.nueva_carrera.trabajar": "Mejor trabajas un tiempo y lo piensas con calma.",
+  "opcion.estudios.nueva_carrera.trabajar.corta": "Trabajar un tiempo y pensarlo",
   "evento.estudios.volver_a_estudiar": "Ves un aviso de carreras vespertinas para gente que trabaja. Te quedas pensando si es momento de estudiar.",
   "opcion.estudios.volver.no": "No por ahora: entre el trabajo y la casa no te da el tiempo.",
   "opcion.estudios.volver.no.corta": "No por ahora",

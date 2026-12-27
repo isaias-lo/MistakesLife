@@ -942,6 +942,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.escuchaste_vuelve.contarle",
+        "icono": "🗣️",
         "tendencia": "50 + jugador.apertura / 3",
         "efectos": [
           "semilla('semilla.carta.escuchaste').testigo.carino += 5",
@@ -951,6 +952,7 @@
       },
       {
         "texto": "opcion.carta.escuchaste_vuelve.no_ahora",
+        "icono": "🙏",
         "tendencia": "(100 - jugador.apertura) / 3",
         "efectos": [
           "semilla('semilla.carta.escuchaste').testigo.carino += 1",

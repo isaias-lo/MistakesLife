@@ -60,6 +60,7 @@
     "opciones": [
       {
         "texto": "opcion.dejar_la_pieza.arrendar",
+        "icono": "🏢",
         "tendencia": "30 + jugador.extraversion / 3",
         "efectos": [
           "jugador.arrendar('vivienda.departamento')",
@@ -69,6 +70,7 @@
       },
       {
         "texto": "opcion.dejar_la_pieza.ahorrar",
+        "icono": "🐷",
         "tendencia": "30 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.felicidad += 1"

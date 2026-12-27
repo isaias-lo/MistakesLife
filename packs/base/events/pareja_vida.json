@@ -12,6 +12,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja.tentacion.ceder",
+        "icono": "💋",
         "tendencia": "(100 - jugador.responsabilidad) / 6 + jugador.apertura / 12",
         "efectos": [
           "plantar('semilla.infidelidad', persona)",
@@ -22,6 +23,7 @@
       },
       {
         "texto": "opcion.pareja.tentacion.cortar",
+        "icono": "🏠",
         "tendencia": "45 + jugador.responsabilidad / 3",
         "efectos": [
           "persona.carino -= 3",
@@ -78,6 +80,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja.te_engana.perdonar",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.vincular('rival')",
@@ -89,6 +92,7 @@
       },
       {
         "texto": "opcion.pareja.te_engana.terminar",
+        "icono": "💔",
         "tendencia": "20 + jugador.neuroticismo / 2",
         "efectos": [
           "persona.vincular('rival')",
@@ -112,6 +116,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja.celos_ex.mostrar",
+        "icono": "📱",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.pareja.confianza += 3"
@@ -119,6 +124,7 @@
       },
       {
         "texto": "opcion.pareja.celos_ex.seguir",
+        "icono": "💬",
         "tendencia": "jugador.extraversion / 4",
         "efectos": [
           "persona.carino += 5",
@@ -128,6 +134,7 @@
       },
       {
         "texto": "opcion.pareja.celos_ex.cortar",
+        "icono": "✂️",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
           "persona.carino -= 5",
