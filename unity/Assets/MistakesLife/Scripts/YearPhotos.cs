@@ -136,16 +136,25 @@ namespace MistakesLife.Unity
             if (!alone)
             {
                 GameObject thing = Models.Place(kit, holder, objectId!, _ => { });
+                // Nunca más grande que casi la mitad de la persona: varios juguetes juntos no se salen de la foto.
                 Bounds size = BoundsOf(thing);
+                float widest = Mathf.Max(size.size.x, size.size.z);
+                if (widest > height * 0.45f)
+                {
+                    thing.transform.localScale = Vector3.one * (height * 0.45f / widest);
+                    size = BoundsOf(thing);
+                }
+
                 Vector3 at = holder.InverseTransformPoint(size.center);
                 // Los modelos vienen medidos desde su rincón de la pieza: se llevan al lado de la persona, en el piso.
-                thing.transform.localPosition = new Vector3((0.32f * height) - at.x, size.extents.y - at.y, (-0.12f * height) - at.z);
+                thing.transform.localPosition = new Vector3((0.26f * height) - at.x, size.extents.y - at.y, (0.08f * height) - at.z);
             }
 
             Vector3 from = _camera.transform.localPosition;
             Quaternion look = _camera.transform.localRotation;
-            var target = new Vector3(0f, height * 0.5f, 0f);
-            _camera.transform.localPosition = target + (FigureLook * height * 2.55f);
+            // Mira bajo: así la persona entera y su objeto quedan por encima del bloque de texto.
+            var target = new Vector3(0f, height * 0.3f, 0f);
+            _camera.transform.localPosition = target + (FigureLook * height * 3f);
             _camera.transform.LookAt(_root.TransformPoint(target));
             Shoot(photo, holder, kit);
             _camera.transform.localPosition = from;
