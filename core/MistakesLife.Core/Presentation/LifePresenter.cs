@@ -73,7 +73,8 @@ namespace MistakesLife.Core.Presentation
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
             "ui.dinero.salio", "ui.dinero.mes_en_dias", "ui.dinero.dias", "ui.dinero.un_dia", "ui.dinero.menos_de_un_dia", "ui.dinero.debes", "ui.dinero.atrasada",
             "ui.cosas.tu_gente", "ui.cosas.volver", "ui.vista.girar",
-            "ui.boton.vivir_mes", "ui.principal.quien", "ui.noticia.leer", "ui.noticia.ver", "ui.historia.pausa_linea",
+            "ui.boton.vivir_mes", "ui.principal.quien", "ui.noticia.leer", "ui.noticia.ver", "ui.ajustes.titulo", "ui.ajustes.salir", "ui.ajustes.salir_linea", "ui.ajustes.mas",
+            "ui.ajustes.mas_linea", "ui.ajustes.terminar_linea", "ui.porque.plata.abrir",
             "ui.barra.corta.felicidad", "ui.barra.corta.salud", "ui.barra.corta.inteligencia", "ui.barra.corta.apariencia", "ui.barra.corta.energia",
             "ui.origen.titulo", "ui.origen.elegiste",
             "ui.pasado.confirmar", "ui.pasado.confirmar_ultima", "ui.pasado.confirmar_si", "ui.pasado.confirmar_no",
@@ -2129,12 +2130,15 @@ namespace MistakesLife.Core.Presentation
         private LifeBarView Bar(string id, int value)
         {
             var bar = new LifeBarView(id, Text("ui.barra." + id), value, LifeBarView.LevelOf(value));
-            if (Session.World.Player.BarsLastMonth.TryGetValue(id, out int previous))
+            // Desde la última vez que avanzaste; en una partida vieja que todavía no avanza, desde que empezó el mes.
+            LifeLedger? ledger = Session.World.Player.Ledger;
+            if ((ledger != null && ledger.Before.TryGetValue(id, out int previous)) || Session.World.Player.BarsLastMonth.TryGetValue(id, out previous))
             {
                 bar.Previous = previous;
                 if (bar.Change != 0)
                 {
-                    bar.ChangeLabel = Text(bar.Change > 0 ? "ui.barra.cambio.sube" : "ui.barra.cambio.baja", Math.Abs(bar.Change));
+                    string span = ledger == null ? "mes" : LedgerSpan(ledger);
+                    bar.ChangeLabel = Text((bar.Change > 0 ? "ui.barra.cambio.sube." : "ui.barra.cambio.baja.") + span, Math.Abs(bar.Change));
                 }
             }
 

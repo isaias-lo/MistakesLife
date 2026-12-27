@@ -33,7 +33,7 @@ namespace MistakesLife.Unity
             _portrait = portrait;
         }
 
-        /// <summary>Se llama al tocar una puerta: "ficha", "linea", "diario", "carpeta", "costumbres", "pasado" o "pausa".</summary>
+        /// <summary>Se llama al tocar una puerta: "ficha", "linea", "diario", "carpeta", "costumbres", "pasado" o "ajustes".</summary>
         public Action<string>? DoorChosen { get; set; }
 
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
@@ -93,7 +93,6 @@ namespace MistakesLife.Unity
                 Door(presenter, Icons.History, presenter.Text("ui.boton.volver_pasado"), presenter.Text("ui.historia.pasado"), "pasado");
             }
 
-            Door(presenter, Icons.Settings, presenter.Text("ui.pausa.titulo"), presenter.Text("ui.historia.pausa_linea"), "pausa");
             LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
         }
 
@@ -192,6 +191,23 @@ namespace MistakesLife.Unity
             names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             _title = UiFactory.Label(names, string.Empty, TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
             _subtitle = UiFactory.Label(names, string.Empty, TextSize.Note, Theme.MutedInk);
+
+            // La tuerca (boceto 3A): los ajustes de esta vida se abren encima, sin salir de tu historia.
+            RectTransform gear = UiFactory.Child(top, "Ajustes");
+            Image gearBack = gear.gameObject.AddComponent<Image>();
+            gearBack.sprite = Icons.Get(Icons.Disc);
+            gearBack.color = Theme.StoryChip;
+            LayoutElement gearSize = gear.gameObject.AddComponent<LayoutElement>();
+            gearSize.minWidth = gearSize.preferredWidth = Pieces.ButtonHeight;
+            gearSize.minHeight = gearSize.preferredHeight = Pieces.ButtonHeight;
+            Icons.Center(gear, Icons.Gear, 72f, Theme.Ink);
+            Button gearButton = gear.gameObject.AddComponent<Button>();
+            gearButton.targetGraphic = gearBack;
+            gearButton.onClick.AddListener(() =>
+            {
+                Sounds.Play(Sound.PencilTap);
+                DoorChosen?.Invoke("ajustes");
+            });
 
             RectTransform close = UiFactory.Child(top, "Cerrar");
             Image back = close.gameObject.AddComponent<Image>();

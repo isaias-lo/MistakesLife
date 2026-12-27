@@ -88,7 +88,7 @@ namespace MistakesLife.Unity
         public static float AmbienceFactor => VolumeLevels[Ambience];
 
         /// <summary>
-        /// El interruptor de Pausa: apaga efectos, música y ambiente de un toque, y al encender vuelve cada
+        /// El interruptor de los ajustes de esta vida: apaga efectos, música y ambiente de un toque, y al encender vuelve cada
         /// uno a como estaba.
         /// </summary>
         public static bool SoundOn

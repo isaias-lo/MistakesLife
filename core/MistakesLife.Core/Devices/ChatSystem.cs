@@ -111,9 +111,12 @@ namespace MistakesLife.Core.Devices
             {
                 Apply(world, other, character, reply);
                 var scope = new EventScope(world, content, character, null, readOnly: false, other);
-                foreach (Scripting.Effect effect in reply.CompiledScripts)
+                using (character.Because(StatCause.Message, string.Empty, string.Empty, otherId))
                 {
-                    effect.Apply(scope);
+                    foreach (Scripting.Effect effect in reply.CompiledScripts)
+                    {
+                        effect.Apply(scope);
+                    }
                 }
             }
         }

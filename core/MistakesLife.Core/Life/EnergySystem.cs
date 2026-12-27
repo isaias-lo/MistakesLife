@@ -34,6 +34,7 @@ namespace MistakesLife.Core.Life
             }
 
             int target = EnergyRules.Target(world, _content, player);
+            using IDisposable? why = player.Because(StatCause.Rest);
             int energy = player.Stats.Energy;
             if (target < energy)
             {

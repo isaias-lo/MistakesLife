@@ -245,7 +245,10 @@ namespace MistakesLife.Core.Health
                 therapy.EndReason = Therapy.Discharged;
                 player.SetFlag(DoneFlag);
                 player.ClearFlag(QuitFlag);
-                player.Stats.Happiness += DoneHappiness;
+                using (player.Because(StatCause.Therapy))
+                {
+                    player.Stats.Happiness += DoneHappiness;
+                }
                 world.WriteJournal(player.Id, DoneJournal);
             }
         }

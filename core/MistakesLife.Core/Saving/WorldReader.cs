@@ -1074,6 +1074,11 @@ namespace MistakesLife.Core.Saving
                 character.BarsLastMonth[bar.Key] = bar.Value;
             }
 
+            if (d.Ledger != null)
+            {
+                character.Ledger = LedgerOf(d.Ledger);
+            }
+
             character.YearEarned = d.YearEarned;
             character.YearSpent = d.YearSpent;
             foreach (YearRecordData year in d.YearBook ?? new List<YearRecordData>())
@@ -1331,6 +1336,33 @@ namespace MistakesLife.Core.Saving
         }
 
         private static GameDate? Week(int? week) => week.HasValue ? Date(week.Value) : (GameDate?)null;
+
+        private static LifeLedger LedgerOf(LifeLedgerData d)
+        {
+            var ledger = new LifeLedger(new GameDate(d.Since));
+            foreach (KeyValuePair<string, int> bar in d.Before)
+            {
+                ledger.Before[bar.Key] = bar.Value;
+            }
+
+            foreach (StatCauseData saved in d.Causes)
+            {
+                var cause = new StatCause(saved.Kind, saved.Subject, saved.Choice, saved.PersonId);
+                foreach (KeyValuePair<string, int> points in saved.Points)
+                {
+                    cause.Points[points.Key] = points.Value;
+                }
+
+                ledger.Restore(cause);
+            }
+
+            foreach (BankMovementData m in d.Money)
+            {
+                ledger.Record(new BankMovement(new GameDate(m.Week), m.Id, m.Amount, m.Detail));
+            }
+
+            return ledger;
+        }
 
         private static GameDate Date(int week)
         {

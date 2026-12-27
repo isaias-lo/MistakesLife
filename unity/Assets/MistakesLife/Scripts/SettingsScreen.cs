@@ -14,7 +14,7 @@ namespace MistakesLife.Unity
     /// <summary>
     /// Configuración en una sola hoja (boceto A, elegido por Isaias el 27-12-2026, docs/publicacion.md sección 5):
     /// el día o la noche con tu casa de muestra, el sonido en barras, la letra y tres filas que abren una ventanita.
-    /// Se abre desde la portada y desde Pausa. Solo cambia cómo se ve y cómo suena el juego (<see cref="Settings"/>);
+    /// Se abre desde la portada y desde Tu historia. Solo cambia cómo se ve y cómo suena el juego (<see cref="Settings"/>);
     /// la forma de vivir y lo que te detiene los guarda el núcleo, porque son de cada vida.
     /// </summary>
     public sealed class SettingsScreen

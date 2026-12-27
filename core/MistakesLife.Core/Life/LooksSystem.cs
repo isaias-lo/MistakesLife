@@ -47,6 +47,7 @@ namespace MistakesLife.Core.Life
             }
 
             int target = LooksRules.Target(world, _content, player);
+            using IDisposable? why = player.Because(StatCause.Looks);
             player.Stats.Looks += Math.Sign(target - player.Stats.Looks);
         }
     }

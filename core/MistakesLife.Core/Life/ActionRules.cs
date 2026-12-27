@@ -134,6 +134,8 @@ namespace MistakesLife.Core.Life
                 }
             }
 
+            using IDisposable? why = character.Because(StatCause.Action, action.Id, string.Empty, option.Person?.Id);
+
             // El tiempo dice cuántas cosas haces; la energía, qué tan bien te salen (12-12-2026):
             // cansado, lo bueno rinde la mitad (salvo descansar, que es justo para eso).
             bool tired = character.Stats.Energy < EnergyRules.TiredBelow;

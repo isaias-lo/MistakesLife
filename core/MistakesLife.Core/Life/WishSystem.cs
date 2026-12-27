@@ -89,7 +89,10 @@ namespace MistakesLife.Core.Life
                 {
                     wish.State = WishState.Done;
                     wish.Closed = world.Date;
-                    player.Stats.Happiness += wish.Highlighted ? 2 * FulfilledHappiness : FulfilledHappiness;
+                    using (player.Because(StatCause.Wish, wish.WishId, string.Empty, wish.PersonId))
+                    {
+                        player.Stats.Happiness += wish.Highlighted ? 2 * FulfilledHappiness : FulfilledHappiness;
+                    }
                     world.WriteJournal(player.Id, definition.FulfilledJournalKey);
                 }
             }
@@ -109,7 +112,10 @@ namespace MistakesLife.Core.Life
             }
 
             wish.State = WishState.Lost;
-            player.Stats.Happiness -= LostHappiness;
+            using (player.Because(StatCause.Wish, wish.WishId, string.Empty, wish.PersonId))
+            {
+                player.Stats.Happiness -= LostHappiness;
+            }
             WishDefinition? definition = _content.Wish(wish.WishId);
             if (definition != null)
             {

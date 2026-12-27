@@ -52,7 +52,10 @@ namespace MistakesLife.Core.Life
 
                 if (context.RandomFor(SystemId + "." + character.Id).Chance(DriftPointsPerYear / GameDate.WeeksPerYear))
                 {
-                    character.Stats.Health += Math.Sign(expected - health);
+                    using (character.Because(StatCause.Age))
+                    {
+                        character.Stats.Health += Math.Sign(expected - health);
+                    }
                 }
             }
         }

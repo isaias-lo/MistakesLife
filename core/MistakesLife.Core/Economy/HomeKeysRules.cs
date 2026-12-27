@@ -325,7 +325,10 @@ namespace MistakesLife.Core.Economy
             }
             else if (home.Purchase.Secret == HomeVisitRules.Noise)
             {
-                player.Stats.Happiness -= definition.NoiseHappiness;
+                using (player.Because(StatCause.Home))
+                {
+                    player.Stats.Happiness -= definition.NoiseHappiness;
+                }
                 world.WriteJournal(player.Id, NoiseJournal);
             }
         }

@@ -77,6 +77,7 @@ namespace MistakesLife.Core.Life
 
         private void Apply(World world, Character player, Routine routine, WeekContext context)
         {
+            using IDisposable? why = player.Because(StatCause.Routine);
             // A lo del horario se suma lo que dejan los gastos que eligió (D6-3): darse gustos, comer justo.
             int target = RoutineRules.MoodTarget(RoutineRules.Total(world, _content, player, routine, "animo") + HouseholdChoiceRules.Total(world, _content, player, "animo"));
             player.Stats.Happiness += Math.Sign(target - player.Stats.Happiness);

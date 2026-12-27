@@ -441,6 +441,8 @@ namespace MistakesLife.Core.Game
                 FinishStudy();
             }
 
+            // Desde aquí se cuenta qué movió tus números (lo que la costumbre responda ya es parte de este período).
+            World.Player.StartLedger(World.Date);
             DecideCardsByHabit();
             Study = null;
             CallInterview = null;
