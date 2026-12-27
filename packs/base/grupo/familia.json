@@ -1,0 +1,102 @@
+[
+  { "id": "grupo.padre.fin_de_semana", "de": "padre", "fijar": true,
+    "condiciones": "jugador.edad < 18 && !jugador.padres_juntos && jugador.vive_con_mama && !jugador.vive_con_papa" },
+  { "id": "grupo.madre.fin_de_semana", "de": "madre", "fijar": true,
+    "condiciones": "jugador.edad < 18 && !jugador.padres_juntos && jugador.vive_con_papa && !jugador.vive_con_mama" },
+
+  { "id": "grupo.madre.once", "de": "madre", "probabilidad": 0.05, "encuesta": true, "foto_despues": true,
+    "respuestas": [
+      { "id": "grupo.madre.once.resp.voy", "voto": "si", "carino": 2, "animo": 2, "energia": -3, "contesta": true },
+      { "id": "grupo.madre.once.resp.no_puedo", "voto": "no", "carino": -1, "energia": 2 }
+    ],
+    "si_no_respondes": { "carino": -2, "rencor": 1 } },
+  { "id": "grupo.padre.asado", "de": "padre", "probabilidad": 0.04, "encuesta": true, "foto_despues": true,
+    "respuestas": [
+      { "id": "grupo.padre.asado.resp.voy", "voto": "si", "carino": 2, "animo": 2, "energia": -3, "contesta": true },
+      { "id": "grupo.padre.asado.resp.no_puedo", "voto": "no", "carino": -1, "energia": 2 }
+    ],
+    "si_no_respondes": { "carino": -2, "rencor": 1 } },
+  { "id": "grupo.padre.partido", "de": "padre", "probabilidad": 0.02, "encuesta": true,
+    "respuestas": [
+      { "id": "grupo.padre.partido.resp.voy", "voto": "si", "carino": 2, "confianza": 1, "energia": -2, "contesta": true },
+      { "id": "grupo.padre.partido.resp.no_puedo", "voto": "no", "carino": -1, "animo": 1 }
+    ],
+    "si_no_respondes": { "carino": -1 } },
+  { "id": "grupo.madre.compras", "de": "madre", "probabilidad": 0.03, "condiciones": "jugador.vive_con_mama",
+    "respuestas": [
+      { "id": "grupo.madre.compras.resp.voy", "carino": 2, "respeto": 1, "energia": -4 },
+      { "id": "grupo.madre.compras.resp.encargo", "carino": -1, "animo": 1, "contesta": true }
+    ],
+    "si_no_respondes": { "carino": -2 } },
+
+  { "id": "grupo.madre.pelicula", "de": "madre", "probabilidad": 0.04, "condiciones": "jugador.vive_con_mama", "encuesta": true, "foto_despues": true,
+    "respuestas": [
+      { "id": "grupo.madre.pelicula.resp.voy", "voto": "si", "carino": 2, "animo": 1, "energia": -2, "contesta": true },
+      { "id": "grupo.madre.pelicula.resp.no_puedo", "voto": "no", "carino": -1, "animo": 1 }
+    ],
+    "si_no_respondes": { "carino": -1 } },
+  { "id": "grupo.madre.luz", "de": "madre", "probabilidad": 0.04, "condiciones": "jugador.vive_con_mama",
+    "respuestas": [
+      { "id": "grupo.madre.luz.resp.fui_yo", "confianza": 2, "animo": -1, "contesta": true },
+      { "id": "grupo.madre.luz.resp.yo_no", "confianza": -1, "animo": 1 }
+    ],
+    "si_no_respondes": { "rencor": 2 } },
+  { "id": "grupo.padre.wifi", "de": "padre", "probabilidad": 0.04, "condiciones": "jugador.vive_con_papa",
+    "respuestas": [
+      { "id": "grupo.padre.wifi.resp.lavo", "carino": 1, "respeto": 1, "energia": -3, "contesta": true },
+      { "id": "grupo.padre.wifi.resp.vecino", "respeto": -2, "animo": 2 }
+    ],
+    "si_no_respondes": { "carino": -1 } },
+  { "id": "grupo.padre.mueble", "de": "padre", "probabilidad": 0.03, "condiciones": "jugador.edad >= 14",
+    "respuestas": [
+      { "id": "grupo.padre.mueble.resp.voy", "carino": 2, "respeto": 2, "energia": -5, "contesta": true },
+      { "id": "grupo.padre.mueble.resp.espalda", "respeto": -2, "energia": 1 }
+    ],
+    "si_no_respondes": { "carino": -2 } },
+  { "id": "grupo.hermano.pelicula_vista", "de": "hermano", "probabilidad": 0.03,
+    "respuestas": [
+      { "id": "grupo.hermano.pelicula_vista.resp.cuenta", "carino": 2, "animo": -1, "contesta": true },
+      { "id": "grupo.hermano.pelicula_vista.resp.no", "carino": -1, "animo": 1 }
+    ],
+    "si_no_respondes": { "carino": -1 } },
+
+  { "id": "grupo.padrastro.cadena", "de": "padrastro", "probabilidad": 0.04, "veces": 2, "reenviado": true,
+    "respuestas": [
+      { "id": "grupo.padrastro.cadena.resp.es_falso", "carino": -2, "animo": 1, "contesta": true },
+      { "id": "grupo.padrastro.cadena.resp.gracias", "carino": 2, "animo": -1 }
+    ],
+    "si_no_respondes": { "carino": -1 } },
+  { "id": "grupo.abuelo.cadena", "de": "abuelo", "probabilidad": 0.03, "veces": 2, "reenviado": true,
+    "respuestas": [
+      { "id": "grupo.abuelo.cadena.resp.es_falso", "carino": -1, "confianza": 2, "contesta": true },
+      { "id": "grupo.abuelo.cadena.resp.gracias", "carino": 2, "animo": -1 }
+    ],
+    "si_no_respondes": { "carino": -2 } },
+
+  { "id": "grupo.hermano.refri", "de": "hermano", "probabilidad": 0.03, "condiciones_persona": "persona.vive_bajo_tu_techo",
+    "respuestas": [
+      { "id": "grupo.hermano.refri.resp.fui_yo", "confianza": 2, "animo": -2, "contesta": true },
+      { "id": "grupo.hermano.refri.resp.no_fui", "confianza": -2, "animo": 1 }
+    ],
+    "si_no_respondes": { "rencor": 2 } },
+  { "id": "grupo.hermano.titulo", "de": "hermano",
+    "al_anotar": ["diario.software.titulacion", "diario.psicologia.titulacion", "diario.contabilidad.titulacion"],
+    "respuestas": [
+      { "id": "grupo.hermano.titulo.resp.invito", "carino": 3, "animo": 2, "energia": -2, "contesta": true },
+      { "id": "grupo.hermano.titulo.resp.despues", "carino": -1, "energia": 1 }
+    ],
+    "si_no_respondes": { "carino": -2 } },
+
+  { "id": "grupo.pareja.super", "de": "pareja", "probabilidad": 0.03, "condiciones": "jugador.vive_con_pareja",
+    "respuestas": [
+      { "id": "grupo.pareja.super.resp.voy", "carino": 2, "energia": -3 },
+      { "id": "grupo.pareja.super.resp.lista", "carino": -1, "energia": 1, "contesta": true }
+    ],
+    "si_no_respondes": { "rencor": 2 } },
+  { "id": "grupo.hijo.permiso", "de": "hijo", "probabilidad": 0.03, "condiciones_persona": "persona.edad < 18 && persona.vive_bajo_tu_techo",
+    "respuestas": [
+      { "id": "grupo.hijo.permiso.resp.ya", "carino": 2, "confianza": 1, "animo": -1, "contesta": true },
+      { "id": "grupo.hijo.permiso.resp.no", "rencor": 2, "respeto": 1, "animo": 1, "contesta": true }
+    ],
+    "si_no_respondes": { "confianza": -2, "rencor": 1 } }
+]

@@ -4121,6 +4121,66 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-familia-album.png"), family: "album");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-familia-caso.png"), family: "caso");
 
+            return count + FamilyGroup(content, life, folder);
+        }
+
+        /// <summary>
+        /// El grupo "Familia" de Mensajito (familias F4c-2, boceto A), en la misma vida: con tu papá en otra casa (su
+        /// horario fijado). Salen la encuesta de la once esperando tu voto, la foto de
+        /// los que fueron y el cambio de fin de semana ya aceptado.
+        /// </summary>
+        private static int FamilyGroup(ContentDatabase content, LifePresenter life, string folder)
+        {
+            if (!LiveUntil(life, content, null, 14) || life.Phase != LifePhase.Living)
+            {
+                return 0;
+            }
+
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            foreach (string effect in new[] { "jugador.dar_celular()", "jugador.instalar_app('app.mensajito')" })
+            {
+                if (player.Phone == null || !player.Phone.Has(MistakesLife.Core.Devices.ChatSystem.AppId))
+                {
+                    MistakesLife.Core.Scripting.Effect.Parse(effect).Apply(new MistakesLife.Core.Events.EventScope(world, content, player, null, readOnly: false));
+                }
+            }
+
+            bool swapped = false;
+            int count = 0;
+            // Cada vuelta resuelve primero los momentos que quedaron esperando (con uno pendiente el grupo no deja contestar).
+            for (int month = 0; month < 60 && Settle(life, content, null); month++)
+            {
+                FamilyGroupView? group = life.FamilyGroup();
+                if (group != null && group.IsPoll && group.Replies.Count > 0 && group.Pinned != null)
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-grupo-familia.png"), phone: PhoneCapture.FamilyGroup);
+                    life.ReplyFamilyGroup(0);
+                    AdvanceSettled(life, content, 2);
+                    Settle(life, content, null);
+                    if (life.FamilyGroup()?.Messages.Any(m => m.Photo != null) == true)
+                    {
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-grupo-familia-foto.png"), phone: PhoneCapture.FamilyGroup);
+                    }
+
+                    return count;
+                }
+
+                if (group != null && !swapped && group.Requests.Count > 0)
+                {
+                    swapped = life.AskWeekendSwap(group.Requests[group.Requests.Count - 1].Id);
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-grupo-familia-cambio.png"), phone: PhoneCapture.FamilyGroup);
+                    swapped = true;
+                }
+                else if (group != null && group.Replies.Count > 0)
+                {
+                    life.ReplyFamilyGroup(0);
+                }
+
+                AdvanceSettled(life, content, 4);
+            }
+
+            Debug.LogWarning("Capturas: en cinco años no llegó una encuesta al grupo de la familia; no sale pantalla-grupo-familia.png.");
             return count;
         }
 
@@ -4940,6 +5000,7 @@ namespace MistakesLife.Unity.Editor
             Mail,
             Chats,
             Chat,
+            FamilyGroup,
             Bank,
             JobPortal,
             JobPosting,
@@ -5145,6 +5206,10 @@ namespace MistakesLife.Unity.Editor
                     else if (phone == PhoneCapture.CallLog)
                     {
                         screen.OpenCallLogForCapture();
+                    }
+                    else if (phone == PhoneCapture.FamilyGroup)
+                    {
+                        screen.OpenFamilyGroupForCapture();
                     }
                     else if (phone == PhoneCapture.Entrance)
                     {

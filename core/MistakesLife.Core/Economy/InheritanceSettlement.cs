@@ -274,7 +274,8 @@ namespace MistakesLife.Core.Economy
                 if (share > 0 && home > 0 && assets > 0 && heir.Key.Id == world.Player.Id
                     && heirs.Any(h => h.Key != heir.Key && h.Key.AgeInYears(world.Date) >= AdultAge))
                 {
-                    decimal homePart = Math.Round(share * home / assets, MidpointRounding.AwayFromZero);
+                    // Primero se divide: con décadas de inflación argentina, plata por plata no cabe en un decimal.
+                    decimal homePart = Math.Round(share * (home / assets), MidpointRounding.AwayFromZero);
                     heir.Key.InheritedHomeShare += homePart / (decimal)(priceIndex > 0 ? priceIndex : 1);
                     heir.Key.SetFlag(InheritedHomeRules.PendingFlag);
                     if (record != null)

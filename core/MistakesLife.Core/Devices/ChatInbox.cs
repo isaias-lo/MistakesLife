@@ -37,8 +37,11 @@ namespace MistakesLife.Core.Devices
         /// <summary>Las conversaciones, en el orden en que empezaron.</summary>
         public IReadOnlyList<Chat> Chats => _chats;
 
-        /// <summary>Cuántos mensajes sin ver hay entre todas las conversaciones.</summary>
-        public int UnreadCount => _chats.Sum(c => c.Unread);
+        /// <summary>Cuántos mensajes sin ver hay entre todas las conversaciones y el grupo de la familia.</summary>
+        public int UnreadCount => _chats.Sum(c => c.Unread) + (Family?.Unread ?? 0);
+
+        /// <summary>El grupo de su familia (solo el jugador), o null si todavía no tiene.</summary>
+        public FamilyGroup? Family { get; internal set; }
 
         /// <summary>La conversación con esa persona, o null si nunca se han escrito.</summary>
         public Chat? With(int otherId) => _chats.Find(c => c.OtherId == otherId);
