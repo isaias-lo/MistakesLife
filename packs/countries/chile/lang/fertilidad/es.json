@@ -113,5 +113,8 @@
   "chat.madre.ovulos_congelados": "Me contaste lo de los óvulos. Qué valiente. Cuando quieras hablar, aquí estoy.",
   "chat.madre.ovulos_congelados.resp.gracias": "Gracias, mamá. Me hace bien",
   "chat.madre.ovulos_congelados.resp.no_presiones": "No es para que me presiones",
-  "diario.presupuesto.criopreservacion": "Volví a pagar la mantención de mis óvulos congelados."
+  "diario.presupuesto.criopreservacion": "Volví a pagar la mantención de mis óvulos congelados.",
+  "tratamiento.chile.publico.pide": "Solo con Fonasa",
+  "tratamiento.chile.pad.pide": "Solo con Fonasa B, C o D",
+  "tratamiento.chile.pad_donante.pide": "Solo con Fonasa B, C o D"
 }

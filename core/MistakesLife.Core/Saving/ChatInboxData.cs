@@ -9,7 +9,7 @@ namespace MistakesLife.Core.Saving
 
         public List<ChatData> Chats { get; set; } = new List<ChatData>();
 
-        /// <summary>El grupo de su familia, o null (desde la versión 129).</summary>
+        /// <summary>El grupo de su familia, o null (desde la versión 130).</summary>
         public FamilyGroupData? Family { get; set; }
     }
 }

@@ -748,9 +748,13 @@ namespace MistakesLife.Core.Saving
             // leen sin directos hechos.
             [127] = save => { },
 
-            // 128 → 129 (familias F4c-2, idea 34): el grupo de la familia en Mensajito (ChatInbox.Family). Los guardados
-            // viejos no lo tienen: empieza solo la semana siguiente.
+            // 128 → 129 (D7b-3d-4): tu pareja paga la cuota de la casa contigo (OwnedHome.PartnerPaysId y
+            // PartnerRefusedWeek). Las partidas guardadas se leen pagándola solo.
             [128] = save => { },
+
+            // 129 → 130 (familias F4c-2, idea 34): el grupo de la familia en Mensajito (ChatInbox.Family). Los guardados
+            // viejos no lo tienen: empieza solo la semana siguiente.
+            [129] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

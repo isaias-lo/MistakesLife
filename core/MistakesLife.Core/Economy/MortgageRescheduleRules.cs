@@ -87,7 +87,8 @@ namespace MistakesLife.Core.Economy
             }
 
             double age = player.AgeInWeeks(world.Date) / (double)GameDate.WeeksPerYear;
-            return definition.ExtraYears.Where(y => age + ((debt.RemainingInstallments + (12 * y)) / 12.0) <= definition.MaxAgeAtEnd).ToList();
+            return definition.ExtraYears.Where(y => (definition.MaxTermShare <= 0 || 12 * y <= definition.MaxTermShare * debt.TotalInstallments)
+                && age + ((debt.RemainingInstallments + (12 * y)) / 12.0) <= definition.MaxAgeAtEnd).ToList();
         }
 
         /// <summary>Lo que quedaría a deber en el crédito: el saldo, más la mora y las costas si ya te demandaron.</summary>

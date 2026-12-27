@@ -590,6 +590,8 @@ namespace MistakesLife.Core.Saving
                     InsuredSince = c.Home.InsuredSince,
                     InsuranceClaimWeek = c.Home.InsuranceClaimWeek,
                     InsurancePaid = c.Home.InsurancePaid,
+                    PartnerPaysId = c.Home.PartnerPaysId,
+                    PartnerRefusedWeek = c.Home.PartnerRefusedWeek,
                     MoveWeek = c.Home.MoveDate?.TotalWeeks,
                     MovedWeek = c.Home.MovedOn?.TotalWeeks,
                     Rental = c.Home.Rental == null ? null : new HomeRentalData

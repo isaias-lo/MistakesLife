@@ -3414,7 +3414,7 @@ namespace MistakesLife.Core.Content
             foreach (FertilityCareDefinition care in _fertilityCare)
             {
                 // Fertilidad 5b: los exámenes, los caminos (con su detalle) y los intentos.
-                foreach (string key in Health.FertilityTreatmentRules.TextKeys.Concat(care.Paths.SelectMany(p => new[] { p.Id, p.Id + ".detalle" })))
+                foreach (string key in Health.FertilityTreatmentRules.TextKeys.Concat(care.Paths.SelectMany(p => p.When == null ? new[] { p.Id, p.Id + ".detalle" } : new[] { p.Id, p.Id + ".detalle", p.Id + ".pide" })))
                 {
                     yield return new KeyValuePair<string, string>(key, "núcleo (tratamiento de fertilidad)");
                 }
@@ -4104,6 +4104,11 @@ namespace MistakesLife.Core.Content
                                     Economy.MortgageInsuranceRules.ContractedJournal, Economy.MortgageInsuranceRules.PaysJournal, Economy.MortgageInsuranceRules.LapsedJournal,
                                     Economy.MortgageInsuranceRules.PremiumMovement, Economy.MortgageInsuranceRules.PaysMovement,
                                 });
+                            }
+
+                            if (foreclosure.PartnerShare > 0)
+                            {
+                                exits.AddRange(new[] { Economy.HomePartnerPayRules.PaysJournal, Economy.HomePartnerPayRules.StopsJournal, Economy.HomePartnerPayRules.PaysMovement });
                             }
 
                             if (foreclosure.AskPeople != null)
