@@ -1030,6 +1030,7 @@ namespace MistakesLife.Unity
             pad.Flicked = step => NextView(step);
             BuildTopBar(focus);
             BuildSceneFoot(focus);
+            BuildScenePhone(focus);
             BuildOrbitHint(focus);
 
             // Momento grave (D15-2b): la fecha grande sobre la escena, arriba a la izquierda.
@@ -1155,11 +1156,10 @@ namespace MistakesLife.Unity
         private void BuildOrbitHint(RectTransform window)
         {
             _orbitHint = UiFactory.Child(window, "Aviso de girar");
-            _orbitHint.anchorMin = _orbitHint.anchorMax = new Vector2(0.5f, 0f);
-            _orbitHint.pivot = new Vector2(0.5f, 0f);
+            _orbitHint.anchorMin = _orbitHint.anchorMax = _orbitHint.pivot = Vector2.zero;
             _orbitHint.sizeDelta = new Vector2(760f, 72f);
-            // Encima de la etiqueta del lugar, que va abajo del todo.
-            _orbitHint.anchoredPosition = new Vector2(0f, PlaceHeight + PillInset + 24f);
+            // Encima de la etiqueta del lugar, que va abajo del todo, y al lado del celular.
+            _orbitHint.anchoredPosition = new Vector2(PillInset, PlaceHeight + PillInset + 24f);
             UiFactory.RoundedImage(_orbitHint.gameObject, Translucent(Theme.Background, 0.75f)).raycastTarget = false;
             _orbitHintLabel = UiFactory.Label(_orbitHint, string.Empty, TextSize.Note, Theme.Ink);
             UiFactory.Stretch(_orbitHintLabel.rectTransform);
@@ -1247,6 +1247,7 @@ namespace MistakesLife.Unity
             LifeSnapshot life = presenter.Snapshot();
             _home.Show(life.Home, life.DailyPlace, life.Workplace);
             DrawSheet(presenter, life);
+            DrawScenePhone(presenter, life);
             DrawGroups(presenter);
             FitSheet();
             _place.Redraw();
@@ -1256,7 +1257,7 @@ namespace MistakesLife.Unity
         public void OpenProfileForCapture() => _profile.Show(_presenter!);
 
         /// <summary>
-        /// Abajo de todo: la barra de grupos (Tu gente, Estudios, Dinero, Celular y Más), con su
+        /// Abajo de todo: la barra de grupos (Tu gente, Estudios, Dinero y Tu vida), con su
         /// ícono de línea fina y un punto rojo si hay algo nuevo. Se llena en <see cref="DrawGroups"/>.
         /// </summary>
         private void BuildGroupBar(RectTransform page)
@@ -1579,6 +1580,7 @@ namespace MistakesLife.Unity
             DrawTopBar(presenter, life, header);
             DrawSheet(presenter, life);
             DrawFreeTime(presenter, life);
+            DrawScenePhone(presenter, life);
             DrawBars(presenter, life);
             DrawActions(presenter, life);
             DrawGroups(presenter);
@@ -1983,8 +1985,8 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// La barra de grupos: Tu gente, Estudios (o Trabajo, si trabajas y no estudias),
-        /// Dinero, Celular y Más. Un grupo que todavía no tienes (sin celular, sin estudios ni
-        /// pega) se ve apagado y no abre nada. El punto rojo dice que hay algo nuevo o en problemas.
+        /// Dinero y Tu vida. El celular va sobre la escena (<see cref="DrawScenePhone"/>). Un grupo que
+        /// todavía no tienes (sin estudios ni pega) se ve apagado y no abre nada. El punto rojo dice que hay algo nuevo o en problemas.
         /// </summary>
         private void DrawGroups(LifePresenter presenter)
         {
@@ -1993,8 +1995,6 @@ namespace MistakesLife.Unity
             bool studies = StudiesScreen.HasStudies(presenter);
             // Trabajo aparece con tu pega o, sin pega, con tu búsqueda (D15-3g).
             bool team = presenter.Team() != null || presenter.JobSearchPage() != null;
-            PhoneView phone = presenter.Phone();
-            bool hasPhone = phone.HasPhone || phone.HasMail;
             MoneyView money = presenter.Money();
 
             bool failing = false;
@@ -2018,7 +2018,6 @@ namespace MistakesLife.Unity
             }
 
             Group(Icons.Money, presenter.Text("ui.grupo.dinero"), living, money.Debts.Count > 0, () => _money.Show(presenter), Sound.Register);
-            Group(Icons.Phone, presenter.Text("ui.grupo.celular"), living && hasPhone, phone.UnreadMail + phone.UnreadChats > 0 || phone.Apps.Any(a => a.IsBank && a.Unread > 0), () => _phone.Show(presenter), Sound.PencilTap);
             // Tu vida (reemplaza a Más, 14-12-2026): los módulos en cinco grupos; el punto rojo si algo te espera.
             bool waiting = living && presenter.LifePlaces().Badge > 0;
             Group(Icons.LifeHub, presenter.Text("ui.grupo.tu_vida"), living, waiting, () => _hub.Show(presenter), Sound.PageTurn);
@@ -2138,7 +2137,7 @@ namespace MistakesLife.Unity
         private void Group(string icon, string label, bool enabled, bool dot, UnityEngine.Events.UnityAction open, Sound sound)
         {
             RectTransform item = UiFactory.Column(_groups, label, 0, 10);
-            // Los cinco del mismo ancho, repartidos en toda la barra.
+            // Todos del mismo ancho, repartidos en toda la barra.
             LayoutElement width = item.gameObject.AddComponent<LayoutElement>();
             width.minWidth = width.preferredWidth = 0;
             width.flexibleWidth = 1;
@@ -2784,7 +2783,7 @@ namespace MistakesLife.Unity
             }
 
             HideStamp();
-            _stamp = Pieces.Stamp(_focus, _presenter.Text("ui.registrado"), new Vector2(1f, 0f), new Vector2(-40f, PlaceHeight + PillInset + 40f));
+            _stamp = Pieces.Stamp(_focus, _presenter.Text("ui.registrado"), new Vector2(1f, 0f), new Vector2(-ScenePhoneRoom, PlaceHeight + PillInset + 40f));
             _stampUntil = UnityEngine.Time.unscaledTime + 1.6f;
             Sounds.Play(Sound.Stamp);
         }
