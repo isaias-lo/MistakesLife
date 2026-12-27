@@ -127,6 +127,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.secreto.guardar",
+        "icono": "🔐",
         "tendencia": "50 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.felicidad -= 1",
@@ -135,6 +136,7 @@
       },
       {
         "texto": "opcion.psicologia.secreto.contar",
+        "icono": "🗣️",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + jugador.extraversion / 5",
         "efectos": [
           "jugador.felicidad += 1",
@@ -214,12 +216,14 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.honorarios.aceptar",
+        "icono": "🤷",
         "efectos": [
           "jugador.felicidad -= 1"
         ]
       },
       {
         "texto": "opcion.psicologia.honorarios.contrato",
+        "icono": "📄",
         "efectos": [
           "jugador.desmarcar('trabaja_honorarios')",
           "jugador.trabajar_en(jugador.area)",
@@ -274,6 +278,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.reclamo.asumir",
+        "icono": "🙋",
         "tendencia": "jugador.amabilidad / 2 + 20",
         "efectos": [
           "jugador.felicidad -= 4"
@@ -281,6 +286,7 @@
       },
       {
         "texto": "opcion.psicologia.reclamo.negar",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "jugador.felicidad -= 1",

@@ -321,6 +321,7 @@
     "opciones": [
       {
         "texto": "opcion.maestro.desafio.capataz.preparar",
+        "icono": "📋",
         "tendencia": "jugador.responsabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "jugador.desempeno += 5",
@@ -331,6 +332,7 @@
       },
       {
         "texto": "opcion.maestro.desafio.capataz.asi_no_mas",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad / 3",
         "efectos": [
           "jugador.desafio('desafio_maestro_capataz')",
@@ -339,6 +341,7 @@
       },
       {
         "texto": "opcion.maestro.desafio.capataz.no",
+        "icono": "🔨",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "persona.respeto -= 2"

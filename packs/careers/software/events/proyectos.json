@@ -177,6 +177,7 @@
     "opciones": [
       {
         "texto": "opcion.electivo.desarrollo",
+        "icono": "💻",
         "tendencia": "si(jugador.tiene('le_gusta_programar'), 40, 15) + jugador.apertura / 4",
         "efectos": [
           "jugador.elegir_electivo('carrera.software.area.desarrollo')",
@@ -185,6 +186,7 @@
       },
       {
         "texto": "opcion.electivo.soporte",
+        "icono": "🔌",
         "tendencia": "jugador.amabilidad / 3",
         "efectos": [
           "jugador.elegir_electivo('carrera.software.area.soporte')",
@@ -193,6 +195,7 @@
       },
       {
         "texto": "opcion.electivo.qa",
+        "icono": "🐛",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
           "jugador.elegir_electivo('carrera.software.area.qa')",
@@ -201,6 +204,7 @@
       },
       {
         "texto": "opcion.electivo.ciberseguridad",
+        "icono": "🔐",
         "tendencia": "jugador.inteligencia / 4 + (100 - jugador.amabilidad) / 6",
         "efectos": [
           "jugador.elegir_electivo('carrera.software.area.ciberseguridad')",
@@ -209,6 +213,7 @@
       },
       {
         "texto": "opcion.electivo.datos",
+        "icono": "📊",
         "tendencia": "jugador.inteligencia / 3 + jugador.apertura / 5",
         "efectos": [
           "jugador.elegir_electivo('carrera.software.area.datos')",
