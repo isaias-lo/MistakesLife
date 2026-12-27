@@ -1,5 +1,6 @@
 using MistakesLife.Core.Characters;
 using MistakesLife.Core.Economy;
+using MistakesLife.Core.Education;
 using MistakesLife.Core.Game;
 using MistakesLife.Core.Presentation;
 using MistakesLife.Core.Simulation;
@@ -122,6 +123,35 @@ namespace MistakesLife.Core.Tests
             UntilMonth(session, 1);
             Assert.Equal(DailyButtonView.Work, Button(session).Kind);
             Assert.Equal(DailyButtonView.University, Button(session).Other);
+        }
+
+        /// <summary>Un adulto que ya salió del colegio y todavía guarda su libreta de cuarto medio.</summary>
+        private static LifeSession Graduated()
+        {
+            LifeSession session = Life(24);
+            var record = new SchoolRecord();
+            record.LastFinals["ramo.chile.matematica"] = 5.5;
+            session.World.Player.SchoolRecord = record;
+            UntilMonth(session, 5);
+            return session;
+        }
+
+        [Fact]
+        public void AdultoConPega_QueGuardaSuLibretaDelColegio_DiceTrabajo()
+        {
+            LifeSession session = Graduated();
+            Work(session, JobKind.Employee);
+
+            DailyButtonView button = Button(session);
+
+            Assert.Equal(DailyButtonView.Work, button.Kind);
+            Assert.Null(button.Other);
+        }
+
+        [Fact]
+        public void AdultoSinPega_QueGuardaSuLibretaDelColegio_DiceTrabajo()
+        {
+            Assert.Equal(DailyButtonView.Work, Button(Graduated()).Kind);
         }
     }
 }
