@@ -61,6 +61,9 @@ namespace MistakesLife.Unity
             set => Save(VolumeKey, Mathf.Clamp(value, 0, VolumeLevels.Length - 1));
         }
 
+        /// <summary>El volumen más alto.</summary>
+        public static int TopVolume => VolumeLevels.Length - 1;
+
         /// <summary>Lo que multiplica a cada sonido (0 si está apagado).</summary>
         public static float VolumeFactor => VolumeLevels[Volume];
 
@@ -240,77 +243,31 @@ namespace MistakesLife.Unity
             PlayerPrefs.Save();
         }
 
-        /// <summary>Cuántas de esas apps suenan.</summary>
-        public static int SoundingApps(IEnumerable<string> appIds)
-        {
-            int count = 0;
-            foreach (string id in appIds)
-            {
-                if (AppSounds(id))
-                {
-                    count++;
-                }
-            }
-
-            return count;
-        }
-
         /// <summary>Un tamaño de <see cref="TextSize"/> con la letra elegida.</summary>
         public static int Scaled(int size) => Mathf.RoundToInt(size * LetterScale);
 
-        /// <summary>"Volver a como venía" de la pestaña Básico (idea 32).</summary>
-        public static void ResetBasic()
-        {
-            PlayerPrefs.DeleteKey(VolumeKey);
-            PlayerPrefs.DeleteKey(MusicKey);
-            PlayerPrefs.DeleteKey(AmbienceKey);
-            PlayerPrefs.DeleteKey(BeforeSilenceKey);
-            PlayerPrefs.DeleteKey(VibrationKey);
-            PlayerPrefs.DeleteKey(MutedAppsKey);
-            _mutedApps = null;
-            PlayerPrefs.Save();
-        }
+        /// <summary>Cuántas ayudas de "Ver y oír mejor" hay.</summary>
+        public const int AllReadingHelps = 5;
 
-        /// <summary>"Volver a como venía" de la pestaña Ver mejor (idea 32).</summary>
-        public static void ResetSeeBetter()
+        /// <summary>Cuántas de esas ayudas están puestas.</summary>
+        public static int ReadingHelps =>
+            (HighContrast ? 1 : 0) + (PrintedOnly ? 1 : 0) + (LessMotion ? 1 : 0) + (ReadAloud ? 1 : 0) + (ColorFilter != ColorFilterMode.None ? 1 : 0);
+
+        /// <summary>"Dejar todo como venía": borra lo elegido en Configuración. Lo que es de cada vida no se toca.</summary>
+        public static void Reset()
         {
-            PlayerPrefs.DeleteKey(LetterKey);
-            PlayerPrefs.DeleteKey(PrintedKey);
-            PlayerPrefs.DeleteKey(StillKey);
-            PlayerPrefs.DeleteKey(ContrastKey);
-            PlayerPrefs.DeleteKey(ReadAloudKey);
-            PlayerPrefs.DeleteKey(ColorFilterKey);
+            foreach (string key in new[]
+            {
+                VolumeKey, MusicKey, AmbienceKey, BeforeSilenceKey, VibrationKey, MutedAppsKey, NightModeKey, LetterKey, PrintedKey,
+                StillKey, ContrastKey, ReadAloudKey, ColorFilterKey, WarnDifficultKey, HelpLineKey, AskGoBackKey,
+            })
+            {
+                PlayerPrefs.DeleteKey(key);
+            }
+
+            _mutedApps = null;
             Voice.Stop();
             PlayerPrefs.Save();
-            Apply();
-        }
-
-        /// <summary>
-        /// Los perfiles de un toque de Ver mejor (idea 26, de la accesibilidad de The Last of Us Parte II):
-        /// 0 como viene, 1 leer más fácil (letra grande e impresa, alto contraste), 2 todo quieto (menos movimiento).
-        /// </summary>
-        public static void ApplyProfile(int profile)
-        {
-            Letter = profile == 1 ? LetterSize.Large : LetterSize.Normal;
-            PrintedOnly = profile == 1;
-            HighContrast = profile == 1;
-            LessMotion = profile == 2;
-        }
-
-        /// <summary>El perfil que calza con lo elegido ahora, o -1 si el jugador lo armó a su medida.</summary>
-        public static int CurrentProfile()
-        {
-            if (Letter == LetterSize.Normal && !PrintedOnly && !HighContrast && !LessMotion)
-            {
-                return 0;
-            }
-
-            if (Letter == LetterSize.Large && PrintedOnly && HighContrast && !LessMotion)
-            {
-                return 1;
-            }
-
-            return Letter == LetterSize.Normal && !PrintedOnly && !HighContrast && LessMotion ? 2 : -1;
         }
 
         /// <summary>Aplica lo guardado a quien lo usa (se llama al abrir el juego y al cambiar algo).</summary>
