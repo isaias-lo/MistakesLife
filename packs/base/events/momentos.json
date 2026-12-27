@@ -521,6 +521,7 @@
     "opciones": [
       {
         "texto": "opcion.mama_celular.ensenar",
+        "icono": "🧑‍🏫",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.madre.carino += 5",
@@ -529,6 +530,7 @@
       },
       {
         "texto": "opcion.mama_celular.hacerlo_tu",
+        "icono": "📱",
         "tendencia": "40",
         "efectos": [
           "jugador.madre.carino += 1"
@@ -536,6 +538,7 @@
       },
       {
         "texto": "opcion.mama_celular.paciencia",
+        "icono": "😤",
         "tendencia": "jugador.neuroticismo / 3",
         "efectos": [
           "jugador.madre.rencor += 5",

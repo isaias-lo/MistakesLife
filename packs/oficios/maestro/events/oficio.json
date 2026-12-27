@@ -281,6 +281,7 @@
     "opciones": [
       {
         "texto": "opcion.maestro.desafio.primera.preparar",
+        "icono": "📐",
         "tendencia": "jugador.responsabilidad / 2 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.desempeno += 5",
@@ -291,6 +292,7 @@
       },
       {
         "texto": "opcion.maestro.desafio.primera.asi_no_mas",
+        "icono": "🧱",
         "tendencia": "jugador.extraversion / 3",
         "efectos": [
           "jugador.desafio('desafio_maestro_primera')",
@@ -299,6 +301,7 @@
       },
       {
         "texto": "opcion.maestro.desafio.primera.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "persona.respeto -= 2"

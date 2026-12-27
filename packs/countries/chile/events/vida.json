@@ -801,6 +801,7 @@
     "opciones": [
       {
         "texto": "opcion.gratuidad_completa.pagar",
+        "icono": "💵",
         "tendencia": "50",
         "efectos": [
           "jugador.desmarcar('gratuidad')",
@@ -810,6 +811,7 @@
       },
       {
         "texto": "opcion.gratuidad_completa.cae",
+        "icono": "🏦",
         "tendencia": "45",
         "efectos": [
           "jugador.desmarcar('gratuidad')",
@@ -822,6 +824,7 @@
       },
       {
         "texto": "opcion.gratuidad_completa.dejar",
+        "icono": "🚪",
         "tendencia": "(100 - jugador.responsabilidad) / 5",
         "efectos": [
           "jugador.desertar()",

@@ -51,6 +51,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.duelo.permiso.tomar",
+        "icono": "🫂",
         "tendencia": "60",
         "efectos": [
           "persona.aliviar_duelo(2)",
@@ -59,6 +60,7 @@
       },
       {
         "texto": "opcion.chile.duelo.permiso.trabajar",
+        "icono": "💼",
         "tendencia": "jugador.responsabilidad / 4",
         "efectos": [
           "persona.aliviar_duelo(-2)",
