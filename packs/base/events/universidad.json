@@ -606,6 +606,7 @@
     "opciones": [
       {
         "texto": "opcion.universidad.investigacion.aceptar",
+        "icono": "🙋",
         "tendencia": "jugador.apertura / 2 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.marcar('investigo_con_profe')",
@@ -617,6 +618,7 @@
       },
       {
         "texto": "opcion.universidad.investigacion.no",
+        "icono": "🙅",
         "tendencia": "40",
         "efectos": []
       }

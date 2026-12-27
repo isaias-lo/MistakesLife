@@ -11,6 +11,7 @@
     "opciones": [
       {
         "texto": "opcion.roomie.publicar_aviso.si",
+        "icono": "📸",
         "tendencia": "jugador.extraversion / 2 + si(jugador.meses_en_rojo > 0, 40, 0)",
         "efectos": [
           "jugador.publicar_aviso_roomie()",
@@ -19,6 +20,7 @@
       },
       {
         "texto": "opcion.roomie.publicar_aviso.no",
+        "icono": "🔒",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": []
       }

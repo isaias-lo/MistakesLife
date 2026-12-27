@@ -10,6 +10,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.duelo.funeral.cremacion",
+        "icono": "🕊️",
         "tendencia": "40",
         "efectos": [
           "jugador.dinero -= precio(2600000)",
@@ -19,6 +20,7 @@
       },
       {
         "texto": "opcion.chile.duelo.funeral.sepultura",
+        "icono": "⚰️",
         "tendencia": "30 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.dinero -= precio(2850000)",
@@ -28,6 +30,7 @@
       },
       {
         "texto": "opcion.chile.duelo.funeral.familia",
+        "icono": "👪",
         "condiciones": "persona.lazo == 'madre' || persona.lazo == 'padre'",
         "tendencia": "30",
         "efectos": [

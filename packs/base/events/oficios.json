@@ -52,6 +52,7 @@
     "opciones": [
       {
         "texto": "opcion.oficio.amonestacion.firmar",
+        "icono": "✍️",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.desempeno += 7",
@@ -63,6 +64,7 @@
       },
       {
         "texto": "opcion.oficio.amonestacion.observacion",
+        "icono": "📝",
         "tendencia": "jugador.responsabilidad / 3 + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "jugador.desempeno += 3",
@@ -73,6 +75,7 @@
       },
       {
         "texto": "opcion.oficio.amonestacion.no_firmar",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.amabilidad) / 2 + jugador.neuroticismo / 4",
         "efectos": [
           "persona.rencor += 4",

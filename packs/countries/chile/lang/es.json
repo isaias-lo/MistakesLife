@@ -66,6 +66,7 @@
   "opcion.profesor.ignorar": "Haces como si nada.",
   "evento.entrevista_testigo_copia": "En una entrevista de trabajo reconoces al entrevistador: estaba en tu sala el día de la PAES y sabe lo que hiciste.",
   "opcion.entrevista.reconocer": "Reconoces el error y cuentas cuánto has cambiado.",
+  "opcion.entrevista.reconocer.corta": "Reconocer el error",
   "opcion.entrevista.negar": "Niegas todo.",
   "evento.mentira_descubierta": "En la empresa se corre el rumor de lo que pasó en tu entrevista. Tu jefe te pide explicaciones.",
   "evento.foto_carrete_circula": "Aparece una foto tuya de aquel carrete. Circula por los grupos del liceo.",
