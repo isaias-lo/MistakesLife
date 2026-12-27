@@ -55,6 +55,17 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(expression, new LifePresenter(session).PlayerExpression());
         }
 
+        [Fact]
+        public void EnLaCasa_CadaPersona_LlevaElMismoGestoQueEnSuFoto()
+        {
+            LifePresenter presenter = Play(7, 20);
+
+            var members = presenter.Snapshot().Home.Members;
+
+            Assert.Contains(members, m => m.IsPlayer);
+            Assert.All(members, m => Assert.Equal(m.IsPlayer ? presenter.PlayerExpression() : presenter.PersonFigure(m.Id)!.Expression, m.Expression));
+        }
+
         [Theory]
         [InlineData(80, 0, LifePresenter.MoodHappy, "sonrisa")]
         [InlineData(45, 0, LifePresenter.MoodCalm, "")]

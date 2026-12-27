@@ -392,6 +392,15 @@ def cejas(cuales):
     return _prenda("Cejas", "eyebrows_" + n, c.material("pelo", (1, 1, 1), aspereza=0.7, textura=tex))
 
 
+# Cuánto giran los ojos, en grados: hacia la izquierda de la persona y hacia abajo.
+MIRADAS = {"mira_izq": (24, 0), "mira_der": (-24, 0), "mira_abajo": (0, 22)}
+
+
+def _lado_izquierdo():
+    """Si la izquierda de la persona es x positivo (1) o negativo (-1)."""
+    return np.sign(h.a_blender(h.esqueleto(h.persona(1, 25))[0]["hand_l"][0][None])[0, 0])
+
+
 def ojos():
     """Los ojos y las pestañas. El iris es un material aparte (gris: Unity lo tiñe con el color de ojos)."""
     p = h.prenda("eyes_high-poly")
@@ -434,7 +443,22 @@ def ojos():
         uvs += [((t - o) / R * 0.5 + 0.5) if es else t for t in q]
     P = lambda k: h.a_blender(h.amarrar(p, puntos_cabeza(k)))
     obj, usados = _malla("Ojos", P(None), caras, mats, uvs, cual)
-    _poner_llaves(obj, lambda k: P(k)[usados])
+    base = P(None)
+
+    def mira(k):
+        """Los ojos giran en su sitio: a la izquierda o la derecha de la persona, o hacia abajo."""
+        if k not in MIRADAS:
+            return P(k)[usados]
+        lado, abajo = MIRADAS[k]
+        a, b = np.radians(-lado * _lado_izquierdo()), np.radians(-abajo)
+        gz = np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
+        gx = np.array([[1, 0, 0], [0, np.cos(b), -np.sin(b)], [0, np.sin(b), np.cos(b)]])
+        Q = base.copy()
+        for si in (base[:, 0] > 0, base[:, 0] <= 0):
+            centro = (base[si].min(0) + base[si].max(0)) / 2
+            Q[si] = (base[si] - centro) @ (gz @ gx).T + centro
+        return Q[usados]
+    _poner_llaves(obj, mira, TODAS + tuple(MIRADAS))
     a = _achicar(_leer("eyelashes_eyelashes01"), 2)[..., 3]
     t = _guardar("gente.pestanas", np.dstack([np.ones_like(a)] * 3 + [np.clip(a * 1.4, 0, 1)]))
     _prenda("Pestanas", "eyelashes_eyelashes01", c.material("pestanas", (0.10, 0.07, 0.06), aspereza=0.7, textura=t))
@@ -607,8 +631,8 @@ def lentes():
                     P.append(centro + afuera * g * math.cos(t) + np.array([0, 1, 0]) * g * math.sin(t))
             # La patilla.
             ini = np.array([o[0] + s * mitad * 0.98, adelante + mitad * 0.04, o[2] + mitad * 0.18])
-            fin = np.array([s * lado * 1.01, o[1] - mitad * 2.9, o[2] + mitad * 0.10])
-            for q in (ini, np.array([s * max(abs(ini[0]), lado * 1.01), ini[1] - mitad * 0.25, ini[2]]), fin):
+            fin = np.array([s * lado * 1.01, o[1] - mitad * 2.6, o[2] + mitad * 0.10])
+            for q in (ini, ini + np.array([0, -mitad * 0.25, 0]), fin):
                 for b in range(4):
                     t = math.pi / 2 * b + math.pi / 4
                     P.append(q + np.array([g * math.cos(t), 0, g * 1.4 * math.sin(t)]))

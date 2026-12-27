@@ -165,11 +165,8 @@ namespace MistakesLife.Unity
             HomeMemberView? me = life.Home.Members.FirstOrDefault(m => m.IsPlayer);
             if (me != null)
             {
-                // El gesto es solo de la foto: la figura de la escena queda como estaba.
-                string gesture = me.Expression;
-                me.Expression = presenter.PlayerExpression();
+                // La cara trae tu ánimo (LifePresenter.Home): la misma en la foto y en la casa.
                 _portrait.Show(me);
-                me.Expression = gesture;
             }
 
             _moneyLabel.text = header.Money;
