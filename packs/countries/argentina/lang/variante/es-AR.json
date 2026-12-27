@@ -1101,5 +1101,15 @@
   "accion.pega.preguntar_como_vas.resultado": "{persona} te dijo qué hacés bien y qué te falta. Ahora sabés por dónde ir.",
   "accion.pega.almuerzo_equipo.por_que": "Se habla de todo menos del laburo.",
   "accion.pega.almuerzo_equipo.resultado": "Almorzaron todos juntos y se rieron mucho. Volvieron con más ganas.",
-  "accion.pega.pedir_aumento.falta": "Desde los 6 meses en el laburo. Llevás {0}."
+  "accion.pega.pedir_aumento.falta": "Desde los 6 meses en el laburo. Llevás {0}.",
+  "ui.ciudad.pregunta": "¿Qué necesitás?",
+  "ui.salida.titulo": "Qué podés hacer",
+  "ui.salida.otra_pega": "Buscar otro laburo",
+  "ui.salida.otra_pega.linea": "Uno que te canse menos",
+  "ui.ciudad.hora": "Ver tu turno médico",
+  "ui.ciudad.vivir.linea": "Alquiler o compra",
+  "ui.ciudad.arriendo": "Ver tu alquiler",
+  "ui.ciudad.testamento.linea": "Escribanía",
+  "ui.salida.estudiar.linea": "Tus materias y tus notas",
+  "accion.casa.ordenar.resultado": "Ordenaste y limpiaste todo. La casa parece otra, y vos también."
 }

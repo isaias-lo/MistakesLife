@@ -16,7 +16,7 @@ namespace MistakesLife.Core.Presentation
             World world = Session.World;
             Character player = world.Player;
             bool university = player.Studies != null;
-            // La libreta queda guardada para siempre: solo cuenta mientras tiene edad de colegio (el verano entre dos cursos).
+            // La libreta queda guardada para siempre: solo cuenta mientras todavía te toca ir al colegio.
             bool school = SchoolClass() != null || (ReportCard() != null && Education.SchoolRules.ClassStage(world, Session.Content, player) != null);
             bool studies = university || school;
             string study = university ? DailyButtonView.University : DailyButtonView.School;

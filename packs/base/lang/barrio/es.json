@@ -78,6 +78,8 @@
   "ui.barrio.motivo.nunca": "Nunca han salido juntos",
   "ui.barrio.motivo.semanas": "Hace {0} semanas que no salen",
   "ui.barrio.motivo.meses": "Hace {0} meses que no salen",
+  "ui.barrio.motivo.un_ano": "Hace un año que no salen",
+  "ui.barrio.motivo.anos": "Hace {0} años que no salen",
   "ui.barrio.motivo.reciente": "Salieron hace poco",
   "ui.barrio.pestana.pareja": "Pareja",
   "ui.barrio.pestana.familia": "Familia",

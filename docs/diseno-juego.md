@@ -263,6 +263,15 @@ Reemplaza a las "tardes libres" (las fichas se entendían como tardes o noches y
 - **Cómo se ve:** el **reloj de la tarde** (ícono B) en **rosa de la tarde** (color 3: #F4A3A8 en oscuro, #A8434B en claro), siempre con su número (el color nunca solo). Va en la cabecera debajo de tu plata, en la franja de la pantalla principal, en el costo de cada acción, en pedir hora, ir a ver una casa y en las respuestas de las cartas. Piezas: `Pieces.FreeTimeChip`, `FreeTimeClocks`, `FreeTimeMonthBar`, `FreeTimeCause`, `WithFreeTime` (`Pieces.FreeTime.cs`).
 - **Tu tiempo libre** (se abre tocando el reloj rosa): tres pestañas. *Este mes*: los relojes que quedan en grande, la boleta del mes con cada causa y su signo (timbrada con el mes) y en qué lo usaste. *A qué se va*: tu mes repartido en una barra (cada cosa su tramo, lo tuyo en rosa) y cada causa con su frase. *Ganar tiempo*: lo que puedes pagar cada mes; cada opción abre una carta al centro con el fondo bloqueado, y al activarla se timbra el comprobante. Rige el mes que viene, como todo el presupuesto.
 
+### La barra de abajo: adónde ir para cada cosa (aprobada por Isaias el 27-12-2026)
+
+"Tu vida" y "Más" desaparecen. **La barra crece con la edad y nunca tiene un botón apagado:** de guagua solo Tu gente; en el colegio, Tu gente, Tiempo libre y Colegio; desde los 18 se suman Dinero y Ciudad, con Tiempo libre siempre al centro (el reloj con su número). Al jubilar, Salud toma el lugar de la pega. El celular va sobre la escena.
+
+- **Ciudad resuelve, Tiempo libre es para pasarlo bien.** Ciudad pregunta "¿Qué necesitas?" y cada cuadro dice lo que haces ("Ver a un médico"), no el nombre de un lugar. Lo que no te toca no sale: sin causas no hay juzgado.
+- **Para elegir, un ícono; para vivirlo, el 3D.** Tiempo libre muestra dos planes con alguien y su motivo real, y lo demás en íconos por grupo. El lugar en 3D sale al decidir con quién vas.
+- **Las estadísticas son puertas:** la ventanita de cada una dice qué la mueve y hasta tres cosas que puedes hacer, con el nombre del lugar al que llevan.
+- **Dónde va un módulo nuevo:** donde te atienden, Ciudad; pasarlo bien, Tiempo libre; una app, el celular; algo tuyo que se ve, la escena; ganarse la vida, Trabajo; plata, Dinero; tu pasado, Tu historia (tu foto).
+
 ## Tu gente y la pareja
 
 **Una pantalla que resume todo (D16c, regla de Isaias del 27-12-2026, vale para todo rediseño):** cada módulo abre en **una sola pantalla** que lo resume, con lo que puedes hacer a la vista; al tocar una persona, un lugar o una empresa sale una **ventanita** con más interacciones, no otra lista. En Tu gente: las caras arriba como estados (el anillo avisa y la palabra lo dice), una persona que te necesita con dos cosas que alcanzas a hacer ahora, salir con alguien con la foto 3D del lugar, y tu familia. Bocetos: https://claude.ai/artifact/EVqYgxVEEfeN5Q1yr4Eqb1. Reemplaza a la lista de D15-3 y al mapa como entrada: el mapa del barrio queda en "Ver el barrio".

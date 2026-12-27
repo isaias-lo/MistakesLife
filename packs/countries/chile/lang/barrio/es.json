@@ -25,5 +25,7 @@
   "opcion.chile.vecino.robo.preguntar": "Preguntarle si necesita algo",
   "opcion.chile.vecino.robo.no_meterse": "Cerrar bien tu puerta y no meterte",
   "diario.chile.vecino.robo.acompanar": "Le robaron a alguien que vive al lado y fui a poner la denuncia con esa persona. Quedó agradecida.",
-  "diario.chile.vecino.robo": "Le robaron a alguien que vive al lado. Uno piensa que le puede pasar también."
+  "diario.chile.vecino.robo": "Le robaron a alguien que vive al lado. Uno piensa que le puede pasar también.",
+  "accion.chile.fonda.cueca.corto": "Bailar cueca",
+  "accion.chile.fonda.comer.corto": "Fonda"
 }

@@ -6062,6 +6062,16 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, $"icono '{action.Icon}' no existe (usa {string.Join(", ", ActionDefinition.Icons)})."));
                 }
 
+                if (action.Leisure != null && Array.IndexOf(LeisureDefinition.Groups, action.Leisure.Group) < 0)
+                {
+                    _errors.Add(new ContentError(where, $"tiempo_libre: el grupo '{action.Leisure.Group}' no existe (usa {string.Join(", ", LeisureDefinition.Groups)})."));
+                }
+
+                if (action.Leisure != null && action.With != null && action.Place == null)
+                {
+                    _errors.Add(new ContentError(where, "tiempo_libre: una acción con alguien necesita lugar, para elegir ahí con quién."));
+                }
+
                 if (action.MinAge > action.MaxAge)
                 {
                     _errors.Add(new ContentError(where, "edad_minima no puede ser mayor que edad_maxima."));

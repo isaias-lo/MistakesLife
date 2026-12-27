@@ -24,6 +24,9 @@ namespace MistakesLife.Unity
         /// <summary>Alto de la foto grande de una ventanita.</summary>
         private const float SheetPhoto = 520f;
 
+        /// <summary>La foto al elegir con quién vas: más baja, para que el botón de ir se vea sin deslizar.</summary>
+        private const float OutingPhotoHeight = 430f;
+
         private RectTransform? _sheet;
 
         // ─── Una persona ───
@@ -93,7 +96,7 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PageTurn);
                 System.Action back = _page;
                 CloseSheet();
-                if (_outside != null)
+                if (_outside != null || !IsOpen)
                 {
                     // Desde otra pantalla: la ficha se abre encima y al volver se queda en esa pantalla.
                     Show(presenter, personId);
@@ -217,6 +220,25 @@ namespace MistakesLife.Unity
 
         // ─── Un lugar ───
 
+        /// <summary>
+        /// Abre la ventanita de un lugar sin pasar por Tu gente (desde Tiempo libre): la misma foto en 3D y los mismos
+        /// invitados, sobre la pantalla principal.
+        /// </summary>
+        public void ShowOuting(LifePresenter presenter, OutingOfferView outing, int? guest)
+        {
+            _presenter = presenter;
+            _outside = null;
+            if (!IsOpen)
+            {
+                _page = () => { };
+            }
+
+            OpenOuting(outing, guest, false);
+        }
+
+        /// <summary>La cara de alguien, para mostrarla fuera de Tu gente (los planes de Tiempo libre).</summary>
+        public Texture? FaceOf(LifePresenter presenter, int personId) => _photos.Of(presenter, personId);
+
         /// <summary>Un lugar: su foto (contigo y con quien elijas), con quién quieres ir y el botón para ir.</summary>
         private void OpenOuting(OutingOfferView outing, int? guest, bool alone)
         {
@@ -233,7 +255,7 @@ namespace MistakesLife.Unity
             Pieces.RoundButton(head, "×", "Cerrar", Theme.Option, CloseSheet);
 
             // La foto cambia al elegir: ahí están tú y esa persona.
-            Pieces.WideShot(body, PlacePhotos.Get(presenter.OutingPhoto(outing.ActivityId, chosen?.Id) ?? outing.Photo), SheetPhoto);
+            Pieces.WideShot(body, PlacePhotos.Get(presenter.OutingPhoto(outing.ActivityId, chosen?.Id) ?? outing.Photo), OutingPhotoHeight);
 
             Pieces.SoftSection(body, presenter.Text("ui.gente.salir.con_quien"));
             List<CompanionView> shown = companions.Suggested.Concat(everyone.OrderByDescending(c => c.Closeness)).GroupBy(c => c.Id).Select(g => g.First()).Take(GuestsShown).ToList();

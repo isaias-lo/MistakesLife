@@ -4636,19 +4636,34 @@ namespace MistakesLife.Unity.Editor
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-juzgado.png"), court: true);
 
-            // Tu vida por lugares (opción A, 16-12-2026) en la misma vida a los 30, con su causa abierta: arriba (tiempo
-            // libre y Cuidarte), Tu barrio y Tu pega, la carta de una acción ("!" la abre) y Papeles; después Tu historia.
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida.png"), lifeHub: string.Empty);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida-barrio.png"), lifeHub: "barrio");
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida-carta.png"), lifeHub: "cuidarte!");
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-vida-papeles.png"), lifeHub: "casa");
+            // La barra que crece con la edad (D16c-B2), en la misma vida a los 30 con su causa abierta: la pantalla
+            // principal, Tiempo libre, una actividad en la casa, Ciudad con su aviso y las salidas de una estadística.
+            // Sin una carta esperando, que taparía la barra y dejaría Tiempo libre sin nada que hacer.
+            if (!Settle(life, content, null))
+            {
+                Debug.LogWarning("Capturas: esa vida terminó antes de tiempo; no salen las de la barra.");
+                return count;
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-barra-30.png"));
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-salir.png"), bar: "tiempo:salir");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-casa.png"), bar: "tiempo:casa");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-hacerlo.png"), bar: "hacer:accion.descansar");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-plan.png"), bar: "plan");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ciudad.png"), bar: "ciudad");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-estadistica-salidas.png"), stat: "salud");
+            Theme.LightMode = false;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-noche.png"), bar: "tiempo:salir");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ciudad-noche.png"), bar: "ciudad");
+            Theme.LightMode = true;
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-historia.png"), story: true);
 
-            // Tu vida de una niña o un niño de 10: lo que sí puede hacer (su barrio, cuidarse) y lo apagado con su requisito.
+            // A los 10 la barra tiene tres botones: tu gente, tu tiempo libre y el colegio.
             var child = new LifePresenter(new LifeSession(content, 5, "pais.chile"));
-            if (LiveUntil(child, content, null, 10))
+            if (LiveUntil(child, content, null, 10) && Settle(child, content, null))
             {
-                count += CaptureScreen(content, child, false, Path.Combine(folder, "pantalla-tu-vida-nino.png"), lifeHub: string.Empty);
+                count += CaptureScreen(content, child, false, Path.Combine(folder, "pantalla-barra-10.png"));
+                count += CaptureScreen(content, child, false, Path.Combine(folder, "pantalla-tiempo-libre-nino.png"), bar: "tiempo");
             }
 
             return count;
@@ -5399,7 +5414,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, SettingsScreen.Window? settings = null, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, string? peoplePage = null, bool daily = false, bool emptyMenu = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, SettingsScreen.Window? settings = null, bool pause = false, bool pauseEnd = false, int firstTime = 0, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, string? peoplePage = null, bool daily = false, bool emptyMenu = false, string? bar = null)
         {
             if (!_keepVitrina)
             {
@@ -5678,11 +5693,9 @@ namespace MistakesLife.Unity.Editor
                     screen.OpenPauseEndForCapture();
                 }
 
-                if (lifeHub != null)
+                if (bar != null)
                 {
-                    bool card = lifeHub.EndsWith("!", System.StringComparison.Ordinal);
-                    string hubPlace = lifeHub.TrimEnd('!');
-                    screen.OpenLifeHubForCapture(hubPlace.Length == 0 ? null : hubPlace, card);
+                    screen.OpenBarForCapture(bar);
                 }
 
                 if (story)

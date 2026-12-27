@@ -385,6 +385,10 @@ namespace MistakesLife.Unity
         /// <summary>El reloj del tiempo libre y su número sobre un botón amarillo: vino hondo, para que se lea en los dos modos.</summary>
         public static readonly Color FreeTimeOnYours = UiFactory.Hex(0x7A1E24);
 
+        /// <summary>El número (o el punto) rojo de lo que te espera, y su número en blanco.</summary>
+        public static readonly Color Waiting = UiFactory.Hex(0xD2302A);
+        public static readonly Color WaitingInk = UiFactory.Hex(0xFFFFFF);
+
         /// <summary>El grupo de la barra en que estás: Pacífico con letra blanca de día, crema con tinta de noche.</summary>
         public static Color BarSelected => LightMode ? UiFactory.Hex(0x0F4C5C) : UiFactory.Hex(0xF6F2E8);
         public static Color BarSelectedInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x0B2E38);
@@ -457,6 +461,9 @@ namespace MistakesLife.Unity
 
         /// <summary>Un puntito del contador de tardes ya usado (los que quedan van en amarillo).</summary>
         public static Color DotUsed => LightMode ? UiFactory.Hex(0xB4C8CD) : UiFactory.Hex(0x3E7484);
+
+        /// <summary>El cuadro detrás de un emoji oscuro de noche, para que se distinga del fondo.</summary>
+        public static Color EmojiPlate => LightMode ? UiFactory.Hex(0xD8E5E8) : UiFactory.Hex(0x8FB3BC);
 
         // ─── Tiempo libre (12-12-2026: Isaias eligió el reloj de la tarde y el rosa de la tarde, color 3) ───
         // Un solo color en todo el juego para el tiempo libre: el número de la cabecera, el costo de
@@ -1700,47 +1707,15 @@ namespace MistakesLife.Unity
         /// <summary>El timbre de lo que ya es tuyo o espera el pago (dice la palabra; contraste 9:1 sobre el fondo).</summary>
         public static readonly Color StoreOwned = UiFactory.Hex(0x7BD9A4);
 
-        // ─── Tu vida (opción A, bocetos MA2 y MA2b aprobados el 14-12-2026): toda la pantalla, sin franja ───
+        // ─── Tu historia: toda la pantalla, sin franja ───
 
-        /// <summary>El fondo de Tu vida y de Tu historia: el negro cálido del juego, a pantalla completa.</summary>
-        public static Color LifeHubBack => Background;
+        /// <summary>El fondo de Tu historia, a pantalla completa.</summary>
+        public static Color StoryBack => Background;
 
         /// <summary>Cada cuadro de grupo y cada fila de módulo: un poco más claro que el fondo.</summary>
-        public static Color LifeHubCard => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
+        public static Color StoryCard => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
         /// <summary>Los botones redondos de arriba (buscar y cerrar) y los íconos chicos de los módulos.</summary>
-        public static Color LifeHubChip => LightMode ? UiFactory.Hex(0xD8E5E8) : UiFactory.Hex(0x0A3945);
-
-        /// <summary>El número rojo de lo que espera (siempre con número y motivo, nunca solo color).</summary>
-        public static readonly Color LifeHubBadge = UiFactory.Hex(0xD2302A);
-
-        /// <summary>La letra blanca sobre el número rojo y sobre el color de cada grupo (contraste 4,9:1 o más).</summary>
-        public static readonly Color LifeHubBadgeInk = UiFactory.Hex(0xFFFFFF);
-
-        /// <summary>El fondo que oscurece y bloquea todo detrás de la carta de una acción de Tu vida.</summary>
-        public static Color LifeHubShade => new Color(0.031f, 0.133f, 0.165f, 0.76f);
-
-        /// <summary>El timbre de las veces del mes ("1 DE 2") y de "Hacerlo": el amarillo de lo tuyo.</summary>
-        public static Color LifeHubStamp => YoursInk;
-
-        /// <summary>La foto apagada de un lugar donde todavía no puedes hacer nada (con candado).</summary>
-        public static readonly Color LifeHubAsleep = new Color(0.45f, 0.45f, 0.45f, 1f);
-
-        /// <summary>
-        /// El color propio de cada lugar de Tu vida, en su franja bajo la foto: verde Cuidarte, frambuesa Tu barrio,
-        /// azul Tu pega, terracota Tu casa y lavanda Papeles. Cada lugar además tiene su foto, su ícono y su nombre:
-        /// el color nunca va solo.
-        /// </summary>
-        public static Color LifePlace(string placeId)
-        {
-            switch (placeId)
-            {
-                case "cuidarte": return UiFactory.Hex(0x2E7D63);
-                case "casa": return UiFactory.Hex(0x9C5F30);
-                case "pega": return UiFactory.Hex(0x3A659A);
-                case "barrio": return UiFactory.Hex(0xA03F55);
-                default: return UiFactory.Hex(0x6E5F92);
-            }
-        }
+        public static Color StoryChip => LightMode ? UiFactory.Hex(0xD8E5E8) : UiFactory.Hex(0x0A3945);
     }
 }

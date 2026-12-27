@@ -97,7 +97,7 @@ namespace MistakesLife.Unity
         public const string Dice = "dado";
 
         /// <summary>Tu vida (reemplaza a Más, 14-12-2026): cuatro cuadros redondeados, tus grupos.</summary>
-        public const string LifeHub = "tu_vida";
+        public const string City = "ciudad";
 
         /// <summary>Buscar en Tu vida (idea 52): una lupa.</summary>
         public const string Search = "buscar";
@@ -217,9 +217,9 @@ namespace MistakesLife.Unity
                     return new VectorIcon().Stroke("M7 3h10").Stroke("M7 21h10").Stroke("M8 3c0 5 8 5 8 9s-8 4-8 9").Stroke("M16 3c0 5-8 5-8 9s8 4 8 9");
                 case Settings:
                     return new VectorIcon().Stroke("M4 7h10").Stroke("M18 7h2").Stroke("M4 17h4").Stroke("M12 17h8").StrokeCircle(16f, 7f, 2f).StrokeCircle(10f, 17f, 2f);
-                case LifeHub:
-                    return new VectorIcon().StrokeRect(4f, 4f, 7f, 7f, 2f).StrokeRect(13f, 4f, 7f, 7f, 2f)
-                        .StrokeRect(4f, 13f, 7f, 7f, 2f).StrokeRect(13f, 13f, 7f, 7f, 2f);
+                case City:
+                    return new VectorIcon().Stroke("M3 20h18").Stroke("M5 20V9h6v11").Stroke("M11 20V4.5h8V20")
+                        .Stroke("M8 12.5v0.6").Stroke("M8 16v0.6").Stroke("M14 8v0.6").Stroke("M16.5 8v0.6").Stroke("M14 12v0.6").Stroke("M16.5 12v0.6").Stroke("M15.2 20v-4");
                 case Search:
                     return new VectorIcon().StrokeCircle(10.5f, 10.5f, 6f).Stroke("M15 15l5 5");
                 case Lock:
@@ -389,6 +389,17 @@ namespace MistakesLife.Unity
             sprite = Sprite.Create(texture, new Rect(0, 0, Pixels, Pixels), new Vector2(0.5f, 0.5f), 100f);
             Cache[name] = sprite;
             return sprite;
+        }
+
+        /// <summary>Un ícono al centro de su cuadro (el cuadrito de una fila).</summary>
+        public static void Center(Transform parent, string name, float size, Color color)
+        {
+            Image image = Place(parent, name, size, color);
+            image.GetComponent<LayoutElement>().ignoreLayout = true;
+            RectTransform rect = image.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(size, size);
         }
 
         /// <summary>Pone un ícono de <paramref name="size"/> puntos dentro de <paramref name="parent"/>, con su color.</summary>
