@@ -157,6 +157,17 @@ namespace MistakesLife.Core.Tests
             Assert.True(session.World.Player.Stats.Smarts >= smarts);
         }
 
+        [Theory]
+        [InlineData("Salió un aviso. {persona} quiere todo listo.", "Salió un aviso. Tu jefa Camila quiere todo listo.")]
+        [InlineData("{persona} te llama.", "Tu jefa Camila te llama.")]
+        [InlineData("¿Y ahora? {persona} te mira.", "¿Y ahora? Tu jefa Camila te mira.")]
+        [InlineData("Se acerca {persona} y te habla.", "Se acerca tu jefa Camila y te habla.")]
+        [InlineData("Bueno... {persona} no dice nada.", "Bueno... tu jefa Camila no dice nada.")]
+        public void QuienAparece_AlEmpezarLaFrase_VaConMayuscula(string text, string expected)
+        {
+            Assert.Equal(expected, LifePresenter.WithPerson(text, "tu jefa Camila"));
+        }
+
         /// <summary>Avanza meses enteros, como en el juego, respondiendo lo que salga, hasta parar al empezar un mes.</summary>
         private static void NextMonth(LifeSession session)
         {
