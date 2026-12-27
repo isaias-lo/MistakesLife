@@ -95,6 +95,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.despido_preparatoria.conciliar",
+        "icono": "🤝",
         "tendencia": "35 + jugador.amabilidad / 3",
         "efectos": [
           "jugador.dinero += causa('causa.chile.despido').monto * 0.6",
@@ -105,6 +106,7 @@
       },
       {
         "texto": "opcion.chile.despido_preparatoria.seguir",
+        "icono": "⚖️",
         "tendencia": "20 + jugador.neuroticismo / 4 + jugador.responsabilidad / 5",
         "efectos": [
           "causa('causa.chile.despido').avanzar()"
@@ -112,6 +114,7 @@
       },
       {
         "texto": "opcion.chile.despido_preparatoria.desistir",
+        "icono": "🚪",
         "tendencia": "5 + jugador.amabilidad / 8",
         "efectos": [
           "causa('causa.chile.despido').cerrar('desistida')",
@@ -160,6 +163,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.quiebra_finiquito.verificar",
+        "icono": "📄",
         "condiciones": "jugador.tipo_ultimo_trabajo == 'dependiente' && !causa('causa.chile.quiebra_empleador').abierta",
         "tendencia": "40 + jugador.responsabilidad / 3",
         "efectos": [
@@ -171,6 +175,7 @@
       },
       {
         "texto": "opcion.chile.quiebra_finiquito.dejar",
+        "icono": "🤷",
         "tendencia": "10 + jugador.neuroticismo / 5",
         "efectos": [
           "jugador.desmarcar('despedido_quiebra')",
@@ -200,6 +205,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.posesion_efectiva.tramitar",
+        "icono": "🏛️",
         "tendencia": "35 + jugador.responsabilidad / 3",
         "efectos": [
           "abrir_causa('causa.chile.posesion_efectiva')",
@@ -209,6 +215,7 @@
       },
       {
         "texto": "opcion.chile.posesion_efectiva.abogado",
+        "icono": "⚖️",
         "condiciones": "jugador.dinero >= precio(450000)",
         "tendencia": "15 + jugador.extraversion / 5",
         "efectos": [
@@ -220,6 +227,7 @@
       },
       {
         "texto": "opcion.chile.posesion_efectiva.despues",
+        "icono": "⏳",
         "tendencia": "10 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.felicidad -= 1"

@@ -164,7 +164,7 @@ namespace MistakesLife.Core.Devices
             }
         }
 
-        private static void Write(World world, Character player, Character from, string textKey)
+        internal static void Write(World world, Character player, Character from, string textKey)
         {
             if (player.Phone?.Has(ChatSystem.AppId) != true)
             {

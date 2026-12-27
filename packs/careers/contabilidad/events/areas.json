@@ -13,6 +13,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.boletas_en_bolsa.ordenar",
+        "icono": "🧾",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desempeno += 4",
@@ -21,6 +22,7 @@
       },
       {
         "texto": "opcion.contabilidad.boletas_en_bolsa.cobrar",
+        "icono": "💵",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "jugador.desempeno += 1",
@@ -39,6 +41,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.maquillar_balance.negarse",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.desempeno -= 4",
@@ -47,6 +50,7 @@
       },
       {
         "texto": "opcion.contabilidad.maquillar_balance.maquillar",
+        "icono": "🎭",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 2 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.desempeno += 5",

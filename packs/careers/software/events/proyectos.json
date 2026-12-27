@@ -141,6 +141,7 @@
     "opciones": [
       {
         "texto": "opcion.proyecto.flojo.hacer",
+        "icono": "📝",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.energia -= 5",
@@ -149,6 +150,7 @@
       },
       {
         "texto": "opcion.proyecto.flojo.hablar",
+        "icono": "🗣️",
         "tendencia": "jugador.extraversion / 3 + jugador.responsabilidad / 3",
         "efectos": [
           "persona.carino -= 1",
@@ -157,6 +159,7 @@
       },
       {
         "texto": "opcion.proyecto.flojo.sacar",
+        "icono": "✂️",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "persona.carino -= 5",
@@ -227,6 +230,7 @@
     "opciones": [
       {
         "texto": "opcion.electivo.entrega.preparar",
+        "icono": "📊",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.entregar(1)",
@@ -236,6 +240,7 @@
       },
       {
         "texto": "opcion.electivo.entrega.natural",
+        "icono": "🙂",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "jugador.entregar(0)"
@@ -243,6 +248,7 @@
       },
       {
         "texto": "opcion.electivo.entrega.medias",
+        "icono": "📄",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.entregar(-1)",

@@ -355,13 +355,16 @@ namespace MistakesLife.Unity
             bar.sizeDelta = new Vector2(260f, 12f);
             UiFactory.RoundedImage(bar.gameObject, Theme.PhoneHomeLine).pixelsPerUnitMultiplier = 4f;
 
-            // La cámara de adelante, una pastilla negra arriba al centro (encima de la pantalla).
+            // La cámara de adelante, un punto negro arriba al centro (encima de la pantalla).
             RectTransform notch = UiFactory.Child(device, "Camara");
             notch.anchorMin = notch.anchorMax = new Vector2(0.5f, 1f);
             notch.pivot = new Vector2(0.5f, 1f);
-            notch.sizeDelta = new Vector2(190f, 44f);
-            notch.anchoredPosition = new Vector2(0f, -30f);
-            UiFactory.RoundedImage(notch.gameObject, Color.black).pixelsPerUnitMultiplier = 1.3f;
+            notch.sizeDelta = new Vector2(44f, 44f);
+            notch.anchoredPosition = new Vector2(0f, -36f);
+            Image lens = notch.gameObject.AddComponent<Image>();
+            lens.sprite = Icons.Get(Icons.Disc);
+            lens.color = Color.black;
+            lens.raycastTarget = false;
 
             // Cerrar, debajo del celular.
             RectTransform under = UiFactory.Child(_layer, "Debajo del celular");
@@ -393,7 +396,14 @@ namespace MistakesLife.Unity
 
             _clock = UiFactory.Label(status, string.Empty, TextSize.Note, Theme.Ink, FontStyles.Bold);
             NoWrap(_clock);
-            _clock.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            // La fecha cabe siempre a la izquierda de la cámara: si es larga, baja un poco la letra.
+            _clock.enableAutoSizing = true;
+            _clock.fontSizeMax = TextSize.Note;
+            _clock.fontSizeMin = 24;
+            LayoutElement clockSize = _clock.gameObject.AddComponent<LayoutElement>();
+            clockSize.minWidth = clockSize.preferredWidth = 352;
+            clockSize.minHeight = clockSize.preferredHeight = 44;
+            UiFactory.Child(status, "Hueco").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
 
             // La señal: cuatro rayitas de alto creciente.
             RectTransform signal = UiFactory.Child(status, "Senal");
@@ -457,7 +467,10 @@ namespace MistakesLife.Unity
 
             _back = UiFactory.MakeButton(_appBar, string.Empty, Color.clear, Theme.MailBlue, DrawHome, TextSize.Note, 0, 12);
             LayoutElement backSize = _back.GetComponent<LayoutElement>();
-            backSize.minWidth = backSize.preferredWidth = 190;
+            backSize.minWidth = backSize.preferredWidth = 176;
+            backSize.flexibleWidth = 0;
+            _back.GetComponentInChildren<TextMeshProUGUI>().alignment = TextAlignmentOptions.Left;
+            NoWrap(_back.GetComponentInChildren<TextMeshProUGUI>());
             // El logo de la app abierta (07-12-2026): dentro de una app se reconoce por su logo, no por su nombre.
             _appLogo = UiFactory.Child(_appBar, "Logo de la app");
             HorizontalLayoutGroup logoRow = _appLogo.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -1435,7 +1448,7 @@ namespace MistakesLife.Unity
                 _presenter!,
                 (title, back) =>
                 {
-                    Prepare(home: false, title: title, back: back ? (Action)(() => DrawMiTubo(page == MiTuboScreen.Page.MyVideo ? MiTuboScreen.Page.Profile : MiTuboScreen.Page.Home, string.Empty)) : DrawHome, logoId: "mitubo");
+                    Prepare(home: false, title: title, back: back ? (Action)(() => DrawMiTubo(page == MiTuboScreen.Page.MyVideo || page == MiTuboScreen.Page.Live ? MiTuboScreen.Page.Profile : MiTuboScreen.Page.Home, string.Empty)) : DrawHome, logoId: "mitubo");
                     _screenImage.color = Theme.MiTuboBack;
                     _scrollImage.color = Theme.MiTuboBack;
                     _appBarImage.color = Theme.MiTuboTop;
@@ -2270,7 +2283,7 @@ namespace MistakesLife.Unity
             }
 
             TextMeshProUGUI backLabel = _back.GetComponentInChildren<TextMeshProUGUI>();
-            backLabel.text = presenter.Text("ui.boton.volver");
+            backLabel.text = "‹ " + presenter.Text("ui.boton.volver");
             backLabel.color = Theme.MailBlue;
             Action target = back ?? new Action(DrawHome);
             _back.onClick.RemoveAllListeners();

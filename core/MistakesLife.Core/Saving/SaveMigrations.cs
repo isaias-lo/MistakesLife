@@ -744,9 +744,13 @@ namespace MistakesLife.Core.Saving
             // trabajos guardados se leen con el contrato ya decidido e indefinido, como eran todos antes.
             [126] = save => { },
 
-            // 127 → 128 (familias F4c-2, idea 34): el grupo de la familia en Mensajito (ChatInbox.Family). Los guardados
-            // viejos no lo tienen: empieza solo la semana siguiente.
+            // 127 → 128: MiTubo parte 4, el directo (MiTuboStudio.Live y lo que queda de él). Los canales guardados se
+            // leen sin directos hechos.
             [127] = save => { },
+
+            // 128 → 129 (familias F4c-2, idea 34): el grupo de la familia en Mensajito (ChatInbox.Family). Los guardados
+            // viejos no lo tienen: empieza solo la semana siguiente.
+            [128] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

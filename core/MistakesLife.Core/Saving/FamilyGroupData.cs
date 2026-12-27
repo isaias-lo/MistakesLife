@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>El grupo de la familia de Mensajito guardado (desde la versión 128).</summary>
+    /// <summary>El grupo de la familia de Mensajito guardado (desde la versión 129).</summary>
     internal sealed class FamilyGroupData
     {
         public int JournalCursor { get; set; }

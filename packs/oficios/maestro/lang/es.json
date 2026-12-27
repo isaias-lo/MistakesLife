@@ -58,6 +58,7 @@
   "opcion.maestro.fin_de_obra.buscar.corta": "Cobrar y buscar por tu cuenta",
   "evento.maestro.desafio.primera": "{persona} te muestra el plano del piso nuevo: \"Este mes te toca dirigir el estuco de todo el piso. Si queda a plomo y en plazo, pasas a maestro de primera\".",
   "opcion.maestro.desafio.primera.preparar": "Revisar el plano la noche antes y medir dos veces",
+  "opcion.maestro.desafio.primera.preparar.corta": "Revisar el plano y medir dos veces",
   "opcion.maestro.desafio.primera.asi_no_mas": "Hacerlo como siempre lo has hecho",
   "opcion.maestro.desafio.primera.no": "Decir que todavía te falta mano",
   "evento.maestro.desafio.capataz": "Se viene el hormigonado de la losa más grande de la obra. {persona} te deja a cargo de la cuadrilla: \"Si este mes sale todo en plazo, te quedas de capataz\".",

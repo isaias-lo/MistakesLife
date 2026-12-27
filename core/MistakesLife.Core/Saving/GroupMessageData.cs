@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace MistakesLife.Core.Saving
 {
-    /// <summary>Un mensaje del grupo de la familia guardado (desde la versión 128).</summary>
+    /// <summary>Un mensaje del grupo de la familia guardado (desde la versión 129).</summary>
     internal sealed class GroupMessageData
     {
         public int Week { get; set; }

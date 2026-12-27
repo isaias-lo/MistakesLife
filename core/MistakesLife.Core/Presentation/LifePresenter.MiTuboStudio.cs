@@ -190,6 +190,11 @@ namespace MistakesLife.Core.Presentation
         private MiTuboIdeaCardView IdeaCard(World world, ContentDatabase content, Character player, MiTuboStudio studio, MiTuboIdeaDefinition idea, Character? with)
         {
             var tags = new List<MiTuboTagView>();
+            if (studio.Asked == idea.Id)
+            {
+                tags.Add(new MiTuboTagView(T("ui.mitubo.tag.lo_pidieron"), "estrella"));
+            }
+
             if (idea.Demand >= 4)
             {
                 tags.Add(new MiTuboTagView(T("ui.mitubo.tag.se_busca"), "bueno"));
@@ -233,7 +238,7 @@ namespace MistakesLife.Core.Presentation
             World world = Session.World;
             Character? with = video.WithId.HasValue && world.TryGetCharacter(video.WithId.Value, out Character? person) ? person : null;
             bool scheduled = video.Date > world.Date;
-            string title = T(video.IdeaId + ".titulo." + video.Title);
+            string title = video.Form == MiTuboLiveRules.FormLive ? T(video.CategoryId + ".vivo") : T(video.IdeaId + ".titulo." + video.Title);
             if (video.Form == MiTuboStudioRules.FormSeries)
             {
                 title += " (" + video.Part.ToString(CultureInfo.InvariantCulture) + "/3)";
