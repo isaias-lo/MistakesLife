@@ -577,9 +577,21 @@ namespace MistakesLife.Core.Presentation
                     things.Add(new PlaceThingView(PlaceView.Board, Text("ui.lugar.pizarra", test.Name, test.Upcoming!)));
                 }
 
+                // Lo que hace cada uno (D16b): quien hace la clase, explica; el curso, según cómo es cada persona.
+                (PlaceActivity own, IReadOnlyList<PlaceActivity> doing) = ClassActivityRules.For(world, people.Select(p => world.GetCharacter(p.Id)).ToList(), test != null);
+                for (int i = 0; i < people.Count; i++)
+                {
+                    people[i].Activity = doing[i];
+                }
+
+                if (lead != null)
+                {
+                    lead.Activity = PlaceActivity.Teach;
+                }
+
                 string id = cls.Section ? "lugar.sala_u" : "lugar.sala";
                 string title = Text(cls.Section ? "ui.lugar.titulo.aula" : "ui.lugar.titulo.sala", cls.Name);
-                var place = new PlaceView(id, title, T(cls.Section ? "ui.lugar.toca.aula" : "ui.lugar.toca.sala"), me, lead, people, things, new List<ActionView>(), null);
+                var place = new PlaceView(id, title, T(cls.Section ? "ui.lugar.toca.aula" : "ui.lugar.toca.sala"), me, lead, people, things, new List<ActionView>(), null) { PlayerActivity = own };
                 if (cls.Section && player.Studies != null && Session.Content.TryGetCareer(player.Studies.CareerId, out CareerDefinition? career) && career!.Icon != null)
                 {
                     place.Icon = career.Icon;

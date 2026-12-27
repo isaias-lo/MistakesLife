@@ -31,5 +31,17 @@ namespace MistakesLife.Unity
 
         /// <summary>En el suelo, jugando.</summary>
         Play,
+
+        /// <summary>De pie junto a la pizarra, explicando: la muestra con la mano y le habla al curso.</summary>
+        Teach,
+
+        /// <summary>En una silla, con los brazos sobre la mesa, escuchando.</summary>
+        Listen,
+
+        /// <summary>En una silla, con la mano levantada.</summary>
+        HandUp,
+
+        /// <summary>En una silla, conversando con quien está al lado.</summary>
+        SitTalk,
     }
 }

@@ -113,6 +113,46 @@ namespace MistakesLife.Unity
                     turns[BodyPose.Neck] = new Vector3(-14f, 14f * Mathf.Sin(t * 0.6f), 0f);
                     break;
 
+                case PersonDoing.Teach:
+                    Standing(pose, t);
+                    // Un rato muestra la pizarra con la derecha y la mira; después baja el brazo y le habla al curso.
+                    float showing = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Mathf.Sin(t * 0.42f) * 1.8f) + 0.7f));
+                    turns[BodyPose.RightArm] = new Vector3(8f + (showing * 6f), showing * -10f, -5f - (showing * (84f + (4f * Mathf.Sin(t * 1.3f)))));
+                    turns[BodyPose.RightForearm] = new Vector3(50f - (showing * 32f), 0f, 0f);
+                    turns[BodyPose.LeftArm] = new Vector3(12f, 0f, 2f);
+                    turns[BodyPose.LeftForearm] = new Vector3(58f + (12f * Mathf.Sin(t * 2.3f)), 14f + (8f * Mathf.Sin(t * 1.7f)), 0f);
+                    turns[BodyPose.Neck] = new Vector3(2f * Mathf.Sin(t * 2.3f), look + (showing * 18f) + (12f * Mathf.Sin(t * 0.5f)), 0f);
+                    break;
+
+                case PersonDoing.Listen:
+                    Sitting(pose, seat, size);
+                    turns[BodyPose.Spine].x = -9f;
+                    turns[BodyPose.Chest].x -= 7f;
+                    ArmsOnTable(pose, table, size);
+                    turns[BodyPose.Neck] = new Vector3(12f + (3f * Mathf.Sin(t * 0.9f)), look + (6f * Mathf.Sin(t * 0.33f)), 5f * Mathf.Sin(t * 0.21f));
+                    break;
+
+                case PersonDoing.HandUp:
+                    Sitting(pose, seat, size);
+                    turns[BodyPose.Spine].z = 3f;
+                    ArmsOnTable(pose, table, size);
+                    // La mano arriba se mueve apenas, como quien espera que le den la palabra.
+                    turns[BodyPose.RightArm] = new Vector3(164f + (3f * Mathf.Sin(t * 1.1f)), 0f, -8f);
+                    turns[BodyPose.RightForearm] = new Vector3(14f + (5f * Mathf.Sin(t * 1.9f)), 0f, 0f);
+                    turns[BodyPose.Neck] = new Vector3(6f + (2f * Mathf.Sin(t * 0.8f)), look + (4f * Mathf.Sin(t * 0.4f)), 0f);
+                    break;
+
+                case PersonDoing.SitTalk:
+                    Sitting(pose, seat, size);
+                    // Las piernas quedan bajo la mesa: se gira la espalda y la cabeza hacia la otra persona.
+                    float telling = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Mathf.Sin(t * 0.6f) * 1.6f) + 0.5f));
+                    turns[BodyPose.Spine] = new Vector3(-8f, look * 0.22f, 0f);
+                    turns[BodyPose.Chest].y = look * 0.22f;
+                    ArmsOnTable(pose, table, size);
+                    turns[BodyPose.RightForearm].x += telling * (22f + (12f * Mathf.Sin(t * 2.6f)));
+                    turns[BodyPose.Neck] = new Vector3(telling * 3f * Mathf.Sin(t * 2.6f), (look * 0.5f) + (6f * Mathf.Sin(t * 0.45f)), 4f * Mathf.Sin(t * 0.7f));
+                    break;
+
                 default:
                     Standing(pose, t);
                     break;
@@ -179,6 +219,15 @@ namespace MistakesLife.Unity
             turns[BodyPose.RightShin].x = -88f - forward;
             turns[BodyPose.LeftFoot].x = -72f;
             turns[BodyPose.RightFoot].x = -72f;
+        }
+
+        /// <summary>Los dos antebrazos descansan sobre la mesa, uno hacia el otro.</summary>
+        private static void ArmsOnTable(BodyPose pose, float table, BodySize size)
+        {
+            Reach(pose, BodyPose.LeftArm, 0.43f, table + 0.02f, size);
+            Reach(pose, BodyPose.RightArm, 0.45f, table + 0.02f, size);
+            pose.Turns[BodyPose.LeftForearm].y = 38f;
+            pose.Turns[BodyPose.RightForearm].y = -38f;
         }
 
         /// <summary>Escribir: el cuerpo sobre el cuaderno, las manos en la mesa y la derecha avanzando de a poco.</summary>

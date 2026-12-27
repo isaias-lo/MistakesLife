@@ -137,6 +137,10 @@ namespace MistakesLife.Unity
                 case PersonDoing.Play:
                     return new Vector2(side * 30f, 40f + (down * 30f));
                 case PersonDoing.WatchTv:
+                case PersonDoing.Listen:
+                case PersonDoing.HandUp:
+                case PersonDoing.SitTalk:
+                    // La mirada queda en quien habla.
                     return new Vector2(side * 14f, down * 8f);
                 default:
                     return new Vector2(side * 45f, down * 18f);

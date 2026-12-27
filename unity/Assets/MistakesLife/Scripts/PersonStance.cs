@@ -28,6 +28,6 @@ namespace MistakesLife.Unity
         public float Look { get; }
 
         /// <summary>Si está de pie: solo así usa bastón.</summary>
-        public bool OnFoot => Doing == PersonDoing.Stand || Doing == PersonDoing.Talk || Doing == PersonDoing.Phone || Doing == PersonDoing.Cook;
+        public bool OnFoot => Doing == PersonDoing.Stand || Doing == PersonDoing.Talk || Doing == PersonDoing.Phone || Doing == PersonDoing.Cook || Doing == PersonDoing.Teach;
     }
 }
