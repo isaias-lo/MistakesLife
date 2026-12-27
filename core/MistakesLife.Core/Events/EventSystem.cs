@@ -126,7 +126,7 @@ namespace MistakesLife.Core.Events
 
             var randomScope = new EventScope(world, Content, player, null, readOnly: true);
             List<EventDefinition> pool = Content.Events
-                .Where(e => e.SeedType == null && !e.AnnualProbability.HasValue && !e.IsScheduled
+                .Where(e => e.SeedType == null && !e.AnnualProbability.HasValue && !e.IsScheduled && !e.FollowsAnother
                     && (e.With == null ? CanHappen(world, e, player, randomScope) : CanRepeat(world, e, player)))
                 .ToList();
             while (pool.Count > 0)

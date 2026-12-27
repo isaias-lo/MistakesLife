@@ -1,52 +1,5 @@
 [
   {
-    "id": "evento.chile.casarse",
-    "lugar": "lugar.casa",
-    "importante": true,
-    "con": "pareja",
-    "por_persona": true,
-    "condiciones": "jugador.pareja != nada && (jugador.vive_con_pareja || (jugador.etapa_pareja == 'pololeo' && jugador.semanas_en_etapa >= 52)) && jugador.union == nada && jugador.edad >= 20 && jugador.pareja.edad >= 18 && jugador.pareja.carino >= 60",
-    "probabilidad_anual": 0.15,
-    "enfriamiento_semanas": 104,
-    "veces_maximas": 2,
-    "variantes": [
-      "evento.chile.casarse.2"
-    ],
-    "opciones": [
-      {
-        "texto": "opcion.chile.casarse.matrimonio",
-        "icono": "💍",
-        "tendencia": "20 + jugador.responsabilidad / 3 + (100 - jugador.apertura) / 5",
-        "efectos": [
-          "jugador.unirse('union.chile.matrimonio')",
-          "jugador.dinero -= precio(350000)",
-          "jugador.pareja.carino += 10",
-          "jugador.felicidad += 8",
-          "diario('diario.chile.matrimonio')"
-        ]
-      },
-      {
-        "texto": "opcion.chile.casarse.auc",
-        "icono": "📜",
-        "tendencia": "15 + jugador.apertura / 4",
-        "efectos": [
-          "jugador.unirse('union.chile.auc')",
-          "jugador.pareja.carino += 5",
-          "jugador.felicidad += 4",
-          "diario('diario.chile.auc')"
-        ]
-      },
-      {
-        "texto": "opcion.chile.casarse.seguir_asi",
-        "icono": "💑",
-        "tendencia": "30 + jugador.apertura / 4",
-        "efectos": [
-          "jugador.pareja.carino -= 2"
-        ]
-      }
-    ]
-  },
-  {
     "id": "evento.chile.separacion_de_hecho",
     "condiciones": "jugador.separado && jugador.union == 'union.chile.matrimonio' && !jugador.tiene('separado_de_hecho')",
     "probabilidad_anual": 1,
@@ -165,6 +118,7 @@
     "probabilidad_anual": 1,
     "dia_clave": true,
     "efectos": [
+      "jugador.repartir_bienes()",
       "jugador.terminar_union()",
       "causa('causa.chile.divorcio').cerrar('divorcio')",
       "jugador.desmarcar('separado_de_hecho')",
@@ -189,6 +143,7 @@
         "texto": "opcion.chile.terminar_auc.registro_civil",
         "tendencia": "50 + jugador.responsabilidad / 3",
         "efectos": [
+          "jugador.repartir_bienes()",
           "jugador.terminar_union()",
           "diario('diario.chile.fin_auc')"
         ]

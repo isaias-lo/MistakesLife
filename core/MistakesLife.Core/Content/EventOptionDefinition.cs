@@ -57,6 +57,14 @@ namespace MistakesLife.Core.Content
         [JsonProperty("costumbre_vuelve")]
         public HabitReturnDefinition? HabitReturn { get; set; }
 
+        /// <summary>
+        /// Los momentos que pueden venir justo después, en el mismo minuto, si el jugador elige esta opción:
+        /// se abre el primero cuyas condiciones se cumplan, con la misma persona (JD2a: elegir el anillo, cómo,
+        /// dónde y la respuesta). Un momento que está en algún "sigue" nunca llega solo. Opcional.
+        /// </summary>
+        [JsonProperty("sigue")]
+        public List<string> Next { get; set; } = new List<string>();
+
         [JsonProperty("efectos")]
         public List<string> Effects { get; set; } = new List<string>();
 

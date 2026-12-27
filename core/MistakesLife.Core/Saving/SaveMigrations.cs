@@ -755,6 +755,10 @@ namespace MistakesLife.Core.Saving
             // 129 → 130 (familias F4c-2, idea 34): el grupo de la familia en Mensajito (ChatInbox.Family). Los guardados
             // viejos no lo tienen: empieza solo la semana siguiente.
             [129] = save => { },
+
+            // 130 → 131 (JD2a): la hora para casarse (Character.WeddingDate) y el régimen de bienes (PropertyRegime,
+            // MoneyAtUnion). Las parejas ya casadas se leen sin régimen elegido: no reparten nada al terminar, como antes.
+            [130] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
