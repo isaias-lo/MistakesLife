@@ -2699,6 +2699,16 @@ namespace MistakesLife.Core.Content
                 _errors.Add(new ContentError(where, "indice_inicial debe ser mayor que 0 y hasta 1 (los montos de los paquetes son los precios de hoy)."));
             }
 
+            // Quitar ceros con menos de lo que se quita dejaría la moneda en cero o sin fin.
+            if (inflation.CurrencyReform is CurrencyReformDefinition reform)
+            {
+                CheckId($"{where}, quitar_ceros", reform.Journal, "diario.");
+                if (reform.Zeros < 1 || reform.Zeros > 6 || reform.Threshold <= 1)
+                {
+                    _errors.Add(new ContentError($"{where}, quitar_ceros", "ceros debe estar entre 1 y 6, y al_llegar debe ser mayor que 1."));
+                }
+            }
+
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (InflationRegimeDefinition regime in inflation.Regimes)
             {
