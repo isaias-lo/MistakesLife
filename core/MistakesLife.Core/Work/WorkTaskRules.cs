@@ -138,16 +138,18 @@ namespace MistakesLife.Core.Work
 
         /// <summary>
         /// Empieza el mes: lo que dejó para después y no entregó le baja la barra, y le tocan las
-        /// tarea nueva (sin repetir la del mes pasado). Solo el jugador tiene tareas.
+        /// tarea nueva (sin repetir la del mes pasado). Solo el jugador tiene tareas. Si ese mes ya
+        /// empezó, no hace nada: el juego lo llama al parar en la primera semana, para que la tarea ya se vea.
         /// </summary>
         public static void StartMonth(World world, ContentDatabase content, Character character, GameDate date)
         {
             Job? job = character.Job;
-            if (job == null)
+            if (job == null || job.TasksWeek == date.TotalWeeks)
             {
                 return;
             }
 
+            job.TasksWeek = date.TotalWeeks;
             foreach (WorkTask late in job.Tasks.Where(t => !t.Done && t.Postponed))
             {
                 job.Performance += Late;
@@ -155,6 +157,8 @@ namespace MistakesLife.Core.Work
             }
 
             var previous = new HashSet<string>(job.Tasks.Select(t => t.Id), StringComparer.Ordinal);
+            job.LastMonthTasks.Clear();
+            job.LastMonthTasks.AddRange(job.Tasks);
             job.Tasks.Clear();
             CareerDefinition? career = CareerWithTasks(content, job);
             if (career == null)
@@ -213,6 +217,14 @@ namespace MistakesLife.Core.Work
         /// <summary>La tarea que ya venció y no ha hecho (la de plazo más cercano), o null.</summary>
         public static WorkTask? Pending(Character character, int week) =>
             character.Job?.Tasks.Where(t => !t.Done && t.DueWeek <= week).OrderBy(t => t.DueWeek).FirstOrDefault();
+
+        /// <summary>La tarea que sigue, aunque todavía no venza (la de plazo más cercano); null si no le queda ninguna.</summary>
+        public static WorkTask? Next(Character character) =>
+            character.Job?.Tasks.Where(t => !t.Done).OrderBy(t => t.DueWeek).FirstOrDefault();
+
+        /// <summary>El momento en que se vive esa tarea (el que pregunta por ella en sus condiciones); null si no hay.</summary>
+        public static EventDefinition? MomentOf(ContentDatabase content, string taskId) =>
+            content.Events.FirstOrDefault(e => e.Conditions != null && e.Conditions.Contains("'" + taskId + "'"));
 
         /// <summary>Hace la tarea que toca de esa forma (<see cref="Approaches"/>) y mueve cómo lo ve su jefa.</summary>
         public static void Do(World world, Character character, string approach)

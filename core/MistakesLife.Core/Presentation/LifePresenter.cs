@@ -325,10 +325,15 @@ namespace MistakesLife.Core.Presentation
                     T(a.Key),
                     finals || !record.Marks.TryGetValue(a.Key, out List<double>? marks) ? new List<string>() : marks.Select(MarkText).ToList(),
                     MarkText(a.Value),
-                    a.Value < scale.Pass))
+                    a.Value < scale.Pass) { SubjectId = a.Key })
                 .ToList();
             double? general = Education.GradeRules.General(averages, scale);
             var card = new ReportCardView(subjects, general.HasValue ? MarkText(general.Value) : null, finals, record.RepeatedYears);
+            if (!finals)
+            {
+                YearInCourse(card, player, record, averages, scale);
+            }
+
             if (finals && YearClosing(player) is string closing)
             {
                 bool passed = closing == "diario.notas.paso" || closing == "diario.notas.excelente";
@@ -2075,7 +2080,10 @@ namespace MistakesLife.Core.Presentation
             switch (key)
             {
                 case "carino":
-                    return new ChangeView(Text(good ? "ui.accion.carino_sube" : "ui.accion.carino_baja", person?.FirstName ?? string.Empty), good);
+                    // Tu jefatura no te quiere: te valora.
+                    bool boss = person != null && Work.WorkRules.Boss(Session.World, Session.World.Player)?.Id == person.Id;
+                    string mood = boss ? "ui.accion.valora_" : "ui.accion.carino_";
+                    return new ChangeView(Text(mood + (good ? "sube" : "baja"), person?.FirstName ?? string.Empty), good);
                 case "preparar_prueba":
                     return new ChangeView(T("ui.accion.prueba_preparada"), good);
                 default:

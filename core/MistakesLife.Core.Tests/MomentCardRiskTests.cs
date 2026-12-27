@@ -24,6 +24,8 @@ namespace MistakesLife.Core.Tests
             World world = session.World;
             Character player = world.Player;
             player.Job!.Tasks.Clear();
+            // Este mes ya empezó: la tarea puesta a mano es la suya.
+            player.Job.TasksWeek = world.Date.TotalWeeks;
             player.Job.Tasks.Add(new WorkTask(Bug, world.Date.TotalWeeks));
             while (session.Pending != null)
             {

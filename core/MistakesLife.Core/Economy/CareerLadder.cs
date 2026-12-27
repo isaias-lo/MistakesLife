@@ -103,6 +103,7 @@ namespace MistakesLife.Core.Economy
             {
                 job.Performance = previous.Performance;
                 job.Tasks.AddRange(previous.Tasks);
+                job.TasksWeek = previous.TasksWeek;
                 if (previous.Position.PositionId == position.Id)
                 {
                     job.MonthsInPosition = previous.MonthsInPosition;
