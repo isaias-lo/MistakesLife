@@ -10,6 +10,7 @@
     "opciones": [
       {
         "texto": "opcion.argentina.remate.carta.pagar",
+        "icono": "💰",
         "condiciones": "jugador.puede_pagar_atrasados_casa",
         "tendencia": "30 + jugador.responsabilidad / 3",
         "efectos": [
@@ -20,6 +21,7 @@
       },
       {
         "texto": "opcion.argentina.remate.carta.llamar",
+        "icono": "📞",
         "tendencia": "25 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.remate_responder()",
@@ -28,6 +30,7 @@
       },
       {
         "texto": "opcion.argentina.remate.carta.guardar",
+        "icono": "🗄",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.remate_responder()",
@@ -49,6 +52,7 @@
     "opciones": [
       {
         "texto": "opcion.argentina.remate.oficial.pagar",
+        "icono": "💰",
         "condiciones": "jugador.puede_pagar_atrasados_casa",
         "tendencia": "30 + jugador.responsabilidad / 3",
         "efectos": [
@@ -59,6 +63,7 @@
       },
       {
         "texto": "opcion.argentina.remate.oficial.recibir",
+        "icono": "📄",
         "tendencia": "30 + jugador.responsabilidad / 5",
         "efectos": [
           "jugador.remate_responder()",
@@ -67,6 +72,7 @@
       },
       {
         "texto": "opcion.argentina.remate.oficial.no_abrir",
+        "icono": "🚪",
         "tendencia": "10 + jugador.neuroticismo / 5",
         "efectos": [
           "jugador.remate_responder()",
@@ -86,6 +92,7 @@
     "opciones": [
       {
         "texto": "opcion.argentina.remate.edicto.pagar",
+        "icono": "💰",
         "condiciones": "jugador.puede_pagar_atrasados_casa",
         "tendencia": "40 + jugador.responsabilidad / 3",
         "efectos": [
@@ -96,6 +103,7 @@
       },
       {
         "texto": "opcion.argentina.remate.edicto.esperar",
+        "icono": "⏳",
         "tendencia": "30",
         "efectos": [
           "jugador.remate_responder()",
@@ -115,6 +123,7 @@
     "opciones": [
       {
         "texto": "opcion.argentina.remate.subasta.mirar",
+        "icono": "👀",
         "tendencia": "25 + jugador.apertura / 4",
         "efectos": [
           "jugador.remate_responder()",
@@ -123,6 +132,7 @@
       },
       {
         "texto": "opcion.argentina.remate.subasta.no_mirar",
+        "icono": "🙈",
         "tendencia": "25 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.remate_responder()",
