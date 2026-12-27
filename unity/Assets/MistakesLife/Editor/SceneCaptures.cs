@@ -4438,6 +4438,10 @@ namespace MistakesLife.Unity.Editor
             }
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-gente-hecho.png"), peoplePage: "hecho");
+            // El mismo joven con una pega por su cuenta: el botón de la barra pregunta a cuál entra.
+            life.Session.World.Player.Job = new Core.Economy.Job(Core.Economy.JobKind.Freelance, 250000m, 1);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-barra-estudias-trabajas.png"), daily: true);
+            life.Session.World.Player.Job = null;
             // D5c2: el mapa de tu barrio, el mall con el cine elegido, elegir con quién y la salida (esta va al final: hace la salida).
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-barrio.png"), map: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-barrio-lugar.png"), map: true, mapPlace: "lugar.barrio.mall");
@@ -5292,7 +5296,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, string? peoplePage = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, string? peoplePage = null, bool daily = false)
         {
             if (!_keepVitrina)
             {
@@ -5636,6 +5640,11 @@ namespace MistakesLife.Unity.Editor
                 if (people >= 0)
                 {
                     screen.OpenPeopleForCapture(people == 1);
+                }
+
+                if (daily)
+                {
+                    screen.OpenDailyForCapture();
                 }
 
                 if (peoplePage != null)

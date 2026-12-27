@@ -638,6 +638,9 @@ namespace MistakesLife.Unity
             _people.Show(presenter, id, id.HasValue ? 0f : GroupBarHeight);
         }
 
+        /// <summary>Toca el botón que se llama Colegio, La U o Trabajo, para las capturas.</summary>
+        public void OpenDailyForCapture() => OpenDaily(_presenter!, _presenter!.DailyButton());
+
         /// <summary>Tu gente en una de sus ventanitas (ver <see cref="PeopleScreen.ShowForCapture"/>), para las capturas.</summary>
         public void OpenPeoplePageForCapture(string page)
         {
