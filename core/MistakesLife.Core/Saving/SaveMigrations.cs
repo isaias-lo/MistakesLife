@@ -744,9 +744,13 @@ namespace MistakesLife.Core.Saving
             // trabajos guardados se leen con el contrato ya decidido e indefinido, como eran todos antes.
             [126] = save => { },
 
-            // 127 → 128 (JD2a): la hora para casarse (Character.WeddingDate) y el régimen de bienes (PropertyRegime,
-            // MoneyAtUnion). Las parejas ya casadas se leen sin régimen elegido: no reparten nada al terminar, como antes.
+            // 127 → 128: MiTubo parte 4, el directo (MiTuboStudio.Live y lo que queda de él). Los canales guardados se
+            // leen sin directos hechos.
             [127] = save => { },
+
+            // 128 → 129 (JD2a): la hora para casarse (Character.WeddingDate) y el régimen de bienes (PropertyRegime,
+            // MoneyAtUnion). Las parejas ya casadas se leen sin régimen elegido: no reparten nada al terminar, como antes.
+            [128] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

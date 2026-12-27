@@ -21,6 +21,13 @@ namespace MistakesLife.Unity
         /// </summary>
         public static RectTransform MomentTag(Transform parent, string text, Color back, Color ink)
         {
+            // En una columna, la etiqueta va dentro de una línea: si no, se estira a todo el ancho.
+            VerticalLayoutGroup column = parent.GetComponent<VerticalLayoutGroup>();
+            if (column != null && column.childForceExpandWidth)
+            {
+                parent = Line(parent, "Línea de etiqueta");
+            }
+
             RectTransform tag = UiFactory.Child(parent, "Etiqueta");
             HorizontalLayoutGroup layout = tag.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(16, 16, 6, 6);

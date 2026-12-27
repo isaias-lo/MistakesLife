@@ -898,6 +898,12 @@ namespace MistakesLife.Core.Saving
                         Subscribers = sd.Subscribers,
                         Streak = sd.Streak,
                         LastUploadMonth = sd.LastUploadMonth,
+                        Live = LiveOf(sd.Live),
+                        Lives = sd.Lives,
+                        BestLive = sd.BestLive,
+                        Asked = sd.Asked,
+                        HasMicrophone = sd.HasMicrophone,
+                        ShowedStreet = sd.ShowedStreet,
                     };
                     foreach (MiTuboOwnVideoData v in sd.Videos)
                     {
@@ -1453,6 +1459,47 @@ namespace MistakesLife.Core.Saving
             }
 
             return purchase;
+        }
+
+        /// <summary>El directo de MiTubo guardado (en curso o su resumen), o null.</summary>
+        private static Devices.MiTuboLive? LiveOf(MiTuboLiveData? d)
+        {
+            if (d == null)
+            {
+                return null;
+            }
+
+            var live = new Devices.MiTuboLive(d.CategoryId, d.Goal, Date(d.Week), d.Number)
+            {
+                GoalAmount = d.GoalAmount,
+                ModeratorId = d.ModeratorId,
+                Notify = d.Notify,
+                SlowChat = d.SlowChat,
+                Step = d.Step,
+                Viewers = d.Viewers,
+                Peak = d.Peak,
+                ViewerSum = d.ViewerSum,
+                Mood = d.Mood,
+                Visitors = d.Visitors,
+                Ask = d.Ask,
+                PollFirst = d.PollFirst,
+                Raised = d.Raised,
+                Paid = d.Paid,
+                NewSubscribers = d.NewSubscribers,
+                Finished = d.Finished,
+                GoalMet = d.GoalMet,
+            };
+            live.Present.AddRange(d.Present);
+            live.Done.UnionWith(d.Done);
+            live.Poll.AddRange(d.Poll);
+            live.Lines.AddRange(d.Lines.Select(l => new Devices.MiTuboLiveLine(l.Kind, l.TextKey)
+            {
+                AuthorId = l.AuthorId,
+                ChannelId = l.ChannelId,
+                Seed = l.Seed,
+                Amount = l.Amount,
+            }));
+            return live;
         }
     }
 }
