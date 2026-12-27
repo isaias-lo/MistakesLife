@@ -835,6 +835,9 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber(Feeling(RelationshipRules.Feelings(((EventScope)scope).World, _character, Viewer(member)), member));
                 case "en_tu_equipo":
                     return Value.FromBool(Work.WorkRules.Colleagues(((EventScope)scope).World, Viewer(member)).Any(c => c.Id == _character.Id));
+                case "es_conocido":
+                    return Value.FromBool(Viewer(member).RelationshipWith(_character.Id) is Relationship known
+                        && ActionRules.IsAcquaintance(((EventScope)scope).World, Viewer(member), _character, known));
                 case "quiere_amistad":
                     return Value.FromBool(Education.SchoolRules.ReadyForFriendship(((EventScope)scope).World, Viewer(member), _character));
                 case "recomendado":

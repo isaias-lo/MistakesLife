@@ -12,6 +12,7 @@
   {
     "id": "accion.invitar",
     "grupo": "gente",
+    "icono": "salida",
     "con": "conocido",
     "solo_en_ficha": true,
     "edad_minima": 12,
@@ -32,6 +33,7 @@
   {
     "id": "accion.pedir_plata",
     "grupo": "gente",
+    "icono": "plata",
     "con": "cualquiera",
     "solo_en_ficha": true,
     "edad_minima": 18,
@@ -53,6 +55,7 @@
   {
     "id": "accion.pedir_recomendacion",
     "grupo": "gente",
+    "icono": "pega",
     "con": "cualquiera",
     "solo_en_ficha": true,
     "edad_minima": 18,
@@ -74,6 +77,7 @@
   {
     "id": "accion.paces_rival",
     "grupo": "gente",
+    "icono": "manos",
     "con": "rival",
     "edad_minima": 8,
     "acepta": "persona.rencor < 60",
@@ -92,6 +96,7 @@
   {
     "id": "accion.paces_ex",
     "grupo": "gente",
+    "icono": "manos",
     "con": "ex",
     "edad_minima": 14,
     "acepta": "persona.rencor < 60",

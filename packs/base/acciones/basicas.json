@@ -19,6 +19,7 @@
   {
     "id": "accion.estudiar_con",
     "grupo": "estudios",
+    "icono": "libro",
     "con": "companero",
     "edad_minima": 8,
     "edad_maxima": 18,
@@ -28,6 +29,7 @@
   {
     "id": "accion.juntarse_amigo",
     "grupo": "gente",
+    "icono": "salida",
     "con": "amigo",
     "edad_minima": 8,
     "cambia": { "felicidad": 3, "carino": 3, "energia": -1 }
@@ -35,6 +37,7 @@
   {
     "id": "accion.salir_pareja",
     "grupo": "gente",
+    "icono": "corazon",
     "con": "pareja",
     "edad_minima": 14,
     "veces_al_mes": 2,
@@ -43,6 +46,7 @@
   {
     "id": "accion.tarde_hijo",
     "grupo": "gente",
+    "icono": "casa",
     "con": "hijo",
     "edad_minima": 18,
     "veces_al_mes": 2,

@@ -371,6 +371,16 @@ namespace MistakesLife.Unity
         public static readonly Color DaySample = UiFactory.Hex(0xC9DEE3);
         public static readonly Color NightSampleCard = UiFactory.Hex(0x1D6679);
 
+        /// <summary>El reloj del tiempo libre y su número sobre un botón amarillo: vino hondo, para que se lea en los dos modos.</summary>
+        public static readonly Color FreeTimeOnYours = UiFactory.Hex(0x7A1E24);
+
+        /// <summary>El grupo de la barra en que estás: Pacífico con letra blanca de día, crema con tinta de noche.</summary>
+        public static Color BarSelected => LightMode ? UiFactory.Hex(0x0F4C5C) : UiFactory.Hex(0xF6F2E8);
+        public static Color BarSelectedInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x0B2E38);
+
+        /// <summary>El fondo de las fotos de los lugares (Tu gente, Estudios, Trabajo): lo que se ve fuera de sus muros.</summary>
+        public static Color PlacePhotoBack => LightMode ? UiFactory.Hex(0xD5E1E3) : UiFactory.Hex(0x0A3945);
+
         /// <summary>Lo que se oscurece la pantalla detrás de la ventanita de una estadística: apenas, para seguir viéndola.</summary>
         public static readonly Color PopupShade = new Color(0.031f, 0.133f, 0.165f, 0.38f);
 

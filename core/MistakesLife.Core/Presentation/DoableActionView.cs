@@ -42,5 +42,14 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Cuántos tiempos libres gasta (12-12-2026): la pantalla lo dibuja con el reloj rosa, nunca solo con texto.</summary>
         public int FreeTimeCost { get; set; }
+
+        /// <summary>Lo que cuesta en plata ("$6.000", "Lo paga tu casa"); null si no cuesta (D16c, la ventanita de una persona).</summary>
+        public string? Price { get; set; }
+
+        /// <summary>Por qué no se puede ahora ("No te alcanza la plata"); null si se puede.</summary>
+        public string? Blocked { get; set; }
+
+        /// <summary>Su dibujo (ver <see cref="Content.ActionDefinition.Icons"/>).</summary>
+        public string Icon { get; set; } = Content.ActionDefinition.DefaultIcon;
     }
 }

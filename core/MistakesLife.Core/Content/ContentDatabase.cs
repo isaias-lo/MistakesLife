@@ -6057,6 +6057,11 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, $"grupo '{action.Group}' no existe (usa {string.Join(", ", ActionDefinition.Groups)})."));
                 }
 
+                if (Array.IndexOf(ActionDefinition.Icons, action.Icon) < 0)
+                {
+                    _errors.Add(new ContentError(where, $"icono '{action.Icon}' no existe (usa {string.Join(", ", ActionDefinition.Icons)})."));
+                }
+
                 if (action.MinAge > action.MaxAge)
                 {
                     _errors.Add(new ContentError(where, "edad_minima no puede ser mayor que edad_maxima."));

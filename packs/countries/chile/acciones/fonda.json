@@ -2,6 +2,7 @@
   {
     "id": "accion.chile.fonda.cueca",
     "grupo": "gente",
+    "icono": "baile",
     "lugar": "lugar.chile.fonda",
     "con": "cualquiera",
     "edad_minima": 6,
@@ -11,6 +12,7 @@
   {
     "id": "accion.chile.fonda.comer",
     "grupo": "gente",
+    "icono": "comida",
     "lugar": "lugar.chile.fonda",
     "con": "cualquiera",
     "edad_minima": 6,
