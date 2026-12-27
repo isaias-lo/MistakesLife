@@ -4,7 +4,8 @@ Es la misma pieza chica de 3,0 x 2,8 m en tres momentos: vacía con las primeras
 pintura (meses 1 a 3), con la cuna a medio armar y las herramientas en el piso (4 a 6) y lista (7 a 9), con la
 cuna de 1,30 x 0,70 m armada y su móvil, el mudador, el sillón para dar papa, la lámpara y la ropa doblada.
 Los muros van al fondo y a la izquierda, como en las salidas: el juego la mira desde adelante y la derecha.
-Colores neutros: todavía nadie sabe cómo será.
+Colores neutros: todavía nadie sabe cómo será. Van un poco más oscuros de lo que se quiere ver: la foto del
+juego (HousingPhotos) ilumina de frente el muro del fondo, y con los colores claros de verdad sale quemado.
 """
 
 import math
@@ -14,13 +15,13 @@ import comun as c
 
 W, D, H = 3.0, 2.8, 2.4
 PISO = (0.66, 0.50, 0.35)
-MURO = (0.90, 0.87, 0.80)
-SALVIA = (0.66, 0.74, 0.64)
+MURO = (0.68, 0.63, 0.54)
+SALVIA = (0.42, 0.52, 0.42)
 CARTON = (0.72, 0.56, 0.38)
-BLANCO = (0.95, 0.94, 0.91)
+BLANCO = (0.80, 0.78, 0.73)
 MADERA = (0.72, 0.55, 0.37)
 OSCURA = (0.45, 0.32, 0.21)
-LINO = (0.93, 0.89, 0.80)
+LINO = (0.74, 0.66, 0.53)
 METAL = (0.55, 0.56, 0.58)
 
 
@@ -40,7 +41,7 @@ def pieza(pintada):
     b.caja("Guardapolvo", (0, 0.045, D / 2 - 0.012), (W, 0.09, 0.02), BLANCO)
     b.caja("Guardapolvo", (-W / 2 + 0.012, 0.045, 0), (0.02, 0.09, D), BLANCO)
     # La ventana al fondo, con su cortina.
-    b.caja("Cielo", (0.75, 1.65, D / 2 - 0.006), (0.9, 0.74, 0.012), (0.74, 0.86, 0.95))
+    b.caja("Cielo", (0.75, 1.65, D / 2 - 0.006), (0.9, 0.74, 0.012), (0.48, 0.64, 0.78))
     for x in (0.28, 0.75, 1.22):
         b.caja("Marco", (x, 1.65, D / 2 - 0.02), (0.045, 0.72, 0.04), BLANCO)
     for y in (1.27, 2.03):
@@ -145,9 +146,9 @@ def mudador():
     b.caja("Cubierta", (x, 0.835, z), (0.48, 0.03, 0.89), MADERA, bisel=0.006)
     for i in range(3):
         y = 0.18 + i * 0.25
-        b.caja("Cajon", (x + 0.228, y, z), (0.012, 0.21, 0.78), (0.90, 0.89, 0.85), bisel=0.004)
+        b.caja("Cajon", (x + 0.228, y, z), (0.012, 0.21, 0.78), (0.74, 0.72, 0.67), bisel=0.004)
         b.esfera("Tirador", (x + 0.245, y, z), 0.016, b.mat("Tirador", MADERA, 0.5))
-    b.caja("Colchoneta", (x, 0.88, z - 0.06), (0.42, 0.06, 0.66), (0.74, 0.82, 0.76), bisel=0.025)
+    b.caja("Colchoneta", (x, 0.88, z - 0.06), (0.42, 0.06, 0.66), (0.52, 0.64, 0.56), bisel=0.025)
     for i, color in enumerate((LINO, (0.80, 0.62, 0.42), (0.62, 0.72, 0.76))):
         b.caja("Ropa doblada", (x, 0.868 + i * 0.032, z + 0.35), (0.22, 0.03, 0.16), color, bisel=0.01)
     b.caja("Repisa", (-W / 2 + 0.1, 1.5, z), (0.2, 0.025, 0.7), MADERA)
@@ -158,7 +159,7 @@ def mudador():
 
 def sillon():
     x, z = 0.98, 0.72
-    tela = (0.80, 0.70, 0.55)
+    tela = (0.64, 0.52, 0.38)
     partes = [b.caja("Asiento", (x, 0.34, z), (0.62, 0.20, 0.62), tela, bisel=0.05),
               b.caja("Respaldo", (x, 0.70, z + 0.28), (0.62, 0.72, 0.16), tela, bisel=0.06),
               b.caja("Cojin", (x, 0.55, z + 0.14), (0.36, 0.26, 0.10), (0.62, 0.72, 0.62), bisel=0.04)]
@@ -221,7 +222,7 @@ def a_medias():
 def lista():
     pieza(pintada=True)
     cortina()
-    b.cilindro("Alfombra", (0.15, 0.008, -0.25), 0.70, 0.016, (0.88, 0.82, 0.70), lados=40)
+    b.cilindro("Alfombra", (0.15, 0.008, -0.25), 0.70, 0.016, (0.72, 0.64, 0.50), lados=40)
     b.cilindro("Borde de la alfombra", (0.15, 0.006, -0.25), 0.74, 0.012, (0.74, 0.62, 0.46), lados=40)
     cuna_armada()
     movil()

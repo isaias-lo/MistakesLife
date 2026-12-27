@@ -168,7 +168,7 @@ namespace MistakesLife.Unity
             "escena.casa.folletos_estudios" => "ancla.mesa",
             "escena.casa.prueba_refri" => "ancla.muro_lateral",
             "escena.casa.ecografia" => "ancla.muro_lateral",
-            "escena.casa.cosas_bebe" => "ancla.mochila",
+            "escena.casa.cosas_bebe" => "ancla.muro_lateral",
             "escena.casa.citacion_apoderado" => "ancla.mesa",
             "escena.casa.post_its_proyecto" => "ancla.muro_lateral",
             "escena.casa.tesis_empastada" => "ancla.mesa",
@@ -586,7 +586,7 @@ namespace MistakesLife.Unity
                     break;
                 case "escena.casa.cosas_bebe":
                     // Un embarazo desde el quinto mes (reserva mínima del modelo de Blender): la caja de la cuna por armar.
-                    kit.Box("Caja de la cuna", new Vector3(0f, 0.10f, -0.10f), new Vector3(0.34f, 0.20f, 0.72f), new Color(0.72f, 0.56f, 0.38f));
+                    kit.Box("Caja de la cuna", new Vector3(0.20f, 0.10f, 0.20f), new Vector3(0.34f, 0.20f, 0.72f), new Color(0.72f, 0.56f, 0.38f));
                     break;
                 case "escena.casa.resfriado":
                     // Resfrío o influenza (reserva mínima del modelo de Blender): la caja de pañuelos sobre la cama y el basurero al lado.

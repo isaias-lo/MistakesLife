@@ -4487,7 +4487,7 @@ namespace MistakesLife.Unity.Editor
                 player.Pregnancy = new MistakesLife.Core.Characters.Pregnancy(carrier, carrier == player.Id ? partner.Id : player.Id,
                     new MistakesLife.Core.Time.GameDate(Math.Max(0, world.Date.TotalWeeks - weeks)), true, null) { Told = true };
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-embarazo-mes-" + month + ".png"), health: "fertilidad");
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-embarazo-pieza-mes-" + month + ".png"), health: "fertilidad:ui.fertilidad.los_dos");
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-embarazo-pieza-mes-" + month + ".png"), health: "fertilidad:ui.fertilidad.pieza");
                 if (month == 5)
                 {
                     // La casa sin la interfaz encima: la ecografía en el muro y la caja de la cuna.

@@ -115,8 +115,8 @@ namespace MistakesLife.Unity
             foreach (FertilityPathView path in view.Paths)
             {
                 string id = path.Id;
-                RectTransform card = Pieces.OptionCard(_body, path.Title, path.Price, null, new[] { path.Odds, path.Wait },
-                    path.CanChoose ? new string[0] : new[] { path.Why }, path.CanChoose ? presenter.Text("ui.fertilidad.elegir_camino") : null,
+                RectTransform card = Pieces.OptionCard(_body, path.Title, path.Price, null, new[] { path.Odds },
+                    path.CanChoose ? new[] { path.Wait } : new[] { path.Wait, path.Why }, path.CanChoose ? presenter.Text("ui.fertilidad.elegir_camino") : null,
                     path.CanChoose ? () =>
                     {
                         _askingPath = id;
@@ -127,10 +127,7 @@ namespace MistakesLife.Unity
                     Pieces.MarkYours(card);
                 }
 
-                if (!path.CanChoose)
-                {
-                    Pieces.Dim(card);
-                }
+                // El que no se puede no se apaga: queda sin botón y dice por qué, y así se lee bien para comparar.
             }
 
             if (view.TreatmentTitle.Length > 0)
