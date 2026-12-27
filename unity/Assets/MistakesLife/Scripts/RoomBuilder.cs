@@ -112,35 +112,7 @@ namespace MistakesLife.Unity
                 return (Vector3.zero, 1f);
             }
 
-            // Con las mallas y no con los Renderer: la pieza puede estar escondida (se ve otra vista).
-            Bounds floors = default;
-            bool any = false;
-            foreach (MeshFilter filter in room.GetComponentsInChildren<MeshFilter>(true))
-            {
-                if (!filter.name.StartsWith("Piso", System.StringComparison.Ordinal) || filter.sharedMesh == null)
-                {
-                    continue;
-                }
-
-                Vector3 min = filter.sharedMesh.bounds.min;
-                Vector3 max = filter.sharedMesh.bounds.max;
-                for (int corner = 0; corner < 8; corner++)
-                {
-                    var local = new Vector3((corner & 1) == 0 ? min.x : max.x, (corner & 2) == 0 ? min.y : max.y, (corner & 4) == 0 ? min.z : max.z);
-                    Vector3 point = room.InverseTransformPoint(filter.transform.TransformPoint(local));
-                    if (any)
-                    {
-                        floors.Encapsulate(point);
-                    }
-                    else
-                    {
-                        floors = new Bounds(point, Vector3.zero);
-                        any = true;
-                    }
-                }
-            }
-
-            if (!any)
+            if (!Measure(room, "Piso", out Bounds floors))
             {
                 return (Vector3.zero, 1f);
             }
@@ -149,6 +121,56 @@ namespace MistakesLife.Unity
             float upstairs = Mathf.Max(0f, floors.max.y - 0.2f);
             float zoom = Mathf.Clamp(Mathf.Max(floors.size.x / 7.5f, floors.size.z / 5.5f, 1f + (upstairs / 5f)), 1f, 2f);
             return (new Vector3(floors.center.x, upstairs / 2f, floors.center.z), zoom);
+        }
+
+        /// <summary>
+        /// Lo que ocupan, medido desde <paramref name="room"/>, las formas de su interior cuyo nombre empieza
+        /// así (con un nombre vacío, todas). Falso si no hay ninguna.
+        /// </summary>
+        public static bool Measure(Transform room, string prefix, out Bounds bounds) => Measure(room, room, prefix, out bounds);
+
+        /// <summary>Lo mismo, solo para las formas dentro de <paramref name="item"/>.</summary>
+        public static bool Measure(Transform room, Transform item, string prefix, out Bounds bounds)
+        {
+            // Con las mallas y no con los Renderer: la pieza puede estar escondida (se ve otra vista).
+            bounds = default;
+            bool any = false;
+            foreach (MeshFilter filter in item.GetComponentsInChildren<MeshFilter>(true))
+            {
+                Add(room, filter.transform, filter.sharedMesh, prefix, ref bounds, ref any);
+            }
+
+            foreach (SkinnedMeshRenderer body in item.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                Add(room, body.transform, body.sharedMesh, prefix, ref bounds, ref any);
+            }
+
+            return any;
+        }
+
+        private static void Add(Transform room, Transform shape, Mesh? mesh, string prefix, ref Bounds bounds, ref bool any)
+        {
+            if (mesh == null || !shape.name.StartsWith(prefix, System.StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            Vector3 min = mesh.bounds.min;
+            Vector3 max = mesh.bounds.max;
+            for (int corner = 0; corner < 8; corner++)
+            {
+                var local = new Vector3((corner & 1) == 0 ? min.x : max.x, (corner & 2) == 0 ? min.y : max.y, (corner & 4) == 0 ? min.z : max.z);
+                Vector3 point = room.InverseTransformPoint(shape.TransformPoint(local));
+                if (any)
+                {
+                    bounds.Encapsulate(point);
+                }
+                else
+                {
+                    bounds = new Bounds(point, Vector3.zero);
+                    any = true;
+                }
+            }
         }
 
         /// <summary>Lo que trae el interior de Blender que no es de la casa: el comedor con sus sillas (es del dueño).</summary>
