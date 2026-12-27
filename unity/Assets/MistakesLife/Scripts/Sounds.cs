@@ -82,6 +82,9 @@ namespace MistakesLife.Unity
 
         /// <summary>Mi Techo y Mudate: dos golpes en la puerta.</summary>
         HomeKnock,
+
+        /// <summary>Tocar cualquier botón que no tiene su propio sonido: la yema del dedo sobre papel grueso.</summary>
+        Tap,
     }
 
     /// <summary>
@@ -101,8 +104,29 @@ namespace MistakesLife.Unity
         /// <summary>Si suenan (el volumen y la vibración se eligen en Configuración, ver <see cref="Settings"/>).</summary>
         public static bool Enabled { get; set; } = true;
 
+        /// <summary>El cuadro en que sonó lo último, para no sumar el toque de un botón a un sonido propio.</summary>
+        public static int LastFrame { get; private set; } = -1;
+
         /// <summary>Toca un sonido y da una vibración leve.</summary>
         public static void Play(Sound sound)
+        {
+            Emit(sound, 0.7f);
+            LastFrame = Time.frameCount;
+            if (sound == Sound.Breaking)
+            {
+                SoundScape.Hush();
+            }
+
+            if (Enabled && Application.isPlaying)
+            {
+                Haptics.Light();
+            }
+        }
+
+        /// <summary>El toque de un botón común: más suave que los demás y sin vibrar, porque pasa a cada rato.</summary>
+        public static void Tap() => Emit(Sound.Tap, 0.45f);
+
+        private static void Emit(Sound sound, float loudness)
         {
             // Fuera del juego (las capturas automáticas corren en el editor) no suena nada.
             if (!Enabled || !Application.isPlaying)
@@ -128,10 +152,8 @@ namespace MistakesLife.Unity
             float volume = Settings.VolumeFactor;
             if (volume > 0f)
             {
-                _source.PlayOneShot(clip, 0.7f * volume);
+                _source.PlayOneShot(clip, loudness * volume);
             }
-
-            Haptics.Light();
         }
 
         /// <summary>
@@ -199,6 +221,8 @@ namespace MistakesLife.Unity
                 Sound.MarketTicker => Then(Tick(), Then(Silence(0.04f), Then(Tick(), Then(Silence(0.03f), Tone(0.18f, 1397f, 0.25f, t => Decay(t, 14f)))))),
                 Sound.JobLatch => Then(Tick(), Then(Silence(0.03f), Then(Tick(), Tone(0.16f, 110f, 0.6f, t => Decay(t, 24f))))),
                 Sound.HomeKnock => Then(Mix(Tone(0.1f, 180f, 0.7f, t => Decay(t, 40f)), Noise(0.03f, 0.3f, t => Decay(t, 80f), 4)), Then(Silence(0.08f), Mix(Tone(0.12f, 180f, 0.7f, t => Decay(t, 40f)), Noise(0.03f, 0.3f, t => Decay(t, 80f), 4)))),
+                // Dedo sobre papel: un golpecito medio y un roce, sin nota que canse.
+                Sound.Tap => Mix(Tone(0.05f, 420f, 0.4f, t => Decay(t, 85f)), Noise(0.03f, 0.35f, t => Decay(t, 130f), 3)),
                 _ => Silence(0.01f),
             };
 
