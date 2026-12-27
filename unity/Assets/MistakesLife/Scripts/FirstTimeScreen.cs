@@ -9,16 +9,13 @@ using UnityEngine.UI;
 namespace MistakesLife.Unity
 {
     /// <summary>
-    /// La primera vez que se abre el juego (idea 37, aprobada por Isaias el 06-12-2026; docs/publicacion.md
-    /// sección 5): tres preguntas, una por pantalla, sobre el azul Pacífico y con el papel del juego, como la
-    /// configuración inicial de un celular. 1 el idioma, 2 si tienes 18 años o más (el juego es solo para
-    /// adultos: la tienda lo clasifica 18+ y esta pregunta lo recuerda), 3 "¿Cómo lees mejor?" con la muestra
-    /// del diario que cambia en vivo. Lo demás queda como viene y se cambia después en Configuración.
+    /// La primera vez que se abre el juego (boceto A, elegido por Isaias el 27-12-2026): el barrio en 3D y el nombre
+    /// están desde el primer segundo y las preguntas van encima, en una tarjeta. 1 "Tocar para empezar", 2 si
+    /// tienes 18 años o más (el juego es solo para adultos), 3 "¿Cómo lees mejor?". El idioma sale solo y se
+    /// revisa en el botón de arriba. Lo demás queda como viene y se cambia después en Configuración.
     /// </summary>
     public sealed class FirstTimeScreen
     {
-        private const int Steps = 3;
-
         private readonly Transform _parent;
         private readonly ContentDatabase _content;
         private RectTransform? _layer;
@@ -29,38 +26,30 @@ namespace MistakesLife.Unity
             _content = content;
         }
 
-        /// <summary>Se llama al terminar las tres preguntas.</summary>
+        /// <summary>Se llama al terminar las preguntas.</summary>
         public Action? Done { get; set; }
 
         public bool IsOpen => _layer != null;
 
-        /// <summary>Muestra una pregunta (1 a 3).</summary>
+        /// <summary>Muestra un paso (1 a 3).</summary>
         public void Show(int step = 1)
         {
-            Close();
-            _layer = UiFactory.Overlay(_parent, "Primera vez", Theme.SettingsBack);
-            VerticalLayoutGroup page = _layer.gameObject.AddComponent<VerticalLayoutGroup>();
-            page.padding = new RectOffset(56, 56, 80, 64);
-            page.spacing = 36;
-            page.childControlWidth = true;
-            page.childControlHeight = true;
-            page.childForceExpandWidth = true;
-            page.childForceExpandHeight = false;
-
-            UiFactory.Label(_layer, Text("ui.nacer.paso", step, Steps), TextSize.Note, Theme.BrandInk, FontStyles.Normal, Face.Mono);
-            RectTransform paper = UiFactory.Column(_layer, "Papel", 52, 24, Theme.Paper);
-            paper.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
             if (step == 1)
             {
-                Language(paper);
+                Open(Pieces.CoverCut);
+                Pieces.CoverPill(_layer!, Text("ui.config.idioma_espanol"), Language);
+                Pieces.CoverMusic(_layer!);
+                RectTransform foot = Pieces.CoverCard(_layer!);
+                foot.GetComponent<Image>().color = Color.clear;
+                Pieces.Button(foot, Text("ui.primera.tocar"), ButtonKind.Primary, () => Show(2));
             }
             else if (step == 2)
             {
-                Age(paper);
+                Age();
             }
             else
             {
-                Reading(paper);
+                Reading();
             }
         }
 
@@ -73,64 +62,67 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>1. El idioma: hoy solo español (inglés y portugués son P11); se elige igual para que se sepa dónde está.</summary>
-        private void Language(RectTransform paper)
+        private void Open(float cut)
         {
-            Question(paper, Text("ui.primera.idioma"), Text("ui.primera.idioma_linea"));
-            Pieces.SettingChoice(paper, new[] { Text("ui.config.idioma_espanol") }, 0, _ => { });
-            UiFactory.Label(paper, Text("ui.config.idioma_linea_pronto"), TextSize.Note, Theme.PaperMutedInk);
-            Grow(paper);
-            Pieces.Button(paper, Text("ui.nacer.siguiente"), ButtonKind.Primary, () => Show(2));
+            Close();
+            _layer = UiFactory.Overlay(_parent, "Primera vez", Theme.Brand);
+            Pieces.SplitCover(_layer, cut, Text("ui.inicio.nombre_1"), Text("ui.inicio.nombre_2"));
         }
 
-        /// <summary>2. La edad: el juego es para mayores de 18. Si no, se dice claro y se puede salir o corregir.</summary>
-        private void Age(RectTransform paper)
+        private RectTransform Card(string title, string? line)
         {
-            Question(paper, Text("ui.primera.edad"), Text("ui.primera.edad_linea"));
-            Grow(paper);
-            Pieces.Button(paper, Text("ui.primera.edad_si"), ButtonKind.Primary, () => Show(3));
-            Pieces.PaperButton(paper, Text("ui.primera.edad_no"), () =>
+            RectTransform card = Pieces.CoverCard(_layer!);
+            UiFactory.Label(card, title, TextSize.Amount, Theme.Ink, FontStyles.Normal, Face.Title);
+            if (line != null)
             {
-                Close();
-                _layer = UiFactory.Overlay(_parent, "Primera vez", Theme.SettingsBack);
-                VerticalLayoutGroup page = _layer.gameObject.AddComponent<VerticalLayoutGroup>();
-                page.padding = new RectOffset(56, 56, 80, 64);
-                page.childControlWidth = true;
-                page.childControlHeight = true;
-                page.childForceExpandWidth = true;
-                page.childForceExpandHeight = false;
-                RectTransform sheet = UiFactory.Column(_layer, "Papel", 52, 24, Theme.Paper);
-                Question(sheet, Text("ui.primera.menor"), Text("ui.primera.menor_linea"));
-                Pieces.Button(sheet, Text("ui.primera.salir"), ButtonKind.Primary, Application.Quit);
-                Pieces.PaperButton(sheet, Text("ui.primera.me_equivoque"), () => Show(2));
+                UiFactory.Label(card, line, TextSize.Emphasis, Theme.MutedInk);
+            }
+
+            return card;
+        }
+
+        /// <summary>El idioma: hoy solo español (inglés y portugués son P11).</summary>
+        private void Language()
+        {
+            Open(Pieces.CoverCut);
+            RectTransform card = Card(Text("ui.config.idioma"), Text("ui.config.idioma_linea_pronto"));
+            Pieces.Button(card, "✓ " + Text("ui.config.idioma_espanol"), ButtonKind.Primary, () => Show(1));
+        }
+
+        /// <summary>La edad: el juego es para mayores de 18. Si no, se dice claro y se puede salir o corregir.</summary>
+        private void Age()
+        {
+            Open(Pieces.CoverCut);
+            RectTransform card = Card(Text("ui.primera.edad"), Text("ui.primera.edad_linea"));
+            RectTransform row = Pair(card);
+            Pieces.Button(row, Text("ui.primera.edad_no"), ButtonKind.Secondary, () =>
+            {
+                Open(Pieces.CoverCut);
+                RectTransform later = Card(Text("ui.primera.menor"), Text("ui.primera.menor_linea"));
+                RectTransform choices = Pair(later);
+                Pieces.Button(choices, Text("ui.primera.me_equivoque"), ButtonKind.Secondary, () => Show(2));
+                Pieces.Button(choices, Text("ui.primera.salir"), ButtonKind.Primary, Application.Quit);
             });
+            Pieces.Button(row, Text("ui.primera.edad_si"), ButtonKind.Primary, () => Show(3));
         }
 
-        /// <summary>3. ¿Cómo lees mejor? La muestra del diario y los tres perfiles de un toque (idea 26), con la letra en vivo.</summary>
-        private void Reading(RectTransform paper)
+        /// <summary>¿Cómo lees mejor? Una frase del juego y los tres tamaños, con la letra en vivo.</summary>
+        private void Reading()
         {
-            Question(paper, Text("ui.primera.leer"), Text("ui.primera.leer_linea"));
-            Pieces.ReadingSample(paper, Text("ui.config.muestra_fecha"), Text("ui.config.muestra_texto"), Text("ui.config.muestra_nota"),
-                Text("ui.config.muestra_gana"), Text("ui.config.muestra_pierde"));
+            Open(Pieces.CoverCutHigh);
+            RectTransform card = Card(Text("ui.primera.leer"), null);
+            RectTransform sample = UiFactory.Column(card, "Muestra", 36, 0, Theme.Option);
+            UiFactory.Label(sample, Text("ui.inicio.lema"), TextSize.Title, Theme.Ink);
             string[] sizes = { Text("ui.config.tamano_0"), Text("ui.config.tamano_1"), Text("ui.config.tamano_2") };
-            Pieces.SettingChoice(paper, sizes, (int)Settings.Letter, size =>
+            Pieces.LetterSizes(card, sizes, (int)Settings.Letter, size =>
             {
-                // Lo de atrás (la vida, el menú) también cambia en vivo.
+                // Lo de atrás (la vida) también cambia en vivo.
                 float before = Settings.LetterScale;
                 Settings.Letter = (LetterSize)size;
                 UiFactory.RescaleLetters(_parent.root, before, Settings.LetterScale);
                 Show(3);
             });
-            RectTransform printed = Pieces.SettingRow(paper, Text("ui.config.impresa"), Text("ui.config.impresa_linea"));
-            Pieces.SettingSwitch(printed, Settings.PrintedOnly, Text("ui.config.si"), Text("ui.config.no"), on =>
-            {
-                Settings.PrintedOnly = on;
-                Fonts.RefreshHand(_parent.root);
-                Show(3);
-            });
-            Grow(paper);
-            UiFactory.Label(paper, Text("ui.primera.despues"), TextSize.Note, Theme.PaperMutedInk);
-            Pieces.Button(paper, Text("ui.primera.listo"), ButtonKind.Primary, () =>
+            Pieces.Button(card, Text("ui.primera.listo"), ButtonKind.Primary, () =>
             {
                 Settings.FirstTimeDone = true;
                 Settings.Apply();
@@ -139,19 +131,19 @@ namespace MistakesLife.Unity
             });
         }
 
-        private static void Question(RectTransform paper, string title, string line)
+        /// <summary>Dos botones del mismo ancho, uno al lado del otro.</summary>
+        private static RectTransform Pair(Transform parent)
         {
-            UiFactory.Label(paper, title, TextSize.BigTitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(paper, line, TextSize.Body, Theme.PaperMutedInk);
+            RectTransform row = UiFactory.Child(parent, "Respuestas");
+            HorizontalLayoutGroup across = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            across.spacing = 28;
+            across.childControlWidth = true;
+            across.childControlHeight = true;
+            across.childForceExpandWidth = true;
+            across.childForceExpandHeight = true;
+            return row;
         }
 
-        /// <summary>Empuja los botones al fondo del papel.</summary>
-        private static void Grow(RectTransform paper)
-        {
-            UiFactory.Child(paper, "Espacio").gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
-        }
-
-        private string Text(string key, params object[] values) =>
-            values.Length == 0 ? _content.Text(key) : string.Format(System.Globalization.CultureInfo.InvariantCulture, _content.Text(key), values);
+        private string Text(string key) => _content.Text(key);
     }
 }

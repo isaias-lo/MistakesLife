@@ -85,6 +85,9 @@ namespace MistakesLife.Unity
 
         /// <summary>Tocar cualquier botón que no tiene su propio sonido: la yema del dedo sobre papel grueso.</summary>
         Tap,
+
+        /// <summary>El nombre del juego cae en la portada: un golpe hondo y dos notas que quedan sonando (idea 71).</summary>
+        Entrance,
     }
 
     /// <summary>
@@ -223,6 +226,7 @@ namespace MistakesLife.Unity
                 Sound.HomeKnock => Then(Mix(Tone(0.1f, 180f, 0.7f, t => Decay(t, 40f)), Noise(0.03f, 0.3f, t => Decay(t, 80f), 4)), Then(Silence(0.08f), Mix(Tone(0.12f, 180f, 0.7f, t => Decay(t, 40f)), Noise(0.03f, 0.3f, t => Decay(t, 80f), 4)))),
                 // Dedo sobre papel: un golpecito medio y un roce, sin nota que canse.
                 Sound.Tap => Mix(Tone(0.05f, 420f, 0.4f, t => Decay(t, 85f)), Noise(0.03f, 0.35f, t => Decay(t, 130f), 3)),
+                Sound.Entrance => Mix(Tone(0.45f, 62f, 0.9f, t => Decay(t, 9f)), Then(Silence(0.09f), Then(Tone(0.12f, 392f, 0.35f, t => Decay(t, 14f)), Tone(0.6f, 587f, 0.4f, t => Decay(t, 5f))))),
                 _ => Silence(0.01f),
             };
 

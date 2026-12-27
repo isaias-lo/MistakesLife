@@ -26,6 +26,9 @@ namespace MistakesLife.Unity
 
         private static Sprite? _rounded;
 
+        /// <summary>Nombre de los textos que no cambian con el tamaño de letra elegido (el nombre del juego, las muestras "Aa").</summary>
+        public const string FixedLabel = "Texto fijo";
+
         /// <summary>Un color escrito como en la web (0xRRGGBB).</summary>
         public static Color Hex(int rgb) => new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f);
 
@@ -275,7 +278,10 @@ namespace MistakesLife.Unity
 
             foreach (TextMeshProUGUI label in root.GetComponentsInChildren<TextMeshProUGUI>(true))
             {
-                label.fontSize = Mathf.Max(Mathf.Round(label.fontSize / from * to), MinFontSize);
+                if (label.gameObject.name != FixedLabel)
+                {
+                    label.fontSize = Mathf.Max(Mathf.Round(label.fontSize / from * to), MinFontSize);
+                }
             }
         }
 

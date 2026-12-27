@@ -122,7 +122,7 @@ El repositorio es **público**: la llave nunca va en git (`.gitignore` ignora `*
 
 ### 3.1 Lo que ya existe (y está bien hecho)
 
-- **Ningún texto del jugador está escrito en el código.** Todo usa claves (`ui.inicio.nueva_vida`) y las frases están en `packs/*/lang/<idioma>.json`. En Unity también: las pantallas piden `presenter.Text("ui....")`. Una revisión rápida encontró un solo texto fijo (`"Error"` en `LifeScreen.cs`).
+- **Ningún texto del jugador está escrito en el código.** Todo usa claves (`ui.inicio.nacer`) y las frases están en `packs/*/lang/<idioma>.json`. En Unity también: las pantallas piden `presenter.Text("ui....")`. Una revisión rápida encontró un solo texto fijo (`"Error"` en `LifeScreen.cs`).
 - **Respaldo:** si una clave no existe en inglés, se muestra en español (`ContentDatabase.Text`).
 - **Variantes por país:** `es-CL` y `es-AR` solo traen lo que cambia ("pega", "laburo").
 - El validador exige que toda clave exista en español.
@@ -253,14 +253,14 @@ Dónde se guarda: en el celular, aparte de la partida, salvo la forma de vivir y
 
 **Diseño aprobado por Isaias el 05 y 06-12-2026** (mismo hilo y lienzo).
 
-### 6.1 Lo que ya existe
+### 6.1 La portada con una vida: tu casa
 
-`StartMenu.cs`: título, lema, "Continuar: Ana Pérez, 34 años", "Nueva vida" (elige entre 3 nacimientos), "Cómo se juega" y el aviso antes de perder una vida en curso. Se reemplaza por lo de abajo.
+Rediseño elegido por Isaias el 27-12-2026 (bocetos A). Si tienes una vida en curso, **la portada es esa vida**: tu casa en 3D en vivo, con tu gente; tu cara, tu edad y tu comuna; y un titular con lo próximo que viene de verdad ("Máximo, la PAES es en noviembre"). Lo arma `LifePresenter.Cover()`. Botones: **Seguir tu vida** (amarillo) y **Nacer de nuevo**. Entre las 20 y las 7 del celular, la casa se ve con luz de noche.
 
-### 6.2 La portada: dos vidas partidas (diseño A)
+### 6.2 La portada sin una vida: dos vidas partidas
 
-- **Arriba, "Una vida que salió así":** una calle de casas grandes con torres y la cordillera, de día. **Abajo, "Y otra que salió así":** una población al atardecer, con cables, faroles, blocks y gente esperando la micro. Abajo va con dignidad ("vida apretada"), nunca como "lo feo": muchos jugadores nacen en un barrio así.
-- **Al medio, el menú:** el nombre del juego, el lema "Lo que elijas hoy puede volver años después." (cambia `ui.inicio.lema`), **Continuar** (nombre, edad, comuna y fecha del juego) y **Nueva vida** en amarillo. Abajo, la barra: Tu familia, Tienda, Configuración y Cómo se juega.
+- **Arriba,** una calle de casas grandes con torres y la cordillera, de día. **Abajo,** una población al atardecer, con cables, faroles, blocks y gente esperando la micro. Abajo va con dignidad ("vida apretada"), nunca como "lo feo": muchos jugadores nacen en un barrio así.
+- Las dos llenan la pantalla, partidas en diagonal, con el nombre **SoonLater** en el corte. Al abrir el juego las dos mitades chocan y el nombre cae con su sonido, una sola vez. Abajo, un solo botón grande, **Nacer**, y tres íconos: Tienda, Configuración y Cómo se juega. ("Tu familia" se sacó de aquí: no hacía nada.)
 - **Las dos escenas son un video de Blender en bucle** de 15 segundos: la gente camina, los autos pasan y las hojas se mueven con el viento. Con "Menos movimiento" se muestra la imagen quieta. Los scripts y cómo se renderiza están en `tools/blender/menu/`. Isaias pidió mejorar más adelante cómo camina la gente (movimiento grabado de personas reales).
 
 ### 6.3 Nueva vida: la ficha del Registro Civil (diseño 2)
@@ -289,10 +289,10 @@ Ideas aprobadas del tablero (14 a 25, menos la 15): dado por fila, probabilidad 
 
 ### 6.6 La primera vez que se abre
 
-1. Idioma (si el del celular no existe).
-2. **Confirmar la edad** ("Este juego es para mayores de 18") y aceptar condiciones con enlaces.
+1. El barrio en 3D y el nombre desde el primer segundo, con "Tocar para empezar". El idioma sale solo, en un botón chico arriba.
+2. **Confirmar la edad** ("¿Tienes 18 años o más?") y después "¿Cómo lees mejor?", en una tarjeta sobre el 3D. Falta aceptar condiciones con enlaces.
 3. Formulario de consentimiento de anuncios, solo donde la ley lo pide (Europa, Reino Unido, algunos estados de EE.UU.). AdMob lo trae listo (UMP).
-4. Directo a "Nueva vida". El respaldo se ofrece después, no al inicio.
+4. La portada con el botón "Nacer". El respaldo se ofrece después, no al inicio.
 
 ---
 
