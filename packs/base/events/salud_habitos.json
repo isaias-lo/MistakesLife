@@ -124,7 +124,7 @@
     "opciones": [
       {
         "texto": "opcion.tabaco.dejar.hoy",
-        "icono": "🚭",
+        "icono": "🙅",
         "tendencia": "60",
         "efectos": [
           "jugador.desmarcar('fuma')",
