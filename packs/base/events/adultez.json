@@ -210,7 +210,7 @@
     "id": "evento.control_medico",
     "carta": true,
     "veces_maximas": 3,
-    "condiciones": "jugador.edad >= 40 && !jugador.tiene('controla_salud')",
+    "condiciones": "jugador.edad >= 40 && jugador.semanas_desde_chequeo > 104",
     "probabilidad_anual": 0.3,
     "enfriamiento_semanas": 104,
     "variantes": [
@@ -222,9 +222,10 @@
         "texto": "opcion.control_medico.ir",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
-          "jugador.marcar('controla_salud')",
+          "jugador.hacer_chequeo()",
           "jugador.salud += 2",
-          "jugador.energia -= 3"
+          "jugador.energia -= 3",
+          "diario('diario.salud.chequeo')"
         ]
       },
       {
@@ -244,7 +245,8 @@
     "hora": "11:20",
     "opciones": [
       {
-        "texto": "opcion.hipertension.tratarse", "urgente": true,
+        "texto": "opcion.hipertension.tratarse",
+        "urgente": true,
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.marcar('hipertension')",
@@ -276,7 +278,8 @@
     "hora": "02:30",
     "opciones": [
       {
-        "texto": "opcion.infarto.rehabilitacion", "urgente": true,
+        "texto": "opcion.infarto.rehabilitacion",
+        "urgente": true,
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.marcar('tuvo_infarto')",
@@ -309,7 +312,8 @@
     "hora": "10:10",
     "opciones": [
       {
-        "texto": "opcion.diabetes.tratarse", "urgente": true,
+        "texto": "opcion.diabetes.tratarse",
+        "urgente": true,
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.marcar('diabetes')",
@@ -347,14 +351,15 @@
   {
     "id": "evento.diagnostico_cancer",
     "dificil": "salud",
-    "condiciones": "jugador.edad >= 50 && !jugador.tiene('tuvo_cancer')",
-    "probabilidad_anual": 0.006,
+    "condiciones": "jugador.edad >= 30 && !jugador.tiene('tuvo_cancer')",
+    "probabilidad_anual": 1,
     "dia_clave": true,
     "tono": "grave",
     "hora": "16:30",
     "opciones": [
       {
-        "texto": "opcion.cancer.tratamiento", "urgente": true,
+        "texto": "opcion.cancer.tratamiento",
+        "urgente": true,
         "efectos": [
           "jugador.marcar('tuvo_cancer')",
           "jugador.anotar_ficha('diagnostico.cancer')",
@@ -374,7 +379,45 @@
           "jugador.felicidad -= 8"
         ]
       }
-    ]
+    ],
+    "probabilidad_por": "jugador.riesgo_edad('diagnostico.cancer') * jugador.riesgo_enfermedad('diagnostico.cancer') * si(jugador.semanas_desde_chequeo <= 56, 0.5, 1)"
+  },
+  {
+    "id": "evento.cancer_a_tiempo",
+    "dificil": "salud",
+    "condiciones": "jugador.edad >= 30 && !jugador.tiene('tuvo_cancer') && jugador.semanas_desde_chequeo <= 56",
+    "probabilidad_anual": 1,
+    "dia_clave": true,
+    "tono": "grave",
+    "hora": "16:30",
+    "opciones": [
+      {
+        "texto": "opcion.cancer_a_tiempo.tratamiento",
+        "urgente": true,
+        "efectos": [
+          "jugador.marcar('tuvo_cancer')",
+          "jugador.anotar_ficha('diagnostico.cancer')",
+          "jugador.recibir_correo('correo.salud.diagnostico')",
+          "jugador.dar_licencia('diagnostico.cancer', 45)",
+          "jugador.salud -= 9",
+          "jugador.felicidad -= 8",
+          "diario('diario.salud.cancer_a_tiempo')"
+        ]
+      },
+      {
+        "texto": "opcion.cancer.sin_tratamiento",
+        "efectos": [
+          "jugador.marcar('tuvo_cancer')",
+          "jugador.anotar_ficha('diagnostico.cancer', 'sin_tratamiento')",
+          "jugador.recibir_correo('correo.salud.diagnostico')",
+          "jugador.salud -= 50",
+          "jugador.felicidad -= 8"
+        ]
+      }
+    ],
+    "probabilidad_por": "jugador.riesgo_edad('diagnostico.cancer') * jugador.riesgo_enfermedad('diagnostico.cancer') * 0.5",
+    "lugar": "lugar.casa",
+    "nace_de": "consecuencia"
   },
   {
     "id": "evento.soledad_vejez",

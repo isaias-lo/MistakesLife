@@ -4635,7 +4635,7 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): esa app no existe (packs/*/apps/)."));
                 }
 
-                if ((reference.Function == ".riesgo_enfermedad" || reference.Function == ".dejar_pasar" || reference.Function == ".semanas_desde_diagnostico" || reference.Function == ".retirar_remedio") && !_diagnoses.ContainsKey(reference.Argument))
+                if ((reference.Function == ".riesgo_enfermedad" || reference.Function == ".dejar_pasar" || reference.Function == ".riesgo_edad" || reference.Function == ".semanas_desde_diagnostico" || reference.Function == ".retirar_remedio") && !_diagnoses.ContainsKey(reference.Argument))
                 {
                     _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): ese diagnóstico no existe (packs/*/salud/)."));
                 }
@@ -5048,6 +5048,12 @@ namespace MistakesLife.Core.Content
                 if (diagnosis.Medicine != null)
                 {
                     CheckId(where, diagnosis.Medicine, "remedio.");
+                }
+
+                if (diagnosis.AgeRisk is AgeRiskDefinition age && (age.FromAge < 1 || age.UntilAge <= age.FromAge || age.AverageCauses < 1
+                    || age.ByCountry.Values.Any(share => share <= 0 || share >= 1)))
+                {
+                    _errors.Add(new ContentError(where, "riesgo_edad: por_pais va entre 0 y 1, hasta es mayor que desde y promedio_causas es 1 o más."));
                 }
 
                 if (diagnosis.Untreated is UntreatedDefinition untreated && (untreated.Heals < 0 || untreated.Heals > 1 || untreated.HealthPerMonth < 0

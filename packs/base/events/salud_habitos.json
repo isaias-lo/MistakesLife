@@ -1,0 +1,178 @@
+[
+  {
+    "id": "evento.salud.familia_cancer.madre",
+    "con": "madre",
+    "lugar": "lugar.casa",
+    "nace_de": "mundo",
+    "dificil": "salud",
+    "tono": "grave",
+    "unico": true,
+    "condiciones": "jugador.edad >= 14 && !persona.tiene('tuvo_cancer')",
+    "probabilidad_anual": 1,
+    "probabilidad_por": "jugador.riesgo_edad('diagnostico.cancer', 'madre')",
+    "opciones": [
+      {
+        "texto": "opcion.familia_cancer.acompanar",
+        "icono": "🤝",
+        "condiciones": "jugador.tardes_libres >= 2",
+        "tendencia": "20 + jugador.amabilidad",
+        "efectos": [
+          "persona.marcar('tuvo_cancer')",
+          "persona.salud -= 20",
+          "jugador.gastar_tiempo_libre(2)",
+          "persona.carino += 8",
+          "persona.confianza += 5",
+          "jugador.felicidad -= 5",
+          "diario('diario.salud.madre_cancer')"
+        ]
+      },
+      {
+        "texto": "opcion.familia_cancer.llamar",
+        "icono": "📞",
+        "tendencia": "20 + (100 - jugador.amabilidad) / 2",
+        "efectos": [
+          "persona.marcar('tuvo_cancer')",
+          "persona.salud -= 20",
+          "persona.carino += 2",
+          "jugador.felicidad -= 4",
+          "diario('diario.salud.madre_cancer')"
+        ]
+      }
+    ],
+    "dia_clave": true
+  },
+  {
+    "id": "evento.salud.familia_cancer.padre",
+    "con": "padre",
+    "lugar": "lugar.casa",
+    "nace_de": "mundo",
+    "dificil": "salud",
+    "tono": "grave",
+    "unico": true,
+    "condiciones": "jugador.edad >= 14 && !persona.tiene('tuvo_cancer')",
+    "probabilidad_anual": 1,
+    "probabilidad_por": "jugador.riesgo_edad('diagnostico.cancer', 'padre')",
+    "opciones": [
+      {
+        "texto": "opcion.familia_cancer.acompanar",
+        "icono": "🤝",
+        "condiciones": "jugador.tardes_libres >= 2",
+        "tendencia": "20 + jugador.amabilidad",
+        "efectos": [
+          "persona.marcar('tuvo_cancer')",
+          "persona.salud -= 20",
+          "jugador.gastar_tiempo_libre(2)",
+          "persona.carino += 8",
+          "persona.confianza += 5",
+          "jugador.felicidad -= 5",
+          "diario('diario.salud.padre_cancer')"
+        ]
+      },
+      {
+        "texto": "opcion.familia_cancer.llamar",
+        "icono": "📞",
+        "tendencia": "20 + (100 - jugador.amabilidad) / 2",
+        "efectos": [
+          "persona.marcar('tuvo_cancer')",
+          "persona.salud -= 20",
+          "persona.carino += 2",
+          "jugador.felicidad -= 4",
+          "diario('diario.salud.padre_cancer')"
+        ]
+      }
+    ],
+    "dia_clave": true
+  },
+  {
+    "id": "evento.tabaco.costumbre",
+    "lugar": "lugar.casa",
+    "nace_de": "consecuencia",
+    "condiciones": "jugador.edad >= 18 && jugador.edad < 35 && jugador.tiene('probo_cigarro') && !jugador.tiene('fuma') && !jugador.tiene('dejo_fumar')",
+    "probabilidad_anual": 0.3,
+    "unico": true,
+    "opciones": [
+      {
+        "texto": "opcion.tabaco.costumbre.seguir",
+        "icono": "🚬",
+        "tendencia": "10 + jugador.neuroticismo / 2 + (100 - jugador.responsabilidad) / 2",
+        "efectos": [
+          "jugador.marcar('fuma')",
+          "jugador.felicidad += 1",
+          "diario('diario.salud.empece_a_fumar')"
+        ]
+      },
+      {
+        "texto": "opcion.tabaco.costumbre.no",
+        "icono": "🙅",
+        "tendencia": "jugador.responsabilidad",
+        "efectos": [
+          "jugador.marcar('dejo_fumar')",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.tabaco.dejar",
+    "lugar": "lugar.casa",
+    "a_pedido": {
+      "texto": "accion.cuidarte.dejar_fumar",
+      "por_ano": "0.15 + jugador.responsabilidad / 400"
+    },
+    "condiciones": "jugador.tiene('fuma')",
+    "enfriamiento_semanas": 8,
+    "opciones": [
+      {
+        "texto": "opcion.tabaco.dejar.hoy",
+        "icono": "🚭",
+        "tendencia": "60",
+        "efectos": [
+          "jugador.desmarcar('fuma')",
+          "jugador.marcar('dejando_de_fumar')",
+          "jugador.felicidad -= 3",
+          "jugador.energia -= 3"
+        ]
+      },
+      {
+        "texto": "opcion.tabaco.dejar.todavia_no",
+        "icono": "⏳",
+        "tendencia": "40",
+        "efectos": []
+      }
+    ]
+  },
+  {
+    "id": "evento.tabaco.ganas",
+    "lugar": "lugar.casa",
+    "nace_de": "consecuencia",
+    "condiciones": "jugador.tiene('dejando_de_fumar')",
+    "probabilidad_anual": 1,
+    "enfriamiento_semanas": 4,
+    "variantes": [
+      "evento.tabaco.ganas.2"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.tabaco.ganas.aguantar",
+        "icono": "💪",
+        "tendencia": "10 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.desmarcar('dejando_de_fumar')",
+          "jugador.marcar('dejo_fumar')",
+          "jugador.felicidad -= 2",
+          "diario('diario.salud.deje_de_fumar')"
+        ]
+      },
+      {
+        "texto": "opcion.tabaco.ganas.fumar",
+        "icono": "🚬",
+        "tendencia": "40 + jugador.neuroticismo / 2",
+        "efectos": [
+          "jugador.desmarcar('dejando_de_fumar')",
+          "jugador.marcar('fuma')",
+          "jugador.felicidad += 1"
+        ]
+      }
+    ]
+  }
+]

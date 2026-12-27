@@ -406,5 +406,11 @@
   "evento.chile.enfermedad.gonorrea": "Te arde harto al ir al baño y tienes una secreción que antes no tenías.",
   "evento.chile.enfermedad.sifilis": "Te salió una heridita que no duele, ahí abajo. No se va y te da vergüenza mostrarla.",
   "opcion.enfermedad.aguantar.its": "Te da vergüenza ir a la médica. Esperas que se pase solo y no le cuentas a nadie.",
-  "opcion.enfermedad.aguantar.its.corta": "Esperar y no contar"
+  "opcion.enfermedad.aguantar.its.corta": "Esperar y no contar",
+  "accion.cuidarte.chequeo": "Hacerte el chequeo del año",
+  "accion.cuidarte.chequeo.nota": "Gratis una vez al año en el consultorio",
+  "evento.chile.salud.chequeo": "En el consultorio te toman la presión, te pesan y te piden exámenes de sangre.",
+  "opcion.salud.chequeo.completo": "Hacerte todos los exámenes",
+  "opcion.salud.chequeo.otro_dia": "Dejarlo para otra vez",
+  "gasto.chile.cigarros": "Cigarros"
 }

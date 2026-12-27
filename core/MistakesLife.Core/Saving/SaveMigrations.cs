@@ -770,6 +770,8 @@ namespace MistakesLife.Core.Saving
             // 133 → 134 (B3): la enfermedad que dejaste pasar (Character.Untreated) y los meses con la salud baja
             // (Character.WeakMonths). Los guardados viejos parten sin nada pendiente.
             [133] = save => { },
+            // 134 → 135 (B3): cuándo fue el último chequeo (Character.LastCheckup). Los guardados viejos parten sin ninguno.
+            [134] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

@@ -632,6 +632,12 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber((double)_character.LastExpenses.Where(l => l.Amount > 0).Sum(l => l.Amount));
                 case "meses_en_rojo":
                     return Value.FromNumber(_character.MonthsInRed);
+                case "semanas_desde_chequeo":
+                    return Value.FromNumber(_character.LastCheckup.HasValue
+                        ? ((EventScope)scope).World.Date.WeeksSince(_character.LastCheckup.Value)
+                        : NeverAttendedWeeks);
+                case "familia_con_cancer":
+                    return Value.FromBool(MistakesLife.Core.Health.CheckupRules.FamilyHadCancer(((EventScope)scope).World, _character));
                 case "meses_salud_baja":
                     return Value.FromNumber(_character.WeakMonths);
                 case "meses_sin_tratar":
@@ -2358,6 +2364,15 @@ namespace MistakesLife.Core.Events
 
                     MistakesLife.Core.Health.HealthPlaceRules.Attend(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
+                case "riesgo_edad":
+                    // Lo que da el dato oficial del país para su edad en un año, sin contar sus causas (B3). Con 'madre' o
+                    // 'padre' de segundo valor, el de esa persona (0 si murió o no se sabe quién es).
+                    return Value.FromNumber(AgeRisk((EventScope)scope, args));
+                case "hacer_chequeo":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    MistakesLife.Core.Health.CheckupRules.Do(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
                 case "dejar_pasar":
                     // Aguanta en vez de ir al médico (B3): el aviso queda puesto y cada mes puede pasarse o empeorar.
                     string ignored = EventScope.SingleText("jugador." + method, args);
@@ -3169,6 +3184,29 @@ namespace MistakesLife.Core.Events
                 default:
                     throw new ScriptException($"jugador.{method}() no existe.");
             }
+        }
+
+        private double AgeRisk(EventScope scope, Value[] args)
+        {
+            if (args.Length < 1 || args.Length > 2)
+            {
+                throw new ScriptException("jugador.riesgo_edad: espera un diagnóstico y, si se quiere, 'madre' o 'padre'.");
+            }
+
+            string id = args[0].AsText("jugador.riesgo_edad");
+            Content.AgeRiskDefinition curve = scope.Content.Diagnosis(id)?.AgeRisk
+                ?? throw new ScriptException($"jugador.riesgo_edad('{id}'): ese diagnóstico no trae riesgo_edad.");
+            Character? who = _character;
+            if (args.Length == 2)
+            {
+                string kin = args[1].AsText("jugador.riesgo_edad");
+                int? parent = kin == "madre" ? _character.MotherId : kin == "padre" ? _character.FatherId
+                    : throw new ScriptException($"jugador.riesgo_edad: '{kin}' no vale, es 'madre' o 'padre'.");
+                who = parent.HasValue ? scope.World.GetCharacter(parent.Value) : null;
+            }
+
+            return who == null || !who.IsAlive ? 0
+                : curve.YearlyAt(who.AgeInYears(scope.World.Date), (who.Residence ?? scope.World.Player.Residence)?.CountryId);
         }
 
         /// <summary>

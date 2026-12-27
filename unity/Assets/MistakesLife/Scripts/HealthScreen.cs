@@ -90,6 +90,9 @@ namespace MistakesLife.Unity
         /// <summary>Lo demás que puedes hacer en Salud (las acciones de siempre del grupo), si hay.</summary>
         public System.Action? OpenActions { get; set; }
 
+        /// <summary>Se pidió un momento (el chequeo): la pantalla principal lo muestra.</summary>
+        public System.Action? Requested { get; set; }
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
         /// <summary>Abre la entrada de Salud (boceto C).</summary>
@@ -401,6 +404,13 @@ namespace MistakesLife.Unity
                 Pieces.Band(_body, leave.Band, BandKind.Breaking);
                 UiFactory.Label(_body, leave.BandNote, TextSize.Body, Theme.Ink);
             }
+            SickView? sick = presenter.Sick();
+            if (sick != null)
+            {
+                // Vienes del aviso "Ir al médico" (B3): aquí se dice por qué estás en esta pantalla y abajo eliges dónde.
+                Pieces.Band(_body, sick.Text, BandKind.Breaking);
+            }
+
             if (health.Appointment.Length > 0)
             {
                 Pieces.Band(_body, presenter.Text("ui.salud.hora_pedida"), BandKind.Good);
@@ -426,6 +436,7 @@ namespace MistakesLife.Unity
                 }
             }
 
+            DrawCare(presenter);
             Pieces.Section(_body, presenter.Text("ui.salud.tu_ficha"));
             Pieces.Row(_body, presenter.Text("ui.ficha.titulo"), "›", health.RecordLine, RowTone.Normal, () => Go(Page.Record));
             ConsultView? lastConsult = presenter.LastConsult();
@@ -483,6 +494,31 @@ namespace MistakesLife.Unity
                 {
                     Close();
                     OpenActions.Invoke();
+                });
+            }
+        }
+
+        /// <summary>Lo que puedes hacer por ti sin estar enfermo (B3, idea 27): el chequeo del año, dejar de fumar.</summary>
+        private void DrawCare(LifePresenter presenter)
+        {
+            IReadOnlyList<ActionView> actions = presenter.CareActions();
+            if (actions.Count == 0)
+            {
+                return;
+            }
+
+            Pieces.Section(_body, presenter.Text("ui.salud.cuidarte"));
+            foreach (ActionView action in actions)
+            {
+                string eventId = action.EventId;
+                Pieces.Row(_body, action.Label, "›", action.Note, RowTone.Normal, () =>
+                {
+                    Sounds.Play(Sound.PencilTap);
+                    if (presenter.Session.Request(eventId))
+                    {
+                        Close();
+                        Requested?.Invoke();
+                    }
                 });
             }
         }

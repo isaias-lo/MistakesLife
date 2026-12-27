@@ -48,6 +48,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("sin_tratar")]
         public UntreatedDefinition? Untreated { get; set; }
 
+        /// <summary>El riesgo que crece con la edad, según el dato oficial de cada país (el cáncer), o null.</summary>
+        [JsonProperty("riesgo_edad")]
+        public AgeRiskDefinition? AgeRisk { get; set; }
+
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
     }

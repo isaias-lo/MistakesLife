@@ -155,6 +155,8 @@ namespace MistakesLife.Core.Saving
 
         public int WeakMonths { get; set; }
 
+        public int? LastCheckupWeek { get; set; }
+
         public UntreatedIllnessData? Untreated { get; set; }
 
         /// <summary>Las cuentas atrasadas (desde la versión 56).</summary>
