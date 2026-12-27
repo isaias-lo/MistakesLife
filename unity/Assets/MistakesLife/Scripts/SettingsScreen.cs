@@ -501,6 +501,7 @@ namespace MistakesLife.Unity
                     ThemeChanged?.Invoke();
                 }
             });
+            Pieces.SameWidth(row);
         }
 
         // ─── Piezas de esta pantalla ───

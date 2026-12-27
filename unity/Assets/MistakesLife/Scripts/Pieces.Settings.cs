@@ -254,6 +254,17 @@ namespace MistakesLife.Unity
             return row;
         }
 
+        /// <summary>Deja los botones de una fila del mismo ancho, sin importar lo largo de su texto.</summary>
+        public static void SameWidth(RectTransform row)
+        {
+            foreach (Button button in row.GetComponentsInChildren<Button>())
+            {
+                LayoutElement size = button.GetComponent<LayoutElement>();
+                size.preferredWidth = 1;
+                size.flexibleWidth = 1;
+            }
+        }
+
         /// <summary>
         /// El día o la noche con una foto de tu casa (idea 82): así se ve antes de elegir. El elegido lleva borde
         /// amarillo y "✓".
