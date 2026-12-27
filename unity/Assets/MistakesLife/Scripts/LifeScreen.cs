@@ -703,10 +703,15 @@ namespace MistakesLife.Unity
                 }
             }
 
-            // 1: las tarjetas de crédito de tu banco; 2: además pide la primera que te dan.
+            // 1: las tarjetas de crédito de tu banco; 2: además pide la primera que te dan; 3: la carta de cuánto pagas.
             if (cards > 0)
             {
                 _bank.ShowCardsForCapture();
+                if (cards == 3)
+                {
+                    _bank.ShowCardPayForCapture();
+                }
+
                 if (cards == 2)
                 {
                     _bank.RequestCardForCapture();

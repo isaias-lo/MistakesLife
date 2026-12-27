@@ -27,6 +27,18 @@ namespace MistakesLife.Core.Presentation
         /// <summary>"Pide un sueldo de $750.000 y 600 puntos".</summary>
         public string RequirementLabel { get; }
 
+        /// <summary>Su nivel, desde 0 (la más simple): para su color.</summary>
+        public int Tier { get; set; }
+
+        /// <summary>"La tuya", "Puedes pedirla", "Otro banco" o "Te falta": lo que se lee en la tarjeta apilada.</summary>
+        public string StateLabel { get; set; } = string.Empty;
+
+        /// <summary>Si te cambias a ella: "$912.639 más de cupo".</summary>
+        public string GainLabel { get; set; } = string.Empty;
+
+        /// <summary>"Es más fácil deber de más".</summary>
+        public string LossLabel { get; set; } = string.Empty;
+
         /// <summary>Si es la tarjeta que ya tienes.</summary>
         public bool IsYours { get; }
 

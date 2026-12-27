@@ -25,6 +25,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>"Tienes ahorrado $1.330.000" o "Todavía no tienes nada ahorrado."</summary>
         public string TotalLabel { get; }
 
+        /// <summary>"$9.200.000", o vacío si no tienes nada ahorrado.</summary>
+        public string SavedLabel { get; set; } = string.Empty;
+
+        /// <summary>"La diferencia es de $6.863 al año. Lo que de verdad cambia es si la puedes sacar en una emergencia."</summary>
+        public string DifferenceLabel { get; set; } = string.Empty;
+
         /// <summary>Tus metas, en el orden en que las abriste.</summary>
         public IReadOnlyList<SavingsGoalView> Goals { get; }
 

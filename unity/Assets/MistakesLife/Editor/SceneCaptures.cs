@@ -2243,6 +2243,7 @@ namespace MistakesLife.Unity.Editor
 
                     Settle(life, content, "carrera.software.");
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tarjeta-uso.png"), bank: BankCapture.Cards);
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tarjeta-pago.png"), bank: BankCapture.CardPay);
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "casa-tarjeta.png"));
                 }
                 else
@@ -2655,6 +2656,7 @@ namespace MistakesLife.Unity.Editor
             LoanPrepay,
             Cards,
             CardAnswer,
+            CardPay,
             Budget,
             BudgetCompare,
             BudgetReceipt,
@@ -5052,7 +5054,7 @@ namespace MistakesLife.Unity.Editor
                 }
                 else if (bank != BankCapture.None)
                 {
-                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : bank == BankCapture.LoanSigned ? 3 : bank == BankCapture.LoanPrepay ? 4 : 0, bank == BankCapture.Cards ? 1 : bank == BankCapture.CardAnswer ? 2 : 0, bank == BankCapture.Movements);
+                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : bank == BankCapture.LoanSigned ? 3 : bank == BankCapture.LoanPrepay ? 4 : 0, bank == BankCapture.Cards ? 1 : bank == BankCapture.CardAnswer ? 2 : bank == BankCapture.CardPay ? 3 : 0, bank == BankCapture.Movements);
                 }
 
                 if (night == "reclamo")

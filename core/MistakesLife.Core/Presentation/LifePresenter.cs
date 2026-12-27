@@ -3468,7 +3468,7 @@ namespace MistakesLife.Core.Presentation
                 ? T("ui.tarjeta.sin")
                 : Text("ui.tarjeta.tienes", T(current), MoneyLabel(player.Account.CardLimit));
             bool hasOne = current != null;
-            List<CardOfferView> cards = offers.Select(o =>
+            List<CardOfferView> cards = offers.Select((o, tier) =>
             {
                 bool yours = o.CardId == current;
                 string name = T(o.CardId);
@@ -3481,7 +3481,13 @@ namespace MistakesLife.Core.Presentation
                     yours,
                     o.Approved,
                     CardRefusal(o),
-                    request);
+                    request)
+                {
+                    Tier = tier,
+                    StateLabel = T(yours ? "ui.tarjeta.estado.tuya" : o.Approved ? "ui.tarjeta.estado.puedes" : o.Refusal == Economy.CreditCardRules.Refusal.AlreadyHas ? "ui.tarjeta.estado.simple" : o.Refusal == Economy.CreditCardRules.Refusal.NotOffered ? "ui.tarjeta.estado.otro_banco" : "ui.tarjeta.estado.falta"),
+                    GainLabel = o.Limit > player.Account.CardLimit ? Text(hasOne ? "ui.tarjeta.mas_cupo" : "ui.tarjeta.cupo_nuevo", MoneyLabel(o.Limit - (hasOne ? player.Account.CardLimit : 0))) : T("ui.tarjeta.otro_nivel"),
+                    LossLabel = T("ui.tarjeta.mas_facil_deber"),
+                };
             }).ToList();
             return new CardsView(currentLabel, cards, current == null ? null : CardUse(player));
         }
@@ -3512,7 +3518,11 @@ namespace MistakesLife.Core.Presentation
                 string? key = Economy.CreditCardRules.ExpenseKey(Session.Content, player, line.Id);
                 if (key != null && line.Amount > 0 && expenses.All(e => e.Key != key))
                 {
-                    expenses.Add(new CardExpenseView(key, T(line.Id), MoneyLabel(line.Amount), account.CardExpenses.Contains(key)));
+                    expenses.Add(new CardExpenseView(key, T(line.Id), MoneyLabel(line.Amount), account.CardExpenses.Contains(key))
+                    {
+                        Group = ExpenseGroupOf(line.Id),
+                        AnswerLabel = T(account.CardExpenses.Contains(key) ? "ui.tarjeta.si_va" : "ui.tarjeta.no_va"),
+                    });
                 }
             }
 
@@ -3532,8 +3542,65 @@ namespace MistakesLife.Core.Presentation
                 minimumNote,
                 expenses,
                 expenses.Count == 0 ? T("ui.tarjeta.sin_gastos") : string.Empty,
-                movements);
+                movements)
+            {
+                SpendableLabel = MoneyLabel(Economy.CreditCardRules.Available(Session.Content, player)),
+                UsedLabel = Text("ui.tarjeta.usaste", MoneyLabel(debt + account.CardUnbilled), MoneyLabel(account.CardLimit)),
+                UsedShare = account.CardLimit <= 0 ? 0f : (float)Math.Min(1m, (debt + account.CardUnbilled) / account.CardLimit),
+                Pay = type == null ? null : CardPay(player, type, debt + account.CardUnbilled, index),
+            };
         }
+
+        /// <summary>Pagar todo o el mínimo, con lo que llevas hoy en la tarjeta.</summary>
+        private CardPayView CardPay(Character player, Content.DebtTypeDefinition type, decimal due, double index)
+        {
+            string rate = Percent(type.AnnualRate);
+            if (due <= 0)
+            {
+                return new CardPayView
+                {
+                    FullGain = T("ui.tarjeta.cero_interes"),
+                    FullLoss = T("ui.tarjeta.sale_todo"),
+                    MinimumGain = T("ui.tarjeta.sale_poco"),
+                    MinimumLoss = Text("ui.tarjeta.resto_cobra", rate),
+                };
+            }
+
+            decimal minimum = Economy.DebtSystem.MinimumPayment(due, type, index);
+            decimal owed = due - minimum;
+            var view = new CardPayView
+            {
+                DueLabel = MoneyLabel(due),
+                MinimumLabel = MoneyLabel(minimum),
+                FullGain = T("ui.tarjeta.cero_interes"),
+                FullLoss = player.Money >= due ? Text("ui.tarjeta.te_quedan", MoneyLabel(player.Money - due)) : T("ui.tarjeta.no_alcanza"),
+                MinimumGain = player.Money >= minimum ? Text("ui.tarjeta.te_quedan", MoneyLabel(player.Money - minimum)) : T("ui.tarjeta.sale_poco"),
+                MinimumLoss = owed > 0 ? Text("ui.tarjeta.quedas_debiendo", MoneyLabel(owed), rate) : T("ui.tarjeta.sale_todo"),
+            };
+
+            // Pagando siempre el mínimo y sin usarla más: el interés de cada mes y después el pago, como cobra el banco.
+            decimal balance = owed;
+            decimal paid = minimum;
+            int months = 1;
+            while (balance > 0 && months < CardProjectionMonths)
+            {
+                balance = Math.Round(balance * (1 + (decimal)Economy.DebtSystem.MonthlyRate(type.AnnualRate)), MidpointRounding.AwayFromZero);
+                decimal pay = Economy.DebtSystem.MinimumPayment(balance, type, index);
+                balance -= pay;
+                paid += pay;
+                months++;
+            }
+
+            if (owed > 0)
+            {
+                view.Projection = balance > 0 ? T("ui.tarjeta.nunca_terminas") : Text("ui.tarjeta.siempre_minimo", months, MoneyLabel(paid), MoneyLabel(due));
+            }
+
+            return view;
+        }
+
+        /// <summary>Hasta cuándo se cuenta lo que demoras pagando el mínimo: diez años.</summary>
+        private const int CardProjectionMonths = 120;
 
         /// <summary>Cuántas compras con la tarjeta se muestran (las más nuevas).</summary>
         public const int CardMovementsShown = 8;
@@ -3613,6 +3680,8 @@ namespace MistakesLife.Core.Presentation
             // Los productos lado a lado, con cuánto tendrías en un año guardando lo del ejemplo.
             SavingsProductDefinition? basic = savings.Products.FirstOrDefault(p => p.Kind == SavingsProductDefinition.Account);
             decimal basicYear = basic == null ? 0 : Economy.SavingsRules.InAYear(world, player, basic, example);
+            decimal bestGain = Math.Max(1, savings.Products.Max(p => Economy.SavingsRules.InAYear(world, player, p, example) - (example * 12)));
+            decimal worstGain = savings.Products.Min(p => Economy.SavingsRules.InAYear(world, player, p, example) - (example * 12));
             var products = savings.Products.Select(p =>
             {
                 decimal year = Economy.SavingsRules.InAYear(world, player, p, example);
@@ -3624,7 +3693,12 @@ namespace MistakesLife.Core.Presentation
                     MoneyLabel(year),
                     OptionalTexts(p.Id + ".ganas", more),
                     OptionalTexts(p.Id + ".pierdes", more),
-                    p.TermsDays);
+                    p.TermsDays)
+                {
+                    SaveLabel = Text("ui.ahorro.guardar_en", InSentence(T(p.Id))),
+                    GainLabel = "+" + MoneyLabel(Math.Max(0, year - (example * 12))),
+                    GainShare = (float)Math.Max(0m, Math.Min(1m, (year - (example * 12)) / bestGain)),
+                };
             }).ToList();
 
             var goals = account.Goals.Select(g => SavingsGoalLine(player, savings, g)).ToList();
@@ -3633,7 +3707,7 @@ namespace MistakesLife.Core.Presentation
                 .Select(k =>
                 {
                     decimal target = PayrollCalculator.ToToday(Economy.SavingsRules.TargetFor(world, player, k), index);
-                    return new SavingsGoalKindView(k.Id, T(k.Id), HasText(k.Id + ".nota") ? T(k.Id + ".nota") : string.Empty, target > 0 ? MoneyLabel(target) : string.Empty, k.Product, T(k.Product));
+                    return new SavingsGoalKindView(k.Id, T(k.Id), HasText(k.Id + ".nota") ? T(k.Id + ".nota") : string.Empty, target > 0 ? MoneyLabel(target) : string.Empty, k.Product, T(k.Product)) { ReachLabel = GoalReach(player, target) };
                 }).ToList();
 
             // Apartar del sueldo: cuánto es hoy y adónde va.
@@ -3661,7 +3735,49 @@ namespace MistakesLife.Core.Presentation
                 aside,
                 asideLabel,
                 account.AsideRate > 0 ? new[] { T("ui.ahorro.apartar_ganas") } : Array.Empty<string>(),
-                account.AsideRate > 0 && salary > 0 ? new[] { Text("ui.ahorro.apartar_pierdes", MoneyLabel(asideAmount)) } : Array.Empty<string>());
+                account.AsideRate > 0 && salary > 0 ? new[] { Text("ui.ahorro.apartar_pierdes", MoneyLabel(asideAmount)) } : Array.Empty<string>())
+            {
+                SavedLabel = account.Saved > 0 ? MoneyLabel(account.Saved) : string.Empty,
+                DifferenceLabel = products.Count > 1 ? Text("ui.ahorro.diferencia", MoneyLabel(Math.Max(0, bestGain - worstGain))) : string.Empty,
+            };
+        }
+
+        /// <summary>Cuándo llegarías a una meta: hoy, o guardando lo que te quedó el último mes cerrado.</summary>
+        private string GoalReach(Character player, decimal target)
+        {
+            if (target <= 0)
+            {
+                return string.Empty;
+            }
+
+            if (player.Money >= target)
+            {
+                return T("ui.ahorro.te_alcanza");
+            }
+
+            if (!(LastClosedMonth(player.Account!) is (int Month, decimal Left) closed) || closed.Left <= 0)
+            {
+                return string.Empty;
+            }
+
+            decimal months = Math.Ceiling((target - player.Money) / closed.Left);
+            return months > GoalReachMonths ? string.Empty : Text(months == 1 ? "ui.ahorro.llegas_un_mes" : "ui.ahorro.llegas", T("ui.mes." + closed.Month), months);
+        }
+
+        /// <summary>Más lejos que esto no se promete cuándo llegas a una meta: cinco años.</summary>
+        private const int GoalReachMonths = 60;
+
+        /// <summary>Cuántos meses de tus gastos cubre la meta de emergencia: "Si pierdes la pega, hoy vives 5 meses con esto."</summary>
+        private string GoalMonths(Character player, SavingsDefinition savings, Economy.SavingsGoal goal)
+        {
+            decimal spent = player.LastExpenses.Sum(l => l.Amount);
+            if (goal.Balance <= 0 || spent <= 0 || (savings.Goals.FirstOrDefault(g => g.Id == goal.KindId)?.Salaries ?? 0) <= 0)
+            {
+                return string.Empty;
+            }
+
+            int months = (int)Math.Floor(goal.Balance / spent);
+            return months < 1 ? T("ui.ahorro.vives_menos") : Text(months == 1 ? "ui.ahorro.vives_un_mes" : "ui.ahorro.vives", months);
         }
 
         /// <summary>Una meta tuya, con lo que lleva, dónde está y lo que puedes hacer con ella.</summary>
@@ -3707,6 +3823,12 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
+            foreach (SavingsAmountView option in deposits)
+            {
+                option.GainLabel = Text("ui.ahorro.pones_gana", T(goal.KindId));
+                option.LossLabel = Text("ui.ahorro.pones_pierde", MoneyLabel(option.Amount));
+            }
+
             string withdraw = goal.Balance <= 0 || (running && goal.WithdrawAtMaturity)
                 ? string.Empty
                 : T(running ? "ui.ahorro.sacar_al_vencer" : "ui.ahorro.sacar");
@@ -3726,7 +3848,11 @@ namespace MistakesLife.Core.Presentation
                 OptionalTexts(goal.KindId + ".ganas"),
                 deposits,
                 withdraw,
-                goal.Balance <= 0);
+                goal.Balance <= 0)
+            {
+                KindId = goal.KindId,
+                MonthsLabel = GoalMonths(player, savings, goal),
+            };
         }
 
         /// <summary>Un texto de la tabla de idioma como lista de una línea, o vacía si no existe.</summary>
