@@ -57,5 +57,6 @@
   "ui.puntaje.falta_uno": "Te falta {0} punto para {1}",
   "ui.puntaje.atrasarte": "Atrasarte te baja hasta {0} puntos en un mes",
   "ui.puntaje.abre": "{0}, desde {1}",
+  "ui.puntaje.ir_tarjeta": "Ir a tu tarjeta",
   "ui.puntaje.lo_que_abre": "Lo que te abre en tu banco"
 }

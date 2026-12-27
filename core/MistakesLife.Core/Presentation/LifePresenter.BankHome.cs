@@ -159,6 +159,12 @@ namespace MistakesLife.Core.Presentation
                 actions.Add(new BankActionView(BankDoorView.Dividend, "casa", T("ui.banco.hacer.dividendo"), dividend.Fact, dividend.Bad));
             }
 
+            if (FraudClaim() is FraudClaimView claim)
+            {
+                actions.Add(new BankActionView(BankDoorView.Claim, "reclamo", T("ui.banco.hacer.reclamo"),
+                    claim.Rest != null ? claim.RestStamp : claim.RefundedStamp, claim.Rest != null ? !claim.RestGood : claim.Unclaimed));
+            }
+
             LoanView? loan = Loan();
             if (loan != null && loan.Amounts.Count > 0 && loan.Terms.Count > 0)
             {

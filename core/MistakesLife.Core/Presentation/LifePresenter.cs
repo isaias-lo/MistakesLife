@@ -2446,6 +2446,8 @@ namespace MistakesLife.Core.Presentation
                     outgoing > 0 ? "-" + MoneyLabel(outgoing) : string.Empty,
                     month.Select(MovementLine).ToList())
                 {
+                    InShare = (float)(income / Math.Max(1m, Math.Max(income, outgoing))),
+                    OutShare = (float)(outgoing / Math.Max(1m, Math.Max(income, outgoing))),
                     Groups = StatementGroupsOf(month, changeable),
                 });
             }

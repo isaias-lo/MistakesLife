@@ -18,6 +18,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>El crédito de consumo y las tarjetas.</summary>
         public const string Credit = "credito";
 
+        /// <summary>Tu reclamo por fraude (Ley 21.673).</summary>
+        public const string Claim = "reclamo";
+
         /// <summary>Las tarjetas de crédito, directo.</summary>
         public const string Cards = "tarjetas";
 
