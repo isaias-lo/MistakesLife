@@ -22,7 +22,7 @@ namespace MistakesLife.Unity
     public sealed class ActionsScreen
     {
         /// <summary>Un puntito del contador: amarillo si la tarde queda, gris si ya se usó.</summary>
-        public static readonly Color DotLeft = Theme.Accent;
+        public static Color DotLeft => Theme.YoursInk;
 
         private readonly Transform _parent;
         private RectTransform? _layer;
@@ -153,7 +153,7 @@ namespace MistakesLife.Unity
             if (result.TiredNote != null)
             {
                 // Sin energía, lo bueno rindió la mitad (12-12-2026): se dice, no se adivina.
-                UiFactory.Label(_body, result.TiredNote, TextSize.Body, Theme.Accent);
+                UiFactory.Label(_body, result.TiredNote, TextSize.Body, Theme.YoursInk);
             }
 
             Afternoons(presenter, result.FreeTime);

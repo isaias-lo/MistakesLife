@@ -67,11 +67,11 @@ namespace MistakesLife.Unity
                 Image back = cell.gameObject.AddComponent<Image>();
                 back.sprite = now ? Frame : Straight;
                 back.type = Image.Type.Sliced;
-                back.color = now ? Theme.Accent : Theme.Card;
+                back.color = now ? Theme.YoursInk : Theme.Card;
                 back.raycastTarget = false;
 
                 EmojiIcon(cell, icon, PregnancyIcon);
-                Color ink = now ? Theme.Accent : done ? Theme.Ink : Theme.FadedInk;
+                Color ink = now ? Theme.YoursInk : done ? Theme.Ink : Theme.FadedInk;
                 TextMeshProUGUI name = UiFactory.Label(cell, (done ? "✓ " : now ? "● " : "○ ") + title, TextSize.Note, ink, FontStyles.Bold, Face.Mono);
                 name.alignment = TextAlignmentOptions.Center;
                 TextMeshProUGUI what = UiFactory.Label(cell, word, TextSize.Note, done || now ? Theme.Ink : Theme.FadedInk);

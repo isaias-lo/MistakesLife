@@ -382,7 +382,7 @@ namespace MistakesLife.Unity
                 Chevron(line);
                 if (row.Kind == LifeDoView.DoorKind && !seen.Contains(DoorKey(row)))
                 {
-                    Pieces.Stamp(line, presenter.Text("ui.vida.nuevo"), new Vector2(1f, 1f), new Vector2(-72f, 14f), Theme.Accent, Theme.LifeHubCard, Face.Mono);
+                    Pieces.Stamp(line, presenter.Text("ui.vida.nuevo"), new Vector2(1f, 1f), new Vector2(-72f, 14f), Theme.YoursInk, Theme.LifeHubCard, Face.Mono);
                 }
             }
 
@@ -515,7 +515,7 @@ namespace MistakesLife.Unity
             ActionsScreen.Chips(inside, result.Changes);
             if (result.TiredNote != null)
             {
-                UiFactory.Label(inside, result.TiredNote, TextSize.Body, Theme.Accent);
+                UiFactory.Label(inside, result.TiredNote, TextSize.Body, Theme.YoursInk);
             }
 
             UiFactory.Label(inside, result.FreeTime.Label, TextSize.Note, Theme.MutedInk);

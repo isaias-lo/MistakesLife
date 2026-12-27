@@ -362,9 +362,9 @@ namespace MistakesLife.Unity
             pair.childControlHeight = true;
             pair.childForceExpandWidth = true;
             pair.childForceExpandHeight = false;
-            Pieces.ThemeSample(themes, Text("ui.config.oscuro"), Theme.Brand, Theme.Paper, Text("ui.config.elegido"), true, true, () => { });
-            // El modo claro es D14b: todavía no hay colores claros, así que se ve pero no se puede elegir.
-            Pieces.ThemeSample(themes, Text("ui.config.claro"), Theme.SettingsSample, Theme.BrandInk, Text("ui.config.pronto"), false, false, () => { });
+            bool night = Settings.NightMode;
+            Pieces.ThemeSample(themes, Text("ui.config.claro"), Theme.DaySample, Theme.BrandInk, night ? null : Text("ui.config.elegido"), !night, true, () => PickTheme(false));
+            Pieces.ThemeSample(themes, Text("ui.config.oscuro"), Theme.Brand, Theme.NightSampleCard, night ? Text("ui.config.elegido") : null, night, true, () => PickTheme(true));
 
             RectTransform icons = Pieces.SettingRow(_paper, Text("ui.config.iconos"), Text("ui.config.iconos_linea"));
             Pieces.SettingChoice(icons, new[] { Text("ui.config.iconos_color"), Text("ui.config.iconos_uno") }, PhoneScreen.OneColorIcons ? 1 : 0, choice =>
@@ -398,6 +398,22 @@ namespace MistakesLife.Unity
 
             Reset(() => Settings.ResetBasic());
         }
+
+        /// <summary>Cambia entre claro y oscuro: se guarda y el juego se vuelve a dibujar entero con los colores nuevos.</summary>
+        private void PickTheme(bool night)
+        {
+            if (Settings.NightMode == night)
+            {
+                return;
+            }
+
+            Sounds.Play(Sound.PencilTap);
+            Settings.NightMode = night;
+            ThemeChanged?.Invoke();
+        }
+
+        /// <summary>Se llama al elegir el modo claro u oscuro.</summary>
+        public Action? ThemeChanged { get; set; }
 
         /// <summary>
         /// El sonido de cada app (pedido del hilo de los logos, PR 359): cada aviso suena distinto; aquí se calla la

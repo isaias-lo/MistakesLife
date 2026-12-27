@@ -31,7 +31,7 @@ namespace MistakesLife.Unity
             _portrait = portrait;
         }
 
-        /// <summary>Se llama al tocar una puerta: "ficha", "linea", "diario", "carpeta" o "costumbres".</summary>
+        /// <summary>Se llama al tocar una puerta: "ficha", "linea", "diario", "carpeta", "costumbres", "pasado" o "pausa".</summary>
         public Action<string>? DoorChosen { get; set; }
 
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
@@ -85,8 +85,12 @@ namespace MistakesLife.Unity
 
             // Los sellos se ponen al cerrar la vida (en Tu familia): aquí solo se dice dónde, sin puerta.
             Door(presenter, Icons.Ring, presenter.Text("ui.historia.sellos"), presenter.Text("ui.historia.sellos_linea"), null);
-            TextMeshProUGUI foot = UiFactory.Label(_body, presenter.Text("ui.historia.pasado"), TextSize.Note, Theme.MutedInk);
-            foot.margin = new Vector4(8f, 6f, 8f, 0f);
+            if (life.Phase == LifePhase.Living)
+            {
+                Door(presenter, Icons.History, presenter.Text("ui.boton.volver_pasado"), presenter.Text("ui.historia.pasado"), "pasado");
+            }
+
+            Door(presenter, Icons.Settings, presenter.Text("ui.pausa.titulo"), presenter.Text("ui.historia.pausa_linea"), "pausa");
             LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
         }
 
@@ -110,7 +114,7 @@ namespace MistakesLife.Unity
             LayoutElement chipSize = chip.gameObject.AddComponent<LayoutElement>();
             chipSize.minWidth = chipSize.preferredWidth = 104;
             chipSize.minHeight = chipSize.preferredHeight = 104;
-            LifeHubScreen.CenterIcon(chip, icon, 60f, Theme.Accent);
+            LifeHubScreen.CenterIcon(chip, icon, 60f, Theme.YoursInk);
 
             RectTransform text = UiFactory.Column(row, "Texto", 0, 6);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;

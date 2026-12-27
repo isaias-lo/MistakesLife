@@ -136,7 +136,7 @@ namespace MistakesLife.Unity
             Pieces.ListingPreview(_body, brand, photo, sale.Sign, sale.SeenAs, sale.Price, sale.PriceSmall, sale.ListingLine, BigPhoto * 3 / 4);
             if (sale.Lowered.Length > 0)
             {
-                UiFactory.Label(_body, sale.Lowered, TextSize.Body, brand.Accent, TMPro.FontStyles.Bold, Face.Mono);
+                UiFactory.Label(_body, sale.Lowered, TextSize.Body, brand.WordInk, TMPro.FontStyles.Bold, Face.Mono);
             }
 
             RectTransform card = Pieces.AppCard(_body, brand);
@@ -186,7 +186,7 @@ namespace MistakesLife.Unity
             UiFactory.Label(intro, sale.Note, TextSize.Body, brand.Ink);
             if (sale.Lowered.Length > 0)
             {
-                UiFactory.Label(intro, sale.Lowered, TextSize.Note, brand.Accent, TMPro.FontStyles.Bold, Face.Mono);
+                UiFactory.Label(intro, sale.Lowered, TextSize.Note, brand.WordInk, TMPro.FontStyles.Bold, Face.Mono);
             }
 
             if (_sellCard >= offers.Count)

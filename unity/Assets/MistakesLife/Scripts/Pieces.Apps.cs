@@ -171,7 +171,7 @@ namespace MistakesLife.Unity
 
         /// <summary>El título chico de un bloque de una app, en el color de la marca.</summary>
         public static TextMeshProUGUI AppKicker(Transform parent, AppBrand brand, string text) =>
-            UiFactory.Label(parent, text, TextSize.Note, brand.Accent, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(parent, text, TextSize.Note, brand.WordInk, FontStyles.Bold, Face.Mono);
 
         /// <summary>Un botón de la app: el principal en el color de la marca; el otro, borde y fondo de tarjeta.</summary>
         public static UnityEngine.UI.Button AppButton(Transform parent, AppBrand brand, string text, bool primary, UnityAction onClick)
@@ -295,7 +295,7 @@ namespace MistakesLife.Unity
             labels.gameObject.AddComponent<LayoutElement>().preferredHeight = TextSize.Note + 12;
             if (selected >= 0 && selected < marks.Count)
             {
-                BandWord(labels, mine, marks[selected], brand.Accent);
+                BandWord(labels, mine, marks[selected], brand.WordInk);
             }
 
             RectTransform bar = UiFactory.Child(column, "Regla");
@@ -481,7 +481,7 @@ namespace MistakesLife.Unity
 
             foreach ((string text, bool accent) in notes)
             {
-                UiFactory.Label(card, text, accent ? TextSize.Body : TextSize.Note, accent ? brand.Accent : brand.MutedInk, accent ? FontStyles.Bold : FontStyles.Normal);
+                UiFactory.Label(card, text, accent ? TextSize.Body : TextSize.Note, accent ? brand.WordInk : brand.MutedInk, accent ? FontStyles.Bold : FontStyles.Normal);
             }
 
             return card;
@@ -641,7 +641,7 @@ namespace MistakesLife.Unity
             Carnet(row, face, 96);
             RectTransform bubble = UiFactory.Column(row, "Burbuja", 24, 6, Color.Lerp(brand.Card, brand.Accent, 0.12f));
             bubble.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(bubble, title, TextSize.Note, brand.Accent, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(bubble, title, TextSize.Note, brand.WordInk, FontStyles.Bold, Face.Mono);
             UiFactory.Label(bubble, text, TextSize.Body, brand.Ink);
             if (when.Length > 0)
             {

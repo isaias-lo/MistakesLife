@@ -565,7 +565,7 @@ namespace MistakesLife.Unity
                 // El dado muestra otra carta al azar: nunca elige por ti.
                 _ideaIndex += 1 + Random.Range(0, Mathf.Max(1, studio.Ideas.Count - 1));
                 frame.Open(Page.Studio, string.Empty);
-            });
+            }, Theme.MiTuboInk);
         }
 
         private static void TakeIdea(Frame frame, MiTuboIdeaCardView idea)
@@ -729,7 +729,7 @@ namespace MistakesLife.Unity
             {
                 _draft.Title = (_draft.Title + 1 + Random.Range(0, MiTuboStudioRules.TitleStyles - 1)) % MiTuboStudioRules.TitleStyles;
                 frame.Open(Page.Studio, string.Empty);
-            });
+            }, Theme.MiTuboInk);
 
             Toggle(frame, presenter.Text("ui.mitubo.anuncios"), studio.AdsNote, _draft.Ads && studio.AdsAllowed, studio.AdsAllowed, on => _draft.Ads = on);
             Toggle(frame, presenter.Text("ui.mitubo.comentarios_abiertos"), string.Empty, _draft.CommentsOpen, true, on => _draft.CommentsOpen = on);

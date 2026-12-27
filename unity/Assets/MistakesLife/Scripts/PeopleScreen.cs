@@ -283,7 +283,7 @@ namespace MistakesLife.Unity
                 if (result.TiredNote != null)
                 {
                     // Sin energía, lo bueno rindió la mitad (12-12-2026): se dice, no se adivina.
-                    UiFactory.Label(_body, result.TiredNote, TextSize.Note, Theme.Accent);
+                    UiFactory.Label(_body, result.TiredNote, TextSize.Note, Theme.YoursInk);
                 }
 
                 Pieces.FreeTimeChipLine(_body, result.FreeTime.Label, filled: result.FreeTime.Left > 0);

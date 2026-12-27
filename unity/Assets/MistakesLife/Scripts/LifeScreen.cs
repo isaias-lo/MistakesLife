@@ -7,6 +7,7 @@ using MistakesLife.Core.Game;
 using MistakesLife.Core.Presentation;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace MistakesLife.Unity
@@ -198,7 +199,6 @@ namespace MistakesLife.Unity
         /// <summary>Dónde se arma tu figura del pasado para su foto (lejos de los otros retratos).</summary>
         private static readonly Vector3 PastStudio = new Vector3(0f, -580f, 0f);
         private ProfileScreen _profile = null!;
-        private RectTransform _summary = null!;
         private RectTransform _bars = null!;
         private RectTransform _groups = null!;
 
@@ -225,10 +225,6 @@ namespace MistakesLife.Unity
         private TextMeshProUGUI _historyTitle = null!;
         private Button _closeHistory = null!;
         private HomeScene _home = null!;
-        private Button _roomButton = null!;
-        private Button _blockButton = null!;
-        private Button _workButton = null!;
-        private RectTransform _viewButtons = null!;
         private string _placeCaption = string.Empty;
         private string? _workCaption;
         private TextMeshProUGUI _placeLabel = null!;
@@ -240,6 +236,37 @@ namespace MistakesLife.Unity
             {
                 new GameObject(nameof(LifeScreen)).AddComponent<LifeScreen>();
             }
+        }
+
+        /// <summary>Si el juego se está volviendo a dibujar por un cambio de modo claro u oscuro, y si había una vida abierta.</summary>
+        private static bool _themeChanged;
+        private static bool _wasLiving;
+
+        /// <summary>
+        /// Los colores se ponen al armar cada pantalla: para cambiar de modo se guarda la partida y se abre el juego
+        /// de nuevo, en Configuración, donde estabas.
+        /// </summary>
+        private void ChangeTheme()
+        {
+            Save();
+            int scene = SceneManager.GetActiveScene().buildIndex;
+            if (scene < 0)
+            {
+                // Unity con una escena sin guardar: el modo queda elegido para la próxima vez que se abra.
+                _settings.Show();
+                return;
+            }
+
+            _themeChanged = true;
+            _wasLiving = _menu != null && !_menu.IsOpen;
+            SceneManager.sceneLoaded += Reopen;
+            SceneManager.LoadScene(scene);
+        }
+
+        private static void Reopen(Scene scene, LoadSceneMode mode)
+        {
+            SceneManager.sceneLoaded -= Reopen;
+            CreateOnPlay();
         }
 
         private void Start()
@@ -259,7 +286,19 @@ namespace MistakesLife.Unity
                 };
                 _tutorial = new Tutorial(_safe, _content);
                 BuildSettings(_content);
-                ContinueSavedLife();
+                bool saved = ContinueSavedLife();
+                if (_themeChanged)
+                {
+                    _themeChanged = false;
+                    if (!saved || !_wasLiving)
+                    {
+                        ShowMenu();
+                    }
+
+                    _settings.Show();
+                    return;
+                }
+
                 ShowMenu();
                 if (!Settings.FirstTimeDone)
                 {
@@ -284,6 +323,7 @@ namespace MistakesLife.Unity
             {
                 CurrentLife = () => _presenter,
                 HelpChosen = () => _tutorial!.Show(),
+                ThemeChanged = ChangeTheme,
                 Closed = () =>
                 {
                     // Lo de atrás se vuelve a dibujar con lo elegido (la letra, los íconos).
@@ -560,6 +600,16 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre Tu gente (la lista o la ficha de una persona), para las capturas.</summary>
+        /// <summary>Abre la hoja del Registro Civil para las capturas: 1 sin nombre, 2 con uno que les gusta a los dos, 3 con uno que no.</summary>
+        public void OpenChildNameForCapture(int step)
+        {
+            _childName.Show(_presenter!);
+            if (step > 1)
+            {
+                _childName.PickForCapture(step == 2);
+            }
+        }
+
         /// <summary>Abre tus costumbres una por una (idea 39), para las capturas.</summary>
         public void OpenHabitsForCapture()
         {
@@ -956,8 +1006,6 @@ namespace MistakesLife.Unity
             UiFactory.Stretch(page);
             _page = page;
 
-            BuildTopBar(page);
-
             // El hueco libre: aquí se centra la casa y van los botones para cambiar de lugar.
             RectTransform focus = UiFactory.Child(page, "Hueco");
             LayoutElement room = focus.gameObject.AddComponent<LayoutElement>();
@@ -968,14 +1016,16 @@ namespace MistakesLife.Unity
             OrbitPad pad = OrbitPad.AddTo(focus, _home);
             pad.Tapped = TapScene;
             pad.Turned = OrbitSeen;
-            BuildViewSwitch(focus);
+            pad.Flicked = step => NextView(step);
+            BuildTopBar(focus);
+            BuildSceneFoot(focus);
             BuildOrbitHint(focus);
 
             // Momento grave (D15-2b): la fecha grande sobre la escena, arriba a la izquierda.
             _momentDate = UiFactory.Column(focus, "Fecha del momento", 0, 0);
             _momentDate.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             _momentDate.anchorMin = _momentDate.anchorMax = _momentDate.pivot = new Vector2(0f, 1f);
-            _momentDate.anchoredPosition = new Vector2(32f, -PlaceHeight - 40f);
+            _momentDate.anchoredPosition = new Vector2(32f, -PillInset);
             _momentDate.gameObject.AddComponent<Image>().color = Theme.OverSceneHint;
             _momentDate.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(28, 28, 14, 18);
             ContentSizeFitter dateFit = _momentDate.gameObject.AddComponent<ContentSizeFitter>();
@@ -983,12 +1033,8 @@ namespace MistakesLife.Unity
             dateFit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             _momentDate.gameObject.SetActive(false);
 
-            // La franja del momento ("Última hora" roja o la verde de buena noticia), entre la escena y la hoja.
-            _momentBand = UiFactory.Column(page, "Franja del momento", 0, 0);
-            _momentBand.gameObject.SetActive(false);
-
-            // La hoja de abajo, oscura para leer encima del 3D: lo que pasa, las barras y los botones.
-            RectTransform sheet = UiFactory.Column(page, "Hoja", 0, 24);
+            // La hoja de abajo, del color del fondo, para leer encima del 3D: lo que pasa, las barras y los botones.
+            RectTransform sheet = UiFactory.Column(page, "Hoja", 0, 20);
             VerticalLayoutGroup sheetLayout = sheet.GetComponent<VerticalLayoutGroup>();
             sheetLayout.padding = new RectOffset(44, 44, 28, 28);
             sheet.gameObject.AddComponent<Image>().color = Theme.Background;
@@ -996,16 +1042,13 @@ namespace MistakesLife.Unity
             // La hoja mide lo que tiene: todo el alto que sobra es para el 3D.
             sheet.gameObject.AddComponent<LayoutElement>().flexibleHeight = 0;
             _sheetFade = sheet.gameObject.AddComponent<CanvasGroup>();
-            _summary = UiFactory.Column(sheet, "Lo que pasa", 0, 8);
             _sheetBody = UiFactory.ScrollColumn(sheet, "Cuerpo", 0, 20);
             RectTransform scroll = (RectTransform)_sheetBody.parent!.parent!;
             scroll.GetComponent<Image>().color = Color.clear;
             _sheetSize = scroll.GetComponent<LayoutElement>();
             _sheetSize.flexibleHeight = 0;
-            // Las tardes libres del mes (D3): cuántas quedan para hacer algo con el tiempo parado.
-            _freeTime = UiFactory.Column(sheet, "Tardes libres", 0, 0);
-            _bars = UiFactory.Column(sheet, "Barras de la vida", 0, 14);
-            _bars.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 8, 8);
+            _bars = UiFactory.Child(sheet, "Estadisticas");
+            Across(_bars, 22, TextAnchor.UpperCenter);
             _footer = UiFactory.Column(sheet, "Botones", 0, 12);
 
             BuildGroupBar(page);
@@ -1105,7 +1148,7 @@ namespace MistakesLife.Unity
             _orbitHint.pivot = new Vector2(0.5f, 0f);
             _orbitHint.sizeDelta = new Vector2(460f, 72f);
             // Encima de la etiqueta del lugar, que va abajo del todo.
-            _orbitHint.anchoredPosition = new Vector2(0f, PlaceHeight + 32f);
+            _orbitHint.anchoredPosition = new Vector2(0f, PlaceHeight + PillInset + 24f);
             UiFactory.RoundedImage(_orbitHint.gameObject, Translucent(Theme.Background, 0.75f)).raycastTarget = false;
             _orbitHintLabel = UiFactory.Label(_orbitHint, string.Empty, TextSize.Note, Theme.Ink);
             UiFactory.Stretch(_orbitHintLabel.rectTransform);
@@ -1192,186 +1235,6 @@ namespace MistakesLife.Unity
             _place.Redraw();
         }
 
-        /// <summary>
-        /// Arriba, siempre a la vista (D6-1a, idea de Isaias del 22-11-2026): a la izquierda tu
-        /// cara, tu nombre y tu edad (al tocarlos se abre tu ficha); en la esquina derecha tu plata
-        /// en grande con su billete (o monedas de niño) y lo que ganas al mes (al tocarla se abre
-        /// Tu dinero). Debajo, la tira con la fecha corta y el año del mundo.
-        /// </summary>
-        private void BuildTopBar(RectTransform page)
-        {
-            // La franja de arriba en Pacífico, el color de marca (D15-2, elegido el 29-11-2026).
-            RectTransform top = UiFactory.Child(page, "Arriba");
-            _topBar = top;
-            Backdrop(top, Theme.Brand, Beyond, 0f);
-            HorizontalLayoutGroup row = top.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(40, 40, 28, 24);
-            row.spacing = 24;
-            row.childAlignment = TextAnchor.MiddleLeft;
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = false;
-            row.childForceExpandHeight = false;
-
-            // Tu cara, tu nombre y tu edad: un solo botón que abre Tu historia (idea 53; tu ficha está adentro).
-            RectTransform who = UiFactory.Child(top, "Quien");
-            HorizontalLayoutGroup whoRow = who.gameObject.AddComponent<HorizontalLayoutGroup>();
-            whoRow.spacing = 22;
-            whoRow.childAlignment = TextAnchor.MiddleLeft;
-            whoRow.childControlWidth = true;
-            whoRow.childControlHeight = true;
-            whoRow.childForceExpandWidth = false;
-            whoRow.childForceExpandHeight = false;
-            who.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            Image whoTouch = who.gameObject.AddComponent<Image>();
-            whoTouch.color = Color.clear;
-            Button whoButton = who.gameObject.AddComponent<Button>();
-            whoButton.transition = Selectable.Transition.None;
-            whoButton.onClick.AddListener(OpenStory);
-
-            _portrait = new PlayerPortrait(transform);
-            _profile = new ProfileScreen(_safe, _portrait);
-            _hub = new LifeHubScreen(_safe, _portrait.Texture, transform)
-            {
-                ModuleChosen = OpenModule,
-                PhotoChosen = OpenStory,
-                PlaceChosen = (place, activity) => _map.ShowAt(_presenter!, place, activity),
-                Changed = ActionDone,
-            };
-            _story = new StoryScreen(_safe, _portrait.Texture) { DoorChosen = OpenStoryDoor };
-            ProfileScreen.PortraitImage(who, _portrait.Texture, 112);
-            RectTransform names = UiFactory.Column(who, "Nombre y edad", 0, 2);
-            names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            _name = UiFactory.Label(names, string.Empty, TextSize.Emphasis, Theme.BrandInk, FontStyles.UpperCase, Face.Title);
-            _name.overflowMode = TextOverflowModes.Ellipsis;
-            _name.textWrappingMode = TextWrappingModes.NoWrap;
-            _details = UiFactory.Label(names, string.Empty, TextSize.Note, Theme.BrandInk, FontStyles.Normal, Face.Mono);
-            _details.overflowMode = TextOverflowModes.Ellipsis;
-            _details.textWrappingMode = TextWrappingModes.NoWrap;
-
-            // Tu plata en la esquina: lo que más se ve de la cabecera.
-            RectTransform money = UiFactory.Column(top, "Tu plata", 0, 0);
-            money.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleRight;
-            Image moneyTouch = money.gameObject.AddComponent<Image>();
-            moneyTouch.color = Color.clear;
-            Button moneyButton = money.gameObject.AddComponent<Button>();
-            moneyButton.transition = Selectable.Transition.None;
-            moneyButton.onClick.AddListener(() =>
-            {
-                if (_presenter != null && _presenter.Phase == LifePhase.Living)
-                {
-                    Sounds.Play(Sound.Register);
-                    _money.Show(_presenter);
-                }
-            });
-            RectTransform amountRow = UiFactory.Child(money, "Monto");
-            HorizontalLayoutGroup amountLayout = amountRow.gameObject.AddComponent<HorizontalLayoutGroup>();
-            amountLayout.spacing = 14;
-            amountLayout.childAlignment = TextAnchor.MiddleRight;
-            amountLayout.childControlWidth = true;
-            amountLayout.childControlHeight = true;
-            amountLayout.childForceExpandWidth = false;
-            amountLayout.childForceExpandHeight = false;
-            _moneyIcon = Icons.Place(amountRow, Icons.Bill, 56, Theme.BrandInk);
-            _moneyLabel = UiFactory.Label(amountRow, string.Empty, TextSize.Title, Theme.BrandInk, FontStyles.Bold, Face.Mono);
-            _moneyLabel.alignment = TextAlignmentOptions.Right;
-            _moneyLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            _incomeLabel = UiFactory.Label(money, string.Empty, TextSize.Note, Theme.BrandInk, FontStyles.Normal, Face.Mono);
-            _incomeLabel.alignment = TextAlignmentOptions.Right;
-            _incomeLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            _incomeLabel.richText = true;
-
-            // El tiempo libre debajo de tu plata (12-12-2026): el reloj rosa con lo que te queda.
-            // Se toca y abre "Tu tiempo libre".
-            _freeTimeHeader = UiFactory.Child(money, "Tu tiempo libre");
-            HorizontalLayoutGroup freeLayout = _freeTimeHeader.gameObject.AddComponent<HorizontalLayoutGroup>();
-            freeLayout.childAlignment = TextAnchor.MiddleRight;
-            freeLayout.padding = new RectOffset(0, 0, 10, 0);
-            freeLayout.childControlWidth = true;
-            freeLayout.childControlHeight = true;
-            freeLayout.childForceExpandWidth = false;
-            freeLayout.childForceExpandHeight = false;
-
-            BuildDateStrip(page);
-        }
-
-        /// <summary>
-        /// La tira de la fecha (Isaias, 22-11-2026): a todo el ancho, de papel para que no se
-        /// confunda con lo demás, con la fecha corta sin el día de la semana ("18 de marzo") y el
-        /// año del mundo ("Año 27"), que sigue creciendo con las generaciones.
-        /// </summary>
-        private void BuildDateStrip(RectTransform page)
-        {
-            RectTransform strip = UiFactory.Child(page, "Tira de la fecha");
-            _dateStrip = strip;
-            Backdrop(strip, Theme.Background, 0f, 0f);
-            RectTransform rule = UiFactory.Child(strip, "Linea");
-            rule.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            rule.gameObject.AddComponent<Image>().color = Theme.Rule;
-            rule.anchorMin = Vector2.zero;
-            rule.anchorMax = new Vector2(1f, 0f);
-            rule.offsetMin = Vector2.zero;
-            rule.offsetMax = new Vector2(0f, 2f);
-            HorizontalLayoutGroup row = strip.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(44, 44, 12, 12);
-            row.childAlignment = TextAnchor.MiddleLeft;
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = false;
-            row.childForceExpandHeight = false;
-            row.spacing = 28;
-            row.padding = new RectOffset(44, 24, 8, 8);
-            _dateLabel = UiFactory.Label(strip, string.Empty, TextSize.Body, Theme.Ink, FontStyles.Bold, Face.Mono);
-            _dateLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            _dateLabel.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            _yearLabel = UiFactory.Label(strip, string.Empty, TextSize.Body, Theme.MutedInk, FontStyles.Normal, Face.Mono);
-            _yearLabel.alignment = TextAlignmentOptions.Right;
-            _yearLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            BuildPauseButton(strip);
-        }
-
-        /// <summary>
-        /// El botón Pausa, a la derecha de la tira de la fecha (boceto MA1 de la opción A, 14-12-2026): lo que es
-        /// del juego (Configuración, Cómo se juega, salir al menú) queda aquí, aparte de lo que vives.
-        /// </summary>
-        private void BuildPauseButton(RectTransform strip)
-        {
-            RectTransform button = UiFactory.Child(strip, "Pausa");
-            Image back = UiFactory.RoundedImage(button.gameObject, Theme.PauseButton);
-            Button touch = button.gameObject.AddComponent<Button>();
-            touch.targetGraphic = back;
-            touch.onClick.AddListener(() =>
-            {
-                if (_presenter != null && !_capturing)
-                {
-                    Sounds.Play(Sound.PageTurn);
-                    _pause.Show(_presenter);
-                }
-            });
-            HorizontalLayoutGroup layout = button.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(28, 32, 14, 14);
-            layout.spacing = 14;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            button.gameObject.AddComponent<LayoutElement>().minHeight = Pieces.ButtonHeight - 16;
-            Icons.Place(button, Icons.Settings, 56f, Theme.Ink);
-            _pauseLabel = UiFactory.Label(button, string.Empty, TextSize.Body, Theme.Ink, FontStyles.Bold);
-            _pauseLabel.textWrappingMode = TextWrappingModes.NoWrap;
-        }
-
-        /// <summary>
-        /// El nombre y el primer apellido ("Vicente Flores Rivera" → "Vicente Flores"): en la
-        /// cabecera va nombre, apellido y edad; el nombre completo está en tu ficha.
-        /// </summary>
-        private static string ShortName(string fullName)
-        {
-            string[] parts = fullName.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
-            return parts.Length > 2 ? parts[0] + " " + parts[1] : fullName;
-        }
-
         /// <summary>Abre tu ficha, para las capturas.</summary>
         public void OpenProfileForCapture() => _profile.Show(_presenter!);
 
@@ -1385,7 +1248,7 @@ namespace MistakesLife.Unity
             LayoutElement barSize = bar.gameObject.AddComponent<LayoutElement>();
             barSize.minHeight = barSize.preferredHeight = GroupBarHeight;
             barSize.flexibleHeight = 0;
-            Backdrop(bar, Theme.Brand, 0f, Beyond);
+            Backdrop(bar, Theme.Background, 0f, Beyond);
 
             // Los botones van en su propia fila, aparte del fondo y la línea: así, al volver a
             // dibujarlos, no se borran el fondo ni la línea.
@@ -1397,51 +1260,6 @@ namespace MistakesLife.Unity
             row.childControlHeight = true;
             row.childForceExpandWidth = true;
             row.childForceExpandHeight = true;
-        }
-
-        /// <summary>
-        /// En el hueco del 3D: botones para ver la casa, el barrio o el trabajo (en fila, arriba a
-        /// la derecha) y, abajo, una etiqueta que dice adónde va el personaje (o su cargo en Trabajo).
-        /// </summary>
-        private void BuildViewSwitch(RectTransform window)
-        {
-            RectTransform buttons = UiFactory.Child(window, "Vista");
-            _viewButtons = buttons;
-            buttons.anchorMin = new Vector2(1f, 1f);
-            buttons.anchorMax = new Vector2(1f, 1f);
-            buttons.pivot = new Vector2(1f, 1f);
-            buttons.anchoredPosition = new Vector2(-24f, -20f);
-            HorizontalLayoutGroup column = buttons.gameObject.AddComponent<HorizontalLayoutGroup>();
-            column.spacing = 8;
-            column.childControlWidth = true;
-            column.childControlHeight = true;
-            column.childForceExpandWidth = true;
-            column.childForceExpandHeight = true;
-            _roomButton = UiFactory.MakeButton(buttons, string.Empty, Theme.Option, Theme.Ink, () => PickView(SceneView.Room), TextSize.Note, 0, 12);
-            _blockButton = UiFactory.MakeButton(buttons, string.Empty, Theme.Option, Theme.Ink, () => PickView(SceneView.Neighborhood), TextSize.Note, 0, 12);
-            _workButton = UiFactory.MakeButton(buttons, string.Empty, Theme.Option, Theme.Ink, () => PickView(SceneView.Work), TextSize.Note, 0, 12);
-            SizeViewSwitch(3);
-
-            RectTransform place = UiFactory.Child(window, "Lugar");
-            // Abajo, a lo ancho: con dos líneas caben empresa y cargo, que juntos son largos.
-            place.anchorMin = new Vector2(0f, 0f);
-            place.anchorMax = new Vector2(1f, 0f);
-            place.pivot = new Vector2(0.5f, 0f);
-            place.offsetMin = new Vector2(24f, 16f);
-            place.offsetMax = new Vector2(-24f, 16f + PlaceHeight);
-            UiFactory.RoundedImage(place.gameObject, Translucent(Theme.Background, 0.85f));
-            _placeLabel = UiFactory.Label(place, string.Empty, TextSize.Note, Theme.Ink, FontStyles.Bold);
-            UiFactory.Stretch(_placeLabel.rectTransform);
-            _placeLabel.alignment = TextAlignmentOptions.Center;
-            _placeLabel.margin = new Vector4(12f, 4f, 12f, 4f);
-            // Si no cabe en dos líneas, termina en "..." en vez de achicar la letra bajo el mínimo.
-            _placeLabel.overflowMode = TextOverflowModes.Ellipsis;
-            PaintViewSwitch();
-        }
-
-        private void SizeViewSwitch(int count)
-        {
-            _viewButtons.sizeDelta = new Vector2((count * ViewSwitchWidth) + ((count - 1) * 8f), UiFactory.MinButtonHeight);
         }
 
         /// <summary>Tu gente y el diario completo: una hoja aparte, encima de todo, que se cierra con un botón.</summary>
@@ -1616,7 +1434,7 @@ namespace MistakesLife.Unity
                 // Nada nuevo: la escena se queda como está (y con su texto, si sigue a algo).
                 if (_followCaption != null)
                 {
-                    _placeLabel.text = _followCaption;
+                    WritePlace(_followCaption);
                 }
 
                 return;
@@ -1673,7 +1491,7 @@ namespace MistakesLife.Unity
 
             _home.Highlight(scene.PersonId);
             _followCaption = scene.Caption;
-            _placeLabel.text = scene.Caption;
+            WritePlace(scene.Caption);
         }
 
         /// <summary>Tocaste Casa, Barrio o Trabajo: la escena deja de seguir el momento y va donde elegiste.</summary>
@@ -1688,28 +1506,13 @@ namespace MistakesLife.Unity
         private void SetView(SceneView view)
         {
             _home.View = view;
-            PaintViewSwitch();
             ShowCaption();
         }
 
         /// <summary>En la vista Trabajo se muestra el cargo; en las otras, adónde va esta semana.</summary>
         private void ShowCaption()
         {
-            _placeLabel.text = _home.View == SceneView.Work && _workCaption != null ? _workCaption : _placeCaption;
-        }
-
-        /// <summary>El botón de la vista activa va con el color de acento.</summary>
-        private void PaintViewSwitch()
-        {
-            Paint(_roomButton, _home.View == SceneView.Room);
-            Paint(_blockButton, _home.View == SceneView.Neighborhood);
-            Paint(_workButton, _home.View == SceneView.Work);
-        }
-
-        private static void Paint(Button button, bool active)
-        {
-            ((Image)button.targetGraphic).color = active ? Theme.Accent : Theme.Option;
-            button.GetComponentInChildren<TextMeshProUGUI>().color = active ? Theme.AccentText : Theme.Ink;
+            WritePlace(_home.View == SceneView.Work && _workCaption != null ? _workCaption : _placeCaption);
         }
 
         /// <summary>Vuelve a dibujar todo con la foto actual de la partida.</summary>
@@ -1740,39 +1543,12 @@ namespace MistakesLife.Unity
 
             LifeSnapshot life = presenter.Snapshot();
             HeaderView header = presenter.Header();
-            _name.text = ShortName(life.PlayerName);
-            _details.text = life.AgeLabel;
-            HomeMemberView? me = life.Home.Members.FirstOrDefault(m => m.IsPlayer);
-            if (me != null)
-            {
-                _portrait.Show(me);
-            }
-
-            _moneyLabel.text = header.Money;
-            // Sobre la franja Pacífico todo va en la tinta de la marca; si debes, lo dice el signo.
-            _moneyLabel.color = Theme.BrandInk;
-            _moneyIcon.sprite = Icons.Get(header.Cash ? Icons.Coin : Icons.Bill);
-            _moneyIcon.color = Theme.BrandInk;
-            _incomeLabel.text = header.Income.Length > 0
-                ? $"{header.Income} <color=#{ColorUtility.ToHtmlStringRGB(Theme.BrandInk)}>{presenter.Text("ui.cabecera.al_mes")}</color>"
-                : header.Cash ? $"<color=#{ColorUtility.ToHtmlStringRGB(Theme.BrandInk)}>{presenter.Text("ui.cabecera.efectivo")}</color>" : string.Empty;
-            _incomeLabel.gameObject.SetActive(_incomeLabel.text.Length > 0);
-            _dateLabel.text = header.Date;
-            _yearLabel.text = header.Year;
-            _pauseLabel.text = presenter.Text("ui.pausa.titulo");
-            DrawFreeTimeHeader(presenter, life);
-
             _home.Show(life.Home, life.DailyPlace, life.Workplace);
             _home.SetMood(life.Happiness);
             _home.SetPast(life.Phase == LifePhase.Choosing && life.PendingEvent != null && life.PendingEvent.HappenedEarlier);
-            _roomButton.GetComponentInChildren<TextMeshProUGUI>().text = presenter.Text("ui.vista.casa");
-            _blockButton.GetComponentInChildren<TextMeshProUGUI>().text = presenter.Text("ui.vista.barrio");
-            _workButton.GetComponentInChildren<TextMeshProUGUI>().text = presenter.Text("ui.vista.trabajo");
             _orbitHintLabel.text = presenter.Text("ui.vista.girar");
 
-            // El botón Trabajo solo aparece si trabaja; si pierde el trabajo, se vuelve a la casa.
-            _workButton.gameObject.SetActive(life.Workplace != null);
-            SizeViewSwitch(life.Workplace != null ? 3 : 2);
+            // Si pierde el trabajo, la escena vuelve a la casa.
             if (life.Workplace == null && _home.View == SceneView.Work)
             {
                 SetView(SceneView.Room);
@@ -1783,7 +1559,7 @@ namespace MistakesLife.Unity
             ShowCaption();
             FollowMoment(presenter, life);
             DrawMomentFrame(presenter, life);
-            DrawLastStep(presenter);
+            DrawTopBar(presenter, life, header);
             DrawSheet(presenter, life);
             DrawFreeTime(presenter, life);
             DrawBars(presenter, life);
@@ -2079,6 +1855,7 @@ namespace MistakesLife.Unity
         /// </summary>
         private void Slide()
         {
+            PlaceStatPopup();
             if (_slideStart < 0f || _sheet == null)
             {
                 return;
@@ -2102,6 +1879,11 @@ namespace MistakesLife.Unity
         private void DrawSheet(LifePresenter presenter, LifeSnapshot life)
         {
             UiFactory.Clear(_sheetBody);
+            if (life.Phase != LifePhase.Choosing || _pickingMoment || _chapter != null)
+            {
+                CloseWideCard();
+            }
+
             if (_pickingMoment)
             {
                 DrawMoments(presenter);
@@ -2181,221 +1963,6 @@ namespace MistakesLife.Unity
 
             Moves.StampHit(stamp, 0.4f + (0.25f * stamped.Count) + 0.2f);
         }
-
-        /// <summary>
-        /// Un mes normal: "Lo que pasa" con lo que trajo el último paso (lo que quedó en tu
-        /// diario, con su día, y la noticia del país si salió una). Si el paso no trajo nada, la
-        /// última línea del diario; si todavía no hay ninguna, una línea que lo dice.
-        /// </summary>
-        private void DrawWeek(LifePresenter presenter, LifeSnapshot life)
-        {
-            // Con licencia, toda la vida lo dice (boceto C de D8-2): la franja roja con la palabra y el
-            // día (nunca solo el color) y que no vas a la pega. Al tocarla se abre el expediente.
-            SickLeaveView? leave = presenter.SickLeave();
-            if (leave != null && leave.Band.Length > 0)
-            {
-                Pieces.Band(_sheetBody, leave.Band, BandKind.Breaking);
-                Pieces.Clipping(_sheetBody, presenter.Text("ui.licencia.tu_licencia"), leave.BandNote, () =>
-                {
-                    Sounds.Play(Sound.PageTurn);
-                    _health.ShowLeave(presenter);
-                });
-            }
-
-            // Una guagua recién nacida sin inscribir (D8-5c-2): el recorte abre la hoja del Registro Civil.
-            if (presenter.ChildName() != null)
-            {
-                Pieces.Clipping(_sheetBody, presenter.Text("ui.nombre_hijo.fila"), presenter.Text("ui.nombre_hijo.fila.nota"), () =>
-                {
-                    Sounds.Play(Sound.PageTurn);
-                    _childName.Show(presenter);
-                });
-            }
-
-            // La hoja del mes va arriba de lo que pasó, dentro de la hoja que se desliza: así
-            // nunca aprieta la escena ni las barras (en un celular chico la hoja tiene scroll).
-            DrawMonthSheet(presenter);
-
-            // Vida ágil: lo último que hizo tu costumbre en lo que corrió, con la cara de quien estaba.
-            IReadOnlyList<HabitLineView> habits = presenter.RecentHabits(_habitWeeks);
-            if (habits.Count > 0)
-            {
-                HabitLineView last = habits[habits.Count - 1];
-                _habitPhotos ??= new PeoplePhotos(transform);
-                Texture? face = last.PersonId.HasValue ? _habitPhotos.Of(presenter, last.PersonId.Value) : null;
-                Pieces.HabitClipping(_sheetBody, face, presenter.Text("ui.costumbre.recorte", last.Month, last.Reason), last.Choice);
-            }
-
-            var lines = new List<JournalLine>(_lastNews);
-            if (lines.Count == 0 && _journal.Count > 0)
-            {
-                lines.Add(_journal[0]);
-            }
-
-            if (_lastHeadline != null)
-            {
-                string tag = presenter.Text("ui.lo_que_pasa.noticias");
-                if (_lastHeadline.DateLabel.Length > 0)
-                {
-                    tag += " · " + _lastHeadline.DateLabel;
-                }
-
-                Happening(_sheetBody, tag, _lastHeadline.Headline);
-            }
-
-            foreach (JournalLine line in lines)
-            {
-                Happening(_sheetBody, line.DateLabel.Length > 0 ? line.DateLabel : line.AgeLabel, line.Text);
-            }
-
-            if (lines.Count == 0 && _lastHeadline == null)
-            {
-                UiFactory.Label(_sheetBody, presenter.Text("ui.lo_que_pasa.vacio"), TextSize.Emphasis, Theme.MutedInk);
-            }
-        }
-
-        /// <summary>
-        /// Una cosa de "Lo que pasa": un recorte de diario en papel beige (D15-2, Isaias 29-11-2026),
-        /// con cuándo fue y qué pasó. Al tocarlo se abre el diario con todo lo que ha pasado.
-        /// </summary>
-        private void Happening(RectTransform parent, string when, string text)
-        {
-            Pieces.Clipping(parent, when, text, () =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                ShowNews(true);
-            });
-        }
-
-        /// <summary>
-        /// Las barras de la vida (boceto S1Filas): cada una con su ícono propio, su nombre, la
-        /// barra verde, amarilla o roja y su porcentaje. Solo en un mes normal: cuando hay que
-        /// decidir algo, la carta ocupa su lugar.
-        /// D15-5 (ideas 11 y 18): arriba, las fichas de lo que te mueve (se deslizan de lado y cada
-        /// una abre de dónde viene); cada barra deja una rayita donde estaba al empezar el mes, dice
-        /// con su flecha cuánto cambió y se llena desde lo último que mostró. Tocar una barra abre
-        /// lo que la mueve.
-        /// </summary>
-        private void DrawBars(LifePresenter presenter, LifeSnapshot life)
-        {
-            UiFactory.Clear(_bars);
-            bool show = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null && _whatHappened.Count == 0;
-            _bars.gameObject.SetActive(show);
-            if (!show)
-            {
-                return;
-            }
-
-            DrawStatuses(presenter);
-            foreach (LifeBarView bar in presenter.LifeBars())
-            {
-                RectTransform row = UiFactory.Child(_bars, bar.Label);
-                HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-                layout.spacing = 28;
-                layout.childAlignment = TextAnchor.MiddleLeft;
-                layout.childControlWidth = true;
-                layout.childControlHeight = true;
-                layout.childForceExpandWidth = false;
-                layout.childForceExpandHeight = false;
-
-                Icons.BarIcon(row, bar.Id, 60f);
-                TextMeshProUGUI name = UiFactory.Label(row, bar.Label, TextSize.Body, Theme.Ink);
-                LayoutElement nameSize = name.gameObject.AddComponent<LayoutElement>();
-                nameSize.minWidth = nameSize.preferredWidth = 255;
-
-                // Barras rectas y finas, como la identidad (D15-2): sin puntas redondas.
-                RectTransform back = UiFactory.Child(row, "Barra");
-                back.gameObject.AddComponent<Image>().color = Theme.BarBack;
-                LayoutElement backSize = back.gameObject.AddComponent<LayoutElement>();
-                backSize.flexibleWidth = 1;
-                backSize.minHeight = backSize.preferredHeight = 22;
-                RectTransform fill = UiFactory.Child(back, "Relleno");
-                fill.gameObject.AddComponent<Image>().color = LevelColor(bar.Level);
-                UiFactory.Stretch(fill);
-                float to = Mathf.Clamp01(bar.Value / 100f);
-                fill.anchorMax = new Vector2(to, 1f);
-
-                // Una barra en 0 se ve vacía, como debe.
-                fill.gameObject.SetActive(bar.Value > 0);
-                if (bar.Previous is int before && before != bar.Value)
-                {
-                    // La rayita de dónde estaba al empezar el mes.
-                    RectTransform mark = UiFactory.Child(back, "Mes pasado");
-                    mark.gameObject.AddComponent<Image>().color = Theme.BarBefore;
-                    float at = Mathf.Clamp01(before / 100f);
-                    mark.anchorMin = new Vector2(at, -0.35f);
-                    mark.anchorMax = new Vector2(at, 1.35f);
-                    mark.sizeDelta = new Vector2(4f, 0f);
-                }
-
-                // Se llena desde lo último que mostró, solo si cambió.
-                if (_barsShown.TryGetValue(bar.Id, out int shown) && shown != bar.Value && bar.Value > 0)
-                {
-                    float from = Mathf.Clamp01(shown / 100f);
-                    Moves.Run(fill.gameObject, 0.6f, t => fill.anchorMax = new Vector2(Mathf.Lerp(from, to, t), 1f));
-                }
-
-                _barsShown[bar.Id] = bar.Value;
-
-                RectTransform end = UiFactory.Child(row, "Porcentaje");
-                HorizontalLayoutGroup endLayout = end.gameObject.AddComponent<HorizontalLayoutGroup>();
-                endLayout.spacing = 8;
-                endLayout.childAlignment = TextAnchor.MiddleRight;
-                endLayout.childControlWidth = true;
-                endLayout.childControlHeight = true;
-                endLayout.childForceExpandWidth = false;
-                endLayout.childForceExpandHeight = false;
-                LayoutElement endSize = end.gameObject.AddComponent<LayoutElement>();
-                endSize.minWidth = endSize.preferredWidth = 170;
-                if (bar.Change != 0)
-                {
-                    Pieces.Arrow(end, bar.Change > 0, bar.Change > 0 ? Theme.Good : Theme.Bad, 22f);
-                }
-
-                TextMeshProUGUI percent = UiFactory.Label(end, bar.Value.ToString(), TextSize.Body, Theme.Ink, FontStyles.Normal, Face.Mono);
-                percent.alignment = TextAlignmentOptions.Right;
-
-                // Toda la fila se toca: abre lo que mueve esa barra.
-                Image touch = row.gameObject.AddComponent<Image>();
-                touch.color = Color.clear;
-                Button button = row.gameObject.AddComponent<Button>();
-                button.targetGraphic = touch;
-                button.transition = Selectable.Transition.None;
-                LifeBarView tapped = bar;
-                button.onClick.AddListener(() => _status.ShowBar(presenter, tapped));
-            }
-        }
-
-        /// <summary>
-        /// Las fichas de lo que te mueve (idea 11), en una fila que se desliza de lado: las que más
-        /// pesan primero y, si hay más, una ficha para verlas todas.
-        /// </summary>
-        private void DrawStatuses(LifePresenter presenter)
-        {
-            IReadOnlyList<StatusView> statuses = presenter.Statuses();
-            if (statuses.Count == 0)
-            {
-                return;
-            }
-
-            RectTransform strip = Pieces.SideRow(_bars, Pieces.ButtonHeight * 0.75f, 14);
-            foreach (StatusView status in statuses.Take(LifePresenter.StatusesOnHome))
-            {
-                string id = status.Id;
-                Pieces.StatusChip(strip, status.Title, status.Effect, status.Good, () => _status.Show(presenter, id));
-            }
-
-            if (statuses.Count > LifePresenter.StatusesOnHome)
-            {
-                UnityEngine.UI.Button all = Pieces.Button(strip, presenter.Text("ui.estados.ver_todos", statuses.Count), ButtonKind.Secondary, () => _status.Show(presenter, null));
-                LayoutElement allSize = all.GetComponent<LayoutElement>();
-                allSize.minWidth = 380;
-                allSize.minHeight = Pieces.ButtonHeight * 0.75f;
-            }
-        }
-
-        private static Color LevelColor(LifeBarLevel level) =>
-            level == LifeBarLevel.Good ? Theme.LevelGood : level == LifeBarLevel.Middle ? Theme.LevelMiddle : Theme.LevelLow;
 
         /// <summary>
         /// La barra de grupos: Tu gente, Estudios (o Trabajo, si trabajas y no estudias),
@@ -2540,81 +2107,6 @@ namespace MistakesLife.Unity
             MailRead();
         }
 
-        /// <summary>
-        /// La franja del tiempo libre (12-12-2026), entre "Lo que pasa" y las barras: el reloj rosa
-        /// con lo que te queda, "3 tiempos libres en marzo" y a qué se te va; un reloj por cada uno.
-        /// Se toca y abre "Tu tiempo libre". Solo en un mes normal y cuando ya tienes horario.
-        /// </summary>
-        private void DrawFreeTime(LifePresenter presenter, LifeSnapshot life)
-        {
-            UiFactory.Clear(_freeTime);
-            FreeTimeView? free = life.Phase == LifePhase.Living && !_pickingMoment && _chapter == null && _whatHappened.Count == 0 ? presenter.FreeTime() : null;
-            _freeTime.gameObject.SetActive(free != null);
-            if (free == null)
-            {
-                return;
-            }
-
-            RectTransform box = UiFactory.Column(_freeTime, "Tu tiempo libre", 0, 12, Theme.Panel);
-            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(36, 36, 24, 26);
-            RectTransform line = UiFactory.Child(box, "Cuánto te queda");
-            HorizontalLayoutGroup layout = line.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 20;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            Pieces.FreeTimeChip(line, free.Left.ToString(), filled: free.Left > 0, size: TextSize.Emphasis);
-            TextMeshProUGUI label = UiFactory.Label(line, free.Label, TextSize.Body, Theme.Ink, FontStyles.Bold);
-            label.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(line, "›", TextSize.Title, Theme.MutedInk, FontStyles.Bold);
-            UiFactory.Label(box, free.Left > 0 && free.Total > 0 ? presenter.Text("ui.tardes.donde") : free.Note, TextSize.Note, Theme.MutedInk);
-
-            Button button = box.gameObject.AddComponent<Button>();
-            button.targetGraphic = box.GetComponent<Image>();
-            button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(() =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                _freeTimeScreen.Show(presenter);
-            });
-        }
-
-        /// <summary>El reloj rosa de la cabecera, debajo de tu plata: lo que te queda este mes. Se toca y abre "Tu tiempo libre".</summary>
-        private void DrawFreeTimeHeader(LifePresenter presenter, LifeSnapshot life)
-        {
-            UiFactory.Clear(_freeTimeHeader);
-            FreeTimeView? free = life.Phase == LifePhase.Living ? presenter.FreeTime() : null;
-            _freeTimeHeader.gameObject.SetActive(free != null);
-            if (free == null)
-            {
-                return;
-            }
-
-            RectTransform chip = Pieces.FreeTimeChip(_freeTimeHeader, free.Left.ToString(), filled: free.Left > 0, size: TextSize.Body);
-            Button button = chip.gameObject.AddComponent<Button>();
-            Image image = chip.GetComponent<Image>();
-            image.raycastTarget = true;
-            button.targetGraphic = image;
-            button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(() =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                _freeTimeScreen.Show(presenter);
-            });
-        }
-
-        /// <summary>Abre la hoja del Registro Civil para las capturas: 1 sin nombre, 2 con uno que les gusta a los dos, 3 con uno que no.</summary>
-        public void OpenChildNameForCapture(int step)
-        {
-            _childName.Show(_presenter!);
-            if (step > 1)
-            {
-                _childName.PickForCapture(step == 2);
-            }
-        }
-
         /// <summary>Abre "Tu tiempo libre" encima de la vida, para las capturas: en una pestaña, o con la carta de activar abierta.</summary>
         public void OpenFreeTimeForCapture(FreeTimeScreen.Tab tab, bool card = false)
         {
@@ -2648,7 +2140,7 @@ namespace MistakesLife.Unity
                 open();
             });
 
-            Color color = enabled ? Theme.BrandFadedInk : Translucent(Theme.BrandInk, 0.3f);
+            Color color = enabled ? Theme.Ink : Translucent(Theme.MutedInk, 0.5f);
             Image drawing = Icons.Place(item, icon, 72f, color);
             if (dot && enabled)
             {
@@ -2723,6 +2215,8 @@ namespace MistakesLife.Unity
                 case "diario": ShowHistory(true); break;
                 case "carpeta": _folder.Show(presenter); break;
                 case "costumbres": _habits.Show(presenter); break;
+                case "pausa": _pause.Show(presenter); break;
+                case "pasado": PickMoment(true); break;
             }
         }
 
@@ -2875,90 +2369,6 @@ namespace MistakesLife.Unity
             Refresh();
         }
 
-        /// <summary>
-        /// El título "LO QUE PASA" arriba de la hoja, con cuánto tiempo corrió en el último
-        /// toque, y debajo los cambios que trajo, en verde lo bueno y en rojo lo malo.
-        /// </summary>
-        private void DrawLastStep(LifePresenter presenter)
-        {
-            UiFactory.Clear(_summary);
-            if (_whatHappened.Count > 0)
-            {
-                // "Lo que pasó" ocupa la hoja bajo el 3D: el resumen vuelve al cerrarlo con la X.
-                return;
-            }
-
-            bool normal = presenter.Phase == LifePhase.Living && !_pickingMoment && _chapter == null;
-            if (!normal && _lastStep == null)
-            {
-                return;
-            }
-
-            string title = presenter.Text("ui.lo_que_pasa");
-            if (_lastStep != null && _lastStep.ElapsedLabel.Length > 0)
-            {
-                title += " · " + _lastStep.ElapsedLabel;
-            }
-
-            TextMeshProUGUI head = UiFactory.Label(_summary, title.ToUpperInvariant(), TextSize.Note, Theme.FadedInk, FontStyles.Bold);
-            head.characterSpacing = 4f;
-            if (_lastStep != null && _lastStep.Changes.Count > 0)
-            {
-                var parts = new List<string>();
-                foreach (ChangeView change in _lastStep.Changes)
-                {
-                    string color = ColorUtility.ToHtmlStringRGB(change.IsGood ? Theme.Good : Theme.Bad);
-                    parts.Add($"<color=#{color}>{change.Label}</color>");
-                }
-
-                TextMeshProUGUI changes = UiFactory.Label(_summary, string.Join("     ", parts), TextSize.Body, Theme.Ink, FontStyles.Bold);
-                changes.richText = true;
-            }
-        }
-
-        /// <summary>
-        /// La hoja del calendario (D15-5e, idea 12): al empezar un mes nuevo, su hoja con lo que
-        /// trae (cuotas, cumpleaños, contratos que terminan) baja grande encima de la pantalla, como
-        /// en el boceto, con la hoja del mes anterior que se va. Se va cuando la tocas (nada se va
-        /// solo: no exige rapidez). Después queda en "Lo que pasa" una línea con la hoja del mes,
-        /// que la vuelve a abrir. Así nunca aprieta la escena ni las barras en un celular bajo.
-        /// </summary>
-        private void DrawMonthSheet(LifePresenter presenter)
-        {
-            MonthSheetView sheet = presenter.MonthSheet();
-            if (_sheetKey == null)
-            {
-                // Al abrir la partida no se muestra: la hoja sale cuando cambia el mes.
-                _sheetKey = sheet.Key;
-                _sheetGoneMonth = sheet.Month;
-                _sheetGoneYear = sheet.YearLine;
-                return;
-            }
-
-            if (sheet.Key != _sheetKey)
-            {
-                _sheetKey = sheet.Key;
-                _sheetFresh = true;
-                OpenMonthSheet(presenter, true);
-                _sheetGoneMonth = sheet.Month;
-                _sheetGoneYear = sheet.YearLine;
-            }
-
-            if (!_sheetFresh)
-            {
-                return;
-            }
-
-            string line = sheet.Items.Count == 0 ? sheet.Empty
-                : sheet.Items.Count == 1 ? sheet.Items[0].Text
-                : presenter.Text("ui.hoja.y_mas", sheet.Items[0].Text, sheet.Items.Count - 1);
-            Pieces.Clipping(_sheetBody, sheet.Month + " · " + presenter.Text("ui.hoja.este_mes"), line, () =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                OpenMonthSheet(presenter, false);
-            });
-        }
-
         /// <summary>La hoja del mes, grande encima de todo; con <paramref name="turn"/> la del mes que pasó se va encima.</summary>
         private void OpenMonthSheet(LifePresenter presenter, bool turn)
         {
@@ -2981,7 +2391,7 @@ namespace MistakesLife.Unity
 
             RectTransform page = Pieces.CalendarSheet(overlay, sheet.Month, sheet.YearLine, sheet.Heading,
                 sheet.Items.Select(i => (i.Text, i.Bad)), sheet.Empty);
-            TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.hoja.toca_seguir"), TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+            TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.hoja.toca_seguir"), TextSize.Note, Theme.BrandInk, FontStyles.Normal, Face.Mono);
             hint.alignment = TextAlignmentOptions.Center;
 
             if (turn && _sheetGoneMonth.Length > 0)
@@ -3042,7 +2452,7 @@ namespace MistakesLife.Unity
             RectTransform page = Pieces.YearSheet(overlay, year.Kicker, year.Title,
                 year.Money.Select(l => (l.Label, l.Value, l.Tone)), year.Life.Select(l => (l.Label, l.Value, l.Tone)));
             Moves.FadeIn(page.gameObject, 0.35f, 0.1f);
-            TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.ano.toca_seguir"), TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+            TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.ano.toca_seguir"), TextSize.Note, Theme.BrandInk, FontStyles.Normal, Face.Mono);
             hint.alignment = TextAlignmentOptions.Center;
 
             UnityEngine.UI.Button close = overlay.gameObject.AddComponent<UnityEngine.UI.Button>();
@@ -3086,7 +2496,7 @@ namespace MistakesLife.Unity
                 presenter.Text("ui.costumbre.ano.por_que"), presenter.Text("ui.costumbre.como_la_ultima_vez"), year.AsLastTime,
                 presenter.Text("ui.costumbre.por_como_eres"), year.ByNature, year.TopTrait);
             Moves.FadeIn(card.gameObject, 0.35f, 0.1f);
-            TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.ano.toca_seguir"), TextSize.Note, Theme.Ink, FontStyles.Normal, Face.Mono);
+            TextMeshProUGUI hint = UiFactory.Label(overlay, presenter.Text("ui.ano.toca_seguir"), TextSize.Note, Theme.BrandInk, FontStyles.Normal, Face.Mono);
             hint.alignment = TextAlignmentOptions.Center;
 
             UnityEngine.UI.Button close = overlay.gameObject.AddComponent<UnityEngine.UI.Button>();
@@ -3114,63 +2524,30 @@ namespace MistakesLife.Unity
         /// <summary>Muestra la hoja del mes de ahora sin esperar a que cambie, para las capturas.</summary>
         public void ShowMonthSheetForCapture()
         {
-            _sheetKey = "captura";
-            Refresh();
+            OpenMonthSheet(_presenter!, false);
         }
 
         /// <summary>
-        /// Lo que rodea a un momento (D15-2b). En un día clave grave la escena ocupa toda la parte
-        /// de arriba: se esconden la franja con tu nombre y tu plata y la fecha, que pasa a ir grande
-        /// sobre la escena, y entre la escena y la hoja va la franja roja "Última hora". En una
-        /// buena noticia va la franja verde. En un momento de rutina no cambia nada.
+        /// Lo que rodea a un momento. El capítulo del año va a pantalla completa, con su edad grande sobre la escena, y
+        /// en un momento clave se esconde la franja de las secciones. "Última hora" va dentro de la carta.
         /// </summary>
         private void DrawMomentFrame(LifePresenter presenter, LifeSnapshot life)
         {
             EventView? pending = life.Phase == LifePhase.Choosing && !_pickingMoment && _chapter == null ? life.PendingEvent : null;
-            bool grave = pending != null && pending.IsGrave;
-            bool good = pending != null && pending.IsGoodNews;
             // El capítulo del año va a pantalla completa, como un cambio de página (D15-2c).
             bool chapter = _chapter != null && !_pickingMoment;
-            _topBar.gameObject.SetActive(!grave && !chapter);
-            _dateStrip.gameObject.SetActive(!grave && !chapter);
+            _topBar.gameObject.SetActive(!chapter);
             // En un capítulo y en un momento clave se esconde la franja de las secciones
             // (Isaias, 29-11-2026): queda más espacio para leer y nada distrae.
             bool key = pending != null && pending.IsKeyMoment;
             _groups.parent.gameObject.SetActive(!chapter && !key);
 
             UiFactory.Clear(_momentDate);
-            _momentDate.gameObject.SetActive(grave || chapter);
+            _momentDate.gameObject.SetActive(chapter);
             if (chapter)
             {
                 UiFactory.Label(_momentDate, presenter.Text("ui.capitulo.titulo"), TextSize.Note, Theme.MutedInk, FontStyles.UpperCase, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
                 UiFactory.Label(_momentDate, _chapter!.AgeLabel, TextSize.Amount, Theme.Ink, FontStyles.Bold, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
-            }
-            else if (grave)
-            {
-                HeaderView header = presenter.Header();
-                // El mes grande y, chica debajo, la semana y tu edad: el juego no cuenta días ni horas
-                // (regla de Isaias del 05-12-2026). La parte del día va en la ficha de la carta.
-                string big = header.Month;
-                string small = $"{header.Day} · {life.AgeLabel}";
-                if (pending!.HappenedEarlier)
-                {
-                    // De la tanda (P4g-2): la fecha en que pasó, no la del cierre.
-                    big = pending.When;
-                    small = life.AgeLabel;
-                }
-                UiFactory.Label(_momentDate, big, TextSize.Amount, Theme.Ink, FontStyles.Bold, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
-                UiFactory.Label(_momentDate, small, TextSize.Note, Theme.MutedInk, FontStyles.Normal, Face.Mono).textWrappingMode = TextWrappingModes.NoWrap;
-            }
-
-            UiFactory.Clear(_momentBand);
-            _momentBand.gameObject.SetActive(grave || good);
-            if (grave)
-            {
-                Pieces.Band(_momentBand, presenter.Text("ui.ultima_hora"), BandKind.Breaking);
-            }
-            else if (good)
-            {
-                Pieces.Band(_momentBand, presenter.Text("ui.buena_noticia"), BandKind.Good);
             }
         }
 
@@ -3188,9 +2565,16 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            if (DrawCallCard(presenter, pending) || DrawMeetingCard(presenter, pending))
+            if (presenter.Call() != null || presenter.Meeting() != null)
             {
                 CloseMomentCard();
+                DrawInWideCard(() =>
+                {
+                    if (!DrawCallCard(presenter, pending))
+                    {
+                        DrawMeetingCard(presenter, pending);
+                    }
+                });
                 return;
             }
 
@@ -3200,19 +2584,18 @@ namespace MistakesLife.Unity
             // vuelta y el robo de la noche, el seguro, el fraude y el juicio con el banco).
             if (UsesMomentCard(presenter) && ShowMomentCard(presenter, pending))
             {
+                CloseWideCard();
                 _shownEvent = pending;
                 return;
             }
 
             CloseMomentCard();
+            DrawInWideCard(() => DrawWideMoment(presenter, life, pending));
+        }
 
-            if (_animate && (_shownEvent == null || _shownEvent.EventId != pending.EventId || _shownEvent.Text != pending.Text))
-            {
-                // Llegó un evento nuevo: la carta sube desde abajo. Hasta el primer cuadro de la
-                // subida no se ve, para que no aparezca primero arriba (el "bloque doble").
-                _slideStart = UnityEngine.Time.unscaledTime;
-                _sheetFade.alpha = 0f;
-            }
+        /// <summary>Un momento con cajas propias (la carta oferta, la noche, el seguro, el fraude, el juicio), dentro de su carta.</summary>
+        private void DrawWideMoment(LifePresenter presenter, LifeSnapshot life, EventView pending)
+        {
 
             if (_shownEvent == null || _shownEvent.EventId != pending.EventId)
             {
@@ -3239,7 +2622,8 @@ namespace MistakesLife.Unity
 
             if (pending.IsGrave)
             {
-                UiFactory.Label(card, pending.Text, TextSize.Title, Theme.Bad, FontStyles.UpperCase, Face.Title);
+                Pieces.MomentTag(card, presenter.Text("ui.ultima_hora").ToUpperInvariant(), Theme.Bad, Theme.BreakingInk);
+                UiFactory.Label(card, pending.Text, TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
                 // En la tanda (P4g-2) el momento dice cuándo pasó, no la fecha del cierre.
                 string date = pending.BatchSize > 1 ? pending.When : header.Date;
                 var lines = new List<(string Label, string Value)> { (presenter.Text("ui.ficha.cuando"), pending.Hour != null ? $"{date} · {pending.Hour}" : $"{date} · {life.AgeLabel}") };
@@ -3383,7 +2767,7 @@ namespace MistakesLife.Unity
             }
 
             HideStamp();
-            _stamp = Pieces.Stamp(_focus, _presenter.Text("ui.registrado"), new Vector2(1f, 0f), new Vector2(-40f, PlaceHeight + 56f));
+            _stamp = Pieces.Stamp(_focus, _presenter.Text("ui.registrado"), new Vector2(1f, 0f), new Vector2(-40f, PlaceHeight + PillInset + 40f));
             _stampUntil = UnityEngine.Time.unscaledTime + 1.6f;
             Sounds.Play(Sound.Stamp);
         }
@@ -3554,31 +2938,7 @@ namespace MistakesLife.Unity
 
             if (life.Phase == LifePhase.Living && _chapter == null)
             {
-                RectTransform row = Row(_footer, "Avanzar");
-                HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
-                layout.spacing = 28;
-                layout.childAlignment = TextAnchor.MiddleCenter;
-                layout.childForceExpandWidth = false;
-                layout.childForceExpandHeight = false;
-                if (travel.CanGoBack && travel.Charges > 0)
-                {
-                    GoBackCircle(row, presenter, travel.Charges);
-                }
-
-                // Los botones rectos de las piezas comunes (D15-2): amarillo el tuyo, borde de tinta el otro.
-                // Cada forma de vivir avanza a su paso (P4a, aprobado el 10-12-2026): Vida intensa una
-                // semana o un mes; Vida ágil un mes o un año.
-                bool agile = presenter.Session.Pace == MistakesLife.Core.Worlds.LifePace.Agile;
-                Button wide = Pieces.Button(row, presenter.Text(agile ? "ui.boton.un_mes" : "ui.boton.una_semana"), ButtonKind.Primary,
-                    agile ? (UnityEngine.Events.UnityAction)AdvanceMonth : AdvanceWeek);
-                LayoutElement wideSize = wide.GetComponent<LayoutElement>();
-                wideSize.flexibleWidth = 1;
-                wideSize.minHeight = 138;
-                Button side = Pieces.Button(row, presenter.Text(agile ? "ui.boton.un_ano" : "ui.boton.mes_corto"), ButtonKind.Secondary,
-                    agile ? (UnityEngine.Events.UnityAction)AdvanceYear : AdvanceMonth);
-                LayoutElement sideSize = side.GetComponent<LayoutElement>();
-                sideSize.minWidth = sideSize.preferredWidth = 260;
-                sideSize.minHeight = 138;
+                DrawAdvance(presenter);
             }
             else if (life.Phase == LifePhase.Over)
             {
@@ -3589,48 +2949,6 @@ namespace MistakesLife.Unity
                 // Con hijos también se puede empezar de cero (21-12-2026): seguir con un hijo o empezar otra vida.
                 Pieces.Button(_footer, presenter.Text("ui.boton.nueva_vida"), ButtonKind.Secondary, () => _menu!.ShowBirths());
             }
-        }
-
-        /// <summary>El círculo chico de Volver al pasado: el reloj con la flecha hacia atrás y, en la esquina, las cargas que quedan.</summary>
-        private void GoBackCircle(RectTransform row, LifePresenter presenter, int charges)
-        {
-            RectTransform rect = UiFactory.Child(row, "Volver al pasado");
-            LayoutElement size = rect.gameObject.AddComponent<LayoutElement>();
-            size.minWidth = size.preferredWidth = 138;
-            size.minHeight = size.preferredHeight = 138;
-            Image rim = rect.gameObject.AddComponent<Image>();
-            rim.sprite = Icons.Get(Icons.Disc);
-            rim.color = Theme.GoBackRim;
-            RectTransform inside = UiFactory.Child(rect, "Fondo");
-            UiFactory.Stretch(inside);
-            inside.offsetMin = new Vector2(6f, 6f);
-            inside.offsetMax = new Vector2(-6f, -6f);
-            Image fill = inside.gameObject.AddComponent<Image>();
-            fill.sprite = Icons.Get(Icons.Disc);
-            fill.color = Theme.Panel;
-            fill.raycastTarget = false;
-            Image clock = Icons.Place(rect, Icons.GoBack, 70f, Theme.MutedInk);
-            clock.rectTransform.anchoredPosition = Vector2.zero;
-
-            RectTransform badge = UiFactory.Child(rect, "Cargas");
-            Image badgeImage = badge.gameObject.AddComponent<Image>();
-            badgeImage.sprite = Icons.Get(Icons.Disc);
-            badgeImage.color = Theme.GoBackBadge;
-            badgeImage.raycastTarget = false;
-            badge.anchorMin = badge.anchorMax = new Vector2(1f, 1f);
-            badge.sizeDelta = new Vector2(56f, 56f);
-            badge.anchoredPosition = new Vector2(-6f, -6f);
-            TextMeshProUGUI count = UiFactory.Label(badge, charges.ToString(), TextSize.Note, Theme.Background, FontStyles.Bold);
-            UiFactory.Stretch(count.rectTransform);
-            count.alignment = TextAlignmentOptions.Center;
-
-            Button button = rect.gameObject.AddComponent<Button>();
-            button.targetGraphic = rim;
-            button.onClick.AddListener(() =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                PickMoment(true);
-            });
         }
 
         /// <summary>"Una semana" (Vida intensa): la semana que viene.</summary>

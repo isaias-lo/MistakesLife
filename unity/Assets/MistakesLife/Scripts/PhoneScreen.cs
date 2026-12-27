@@ -617,6 +617,12 @@ namespace MistakesLife.Unity
             DrawHome();
         }
 
+        /// <summary>
+        /// La app que quedó esperando los permisos: al responder la carta se abre sola. Antes el celular se cerraba y
+        /// no volvía, y parecía que la app se había caído (Isaias, 26-12-2026).
+        /// </summary>
+        public string? WaitingApp { get; set; }
+
         /// <summary>Lo que hace tocar una app: abrirla en su primera pantalla.</summary>
         private Action OpenAction(AppView app)
         {
@@ -628,6 +634,7 @@ namespace MistakesLife.Unity
                 // La primera vez, la app pide permisos (Vitrina parte 3, idea 5): la carta al centro la abre la vida.
                 if (_presenter != null && _presenter.AskAppPermissions(app.AppId))
                 {
+                    WaitingApp = app.AppId;
                     Close();
                     CallChanged?.Invoke();
                     return;
@@ -2365,7 +2372,8 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// La entrada de una app ya llena (idea 3): toda la pantalla del color de la app con su logo
-        /// grande al centro, sin el nombre.
+        /// grande al centro, sin el nombre. De noche va sobre el Pacífico: el color oscuro de cada app parecía una
+        /// pantalla negra.
         /// </summary>
         private RectTransform Entrance(string logoId, out RectTransform symbol)
         {
@@ -2374,7 +2382,7 @@ namespace MistakesLife.Unity
             cover.anchorMin = Vector2.zero;
             cover.anchorMax = Vector2.one;
             cover.offsetMin = cover.offsetMax = Vector2.zero;
-            Image tile = UiFactory.RoundedImage(cover.gameObject, Theme.AppLogoTile(logoId));
+            Image tile = UiFactory.RoundedImage(cover.gameObject, Theme.LightMode ? Theme.AppLogoTile(logoId) : Theme.Background);
             tile.pixelsPerUnitMultiplier = 0.6f;
             tile.raycastTarget = false;
             Image mark = Icons.Place(cover, "logo." + logoId, EntranceLogo, Theme.AppLogoInk(logoId));

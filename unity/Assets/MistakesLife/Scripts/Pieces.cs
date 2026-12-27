@@ -15,7 +15,7 @@ namespace MistakesLife.Unity
     /// así todas se ven iguales y un rediseño se hace cambiando este archivo:
     /// <list type="bullet">
     /// <item><see cref="Button"/> y <see cref="Option"/>: el único botón del juego, recto (amarillo, borde de tinta o borde rojo), y la opción de un momento.</item>
-    /// <item><see cref="TopBar"/> y <see cref="BottomBar"/>: las franjas Pacífico de arriba (título y Volver) y de abajo (los grupos).</item>
+    /// <item><see cref="TopBar"/> y <see cref="BottomBar"/>: las franjas de arriba (título y Volver) y de abajo (los grupos), del color del fondo.</item>
     /// <item><see cref="Header"/> y <see cref="Masthead"/>: la cabecera de diario, con una línea fina abajo.</item>
     /// <item><see cref="Clipping"/>: un recorte de diario en papel (lo que pasa, una noticia), que se puede tocar.</item>
     /// <item><see cref="BigNumber"/>: el número grande con que empieza una pantalla de plata.</item>
@@ -229,17 +229,17 @@ namespace MistakesLife.Unity
             return button;
         }
 
-        // ─── Franjas de marca (Pacífico) ───
+        // ─── Franjas de arriba y de abajo ───
 
         /// <summary>
-        /// La franja de arriba de toda pantalla que no es la principal: Pacífico, con el botón
-        /// Volver (Pacífico oscuro, siempre en el mismo lugar, a la izquierda) y el título de la
+        /// La franja de arriba de toda pantalla que no es la principal: del color del fondo, con el botón
+        /// Volver (siempre en el mismo lugar, a la izquierda) y el título de la
         /// sección. Sin <paramref name="onBack"/> no hay botón Volver.
         /// </summary>
         public static RectTransform TopBar(Transform parent, string title, UnityAction? onBack)
         {
             RectTransform bar = UiFactory.Child(parent, "Franja de arriba");
-            bar.gameObject.AddComponent<Image>().color = Theme.Brand;
+            bar.gameObject.AddComponent<Image>().color = Theme.Background;
             HorizontalLayoutGroup layout = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(32, 40, 24, 24);
             layout.spacing = 32;
@@ -255,19 +255,19 @@ namespace MistakesLife.Unity
                 Image backImage = back.gameObject.AddComponent<Image>();
                 backImage.sprite = Straight;
                 backImage.type = Image.Type.Sliced;
-                backImage.color = Theme.BrandBack;
+                backImage.color = Theme.Card;
                 UnityEngine.UI.Button button = back.gameObject.AddComponent<UnityEngine.UI.Button>();
                 button.targetGraphic = backImage;
                 button.onClick.AddListener(onBack);
                 LayoutElement backSize = back.gameObject.AddComponent<LayoutElement>();
                 backSize.minWidth = backSize.preferredWidth = ButtonHeight;
                 backSize.minHeight = backSize.preferredHeight = ButtonHeight;
-                TextMeshProUGUI arrow = UiFactory.Label(back, "‹", TextSize.BigTitle, Theme.BrandInk, FontStyles.Bold);
+                TextMeshProUGUI arrow = UiFactory.Label(back, "‹", TextSize.BigTitle, Theme.Ink, FontStyles.Bold);
                 UiFactory.Stretch(arrow.rectTransform);
                 arrow.alignment = TextAlignmentOptions.Center;
             }
 
-            TextMeshProUGUI name = UiFactory.Label(bar, title, TextSize.Title, Theme.BrandInk, FontStyles.UpperCase, Face.Title);
+            TextMeshProUGUI name = UiFactory.Label(bar, title, TextSize.Title, Theme.Ink, FontStyles.UpperCase, Face.Title);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.overflowMode = TextOverflowModes.Ellipsis;
@@ -275,14 +275,14 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// La franja de abajo: Pacífico, con un botón por grupo (su ícono de <see cref="Icons"/> y
+        /// La franja de abajo: del color del fondo, con un botón por grupo (su ícono de <see cref="Icons"/> y
         /// su nombre). El grupo en que estás va con la tinta entera; los demás, apagados.
         /// </summary>
         /// <param name="selected">El número del grupo elegido (desde 0), o -1 si ninguno.</param>
         public static RectTransform BottomBar(Transform parent, IEnumerable<(string Icon, string Label, UnityAction OnClick)> groups, int selected)
         {
             RectTransform bar = UiFactory.Child(parent, "Franja de abajo");
-            bar.gameObject.AddComponent<Image>().color = Theme.Brand;
+            bar.gameObject.AddComponent<Image>().color = Theme.Background;
             HorizontalLayoutGroup layout = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(16, 16, 16, 24);
             layout.childControlWidth = true;
@@ -293,7 +293,7 @@ namespace MistakesLife.Unity
             int index = 0;
             foreach ((string icon, string label, UnityAction onClick) in groups)
             {
-                Color ink = index == selected ? Theme.BrandInk : Theme.BrandFadedInk;
+                Color ink = index == selected ? Theme.Ink : Theme.MutedInk;
                 RectTransform tab = UiFactory.Child(bar, label);
                 Image touch = tab.gameObject.AddComponent<Image>();
                 touch.color = Color.clear;
@@ -1463,7 +1463,7 @@ namespace MistakesLife.Unity
             mark.anchoredPosition = new Vector2(-YoursGap, 0f);
             mark.sizeDelta = new Vector2(TabLine, 0f);
             Image color = mark.gameObject.AddComponent<Image>();
-            color.color = Theme.Accent;
+            color.color = Theme.YoursInk;
             color.raycastTarget = false;
         }
 
@@ -2036,7 +2036,7 @@ namespace MistakesLife.Unity
 
             if (!string.IsNullOrEmpty(pending))
             {
-                UiFactory.Label(body, pending!, TextSize.Note, Theme.Accent, FontStyles.Bold);
+                UiFactory.Label(body, pending!, TextSize.Note, Theme.YoursInk, FontStyles.Bold);
             }
 
             TextMeshProUGUI amount = UiFactory.Label(line, onClick == null ? value : value + " ›", TextSize.Body, Theme.Ink, FontStyles.Normal, Face.Mono);
@@ -2157,7 +2157,7 @@ namespace MistakesLife.Unity
                 TextMeshProUGUI name = UiFactory.Label(tab, labels[i], TextSize.Note, on ? Theme.Ink : Theme.FadedInk, on ? FontStyles.Bold : FontStyles.Normal);
                 name.alignment = TextAlignmentOptions.Center;
                 name.textWrappingMode = TextWrappingModes.NoWrap;
-                RuleOf(tab, on ? Theme.Accent : Theme.Rule, on ? TabLine : ThinLine);
+                RuleOf(tab, on ? Theme.YoursInk : Theme.Rule, on ? TabLine : ThinLine);
             }
 
             return bar;
@@ -2207,7 +2207,7 @@ namespace MistakesLife.Unity
 
                 RectTransform cell = Stack(labels, "Paso", 2);
                 string mark = state == 0 ? "✓ " : state == 1 ? "● " : "○ ";
-                Color ink = state == 2 ? Theme.FadedInk : state == 1 ? Theme.Accent : Theme.Ink;
+                Color ink = state == 2 ? Theme.FadedInk : state == 1 ? Theme.YoursInk : Theme.Ink;
                 TextMeshProUGUI name = UiFactory.Label(cell, mark + label, TextSize.Note, ink, state == 1 ? FontStyles.Bold : FontStyles.Normal);
                 name.alignment = TextAlignmentOptions.Center;
                 TextMeshProUGUI when = UiFactory.Label(cell, detail, TextSize.Note, Theme.FadedInk, FontStyles.Normal, Face.Mono);
@@ -2313,7 +2313,7 @@ namespace MistakesLife.Unity
                 layout.childForceExpandWidth = true;
                 layout.childForceExpandHeight = false;
                 UiFactory.Label(box, boxes[i].Label, TextSize.Note, Theme.FadedInk, FontStyles.UpperCase, Face.Mono);
-                TextMeshProUGUI amount = UiFactory.Label(box, boxes[i].Amount, TextSize.Title, i == boxes.Count - 1 ? Theme.Accent : Theme.Ink, FontStyles.Bold, Face.Mono);
+                TextMeshProUGUI amount = UiFactory.Label(box, boxes[i].Amount, TextSize.Title, i == boxes.Count - 1 ? Theme.YoursInk : Theme.Ink, FontStyles.Bold, Face.Mono);
                 amount.textWrappingMode = TextWrappingModes.NoWrap;
                 amount.enableAutoSizing = true;
                 amount.fontSizeMin = TextSize.Body;
@@ -2662,7 +2662,7 @@ namespace MistakesLife.Unity
         /// El dado (de BitLife, regla de Isaias del 12-12-2026): un botón con el dado dibujado y su palabra ("Al azar"),
         /// para que el juego elija una opción al azar cuando no sabes cuál. Nunca decide solo: muestra la opción y eliges tú.
         /// </summary>
-        public static RectTransform DiceButton(Transform parent, string label, UnityAction onClick)
+        public static RectTransform DiceButton(Transform parent, string label, UnityAction onClick, Color? ink = null)
         {
             RectTransform row = Line(parent, "Dado");
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
@@ -2673,19 +2673,36 @@ namespace MistakesLife.Unity
             frame.sprite = Frame;
             frame.type = Image.Type.Sliced;
             frame.fillCenter = false;
-            frame.color = Theme.Accent;
+            frame.color = ink ?? Theme.Accent;
             UnityEngine.UI.Button button = dice.gameObject.AddComponent<UnityEngine.UI.Button>();
             button.targetGraphic = frame;
             button.onClick.AddListener(onClick);
             LayoutElement size = dice.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = ButtonHeight;
             size.minHeight = size.preferredHeight = ButtonHeight;
-            Image icon = Icons.Place(dice, Icons.Dice, 64, Theme.Accent);
+            Image icon = Icons.Place(dice, Icons.Dice, 64, ink ?? Theme.Accent);
             RectTransform iconRect = icon.rectTransform;
             iconRect.anchorMin = iconRect.anchorMax = new Vector2(0.5f, 0.5f);
             iconRect.anchoredPosition = Vector2.zero;
-            UiFactory.Label(row, label, TextSize.Body, Theme.BrandInk, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(row, label, TextSize.Body, ink ?? Theme.BrandInk, FontStyles.Bold, Face.Mono);
             return row;
+        }
+
+        /// <summary>El dado solo, cuadrado y del tamaño de un botón, para ir al lado del botón que confirma una carta.</summary>
+        public static UnityEngine.UI.Button DiceSquare(Transform parent, Color ink, Color back, UnityAction onClick)
+        {
+            RectTransform dice = UiFactory.Child(parent, "Al azar");
+            Image fill = UiFactory.RoundedImage(dice.gameObject, back);
+            UnityEngine.UI.Button button = dice.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = fill;
+            button.onClick.AddListener(onClick);
+            LayoutElement size = dice.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = ButtonHeight;
+            size.minHeight = size.preferredHeight = ButtonHeight;
+            RectTransform icon = Icons.Place(dice, Icons.Dice, 72, ink).rectTransform;
+            icon.anchorMin = icon.anchorMax = new Vector2(0.5f, 0.5f);
+            icon.anchoredPosition = Vector2.zero;
+            return button;
         }
 
         /// <summary>Lado del ícono de cada punto de lo que mueve una carta.</summary>
@@ -2837,7 +2854,7 @@ namespace MistakesLife.Unity
             rail.anchorMax = new Vector2(0.5f, 1f);
             rail.sizeDelta = new Vector2(LifeStopRail, 0f);
             rail.anchoredPosition = Vector2.zero;
-            Color dot = tone == RowTone.Bad ? Theme.Bad : tone == RowTone.Good ? Theme.Good : milestone ? Theme.Accent : Theme.MutedInk;
+            Color dot = tone == RowTone.Bad ? Theme.Bad : tone == RowTone.Good ? Theme.Good : milestone ? Theme.YoursInk : Theme.MutedInk;
             Image point = Icons.Place(spine, Icons.Disc, LifeStopDot, dot);
             RectTransform pointRect = point.rectTransform;
             pointRect.anchorMin = pointRect.anchorMax = new Vector2(0.5f, 1f);
@@ -3453,7 +3470,7 @@ namespace MistakesLife.Unity
             slider.value = 0.5f;
             Show(0.5f);
 
-            Corner(frame, beforeLabel, 0f, Theme.Ink);
+            Corner(frame, beforeLabel, 0f, Theme.BrandInk);
             Corner(frame, afterLabel, 1f, Theme.Accent);
             return frame;
         }
@@ -3501,7 +3518,7 @@ namespace MistakesLife.Unity
                 // Sobre papel beige (D8-E2c: tus cuidados en el reclamo y en tus escudos) van las tintas del papel, para que se lean.
                 Color ink = onPaper
                     ? (kind == 0 ? Theme.GoodPaperInk : kind == 1 ? Theme.BadPaperInk : Theme.PaperInk)
-                    : (kind == 0 ? Theme.Good : kind == 1 ? Theme.Bad : Theme.Accent);
+                    : (kind == 0 ? Theme.Good : kind == 1 ? Theme.Bad : Theme.YoursInk);
                 RectTransform chip = UiFactory.Child(row!, "Ficha");
                 Image border = chip.gameObject.AddComponent<Image>();
                 border.sprite = Frame;

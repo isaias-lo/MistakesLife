@@ -658,7 +658,7 @@ namespace MistakesLife.Unity
                 List<MiTuboReplyOptionView> others = options.Where(o => o.Id != _cardChoice).ToList();
                 _cardChoice = others[Random.Range(0, others.Count)].Id;
                 Again();
-            });
+            }, Theme.MiTuboInk);
 
             RectTransform buttons = Row(card, "Botones", 22);
             if (back != null)

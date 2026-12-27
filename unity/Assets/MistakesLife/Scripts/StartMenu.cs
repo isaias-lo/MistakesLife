@@ -192,7 +192,7 @@ namespace MistakesLife.Unity
             RectTransform card = OpenLayer("Confirmar nueva vida");
             UiFactory.Label(card, Text("ui.inicio.reemplazar"), TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
             Space(card, 12);
-            UiFactory.MakeButton(card, Text("ui.inicio.reemplazar_si"), Theme.Bad, Theme.AccentText, ShowBirths);
+            UiFactory.MakeButton(card, Text("ui.inicio.reemplazar_si"), Theme.Bad, Theme.BreakingInk, ShowBirths);
             UiFactory.MakeButton(card, Text("ui.boton.cancelar"), Theme.Option, Theme.Ink, ShowMenu);
         }
 

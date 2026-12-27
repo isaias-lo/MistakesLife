@@ -76,16 +76,17 @@ Es un **botón circular chico** al lado de los botones de avanzar, y **solo apar
 
 ## Pantalla principal, barras, íconos y letras
 
-### Pantalla principal (aprobada, boceto S1Filas)
+### Pantalla principal (rediseño aprobado por Isaias el 26-12-2026, después de jugar el APK)
 
-De arriba hacia abajo:
+Bocetos: https://claude.ai/artifact/HP6ddzeEhZPbe4bQpfMHav. Lo que pidió: que no se junte todo con el mismo tamaño y que quede solo lo esencial. De arriba hacia abajo:
 
-0. **La cabecera (idea de Isaias, 22-11-2026, boceto aprobado):** a la izquierda la cara de tu personaje, tu nombre, tu apellido y tu edad, nada más; al tocarlos se abre **tu ficha** con todo lo tuyo (colegio o estudios, trabajo, dónde vives, pareja, hijos, salud). En la esquina derecha, **tu plata** en grande con un billete (monedas de niño, que es efectivo; en rojo bajo cero) y debajo lo que ganas al mes; al tocarla se abre Tu dinero. Debajo, una **tira de papel a todo el ancho con la fecha corta y el año del mundo** ("18 de marzo · Año 27"): sin día de la semana, porque lo que importa es la fecha (cada país tiene sus fechas importantes para eventos especiales), y el año sigue creciendo con las generaciones (Año 110, Año 300). El curso, la pega y la comuna ya no van en la cabecera: están en tu ficha.
-1. **La escena 3D** del lugar donde estás, ocupando menos espacio que hoy.
-2. **Lo que pasa:** el momento o la noticia del mes, con letra grande y legible.
-3. **Cinco barras grandes** con ícono propio y porcentaje.
-4. **Botones:** el círculo chico de Volver al pasado (solo si lo compró), "Seguir un mes" ancho y "Un año" al lado.
-5. **Barra de grupos** abajo: Tu gente, Estudios, Dinero, Celular y Más (donde están los otros grupos).
+1. **La escena 3D, más de la mitad de la pantalla.** Encima flotan pocas pastillas: **tú** (cara, nombre, edad y mes; se toca y abre Tu historia), **tu plata** (se toca y abre Tu dinero), **tu tiempo libre** en rosa y **el lugar** (se toca, o se pasa el dedo rápido de lado, para ir de tu casa a tu barrio o a tu pega; arrastrar con calma gira la maqueta). La tira de papel con la fecha y el año del mundo ya no va.
+2. **Una sola noticia:** la que más pesa, con su cara o dibujo y un botón ("Leer", "Ver"). Lo demás está en el diario. La hoja del mes ya no baja sola: se abre desde la noticia; en enero sí sale tu año en cifras.
+3. **Cinco estadísticas en una línea:** dibujo, número, barra fina y nombre. Bajo 35 va en rojo y con ▼. Al tocar una se abre una **ventanita** encima con lo que la mueve, sin cambiar de pantalla.
+4. **Dos botones:** "Vivir un mes" grande y amarillo, y al lado "Una semana" (Vida intensa) o "Un año" (Vida ágil).
+5. **Barra de grupos** abajo, del mismo color de la hoja, con punto rojo si hay algo nuevo.
+
+**Volver al pasado y Pausa** están en Tu historia (tocando tu foto). **Tu cara reacciona:** la foto se ve cansada con poca energía o salud, con pena con la felicidad baja y sonriendo si andas bien. **Los cambios saltan:** cuando un número cambia, el cambio aparece y cae en su barra o en tu plata, una sola vez y se apaga con "Menos movimiento".
 
 Al entrar al colegio, la universidad o el trabajo, la escena muestra el lugar con su gente.
 
@@ -141,13 +142,12 @@ Colores según el nivel (ver "Identidad visual": verde desde 60, tinta clara ent
 
 La identidad del juego es **un diario y un expediente de tu vida**: titulares de diario para lo que pasa, fichas de expediente (hora, lugar, con quién, timbre) para lo grave. La maqueta 3D es la que le da vida y color al juego; la interfaz es la base sobria que la acompaña. Bocetos elegidos: https://claude.ai/artifact/9QCZYL7P8XvFQuYzPF51No (ronda 6; las anteriores en `/mnt/project-files/identidad/`).
 
-**El color de marca: Pacífico** (`#0F4C5C`, elegido por Isaias el 29-11-2026 en la ronda 8: https://claude.ai/artifact/454crPcKng196fqXpQADq1). El azul verdoso del mar de invierno: calma, profundidad, la vida es larga y tiene mareas. Es lo que hace reconocible al juego, como el verde de BitLife, y **no cambia con el modo negro o blanco**:
+**El color de marca: Pacífico** (`#0F4C5C`, elegido por Isaias el 29-11-2026 en la ronda 8: https://claude.ai/artifact/454crPcKng196fqXpQADq1). El azul verdoso del mar de invierno: calma, profundidad, la vida es larga y tiene mareas. Es lo que hace reconocible al juego, como el verde de BitLife, y está en los dos modos. **Desde el 26-12-2026 el juego va en día claro y el modo oscuro es el mismo Pacífico, nunca negro** (Isaias: el fondo negro "hace sentir muerta la app"):
 
-- **Franja de arriba** en Pacífico, en todas las pantallas: tu cara, tu nombre, tu edad y tu plata en la principal; el título de la sección en las demás ("Avisos de arriendo", "Tu gente").
-- **Franja de abajo** en Pacífico: los grupos (Tu gente, Estudios, Dinero, Celular, Más).
-- **Botón Volver** en Pacífico oscuro (`#0A3540`), siempre en el mismo lugar.
+- **Día claro** (como viene): fondo `#EAF1F2`, tarjetas blancas, tinta azul noche `#0B2E38`; el Pacífico queda en los dibujos, las barras y los botones chicos.
+- **Pacífico** (modo oscuro, en Configuración): fondo `#0F4C5C`, tarjetas `#16586A`, tinta crema `#F6F2E8`.
+- **Las franjas** de arriba y abajo son del color del fondo de la pantalla: ya no hay una banda azul que ocupe espacio.
 - Es también el color del ícono y de la portada del juego.
-- El fondo de adentro sigue siendo tinta cálida (modo negro) o papel (modo blanco).
 
 **Reglas de forma** (después de las capturas de Dónde vives, 29-11-2026, que se vieron "puro texto, confuso, sin vida"):
 
@@ -158,14 +158,14 @@ La identidad del juego es **un diario y un expediente de tu vida**: titulares de
 5. **Usar las piezas comunes** (cabecera, foto, fila con monto, ficha, botón recto): ninguna pantalla inventa su propia forma.
 6. **Los montos nunca se cortan** en dos líneas, y el rojo y el verde solo se usan para lo malo y lo bueno, nunca como adorno.
 
-**Cuatro colores, cada uno con un trabajo** dentro de la pantalla. Ningún otro color se usa en la interfaz, aparte del Pacífico de las franjas:
+**Cuatro colores, cada uno con un trabajo** dentro de la pantalla. Ningún otro color se usa en la interfaz, aparte del Pacífico. **Los valores de hoy, de día y de noche, están en `Theme.cs`**; la tabla dice el trabajo de cada uno. Sobre fondo claro, el texto de "lo tuyo" va en mostaza oscura (`Theme.YoursInk`), porque el amarillo no se lee:
 
 | Color | Valor (modo negro) | Trabajo |
 |---|---|---|
 | Amarillo destacador | `#F2DC3A` | Lo tuyo: tu botón principal, lo que eliges, lo que debes leer (como pasar un destacador) |
 | Verde billete | `#4CC38A` (sobre papel `#1E8A55`) | Lo que ganas: plata que entra, barras sanas, un ascenso, una buena noticia |
 | Rojo de imprenta | `#E5484D` (sobre papel `#C8211F`) | Lo que sale mal: momentos graves, el timbre de lo que queda registrado, el número del capítulo, barras en peligro, notas rojas |
-| Tinta cálida y papel de diario | `#13110F` fondo, `#EDEAE4` texto; papel `#F4EEE2` con tinta `#121212` | Todo lo demás |
+| Tinta y papel | Día: fondo `#EAF1F2`, tinta `#0B2E38`. Noche: fondo `#0F4C5C`, tinta `#F6F2E8` | Todo lo demás |
 
 **Tres letras, cada una con su uso:**
 
@@ -184,7 +184,7 @@ La identidad del juego es **un diario y un expediente de tu vida**: titulares de
 
 **Barras:** verde desde 60, tinta clara entre 35 y 59, roja bajo 35.
 
-**Modo negro y modo blanco.** Negro por defecto; el jugador puede cambiar a blanco en Configuración. Mismas letras, botones y sonidos: solo se dan vuelta el fondo y la tinta.
+**Modo claro y modo oscuro.** Claro por defecto; en Configuración se cambia a oscuro (Pacífico). Mismas letras, botones y sonidos.
 
 **Las apps del celular no siguen esta identidad.** Cada app que se instala en el juego tiene su propio diseño, como las de verdad.
 
@@ -203,7 +203,7 @@ Los valores viven en `unity/.../Scripts/Theme.cs` (colores), `Fonts.cs` (letras)
 
 **Las piezas comunes** (`unity/.../Scripts/Pieces.cs`): toda pantalla se arma con ellas, así todas se ven iguales y un rediseño cambia un solo archivo. Son las franjas Pacífico de arriba (`Pieces.TopBar`, con el título y el botón Volver) y de abajo (`Pieces.BottomBar`, los grupos), el número grande (`Pieces.BigNumber`), el botón (`Pieces.Button`, con `ButtonKind.Primary`, `Secondary` o `Urgent`), la cabecera de una sección (`Pieces.Header`) y la portada (`Pieces.Masthead`) con una línea fina abajo, el recorte de diario en papel (`Pieces.Clipping`), la fila de lista (`Pieces.Row`, con el valor en verde o rojo según `RowTone`), la ficha de expediente (`Pieces.CaseFile`), el timbre (`Pieces.Stamp`), la franja "Última hora" o de buena noticia (`Pieces.Band`) la foto (`Pieces.Photo`, a color o del pasado), el clasificado con foto y dos líneas (`Pieces.PhotoCard`) y las pestañas para filtrar una lista (`Pieces.Tabs`). Si una pantalla necesita una pieza que no está, se agrega ahí.
 
-**Papel beige oscuro** (Isaias, 29-11-2026): sobre el fondo negro ningún bloque va en un color casi blanco, porque molesta a los ojos. Los recortes, recuerdos y hojas usan un papel de diario viejo (`Theme.Paper` y su familia). El modo blanco tendrá su propio papel. **En un capítulo y en un momento clave** se esconde la franja de las secciones y no se ofrece el botón Volver al pasado.
+**Papel beige oscuro** (Isaias, 29-11-2026): sobre el fondo oscuro ningún bloque va en un color casi blanco, porque molesta a los ojos. Los recortes, recuerdos y hojas usan un papel de diario viejo (`Theme.Paper` y su familia). El modo blanco tendrá su propio papel. **En un capítulo y en un momento clave** se esconde la franja de las secciones y no se ofrece el botón Volver al pasado.
 
 **Sin doble línea** (Isaias, 29-11-2026): las dos líneas blancas juntas de los bocetos no se usan en ninguna pantalla. Las cabeceras llevan una sola línea fina.
 
@@ -217,7 +217,7 @@ Los valores viven en `unity/.../Scripts/Theme.cs` (colores), `Fonts.cs` (letras)
 
 **Pantalla principal y momentos (D15-2, elegidos por Isaias el 29-11-2026;** bocetos en `/mnt/project-files/mistakeslife/d15/`):
 
-- **Pantalla principal A, "escena y lista":** franja Pacífico arriba con tu cara, nombre, edad y plata; la fecha en letra de máquina; la escena 3D; "Lo que pasa" en recortes de diario de papel beige (tres como máximo); las barras como barras (no como números); el círculo de Volver al pasado, "Seguir un mes" amarillo y "Un año" con borde; franja Pacífico abajo con los grupos.
+- **Pantalla principal A, "escena y lista"** (reemplazada el 26-12-2026, ver "Pantalla principal")**:** franja Pacífico arriba con tu cara, nombre, edad y plata; la fecha en letra de máquina; la escena 3D; "Lo que pasa" en recortes de diario de papel beige (tres como máximo); las barras como barras (no como números); el círculo de Volver al pasado, "Seguir un mes" amarillo y "Un año" con borde; franja Pacífico abajo con los grupos.
 - **Lo que pasa se toca:** al tocar un recorte se abre el diario de lo que pasa, con las noticias del país y todo lo de tu diario, cada cosa como recorte.
 - **Momentos de rutina:** la escena con dónde y con quién, la fecha y la hora en letra de máquina, el titular tranquilo, una línea de contexto y las opciones como botones rectos con lo que cuestan a la derecha.
 - **Momentos graves:** la escena ocupa toda la parte de arriba y se esconde la franja con tu nombre y tu plata, para que pese: la hora grande sobre la escena, la franja roja "Última hora", el titular rojo, la ficha de expediente y la opción urgente con borde rojo. Al elegir cae el timbre "Registrado" y lo que te toca aparece en filas.
@@ -369,7 +369,7 @@ La vida la ponen **el movimiento, los papeles de verdad y los datos que cuentan 
 
 **Lo demás de las ideas elegidas el 05-12-2026** (mismo tablero de bocetos): **avisos que bajan** (13): lo nuevo del celular baja arriba con la franja y el nombre escrito de su app, de quién viene y qué dice; como mucho tres, no se van solos y tocarlo abre esa app. **Tu carpeta** (19): desde Más, los papeles que la vida te dio (licencias, títulos, contratos, finiquitos, créditos, escrituras) con su mes y año. **La línea de tu vida** (15): desde Más → Tu historia y las fotos de la casa, un año por parada con su título y las marcas de lo que volvió, con lo que elegiste. **La hoja del mes** (12): al pasar el mes, hasta cuatro cosas que vienen en una hoja de calendario que se va. **Los sellos de una vida** (16): al cerrar una vida, el expediente cerrado con ocho sellos; lo no logrado va escrito, no solo en color. **Las caras que reaccionan** (14): la foto carnet de tu gente cambia de gesto según cómo está contigo, hecho en Blender con tres gestos sobrios de adulto (sonrisa, enojo, pena); la cara nunca va sola: al lado va la palabra ("Contenta", "Molesto") y en la ficha el motivo con su mes, sacado de lo que vivieron. La carta (17) quedó fuera por ahora.
 
-**Toda decisión es una carta al centro (regla de Isaias del 11-12-2026, "es lo que buscaba desde el inicio del juego").** El ejemplo es la carta A de la invitación del grupo (https://claude.ai/artifact/Hpm3trH8W7CT6aTURERvfb). Ninguna pregunta va en casilleros bajo el 3D, porque ahí "se junta todo visualmente". La decisión sale en una carta al medio de la pantalla, con la escena detrás oscurecida y bloqueada hasta que respondes. La carta lleva la identidad de donde pasa: el logo, los colores de la app o del lugar y las caras de la gente. Así se entiende de qué se trata sin leer. Cada respuesta va corta, con su ícono y su precio. Al tocarla se abre lo que te cambia (▲ lo malo, ✓ lo bueno), y se confirma con un botón: un toque equivocado no cuenta. Las respuestas mezclan cosas buenas y malas, nunca una sola positiva, para que de verdad haya que elegir. El juego puede marcar la que te conviene solo con una franja de color, sin escribir "el juego recomienda"; el jugador elige lo que quiera. También van un dado que elige al azar (de BitLife), "1 de 4" si vienen varios, lo que tienes (plata y energía), tocar el fondo para mirar la escena y "responder así las próximas veces". Al responder, la escena se queda en el lugar con su gente y debajo aparece **"Lo que pasó"**: las caras, lo que pagaste con su timbre y lo que te cambió. Una X vuelve a la hoja de siempre. La pieza común está en `LifeScreen.MomentCard.cs` y `Pieces.Moment.cs`. Los datos vienen de `LifePresenter.MomentCard()`. Ronda 2 del hilo de pantallas sin vida (aprobada por Isaias el 13-12-2026, ideas 13 a 16): el momento en persona lleva el **sello de su lugar** (💼 Tu pega, 🏠 Tu casa, 📚 Colegio y U, 🧾 Plata y trámites, 🩺 Salud, 🌙 La calle y la noche; `MomentSeals`), siempre con dibujo y nombre; la Última hora lleva la hora grande del paquete; la respuesta que puede salir mal lo avisa antes ("! Puede salir con errores", idea 16) y al confirmar **la carta se da vuelta una vez** y por detrás dice lo que pasó, con cómo salió y su timbre (idea 15, se apaga con el movimiento).
+**Toda decisión es una carta al centro (regla de Isaias del 11-12-2026, "es lo que buscaba desde el inicio del juego").** El ejemplo es la carta A de la invitación del grupo (https://claude.ai/artifact/Hpm3trH8W7CT6aTURERvfb). Ninguna pregunta va en casilleros bajo el 3D, porque ahí "se junta todo visualmente". La decisión sale en una carta al medio de la pantalla, con la escena detrás oscurecida y bloqueada hasta que respondes. La carta lleva la identidad de donde pasa: el logo, los colores de la app o del lugar y las caras de la gente. Así se entiende de qué se trata sin leer. Cada respuesta va corta, con su ícono y su precio. Al tocarla se abre lo que te cambia (▲ lo malo, ✓ lo bueno), y se confirma con un botón: un toque equivocado no cuenta. Las respuestas mezclan cosas buenas y malas, nunca una sola positiva, para que de verdad haya que elegir. El juego puede marcar la que te conviene solo con una franja de color, sin escribir "el juego recomienda"; el jugador elige lo que quiera. También van un dado que elige al azar (de BitLife), "1 de 4" si vienen varios, lo que tienes (plata y energía), tocar el fondo para mirar la escena y "responder así las próximas veces". Al responder, la escena se queda en el lugar con su gente y debajo aparece **"Lo que pasó"**: las caras, lo que pagaste con su timbre y lo que te cambió. Una X vuelve a la hoja de siempre. **Rediseño del 26-12-2026:** la carta parte con la foto 3D del lugar, después la pregunta en letra grande, "¿Qué haces?" y las respuestas; el dado va al lado del botón "Hacer esto". Salieron la fecha de hoy y la línea de lo que tienes. También van en carta las que seguían bajo el 3D: la llamada, la entrevista, la carta oferta, la noche y el juicio con el banco. La pieza común está en `LifeScreen.MomentCard.cs` y `Pieces.Moment.cs`. Los datos vienen de `LifePresenter.MomentCard()`. Ronda 2 del hilo de pantallas sin vida (aprobada por Isaias el 13-12-2026, ideas 13 a 16): el momento en persona lleva el **sello de su lugar** (💼 Tu pega, 🏠 Tu casa, 📚 Colegio y U, 🧾 Plata y trámites, 🩺 Salud, 🌙 La calle y la noche; `MomentSeals`), siempre con dibujo y nombre; la Última hora lleva la hora grande del paquete; la respuesta que puede salir mal lo avisa antes ("! Puede salir con errores", idea 16) y al confirmar **la carta se da vuelta una vez** y por detrás dice lo que pasó, con cómo salió y su timbre (idea 15, se apaga con el movimiento).
 
 **Decisiones chicas en carta (ideas 17 y 32, aprobadas el 06-12-2026, de Reigns).** Las decisiones chicas no detienen el tiempo: se juntan durante el mes (como mucho cuatro) y al cerrarlo llegan como cartas, una a la vez, con "2 de 4 decisiones del mes" arriba. Cada carta dice cuándo llegó, "Decisión pequeña · no detiene el tiempo", quién te pregunta y qué; se desliza a la izquierda (primera opción) o a la derecha (segunda), o se responde con dos botones, porque nada exige deslizar ni rapidez. Al pie, puntos con su ícono y su palabra dicen qué cosas de tu vida mueve (dinero, energía, ánimo, salud, tu gente, la pega, el estudio), sin decir si suben o bajan: eso lo descubres al decidir. Son carta solo los momentos de rutina con dos opciones que no cambian el rumbo de tu vida (`"carta": true` en el paquete); lo que cambia el rumbo (una oferta, renunciar, una casa, un juicio) sigue deteniendo el tiempo. Una carta que ya no corresponde al responderla (murió su persona, perdiste la pega) se cae sin pasar nada, y si sigues sin responder se decide por costumbre, según tus rasgos.
 

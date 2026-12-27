@@ -304,7 +304,7 @@ namespace MistakesLife.Unity
             moneyLayout.childControlWidth = moneyLayout.childControlHeight = true;
             moneyLayout.childForceExpandWidth = moneyLayout.childForceExpandHeight = false;
             MomentTag(money, gain, Theme.Good, Theme.GoodBandInk);
-            MomentTag(money, loss, Theme.Bad, Theme.GoodBandInk);
+            MomentTag(money, loss, Theme.Bad, Theme.BreakingInk);
             TextMeshProUGUI hand = UiFactory.Label(slip, note, TextSize.Handwriting, Theme.Bad, FontStyles.Normal, Face.Hand);
             hand.alignment = TextAlignmentOptions.Right;
             return slip;

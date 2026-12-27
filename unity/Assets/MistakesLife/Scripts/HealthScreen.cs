@@ -981,7 +981,7 @@ namespace MistakesLife.Unity
             UiFactory.Label(_body, sheet.Detail, TextSize.Body, Theme.Ink);
             if (sheet.Status.Length > 0)
             {
-                UiFactory.Label(_body, sheet.Status, TextSize.Body, Theme.Accent, TMPro.FontStyles.Bold);
+                UiFactory.Label(_body, sheet.Status, TextSize.Body, Theme.YoursInk, TMPro.FontStyles.Bold);
             }
 
             foreach (DisabilityAidWayView way in sheet.Ways)

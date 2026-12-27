@@ -234,7 +234,7 @@ namespace MistakesLife.Unity
             }
 
             // La regla, siempre a la vista: si ya lo cambiaste este mes, se dice por qué no hay botones.
-            UiFactory.Label(_body, item.CanChange ? presenter.Text("ui.presupuesto.comparar") : item.LockNote, TextSize.Note, item.CanChange ? Theme.MutedInk : Theme.Accent);
+            UiFactory.Label(_body, item.CanChange ? presenter.Text("ui.presupuesto.comparar") : item.LockNote, TextSize.Note, item.CanChange ? Theme.MutedInk : Theme.YoursInk);
 
             foreach (BudgetOptionView option in item.Options)
             {

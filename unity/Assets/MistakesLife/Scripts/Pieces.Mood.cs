@@ -42,7 +42,7 @@ namespace MistakesLife.Unity
                 Image back = cell.gameObject.AddComponent<Image>();
                 back.sprite = month.Now ? Frame : Straight;
                 back.type = Image.Type.Sliced;
-                back.color = month.Now ? Theme.Accent : Theme.Card;
+                back.color = month.Now ? Theme.YoursInk : Theme.Card;
                 back.raycastTarget = false;
 
                 EmojiIcon(cell, month.Face, MoodFaceSize);
@@ -68,7 +68,7 @@ namespace MistakesLife.Unity
             line.GetComponent<HorizontalLayoutGroup>().spacing = 4;
             for (int i = 1; i <= 5; i++)
             {
-                Icons.Place(line, i <= stars ? "vitrina.estrella" : "vitrina.estrella.vacia", StarSize, i <= stars ? Theme.Accent : Theme.FadedInk);
+                Icons.Place(line, i <= stars ? "vitrina.estrella" : "vitrina.estrella.vacia", StarSize, i <= stars ? Theme.YoursInk : Theme.FadedInk);
             }
 
             TextMeshProUGUI label = UiFactory.Label(line, "  " + words, TextSize.Note, Theme.MutedInk);

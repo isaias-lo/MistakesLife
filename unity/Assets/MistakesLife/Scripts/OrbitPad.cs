@@ -14,7 +14,7 @@ namespace MistakesLife.Unity
     /// (la mesa abre Tu dinero, el celular abre el celular...).
     /// Los botones que están encima (Casa, Barrio, Trabajo) siguen recibiendo sus toques.
     /// </summary>
-    public sealed class OrbitPad : MonoBehaviour, IBeginDragHandler, IDragHandler, IPointerClickHandler
+    public sealed class OrbitPad : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
     {
         /// <summary>La escena que gira.</summary>
         public HomeScene? Home { get; set; }
@@ -25,6 +25,17 @@ namespace MistakesLife.Unity
         /// <summary>Se giró la maqueta por primera vez desde que se abrió la pantalla.</summary>
         public Action? Turned { get; set; }
 
+        /// <summary>
+        /// Se pasó el dedo rápido de lado (un manotazo corto): cambia de lugar, +1 el que sigue y -1 el de antes.
+        /// Arrastrar con calma sigue girando la maqueta.
+        /// </summary>
+        public Action<int>? Flicked { get; set; }
+
+        /// <summary>Lo más que dura un manotazo y cuánto de la pantalla recorre como mínimo.</summary>
+        private const float FlickSeconds = 0.22f;
+        private const float FlickWidth = 0.16f;
+
+        private float _dragStart;
         private bool _turned;
 
         /// <summary>Pone el hueco a recibir toques: una imagen invisible que lo cubre entero.</summary>
@@ -39,8 +50,7 @@ namespace MistakesLife.Unity
 
         public void OnBeginDrag(PointerEventData eventData)
         {
-            // Nada que hacer: lo importante pasa en OnDrag. Unity pide este método para
-            // saber que aquí se arrastra y no tratar el arrastre como un toque.
+            _dragStart = Time.unscaledTime;
         }
 
         public void OnDrag(PointerEventData eventData)
@@ -55,6 +65,15 @@ namespace MistakesLife.Unity
             {
                 _turned = true;
                 Turned?.Invoke();
+            }
+        }
+
+        public void OnEndDrag(PointerEventData eventData)
+        {
+            Vector2 moved = eventData.position - eventData.pressPosition;
+            if (Time.unscaledTime - _dragStart <= FlickSeconds && Mathf.Abs(moved.x) > Screen.width * FlickWidth && Mathf.Abs(moved.x) > Mathf.Abs(moved.y) * 2f)
+            {
+                Flicked?.Invoke(moved.x < 0f ? 1 : -1);
             }
         }
 

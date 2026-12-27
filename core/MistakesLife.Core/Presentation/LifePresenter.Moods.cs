@@ -66,6 +66,25 @@ namespace MistakesLife.Core.Presentation
         public static string ExpressionOf(string kind) =>
             kind == MoodHappy ? "sonrisa" : kind == MoodUpset ? "enojo" : kind == MoodDistant ? "pena" : string.Empty;
 
+        /// <summary>Con cuánta energía o salud se te nota el cansancio en la cara.</summary>
+        public const int TiredFace = 30;
+
+        /// <summary>
+        /// Tu propia cara reacciona a cómo estás (idea 8 de la pantalla principal nueva, 26-12-2026): con poca
+        /// energía o poca salud sale "cansancio"; si no, "pena" con la felicidad baja y "sonrisa" con la alta.
+        /// Vacío si andas normal.
+        /// </summary>
+        public string PlayerExpression()
+        {
+            Stats stats = Session.World.Player.Stats;
+            if (stats.Energy < TiredFace || stats.Health < TiredFace)
+            {
+                return "cansancio";
+            }
+
+            return stats.Happiness < LifeBarView.MiddleFrom ? "pena" : stats.Happiness >= LifeBarView.GoodFrom ? "sonrisa" : string.Empty;
+        }
+
         /// <summary>
         /// El motivo: lo último que vivieron en un momento ("No fuiste a su cumpleaños (marzo)"); si
         /// no hubo, la última vez que hicieron algo juntos; si nunca, que todavía no.
