@@ -194,7 +194,7 @@ namespace MistakesLife.Unity
         {
             yield return "gente.cabeza";
             yield return "gente.ojos";
-            yield return face.ThickBrows ? "gente.cejas_gruesas" : "gente.cejas_finas";
+            yield return face.ThickBrows ? "gente.cejas_gruesas" : isFemale || age < 13 ? "gente.cejas_finas" : "gente.cejas_rectas";
 
             // Las guaguas tienen pelo cortito, sea cual sea el peinado que tendrán.
             HairStyle style = age < 3 ? HairStyle.Buzzed : face.HairStyle;
@@ -245,7 +245,8 @@ namespace MistakesLife.Unity
             {
                 ["ancha"] = Mathf.Max(0, face.Width - 50) * 2f,
                 ["angosta"] = Mathf.Max(0, 50 - face.Width) * 2f,
-                ["menton"] = face.Chin,
+                // El mentón marcado se nota menos en una mujer.
+                ["menton"] = isFemale ? face.Chin * 0.5f : face.Chin,
                 ["nariz_grande"] = Mathf.Max(0, face.Nose - 50) * 2f,
                 ["nariz_chica"] = Mathf.Max(0, 50 - face.Nose) * 2f,
                 ["labios_gruesos"] = face.Lips,

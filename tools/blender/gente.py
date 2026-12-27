@@ -9,7 +9,7 @@ Una persona se arma con piezas compartidas, así pesa poco:
   100: mujer, nino, guagua y edad (de los 25 a los 85 años), los rasgos que se heredan (ancha, angosta,
   menton, nariz_grande, nariz_chica, labios_gruesos, pomulos, ojos_grandes), los gestos (sonrisa, enojo,
   pena) y parpadeo.
-- gente.ojos (con pestañas), gente.cejas_finas, gente.cejas_gruesas, gente.lentes.
+- gente.ojos (con pestañas), gente.cejas_finas, gente.cejas_rectas (las finas de los hombres), gente.cejas_gruesas, gente.lentes.
 - gente.pelo_rapado, gente.pelo_corto, gente.pelo_melena (el corto de las mujeres), gente.pelo_largo,
   gente.pelo_mono (el moño).
 - gente.barba_bigote, gente.barba_corta, gente.barba_completa.
@@ -365,13 +365,30 @@ def pelo(peinado):
             bajo = P[:, 2] < -0.10
             P[bajo, 2] = -0.10 + (P[bajo, 2] + 0.10) * 0.42
             return P
+    if peinado == "mono":
+        # El moño va arriba: atrás de la nuca no se ve de frente y la persona parece de pelo corto.
+        p = h.prenda("hair_" + PELOS[peinado])
+        P0 = h.a_blender(h.amarrar(p, puntos_cabeza()))
+        grupo = _pedazos(len(P0), p["caras"])
+        atras = {g: P0[grupo == g, 1].mean() for g in np.unique(grupo)}
+        print("  moño:", {int(g): (int((grupo == g).sum()), P0[grupo == g].mean(0).round(3).tolist()) for g in atras})
+        suelto = np.isin(grupo, [g for g in atras if atras[g] < -0.09])
+        a = np.radians(-48)
+        giro = np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+
+        def cambiar(P):
+            P = P.copy()
+            P[suelto] = P[suelto] @ giro.T
+            return P
     return _prenda("Pelo " + peinado, "hair_" + PELOS[peinado], mat, cambiar=cambiar)
 
 
-def cejas(gruesas):
-    n = "eyebrow009" if gruesas else "eyebrow010"
+def cejas(cuales):
+    n = "eyebrow010" if cuales == "finas" else "eyebrow009"
     alfa = _achicar(_leer("eyebrows_" + n), 2)[..., 3]
-    tex = _guardar("gente.cejas_" + ("gruesas" if gruesas else "finas"), np.dstack([np.ones_like(alfa) * 0.8] * 3 + [np.clip(alfa * 1.3, 0, 1)]))
+    if cuales == "rectas":
+        alfa = alfa ** 1.7 * 0.8  # las mismas de las gruesas, más ralas
+    tex = _guardar("gente.cejas_" + cuales, np.dstack([np.ones_like(alfa) * 0.8] * 3 + [np.clip(alfa * 1.3, 0, 1)]))
     return _prenda("Cejas", "eyebrows_" + n, c.material("pelo", (1, 1, 1), aspereza=0.7, textura=tex))
 
 

@@ -64,7 +64,7 @@ namespace MistakesLife.Unity
             _light.renderMode = LightRenderMode.ForcePixel;
             _light.shadows = LightShadows.None;
             _light.color = new Color(1f, 0.97f, 0.93f);
-            _light.intensity = 0.5f;
+            _light.intensity = 0.32f;
             _light.cullingMask = 1 << Layer;
             _light.enabled = false;
             foreach (Camera other in Camera.allCameras)
@@ -174,18 +174,25 @@ namespace MistakesLife.Unity
             Renderer[] shapes = head.GetComponentsInChildren<Renderer>();
             if (head.name == "gente.cabeza" && shapes.Length > 0)
             {
-                Bounds bounds = shapes[0].bounds;
+                // La pieza trae el cuello: el centro de la cabeza es su origen, y el alto sale de la coronilla.
+                // Un moño alto aleja la foto solo un poco, para que la cara no quede chica.
+                float top = center.y;
+                float bald = center.y;
                 foreach (Renderer shape in shapes)
                 {
-                    bounds.Encapsulate(shape.bounds);
+                    top = Mathf.Max(top, shape.bounds.max.y);
+                    if (shape.transform == head || (shape.transform.parent == head && !shape.name.StartsWith("gente.", System.StringComparison.Ordinal)))
+                    {
+                        bald = Mathf.Max(bald, shape.bounds.max.y);
+                    }
                 }
 
-                // La pieza trae el cuello: el centro de la cabeza es su origen, y el alto sale de la coronilla.
-                size = (bounds.max.y - center.y) * 2.15f;
+                size = (bald > center.y ? Mathf.Min(top - center.y, (bald - center.y) * 1.25f) : top - center.y) * 2.15f;
             }
 
             Vector3 target = center + new Vector3(0f, -size * 0.17f, 0f);
-            _camera.transform.position = target + (FaceDirection * size * 3.4f) + new Vector3(0f, size * 0.18f, 0f);
+            // Un poco de lado: se ven la nariz, el moño y la forma de la cara.
+            _camera.transform.position = target + (Quaternion.Euler(0f, 16f, 0f) * FaceDirection * size * 3.4f) + new Vector3(0f, size * 0.18f, 0f);
             _camera.transform.LookAt(target);
             _light.enabled = true;
             _camera.Render();

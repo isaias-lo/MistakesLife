@@ -4,4 +4,4 @@ import gente
 
 
 def armar():
-    gente.cejas(True)
+    gente.cejas("gruesas")
