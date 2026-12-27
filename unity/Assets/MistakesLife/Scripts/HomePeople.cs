@@ -94,6 +94,15 @@ namespace MistakesLife.Unity
         /// <summary>Los que están en el medio de la pieza, en zigzag para que ninguno tape a otro; quien conversa mira al más cercano.</summary>
         private static void InTheMiddle(ShapeKit kit, IReadOnlyList<HomeMemberView> members, List<int> center, Transform anchor)
         {
+            // Quien juega en el suelo va donde el tabique no lo tapa: al medio, o a la izquierda si son dos.
+            int playing = center.FindIndex(i => members[i].Activity == HomeActivity.Play);
+            if (playing >= 0)
+            {
+                int who = center[playing];
+                center.RemoveAt(playing);
+                center.Insert(center.Count >= 2 ? 1 : 0, who);
+            }
+
             var spots = new Vector3[center.Count];
             // De a tres o más, un poco a la izquierda: a la derecha empieza el tabique de los dormitorios.
             float shift = center.Count > 2 ? -0.15f : 0f;
