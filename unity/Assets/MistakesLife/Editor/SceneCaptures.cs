@@ -4502,6 +4502,23 @@ namespace MistakesLife.Unity.Editor
                 player.ClearFlag(flag);
             }
 
+            // El nombre de la guagua, entre los dos (D8-5c-2): sin nombre, con uno que les gusta y con uno que no.
+            // Es una guagua de prueba: queda sin papás al terminar, para que no salga en las capturas que siguen.
+            player.Pregnancy = new MistakesLife.Core.Characters.Pregnancy(carrier, carrier == player.Id ? partner.Id : player.Id,
+                new MistakesLife.Core.Time.GameDate(Math.Max(0, world.Date.TotalWeeks - 38)), true, null) { Told = true };
+            MistakesLife.Core.Characters.Character? child = MistakesLife.Core.Health.FertilityRules.GiveBirth(world, content, player);
+            if (child != null)
+            {
+                foreach ((int step, string page) in new[] { (1, "nombre"), (2, "nombre-acuerdo"), (3, "nombre-desacuerdo") })
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-inscribir-" + page + ".png"), childName: step);
+                }
+
+                child.MotherId = null;
+                child.FatherId = null;
+            }
+
+            player.Pregnancy = pregnancy;
             player.PartnerId = before;
             partner.PartnerId = partnerBefore;
             player.Money = money;
@@ -4943,7 +4960,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, int childhood = 0, string? family = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, int childhood = 0, string? family = null, int childName = 0)
         {
             if (!_keepVitrina)
             {
@@ -5096,6 +5113,10 @@ namespace MistakesLife.Unity.Editor
                 if (bank == BankCapture.Notice)
                 {
                     screen.ShowBankNoticeForCapture();
+                }
+                else if (childName > 0)
+                {
+                    screen.OpenChildNameForCapture(childName);
                 }
                 else if (freeTime >= 0)
                 {

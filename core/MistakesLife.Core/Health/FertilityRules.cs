@@ -369,7 +369,7 @@ namespace MistakesLife.Core.Health
         /// </summary>
         public static void NameChild(World world, Character player, Character child, string firstName)
         {
-            if (child.MotherId != player.Id && child.FatherId != player.Id)
+            if (!child.IsChildOf(player.Id))
             {
                 throw new InvalidOperationException("Solo el papá o la mamá le ponen nombre a su guagua.");
             }
@@ -380,13 +380,17 @@ namespace MistakesLife.Core.Health
             }
 
             string trimmed = (firstName ?? string.Empty).Trim();
-            if (trimmed.Length == 0 || trimmed.Length > 30)
+            if (!IsValidName(trimmed))
             {
-                throw new ArgumentException("El nombre debe tener entre 1 y 30 letras.", nameof(firstName));
+                throw new ArgumentException("El nombre debe tener entre 1 y 30 letras (también espacios, guion o apóstrofo).", nameof(firstName));
             }
 
             child.ChangeFirstName(trimmed);
         }
+
+        /// <summary>Si es un nombre que se puede inscribir: de 1 a 30 letras, con espacios, guion o apóstrofo entre medio.</summary>
+        public static bool IsValidName(string name) =>
+            name.Length > 0 && name.Length <= 30 && char.IsLetter(name[0]) && name.All(c => char.IsLetter(c) || c == ' ' || c == '-' || c == '\'');
 
         /// <summary>Empiezan a buscar un hijo: la primera vez se decide, con el azar de la partida, si la pareja tiene dificultad.</summary>
         public static void StartTrying(World world, ContentDatabase content, Character player)

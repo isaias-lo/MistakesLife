@@ -158,6 +158,9 @@ namespace MistakesLife.Unity
             _checkMonth = true;
             _monthWeeks = 0;
             Refresh();
+
+            // Nació tu guagua: al cerrar la carta, a ponerle nombre (D8-5c-2). Se puede dejar para después.
+            _childName.Show(_presenter!);
         }
     }
 }
