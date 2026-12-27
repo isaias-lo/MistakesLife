@@ -602,6 +602,7 @@
     "opciones": [
       {
         "texto": "opcion.nace.limpiar_dicom.pagar",
+        "icono": "💸",
         "condiciones": "jugador.dinero >= precio(60000)",
         "tendencia": "jugador.neuroticismo / 3",
         "efectos": [
@@ -611,6 +612,7 @@
       },
       {
         "texto": "opcion.nace.limpiar_dicom.banco",
+        "icono": "📞",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.energia -= 2",
@@ -619,6 +621,7 @@
       },
       {
         "texto": "opcion.nace.limpiar_dicom.repactar",
+        "icono": "🏦",
         "condiciones": "jugador.puede_repactar",
         "tendencia": "jugador.responsabilidad",
         "efectos": [

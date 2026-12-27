@@ -41,6 +41,7 @@
 
   "evento.chile.pensar_divorcio": "Ya pasó más de un año desde la separación. Tu cónyuge y tú podrían pedir el divorcio de común acuerdo, con un acuerdo sobre la plata y los hijos.",
   "opcion.chile.divorcio.mutuo_acuerdo": "Pedir el divorcio de común acuerdo (con abogado)",
+  "opcion.chile.divorcio.mutuo_acuerdo.corta": "Divorcio de común acuerdo",
   "opcion.chile.divorcio.esperar": "Todavía no: dejarlo así por ahora",
   "diario.chile.divorcio_presentado": "Presentamos la demanda de divorcio en el Juzgado de Familia.",
 
@@ -70,6 +71,7 @@
   "evento.chile.cobro_requerimiento": "Un receptor judicial toca la puerta, te nombra y te deja la demanda: tienes unos días para pagar o defenderte.",
   "opcion.chile.cobro.repactar": "Llegar a un acuerdo con el banco y repactar",
   "opcion.chile.cobro.defenderse": "Defenderte con la Corporación de Asistencia Judicial (gratis)",
+  "opcion.chile.cobro.defenderse.corta": "Defenderte con la Corporación (gratis)",
   "opcion.chile.cobro.no_hacer_nada": "No hacer nada",
   "diario.chile.cobro_avenimiento": "Llegué a un acuerdo con el banco y se cerró el juicio.",
 

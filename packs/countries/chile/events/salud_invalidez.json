@@ -10,6 +10,7 @@
     "opciones": [
       {
         "texto": "opcion.invalidez.propuesta.pedir",
+        "icono": "📄",
         "tendencia": "40 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.pedir_invalidez()",
@@ -18,6 +19,7 @@
       },
       {
         "texto": "opcion.invalidez.propuesta.volver",
+        "icono": "💼",
         "tendencia": "25 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.no_pedir_invalidez()",
@@ -27,6 +29,7 @@
       },
       {
         "texto": "opcion.invalidez.propuesta.otra_opinion",
+        "icono": "🩺",
         "condiciones": "!jugador.pidio_otra_opinion && jugador.tardes_libres >= 1",
         "tendencia": "15 + jugador.neuroticismo / 4",
         "efectos": [

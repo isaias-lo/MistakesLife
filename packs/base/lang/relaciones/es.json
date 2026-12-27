@@ -24,6 +24,7 @@
   "opcion.rival_zancadilla.enfrentar": "Lo enfrentas delante de todos.",
   "opcion.rival_zancadilla.ignorar": "Te lo tragas y sigues trabajando.",
   "opcion.rival_zancadilla.acercarse": "Lo invitas a un café para conversar y bajar la tensión.",
+  "opcion.rival_zancadilla.acercarse.corta": "Invitarlo a un café",
   "evento.rival_se_calma": "Con el tiempo, {persona} dejó de competir contigo. Hasta se saludan en el pasillo.",
   "evento.discusion_adolescente": "{persona} no te deja salir el viernes y discuten fuerte.",
   "opcion.discusion_adolescente.conversar": "Respiras y le explicas por qué quieres ir.",

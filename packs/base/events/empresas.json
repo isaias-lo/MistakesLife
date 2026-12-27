@@ -12,6 +12,7 @@
     "opciones": [
       {
         "texto": "opcion.empresa.quiebra.buscar",
+        "icono": "🔎",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desmarcar('trabajando')",
@@ -22,7 +23,7 @@
         ]
       },
       {
-        "texto": "opcion.empresa.quiebra.reclamar", "urgente": true,
+        "texto": "opcion.empresa.quiebra.reclamar", "icono": "⚖️", "urgente": true,
         "tendencia": "jugador.extraversion / 2 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.desmarcar('trabajando')",
@@ -68,6 +69,7 @@
     "opciones": [
       {
         "texto": "opcion.empresa.sueldo_atrasado.aguantar",
+        "icono": "⏳",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.felicidad -= 4"
@@ -75,6 +77,7 @@
       },
       {
         "texto": "opcion.empresa.sueldo_atrasado.irse",
+        "icono": "🚪",
         "tendencia": "jugador.neuroticismo / 2 + jugador.apertura / 3",
         "efectos": [
           "jugador.cambiar_de_empresa()",
