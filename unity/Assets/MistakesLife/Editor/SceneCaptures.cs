@@ -4672,6 +4672,10 @@ namespace MistakesLife.Unity.Editor
             Theme.LightMode = false;
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo-noche.png"));
             Theme.LightMode = true;
+            // Salud con el aviso arriba y "Cuidarte": el chequeo del año y dejar de fumar.
+            session.World.Player.SetFlag("fuma");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-salud-cuidarte.png"), health: "entrada");
+            session.World.Player.ClearFlag("fuma");
             session.World.Player.Untreated = null;
 
             // A los 10 la barra tiene tres botones: tu gente, tu tiempo libre y el colegio.

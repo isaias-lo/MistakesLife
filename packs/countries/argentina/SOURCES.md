@@ -358,3 +358,10 @@ Las páginas de argentina.gob.ar, El Cronista e iProfesional no abren desde dond
 | Sumar a la pareja | El crédito admite dos titulares y mide la cuota con los ingresos de los dos (ver «Pedir el crédito entre dos») | `pareja_paga` 0,5 con tope del 25 % de lo que gana: **estimación** del reparto. Acepta con `suma_pareja` (cariño 60, confianza 50) |
 | Seguro de desempleo del crédito hipotecario | No encontré ninguno que se ofrezca en Argentina | No existe en el juego |
 | Pedirle plata a tu gente | — | Igual que en Chile: **estimación** |
+
+## Tabaco y cáncer (B3, 27-12-2026)
+
+- Cáncer antes de los 75 años: 22,1 % (hombres 24,1 %, mujeres 20,7 %), GLOBOCAN 2022, Argentina. https://gco.iarc.who.int/media/globocan/factsheets/populations/32-argentina-fact-sheet.pdf
+- Paquete de 20: $6.150 (Marlboro en lista de precios de kioscos, marzo de 2026, prensa). El dato oficial es la serie de paquetes vendidos de datos.gob.ar, por revisar.
+
+**ESTIMACIÓN (por confirmar):** cigarrillos al día de quien fuma, 10,4, el dato de Chile: no encontramos el de Argentina.
