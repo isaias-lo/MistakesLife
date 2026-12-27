@@ -126,9 +126,30 @@ namespace MistakesLife.Unity
                     return new VectorIcon().Stroke("M3 9.5 12 5l9 4.5-9 4.5z").Stroke("M7 11.5V16c0 1.4 2.2 2.6 5 2.6s5-1.2 5-2.6v-4.5").Stroke("M21 9.5V15");
                 case Work:
                     return new VectorIcon().StrokeRect(3.5f, 7.5f, 17f, 11.5f, 2.2f).Stroke("M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5").Stroke("M3.5 12.5h17").Stroke("M11 12.5v1.5h2v-1.5");
+                // La app de tu banco (26-12-2026): lo que puedes hacer y en qué se fue la plata.
+                case "banco.pedir":
+                    return new VectorIcon().Stroke("M12 15V4").Stroke("M8 8L12 4L16 8").Stroke("M7 11H5V20H19V11H17");
+                case "banco.guardar":
+                case "banco.grupo.ahorro":
+                    return new VectorIcon().Stroke("M12 4V15").Stroke("M8 11L12 15L16 11").Stroke("M4 14V20H20V14");
+                case "banco.gastos":
+                case "banco.grupo.otros":
+                    return new VectorIcon().Stroke("M6 4H18V20L15.6 18.2L13.2 20L10.8 18.2L8.4 20L6 18.2Z").Stroke("M9 8.5H15").Stroke("M9 12.5H15");
+                case "banco.reclamo":
+                    return new VectorIcon().Stroke("M12 3.5L19 6.5V12C19 16.5 16 19.3 12 20.5C8 19.3 5 16.5 5 12V6.5Z").Stroke("M12 8.5V12.5").FillCircle(12f, 15.6f, 1.1f);
+                case "banco.grupo.comida":
+                    return new VectorIcon().Stroke("M3 4.5H5.5L8 15H18L20 8H6.5").StrokeCircle(9.5f, 18.8f, 1.2f).StrokeCircle(16.5f, 18.8f, 1.2f);
+                case "banco.grupo.moverte":
+                    return new VectorIcon().StrokeRect(5f, 4f, 14f, 13f, 2f).Stroke("M5 11H19").Stroke("M8 17V19.5").Stroke("M16 17V19.5").FillCircle(8.4f, 14f, 0.9f).FillCircle(15.6f, 14f, 0.9f);
+                case "banco.grupo.tu":
+                    return new VectorIcon().StrokeCircle(12f, 8f, 3.6f).Stroke("M5 20C5 16.2 8 14 12 14C16 14 19 16.2 19 20");
                 case Money:
+                case "banco.tarjeta":
+                case "banco.grupo.deudas":
                     return new VectorIcon().StrokeRect(3f, 6.5f, 18f, 12f, 2.5f).Stroke("M16 12.5h2.5").Stroke("M3 10h18");
                 case Home:
+                case "banco.casa":
+                case "banco.grupo.casa":
                     return new VectorIcon().Stroke("M4 11 12 4.5l8 6.5").Stroke("M6 9.8V19h12V9.8").Stroke("M10 19v-5h4v5");
                 case Shopping:
                     return new VectorIcon().Stroke("M6 8h12l-1 11H7z").Stroke("M9 8V6.5a3 3 0 0 1 6 0V8");
@@ -174,6 +195,7 @@ namespace MistakesLife.Unity
                 case Lock:
                     return new VectorIcon().StrokeRect(5f, 10.5f, 14f, 10f, 2f).Stroke("M8 10.5V8a4 4 0 0 1 8 0v2.5").Stroke("M12 14.5v2");
                 case Status:
+                case "banco.puntaje":
                     return new VectorIcon().Stroke("M4 17a8 8 0 0 1 16 0").Stroke("M12 17l3.5-5").FillCircle(12f, 17f, 1.4f);
                 case Dice:
                     return new VectorIcon().StrokeRect(4f, 4f, 16f, 16f, 3f, 2f)

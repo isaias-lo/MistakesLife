@@ -73,5 +73,11 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Las puertas del banco, cada una con su dato de hoy (ver <see cref="BankDoorView"/>).</summary>
         public IReadOnlyList<BankDoorView> Doors { get; set; } = new List<BankDoorView>();
+
+        /// <summary>Lo que puedes hacer hoy, con su verbo; lo que no te darían va al final, apagado (26-12-2026).</summary>
+        public IReadOnlyList<BankActionView> Actions { get; set; } = new List<BankActionView>();
+
+        /// <summary>Lo que más conviene mirar hoy, con su botón; null si no hay nada que decir.</summary>
+        public BankHighlightView? Highlight { get; set; }
     }
 }

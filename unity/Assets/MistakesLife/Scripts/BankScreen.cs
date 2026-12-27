@@ -10,14 +10,13 @@ using UnityEngine.UI;
 namespace MistakesLife.Unity
 {
     /// <summary>
-    /// Tu banco (D6-1c; con vida desde D15-3h3, bocetos aprobados por Isaias el 03-12-2026): se abre
-    /// desde Tu dinero, a pantalla completa. Sin cuenta, muestra los bancos de tu país en tarjetas de
-    /// papel para elegir dónde abrirla, y el banco contesta al tiro. Con cuenta, arriba va la tarjeta
-    /// de tu banco (tu nombre, el nivel de tu tarjeta de crédito y el saldo; bloqueada si caes en
-    /// mora) y debajo las puertas, cada una con un dato de hoy: lo que entra y sale, la cartola, tu
-    /// puntaje (un dial con sus tramos), créditos y tarjetas, y tu ahorro. Detrás de cada puerta, su
-    /// hoja. Solo dibuja lo que da el núcleo (LifePresenter.Bank(), CreditScore(), BankOffers(),
-    /// Income() y Money()): nada se inventa aquí.
+    /// La app de tu banco (D6-1c; rehecha por dentro el 26-12-2026 con los bocetos que aprobó Isaias:
+    /// https://claude.ai/artifact/Epc8AxrzymsFmtKj2G7LHR). Es una sola app: se abre igual desde Tu
+    /// dinero y desde el ícono del celular, con los colores de tu banco. Sin cuenta, los bancos de tu
+    /// país se ven de a uno, con lo que cobran, lo que prestan y lo que te falta. Con cuenta, arriba va
+    /// tu tarjeta, lo que más conviene mirar hoy y lo que puedes hacer, cada cosa con su verbo. La
+    /// cartola muestra en qué se fue la plata. Solo dibuja lo que da el núcleo (LifePresenter.Bank(),
+    /// CreditScore(), BankOffers()...): nada se inventa aquí.
     /// </summary>
     public sealed class BankScreen
     {
@@ -61,8 +60,14 @@ namespace MistakesLife.Unity
         private int _loanTerm;
         private int _month;
         private bool _year;
-        private bool _details;
-        private string? _chosenBank;
+
+        // Sin cuenta: cuál banco está al centro. En la cartola: qué grupo está abierto (null = el más
+        // caro; vacío = ninguno).
+        private int _offer;
+        private string? _openGroup;
+
+        // Los colores de la app: los de tu banco o los del banco que estás mirando.
+        private AppBrand _brand = Theme.OwnHome;
 
         public BankScreen(Transform parent)
         {
@@ -74,6 +79,9 @@ namespace MistakesLife.Unity
 
         /// <summary>Se llama cuando abriste tu cuenta, para que la cabecera deje de mostrar efectivo.</summary>
         public System.Action? Changed { get; set; }
+
+        /// <summary>Abre tu presupuesto (desde la cartola, para cambiar un gasto).</summary>
+        public System.Action<LifePresenter>? OpenBudget { get; set; }
 
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
@@ -96,11 +104,18 @@ namespace MistakesLife.Unity
             _loanTerm = 0;
             _month = 0;
             _year = false;
-            _details = false;
-            _chosenBank = null;
+            _offer = 0;
+            _openGroup = null;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             Redraw();
+
+            // Los avisos que se ven al entrar ya quedaron vistos: el globo del celular se apaga.
+            if (presenter.BankApp() is BankAppView app && app.Notices.Count > 0 && app.Notices[0].IsNew)
+            {
+                presenter.ReadBankNotices();
+                Changed?.Invoke();
+            }
         }
 
         public void Close()
@@ -271,7 +286,7 @@ namespace MistakesLife.Unity
             _openingGoal = null;
             _savingsNote = string.Empty;
             _month = 0;
-            _details = false;
+            _openGroup = null;
         }
 
         /// <summary>Un paso atrás: de una puerta a la tarjeta y las puertas; de ahí, cerrar.</summary>
@@ -281,6 +296,13 @@ namespace MistakesLife.Unity
             {
                 Sounds.Play(Sound.WoodKnock);
                 Close();
+                return;
+            }
+
+            if (_movements)
+            {
+                // Lo que te entra se abre desde la cartola: se vuelve a ella.
+                OpenDoor(BankDoorView.Statement);
                 return;
             }
 
@@ -297,18 +319,11 @@ namespace MistakesLife.Unity
             _movements = id == BankDoorView.Movements;
             _statement = id == BankDoorView.Statement;
             _score = id == BankDoorView.Score;
-            _loan = id == BankDoorView.Credit;
+            _loan = id == BankDoorView.Credit || id == BankDoorView.Cards;
+            _cards = id == BankDoorView.Cards;
+            _claim = id == BankDoorView.Claim;
             _savings = id == BankDoorView.Savings;
             _dividend = id == BankDoorView.Dividend;
-            Redraw();
-        }
-
-        /// <summary>Abre tu reclamo por fraude.</summary>
-        private void OpenClaim()
-        {
-            Sounds.Play(Sound.PageTurn);
-            Home();
-            _claim = true;
             Redraw();
         }
 
@@ -326,7 +341,7 @@ namespace MistakesLife.Unity
         /// </summary>
         private void DrawDividend(LifePresenter presenter)
         {
-            AppBrand brand = Theme.OwnHome;
+            AppBrand brand = _brand;
             if (_dividendAnswer != null)
             {
                 RectTransform said = Pieces.AppCard(_body, brand);
@@ -395,7 +410,7 @@ namespace MistakesLife.Unity
         /// </summary>
         private void DrawClaim(LifePresenter presenter, FraudClaimView claim)
         {
-            UiFactory.Label(_body, claim.Law, TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
+            UiFactory.Label(_body, claim.Law, TextSize.Note, _brand.MutedInk, FontStyles.UpperCase, Face.Mono);
             var refunded = new List<(string Text, string Amount, bool Income, UnityEngine.Events.UnityAction? OnClick)>
             {
                 (claim.RefundedLabel, claim.Refunded, true, null),
@@ -415,17 +430,20 @@ namespace MistakesLife.Unity
 
             if (claim.Next.Length > 0)
             {
-                UiFactory.Label(_body, claim.Next, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+                UiFactory.Label(_body, claim.Next, TextSize.Body, _brand.Ink, FontStyles.Bold);
             }
 
-            UiFactory.Label(_body, presenter.Text("ui.noche.reclamo.lo_que_usa"), TextSize.Note, Theme.PaperMutedInk, FontStyles.UpperCase, Face.Mono);
-            Pieces.AbilityChips(_body, claim.Cares.Select(c => (c.Text, c.Done ? 0 : 1)).ToList(), true);
+            UiFactory.Label(_body, presenter.Text("ui.noche.reclamo.lo_que_usa"), TextSize.Note, _brand.MutedInk, FontStyles.UpperCase, Face.Mono);
+            foreach ((string care, bool done) in claim.Cares.Select(c => (c.Text, c.Done)))
+            {
+                UiFactory.Label(_body, (done ? "✓ " : "× ") + care, TextSize.Body, done ? _brand.Good : _brand.Bad, FontStyles.Normal, Face.Mono);
+            }
         }
 
-        /// <summary>Una hoja de papel nueva en la pantalla: ahí dibujan las puertas que son papeles del banco.</summary>
+        /// <summary>Una columna nueva en la pantalla, con el aire de las páginas del banco.</summary>
         private void Sheet()
         {
-            _body = UiFactory.Column(_scroll, "Papel del banco", 40, 16, Theme.Paper);
+            _body = UiFactory.Column(_scroll, "Página del banco", 0, 20);
         }
 
         /// <summary>Cada hoja empieza arriba: se arma el largo de una vez y el scroll queda al principio.</summary>
@@ -439,29 +457,53 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Borra la pantalla y pone la franja de arriba con ese título.</summary>
-        private void Begin(string title)
+        /// <summary>
+        /// Borra la pantalla y pone la franja de arriba con el logo del banco y en qué página estás. Sin
+        /// banco todavía (<paramref name="brand"/> null), la franja es la del juego.
+        /// </summary>
+        private void Begin(string title, AppBrand? brand)
         {
             _title = title;
+            _brand = brand ?? _brand;
+            _layer!.GetComponent<Image>().color = brand == null ? Theme.Background : brand.Screen;
             UiFactory.Clear(_top);
             UiFactory.Clear(_scroll);
             _body = _scroll;
-            Pieces.TopBar(_top, title, Back);
+            if (brand == null)
+            {
+                Pieces.TopBar(_top, title, Back);
+            }
+            else
+            {
+                Pieces.AppTopBar(_top, brand, title, Back);
+            }
         }
 
-        private void Redraw()
+        private void Redraw(bool keepScroll = false)
+        {
+            float at = keepScroll ? _scroll.anchoredPosition.y : 0f;
+            Draw();
+            if (keepScroll)
+            {
+                // Abrir un grupo de la cartola no te saca de donde estabas mirando.
+                _scroll.anchoredPosition = new Vector2(_scroll.anchoredPosition.x, at);
+            }
+        }
+
+        private void Draw()
         {
             LifePresenter presenter = _presenter!;
             BankView? bank = presenter.Bank();
             if (bank == null)
             {
-                Begin(presenter.Text("ui.banco.inicio"));
+                Begin(presenter.Text("ui.banco.inicio"), null);
                 Sheet();
                 DrawOffers(presenter);
                 ToTop();
                 return;
             }
 
+            AppBrand brand = Theme.Bank(bank.BankId);
             CreditScoreView? score = presenter.CreditScore();
             LoanView? loan = presenter.Loan();
             CardsView? cards = presenter.Cards();
@@ -469,32 +511,28 @@ namespace MistakesLife.Unity
             FraudClaimView? claim = presenter.FraudClaim();
             if (_dividend)
             {
-                Begin(presenter.Text("ui.banco.puerta.dividendo"));
+                Begin(presenter.Text("ui.banco.puerta.dividendo"), brand);
                 Sheet();
-                BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
                 DrawDividend(presenter);
             }
             else if (_claim && claim != null)
             {
-                Begin(presenter.Text("ui.noche.reclamo.titulo"));
+                Begin(presenter.Text("ui.noche.reclamo.titulo"), brand);
                 Sheet();
-                BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
                 DrawClaim(presenter, claim);
             }
             else if (_savings && savings != null)
             {
-                Begin(presenter.Text("ui.banco.ahorro"));
+                Begin(presenter.Text("ui.banco.ahorro"), brand);
                 Sheet();
-                BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
                 DrawSavings(presenter, savings);
             }
             else if (_loan && (loan != null || cards != null))
             {
                 // Arriba se elige entre el crédito de consumo y la tarjeta de crédito.
-                Begin(presenter.Text("ui.banco.puerta.credito"));
-                Sheet();
-                BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
                 bool showCards = cards != null && (_cards || loan == null);
+                Begin(presenter.Text(showCards ? "ui.tarjeta.tarjeta" : "ui.tarjeta.consumo"), brand);
+                Sheet();
                 if (loan != null && cards != null)
                 {
                     RectTransform kinds = Row(_body, "Crédito o tarjeta", 12);
@@ -513,25 +551,25 @@ namespace MistakesLife.Unity
             }
             else if (_score && score != null)
             {
-                Begin(presenter.Text("ui.puntaje.titulo"));
+                Begin(presenter.Text("ui.puntaje.titulo"), brand);
                 DrawScore(presenter, score);
             }
             else if (_statement)
             {
-                Begin(presenter.Text("ui.banco.cartola"));
+                Begin(presenter.Text("ui.banco.cartola"), brand);
                 Sheet();
                 DrawStatement(presenter, bank);
             }
             else if (_movements)
             {
-                Begin(presenter.Text("ui.banco.puerta.movimientos"));
+                Begin(presenter.Text("ui.banco.entra"), brand);
                 Sheet();
                 DrawMovements(presenter, bank);
             }
             else
             {
                 Home();
-                Begin(presenter.Text("ui.banco.inicio"));
+                Begin(presenter.Text("ui.banco.tu_cuenta"), brand);
                 DrawHome(presenter, bank);
             }
 
@@ -539,157 +577,156 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// La entrada del banco (D15-3h3): la tarjeta de tu banco, las puertas con su dato, la línea
-        /// de crédito si tu cuenta la trae, lo que llevas en el Seguro de Cesantía y desde cuándo
-        /// tienes la cuenta.
+        /// La entrada del banco (opción 2A, 26-12-2026): tu tarjeta con el saldo, lo que más conviene
+        /// mirar hoy con su botón, lo que puedes hacer (cada cosa con su verbo y un dato de hoy; lo que
+        /// todavía no, apagado con lo que te falta), la línea de crédito, el Seguro de Cesantía y los
+        /// últimos avisos.
         /// </summary>
         private void DrawHome(LifePresenter presenter, BankView bank)
         {
-            RectTransform card = Pieces.BankCard(_scroll, bank.CardTier, bank.Kind, bank.BankName, bank.AccountLabel,
+            RectTransform card = Pieces.BankCard(_scroll, bank.CardTier, bank.BankId, bank.BankName, bank.AccountLabel,
                 bank.CardName.Length > 0 ? bank.CardName : presenter.Text("ui.banco.tarjeta.debito"),
                 presenter.Text("ui.banco.saldo"), bank.BalanceLabel,
                 presenter.Text("ui.banco.tarjeta.titular"), bank.HolderName,
                 bank.CardBlocked ? presenter.Text("ui.banco.tarjeta.bloqueada") : null);
             Moves.FadeIn(card.gameObject);
 
-            RectTransform doors = UiFactory.Column(_scroll, "Puertas", 0, 0);
-            foreach (BankDoorView door in bank.Doors)
+            if (bank.Highlight != null)
             {
-                string id = door.Id;
-                Pieces.Door(doors, door.Title, door.Fact, door.Bad, () => OpenDoor(id));
+                string door = bank.Highlight.Door;
+                Moves.FadeIn(Pieces.BankHighlight(_scroll, _brand, bank.Highlight, () => OpenDoor(door)).gameObject, delay: 0.1f);
             }
 
-            // D8-E2c: si te vaciaron la cuenta y reclamaste, tu reclamo tiene su puerta.
-            if (presenter.FraudClaim() is FraudClaimView claim)
-            {
-                string fact = claim.Rest != null ? claim.RestStamp : claim.RefundedStamp;
-                bool bad = claim.Rest != null ? !claim.RestGood : claim.Unclaimed;
-                Pieces.Door(doors, presenter.Text("ui.noche.reclamo.titulo"), fact, bad, OpenClaim);
-            }
+            Pieces.AppKicker(_scroll, _brand, presenter.Text("ui.banco.que_hacer"));
+            Pieces.BankActions(_scroll, _brand, bank.Actions, OpenDoor);
 
             // La línea de crédito (D6-2d): la trae la cuenta corriente y se usa sola si no te alcanza.
             CreditLineView? creditLine = presenter.CreditLine();
-            if (creditLine != null)
+            if (creditLine != null && creditLine.HasLine)
             {
-                var notes = new List<string>();
-                foreach (string note in new[] { creditLine.HasLine ? string.Empty : creditLine.LimitLabel, creditLine.UsedLabel, creditLine.AvailableLabel, creditLine.LateLabel, creditLine.Note })
+                RectTransform line = Pieces.AppCard(_scroll, _brand);
+                Pieces.AppKicker(line, _brand, presenter.Text("ui.linea.titulo"));
+                UiFactory.Label(line, creditLine.LimitLabel, TextSize.Body, _brand.Ink, FontStyles.Bold);
+                foreach (string note in new[] { creditLine.UsedLabel, creditLine.AvailableLabel, creditLine.Note }.Where(n => n.Length > 0))
                 {
-                    if (note.Length > 0)
-                    {
-                        notes.Add(note);
-                    }
+                    UiFactory.Label(line, note, TextSize.Note, _brand.MutedInk);
                 }
 
-                Pieces.Row(doors, presenter.Text("ui.linea.titulo"), creditLine.HasLine ? creditLine.LimitLabel : null, string.Join("\n", notes),
-                    creditLine.LateLabel.Length > 0 ? RowTone.Bad : RowTone.Normal);
+                if (creditLine.LateLabel.Length > 0)
+                {
+                    UiFactory.Label(line, "▲ " + creditLine.LateLabel, TextSize.Note, _brand.Bad, FontStyles.Bold);
+                }
             }
 
             // El Seguro de Cesantía, con lo que llevas ahorrado.
             if (bank.UnemploymentFundLabel.Length > 0)
             {
-                Pieces.Row(doors, presenter.Text("ui.dinero.seguro_cesantia"), bank.UnemploymentFundLabel, presenter.Text("ui.banco.seguro_nota"));
+                RectTransform fund = Pieces.AppCard(_scroll, _brand);
+                Pieces.AppKicker(fund, _brand, presenter.Text("ui.dinero.seguro_cesantia"));
+                UiFactory.Label(fund, bank.UnemploymentFundLabel, TextSize.Subtitle, _brand.Ink, FontStyles.Bold, Face.Mono);
+                UiFactory.Label(fund, presenter.Text("ui.banco.seguro_nota"), TextSize.Note, _brand.MutedInk);
             }
 
-            Pieces.Rule(doors);
-            UiFactory.Label(_scroll, bank.OpenedLabel, TextSize.Note, Theme.MutedInk, FontStyles.Italic);
+            // Los últimos avisos: los nuevos lo dicen con su palabra.
+            BankAppView? app = presenter.BankApp();
+            if (app != null && app.Notices.Count > 0)
+            {
+                RectTransform notices = Pieces.AppCard(_scroll, _brand);
+                Pieces.AppKicker(notices, _brand, presenter.Text("ui.banco.avisos"));
+                foreach (BankNoticeView notice in app.Notices.Take(HomeNotices))
+                {
+                    UiFactory.Label(notices, notice.Text, TextSize.Body, _brand.Ink, notice.IsNew ? FontStyles.Bold : FontStyles.Normal);
+                    UiFactory.Label(notices, notice.IsNew ? presenter.Text("ui.celular.nueva") + " · " + notice.DateLabel : notice.DateLabel, TextSize.Note,
+                        notice.IsNew ? _brand.Accent : _brand.MutedInk, notice.IsNew ? FontStyles.Bold : FontStyles.Normal);
+                }
+            }
+
+            UiFactory.Label(_scroll, bank.OpenedLabel, TextSize.Note, _brand.MutedInk, FontStyles.Italic);
         }
 
-        /// <summary>La puerta "Lo que entra y sale": lo que te entra en el mes o el año y lo que sale, con su detalle.</summary>
+        /// <summary>Cuántos avisos se ven en la entrada del banco.</summary>
+        private const int HomeNotices = 3;
+
+        /// <summary>Lo que te entra: en el último mes o en el año, con cada ingreso y su total.</summary>
         private void DrawMovements(LifePresenter presenter, BankView bank)
         {
-            BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
-
-            // Lo que te entra: en el mes (lo que de verdad llegó el último mes) o en el año (la cartola).
-            RectTransform head = Row(_body, "Lo que te entra", 12);
-            TextMeshProUGUI title = UiFactory.Label(head, presenter.Text("ui.banco.entra").ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
-            title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            Toggle(head, presenter.Text("ui.banco.mes"), !_year, () => _year = false);
-            Toggle(head, presenter.Text("ui.banco.ano"), _year, () => _year = true);
-
-            IReadOnlyList<MoneyLineView> income;
-            string total;
-            if (_year)
+            Pieces.Steps(_body, _brand, new[] { (presenter.Text("ui.banco.mes"), string.Empty), (presenter.Text("ui.banco.ano"), string.Empty) }, _year ? 1 : 0, pick =>
             {
-                income = bank.YearIncome;
-                total = bank.YearIncomeLabel;
-            }
-            else
+                Sounds.Play(Sound.PencilTap);
+                _year = pick == 1;
+                Redraw();
+            });
+
+            IncomeView month = presenter.Income();
+            IReadOnlyList<MoneyLineView> income = _year ? bank.YearIncome : month.Lines;
+            string total = _year ? bank.YearIncomeLabel : month.TotalLabel;
+            RectTransform card = Pieces.AppCard(_body, _brand);
+            if (total.Length > 0)
             {
-                IncomeView month = presenter.Income();
-                income = month.Lines;
-                total = month.TotalLabel;
+                UiFactory.Label(card, presenter.Text("ui.banco.total"), TextSize.Note, _brand.MutedInk);
+                UiFactory.Label(card, total, TextSize.BigTitle, _brand.Good, FontStyles.Bold, Face.Mono);
             }
 
             if (income.Count == 0)
             {
-                UiFactory.Label(_body, presenter.Text(_year ? "ui.banco.sin_ingresos_ano" : "ui.banco.sin_ingresos"), TextSize.Body, Theme.PaperInk);
+                UiFactory.Label(card, presenter.Text(_year ? "ui.banco.sin_ingresos_ano" : "ui.banco.sin_ingresos"), TextSize.Body, _brand.Ink);
             }
 
             foreach (MoneyLineView line in income)
             {
-                Line(line, Theme.GoodPaperInk);
-            }
-
-            if (total.Length > 0)
-            {
-                Line(new MoneyLineView(string.Empty, presenter.Text("ui.banco.total"), total, true, string.Empty), Theme.GoodPaperInk, bold: true);
-            }
-
-            Rule();
-
-            // Lo que sale: el total del último mes en una línea que se abre.
-            MoneyView money = presenter.Money();
-            Caption(presenter.Text("ui.banco.sale"));
-            if (money.SpentLabel.Length == 0)
-            {
-                UiFactory.Label(_body, presenter.Text("ui.banco.nada_sale"), TextSize.Body, Theme.PaperInk);
-            }
-            else
-            {
-                UiFactory.Label(_body, money.SpentLabel, TextSize.BigTitle, Theme.KeyInk, FontStyles.Bold, Face.Mono);
-                UiFactory.MakeButton(_body, presenter.Text(_details ? "ui.banco.ocultar_detalle" : "ui.banco.ver_detalle"), Theme.PaperOption, Theme.PaperInk, () =>
-                {
-                    Sounds.Play(Sound.PageTurn);
-                    _details = !_details;
-                    Redraw();
-                }, TextSize.Note, 0, 20);
-                if (_details)
-                {
-                    foreach (MoneyLineView line in money.Lines.Where(l => !l.IsIncome))
-                    {
-                        Line(line, Theme.KeyInk);
-                    }
-                }
+                Pieces.BankMovement(card, _brand, line, false);
             }
         }
 
         /// <summary>
-        /// La puerta "Tu puntaje" (D15-3h3): el dial con los tramos del país y la aguja en tu número,
-        /// cuánto cambió en el año, el aviso si estás en el registro de morosos y lo que lo mueve.
+        /// Tu puntaje: el dial con los tramos del país y la aguja en tu número, cuánto te falta para el
+        /// tramo que sigue, lo que lo mueve con sus puntos, lo que cuesta atrasarse y lo que ya te abre.
         /// </summary>
         private void DrawScore(LifePresenter presenter, CreditScoreView score)
         {
             DialGraph dial = Pieces.Dial(_scroll, score.Score, score.Max, score.BandStarts, score.BandPhrases, score.Band, presenter.Text("ui.puntaje.estas_aqui"));
             Moves.Run(dial.gameObject, 0.9f, t => dial.Shown = t, 0.15f);
-            TextMeshProUGUI year = UiFactory.Label(_scroll, score.YearLabel, TextSize.Note, Theme.MutedInk, FontStyles.Italic);
-            year.alignment = TextAlignmentOptions.Center;
+            foreach ((string text, bool strong) in new[] { (score.NextLabel, true), (score.YearLabel, false) }.Where(l => l.Item1.Length > 0))
+            {
+                UiFactory.Label(_scroll, text, strong ? TextSize.Body : TextSize.Note, strong ? _brand.Ink : _brand.MutedInk, strong ? FontStyles.Bold : FontStyles.Italic)
+                    .alignment = TextAlignmentOptions.Center;
+            }
 
             if (score.RegistryMessage.Length > 0)
             {
-                UiFactory.Label(_scroll, score.RegistryMessage, TextSize.Body, Theme.Bad, FontStyles.Bold);
+                UiFactory.Label(_scroll, "▲ " + score.RegistryMessage, TextSize.Body, _brand.Bad, FontStyles.Bold);
             }
 
-            Pieces.Section(_scroll, presenter.Text("ui.puntaje.lo_mueve"));
-            RectTransform factors = UiFactory.Column(_scroll, "Lo que lo mueve", 0, 0);
+            Pieces.AppKicker(_scroll, _brand, presenter.Text("ui.puntaje.lo_mueve"));
             foreach (CreditFactorView factor in score.Factors)
             {
                 RowTone tone = factor.Trend == CreditFactorView.Down ? RowTone.Bad
                     : factor.Trend == CreditFactorView.Even ? RowTone.Normal
                     : RowTone.Good;
-                Pieces.Row(factors, factor.Title, presenter.Text("ui.puntaje.tendencia." + factor.Trend), factor.Detail, tone);
+                Pieces.BankFactor(_scroll, _brand, factor.Title, factor.Detail,
+                    factor.PointsLabel.Length > 0 ? factor.PointsLabel : presenter.Text("ui.puntaje.tendencia." + factor.Trend), tone);
             }
 
-            Pieces.Rule(factors);
+            if (score.LateCostLabel.Length > 0)
+            {
+                UiFactory.Label(_scroll, "▲ " + score.LateCostLabel, TextSize.Body, _brand.Bad, FontStyles.Bold);
+            }
+
+            if (score.Opens.Count > 0)
+            {
+                RectTransform opens = Pieces.AppCard(_scroll, _brand);
+                Pieces.AppKicker(opens, _brand, presenter.Text("ui.puntaje.lo_que_abre"));
+                foreach (BankRequirementView open in score.Opens)
+                {
+                    Pieces.BankNeed(opens, _brand, open.Text, open.Met, presenter.Text(open.Met ? "ui.banco.pide.si" : "ui.banco.pide.no"));
+                }
+            }
+
+            // Lo que más lo sube es pagar a tiempo: si tienes tarjeta, ahí se decide.
+            if (presenter.Cards()?.Use != null)
+            {
+                Pieces.AppButton(_scroll, _brand, presenter.Text("ui.puntaje.ir_tarjeta"), true, () => OpenDoor(BankDoorView.Cards));
+            }
         }
 
         /// <summary>
@@ -699,12 +736,12 @@ namespace MistakesLife.Unity
         /// </summary>
         private void DrawLoan(LifePresenter presenter, LoanView loan)
         {
-            UiFactory.Label(_body, presenter.Text("ui.credito.titulo"), TextSize.Subtitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(_body, loan.RateLabel, TextSize.Note, Theme.PaperMutedInk);
+            UiFactory.Label(_body, presenter.Text("ui.credito.titulo"), TextSize.Subtitle, _brand.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(_body, loan.RateLabel, TextSize.Note, _brand.MutedInk);
             if (loan.CurrentLabel.Length > 0)
             {
-                RectTransform current = UiFactory.Column(_body, "Tu crédito", 24, 4, Theme.PaperOption);
-                UiFactory.Label(current, loan.CurrentLabel, TextSize.Note, Theme.PaperInk);
+                RectTransform current = UiFactory.Column(_body, "Tu crédito", 24, 4, _brand.Card);
+                UiFactory.Label(current, loan.CurrentLabel, TextSize.Note, _brand.Ink);
             }
 
             if (loan.Amounts.Count == 0)
@@ -751,44 +788,44 @@ namespace MistakesLife.Unity
             }
 
             // La simulación, como la hoja que te muestra el ejecutivo.
-            RectTransform sheet = UiFactory.Column(_body, "Simulación", 28, 6, Theme.PaperOption);
-            UiFactory.Label(sheet, presenter.Text("ui.credito.tu_cuota").ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
-            UiFactory.Label(sheet, quote.InstallmentLabel, TextSize.ScreenTitle, Theme.PaperInk, FontStyles.Bold, Face.Mono);
-            UiFactory.Label(sheet, quote.TermLabel, TextSize.Note, Theme.PaperInk);
+            RectTransform sheet = UiFactory.Column(_body, "Simulación", 28, 6, _brand.Card);
+            UiFactory.Label(sheet, presenter.Text("ui.credito.tu_cuota").ToUpperInvariant(), TextSize.Note, _brand.MutedInk, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(sheet, quote.InstallmentLabel, TextSize.ScreenTitle, _brand.Ink, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(sheet, quote.TermLabel, TextSize.Note, _brand.Ink);
             if (quote.DaysLabel.Length > 0)
             {
-                UiFactory.Label(sheet, quote.DaysLabel, TextSize.Note, Theme.KeyInk, FontStyles.Bold);
+                UiFactory.Label(sheet, quote.DaysLabel, TextSize.Note, _brand.Bad, FontStyles.Bold);
             }
 
             RectTransform total = Row(sheet, "Total", 12);
-            TextMeshProUGUI totalTitle = UiFactory.Label(total, presenter.Text("ui.credito.total"), TextSize.Body, Theme.PaperInk);
+            TextMeshProUGUI totalTitle = UiFactory.Label(total, presenter.Text("ui.credito.total"), TextSize.Body, _brand.Ink);
             totalTitle.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI totalAmount = UiFactory.Label(total, quote.TotalLabel, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+            TextMeshProUGUI totalAmount = UiFactory.Label(total, quote.TotalLabel, TextSize.Body, _brand.Ink, FontStyles.Bold, Face.Mono);
             totalAmount.textWrappingMode = TextWrappingModes.NoWrap;
             if (quote.TaxLabel.Length > 0)
             {
-                UiFactory.Label(sheet, quote.TaxLabel, TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
+                UiFactory.Label(sheet, quote.TaxLabel, TextSize.Note, _brand.MutedInk, FontStyles.Italic);
             }
 
             if (quote.PreviousLabel.Length > 0)
             {
-                UiFactory.Label(sheet, quote.PreviousLabel, TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
+                UiFactory.Label(sheet, quote.PreviousLabel, TextSize.Note, _brand.MutedInk, FontStyles.Italic);
             }
 
             if (quote.Approved)
             {
                 decimal amount = _loanAmount;
                 int term = _loanTerm;
-                UiFactory.MakeButton(_body, presenter.Text("ui.credito.pedir"), Theme.Accent, Theme.AccentText, () => TakeLoan(amount, term));
+                UiFactory.MakeButton(_body, presenter.Text("ui.credito.pedir"), _brand.Accent, _brand.AccentInk, () => TakeLoan(amount, term));
                 return;
             }
 
-            UiFactory.Label(_body, quote.Reason, TextSize.Body, Theme.KeyInk, FontStyles.Bold);
+            UiFactory.Label(_body, quote.Reason, TextSize.Body, _brand.Bad, FontStyles.Bold);
             if (quote.Offer > 0)
             {
                 decimal offer = quote.Offer;
-                UiFactory.Label(_body, presenter.Text("ui.credito.oferta_nota"), TextSize.Note, Theme.PaperMutedInk);
-                UiFactory.MakeButton(_body, quote.OfferLabel, Theme.PaperOption, Theme.PaperInk, () =>
+                UiFactory.Label(_body, presenter.Text("ui.credito.oferta_nota"), TextSize.Note, _brand.MutedInk);
+                UiFactory.MakeButton(_body, quote.OfferLabel, _brand.Card, _brand.Ink, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     _loanAmount = offer;
@@ -803,36 +840,36 @@ namespace MistakesLife.Unity
         /// </summary>
         private void DrawCards(LifePresenter presenter, CardsView cards)
         {
-            UiFactory.Label(_body, presenter.Text("ui.tarjeta.titulo"), TextSize.Subtitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            RectTransform current = UiFactory.Column(_body, "Tu tarjeta", 24, 4, Theme.PaperOption);
-            UiFactory.Label(current, cards.CurrentLabel, TextSize.Note, Theme.PaperInk);
+            UiFactory.Label(_body, presenter.Text("ui.tarjeta.titulo"), TextSize.Subtitle, _brand.Ink, FontStyles.Normal, Face.Title);
+            RectTransform current = UiFactory.Column(_body, "Tu tarjeta", 24, 4, _brand.Card);
+            UiFactory.Label(current, cards.CurrentLabel, TextSize.Note, _brand.Ink);
             if (cards.Use != null)
             {
                 DrawCardUse(presenter, cards.Use);
             }
 
-            UiFactory.Label(_body, presenter.Text("ui.tarjeta.nota"), TextSize.Note, Theme.PaperMutedInk);
+            UiFactory.Label(_body, presenter.Text("ui.tarjeta.nota"), TextSize.Note, _brand.MutedInk);
             foreach (CardOfferView card in cards.Cards)
             {
-                RectTransform sheet = UiFactory.Column(_body, card.Name, 28, 6, card.IsYours ? Theme.Paper : Theme.PaperOption);
+                RectTransform sheet = UiFactory.Column(_body, card.Name, 28, 6, _brand.Card);
                 RectTransform top = Row(sheet, "Nombre y cupo", 12);
-                TextMeshProUGUI name = UiFactory.Label(top, card.Name, TextSize.Subtitle, Theme.PaperInk, FontStyles.Bold, Face.Title);
+                TextMeshProUGUI name = UiFactory.Label(top, card.Name, TextSize.Subtitle, _brand.Ink, FontStyles.Bold, Face.Title);
                 name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-                TextMeshProUGUI limit = UiFactory.Label(top, card.LimitLabel, TextSize.Note, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+                TextMeshProUGUI limit = UiFactory.Label(top, card.LimitLabel, TextSize.Note, _brand.Ink, FontStyles.Bold, Face.Mono);
                 limit.textWrappingMode = TextWrappingModes.NoWrap;
-                UiFactory.Label(sheet, card.RequirementLabel, TextSize.Note, Theme.PaperMutedInk);
+                UiFactory.Label(sheet, card.RequirementLabel, TextSize.Note, _brand.MutedInk);
                 if (card.IsYours)
                 {
-                    UiFactory.Label(sheet, card.RequestLabel, TextSize.Note, Theme.GoodPaperInk, FontStyles.Bold);
+                    UiFactory.Label(sheet, card.RequestLabel, TextSize.Note, _brand.Good, FontStyles.Bold);
                 }
                 else if (card.Approved)
                 {
                     string id = card.Id;
-                    UiFactory.MakeButton(sheet, card.RequestLabel, Theme.Accent, Theme.AccentText, () => RequestCard(id));
+                    UiFactory.MakeButton(sheet, card.RequestLabel, _brand.Accent, _brand.AccentInk, () => RequestCard(id));
                 }
                 else
                 {
-                    UiFactory.Label(sheet, card.Reason, TextSize.Note, Theme.KeyInk, FontStyles.Bold);
+                    UiFactory.Label(sheet, card.Reason, TextSize.Note, _brand.Bad, FontStyles.Bold);
                 }
             }
         }
@@ -843,17 +880,17 @@ namespace MistakesLife.Unity
         /// </summary>
         private void DrawCardUse(LifePresenter presenter, CardUseView use)
         {
-            RectTransform sheet = UiFactory.Column(_body, "Tu tarjeta en uso", 28, 6, Theme.PaperOption);
-            UiFactory.Label(sheet, use.AvailableLabel, TextSize.Subtitle, Theme.PaperInk, FontStyles.Bold, Face.Mono);
-            UiFactory.Label(sheet, use.UnbilledLabel, TextSize.Note, Theme.PaperInk);
+            RectTransform sheet = UiFactory.Column(_body, "Tu tarjeta en uso", 28, 6, _brand.Card);
+            UiFactory.Label(sheet, use.AvailableLabel, TextSize.Subtitle, _brand.Ink, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(sheet, use.UnbilledLabel, TextSize.Note, _brand.Ink);
             if (use.DebtLabel.Length > 0)
             {
-                UiFactory.Label(sheet, use.DebtLabel, TextSize.Note, Theme.KeyInk, FontStyles.Bold);
+                UiFactory.Label(sheet, use.DebtLabel, TextSize.Note, _brand.Bad, FontStyles.Bold);
             }
 
             if (use.StatementLabel.Length > 0)
             {
-                UiFactory.Label(sheet, use.StatementLabel, TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
+                UiFactory.Label(sheet, use.StatementLabel, TextSize.Note, _brand.MutedInk, FontStyles.Italic);
             }
 
             Caption(presenter.Text("ui.tarjeta.como_pagas"));
@@ -862,13 +899,13 @@ namespace MistakesLife.Unity
             Chip(pay, use.MinimumLabel, !use.PaysFull, () => presenter.SetCardPaysFull(false));
             if (use.MinimumNote.Length > 0)
             {
-                UiFactory.Label(_body, use.MinimumNote, TextSize.Note, Theme.PaperMutedInk);
+                UiFactory.Label(_body, use.MinimumNote, TextSize.Note, _brand.MutedInk);
             }
 
             Caption(presenter.Text("ui.tarjeta.gastos"));
             if (use.Expenses.Count == 0)
             {
-                UiFactory.Label(_body, use.ExpensesNote, TextSize.Note, Theme.PaperMutedInk);
+                UiFactory.Label(_body, use.ExpensesNote, TextSize.Note, _brand.MutedInk);
             }
             else
             {
@@ -881,7 +918,7 @@ namespace MistakesLife.Unity
                     Chip(row, expense.Label + "  " + expense.AmountLabel, onCard, () => presenter.SetCardExpense(key, !onCard));
                 }
 
-                UiFactory.Label(_body, presenter.Text("ui.tarjeta.gastos_nota"), TextSize.Note, Theme.PaperMutedInk);
+                UiFactory.Label(_body, presenter.Text("ui.tarjeta.gastos_nota"), TextSize.Note, _brand.MutedInk);
             }
 
             if (use.Movements.Count > 0)
@@ -889,7 +926,7 @@ namespace MistakesLife.Unity
                 Caption(presenter.Text("ui.tarjeta.compras"));
                 foreach (MoneyLineView movement in use.Movements)
                 {
-                    Line(movement, Theme.PaperInk);
+                    Line(movement, _brand.Ink);
                 }
             }
 
@@ -921,22 +958,19 @@ namespace MistakesLife.Unity
                 Changed?.Invoke();
             }
 
-            Begin(_title);
+            Begin(_title, _brand);
             Sheet();
             ToTop();
-            UiFactory.Label(_body, title, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            RectTransform card = UiFactory.Column(_body, "Respuesta del banco", 32, 14, Theme.PaperOption);
+            UiFactory.Label(_body, title, TextSize.Title, _brand.Ink, FontStyles.Normal, Face.Title);
+            RectTransform card = Pieces.AppCard(_body, _brand);
             if (bank != null)
             {
-                RectTransform top = Row(card, "Quién", 20);
-                Badge(top, bank.BankId, bank.Kind, bank.Initials, 72);
-                TextMeshProUGUI from = UiFactory.Label(top, presenter.Text("ui.banco.respuesta", bank.BankName), TextSize.Body, Theme.PaperMutedInk);
-                from.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                UiFactory.Label(card, presenter.Text("ui.banco.respuesta", bank.BankName), TextSize.Body, _brand.MutedInk);
             }
 
-            UiFactory.Label(card, answer.Title, TextSize.Title, answer.Opened ? Theme.GoodPaperInk : Theme.KeyInk, FontStyles.Bold);
-            UiFactory.Label(card, answer.Message, TextSize.Body, Theme.PaperInk);
-            UiFactory.MakeButton(_body, presenter.Text(answer.Opened ? "ui.banco.ver_cuenta" : "ui.boton.volver"), answer.Opened ? Theme.Accent : Theme.PaperOption, answer.Opened ? Theme.AccentText : Theme.PaperInk, () =>
+            UiFactory.Label(card, answer.Title, TextSize.Title, answer.Opened ? _brand.Good : _brand.Bad, FontStyles.Bold);
+            UiFactory.Label(card, answer.Message, TextSize.Body, _brand.Ink);
+            UiFactory.MakeButton(_body, presenter.Text(answer.Opened ? "ui.banco.ver_cuenta" : "ui.boton.volver"), answer.Opened ? _brand.Accent : _brand.Card, answer.Opened ? _brand.AccentInk : _brand.Ink, () =>
             {
                 Sounds.Play(Sound.PageTurn);
                 if (answer.Opened)
@@ -953,7 +987,7 @@ namespace MistakesLife.Unity
         /// <summary>Un botón para elegir un monto o un plazo: el elegido va oscuro.</summary>
         private void Chip(Transform parent, string text, bool selected, System.Action select)
         {
-            Button chip = UiFactory.MakeButton(parent, text, selected ? Theme.ChipOn : Theme.PaperOption, selected ? Theme.ChipOnInk : Theme.PaperInk, () =>
+            Button chip = UiFactory.MakeButton(parent, text, selected ? _brand.Accent : _brand.Card, selected ? _brand.AccentInk : _brand.Ink, () =>
             {
                 Sounds.Play(Sound.PencilTap);
                 select();
@@ -977,11 +1011,11 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            UiFactory.Label(_body, presenter.Text("ui.ahorro.titulo"), TextSize.Subtitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(_body, savings.TotalLabel, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(_body, presenter.Text("ui.ahorro.titulo"), TextSize.Subtitle, _brand.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(_body, savings.TotalLabel, TextSize.Emphasis, _brand.Ink, FontStyles.Bold, Face.Mono);
             if (_savingsNote.Length > 0)
             {
-                UiFactory.Label(_body, _savingsNote, TextSize.Note, _savingsNoteGood ? Theme.GoodPaperInk : Theme.KeyInk, FontStyles.Bold);
+                UiFactory.Label(_body, _savingsNote, TextSize.Note, _savingsNoteGood ? _brand.Good : _brand.Bad, FontStyles.Bold);
             }
 
             if (savings.Goals.Count > 0)
@@ -998,26 +1032,26 @@ namespace MistakesLife.Unity
             {
                 Rule();
                 Caption(presenter.Text("ui.ahorro.nueva"));
-                UiFactory.Label(_body, presenter.Text("ui.ahorro.nueva_nota"), TextSize.Note, Theme.PaperMutedInk);
+                UiFactory.Label(_body, presenter.Text("ui.ahorro.nueva_nota"), TextSize.Note, _brand.MutedInk);
                 foreach (SavingsGoalKindView kind in savings.NewGoals)
                 {
-                    RectTransform card = UiFactory.Column(_body, "Meta nueva", 24, 4, Theme.PaperOption);
+                    RectTransform card = UiFactory.Column(_body, "Meta nueva", 24, 4, _brand.Card);
                     RectTransform top = Row(card, "Nombre y monto", 12);
-                    TextMeshProUGUI name = UiFactory.Label(top, kind.Name, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+                    TextMeshProUGUI name = UiFactory.Label(top, kind.Name, TextSize.Body, _brand.Ink, FontStyles.Bold);
                     name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
                     if (kind.TargetLabel.Length > 0)
                     {
-                        TextMeshProUGUI target = UiFactory.Label(top, kind.TargetLabel, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+                        TextMeshProUGUI target = UiFactory.Label(top, kind.TargetLabel, TextSize.Body, _brand.Ink, FontStyles.Bold, Face.Mono);
                         target.textWrappingMode = TextWrappingModes.NoWrap;
                     }
 
                     if (kind.Note.Length > 0)
                     {
-                        UiFactory.Label(card, kind.Note, TextSize.Note, Theme.PaperMutedInk);
+                        UiFactory.Label(card, kind.Note, TextSize.Note, _brand.MutedInk);
                     }
 
                     string id = kind.Id;
-                    UiFactory.MakeButton(card, presenter.Text("ui.ahorro.empezar"), Theme.Paper, Theme.PaperInk, () =>
+                    UiFactory.MakeButton(card, presenter.Text("ui.ahorro.empezar"), _brand.Screen, _brand.Ink, () =>
                     {
                         Sounds.Play(Sound.PageTurn);
                         _openingGoal = id;
@@ -1043,7 +1077,7 @@ namespace MistakesLife.Unity
 
             if (savings.AsideLabel.Length > 0)
             {
-                UiFactory.Label(_body, savings.AsideLabel, TextSize.Note, Theme.PaperInk);
+                UiFactory.Label(_body, savings.AsideLabel, TextSize.Note, _brand.Ink);
             }
 
             GainsAndLosses(_body, savings.AsideGains, savings.AsideLosses);
@@ -1051,7 +1085,7 @@ namespace MistakesLife.Unity
             // Los productos lado a lado, para comparar.
             Rule();
             Caption(presenter.Text("ui.ahorro.productos"));
-            UiFactory.Label(_body, savings.ExampleLabel, TextSize.Note, Theme.PaperMutedInk);
+            UiFactory.Label(_body, savings.ExampleLabel, TextSize.Note, _brand.MutedInk);
             foreach (SavingsProductView product in savings.Products)
             {
                 SavingsProductCard(product, false);
@@ -1061,32 +1095,32 @@ namespace MistakesLife.Unity
         /// <summary>Una meta tuya: lo que lleva de cuánto, dónde está, y guardar, sacar o cerrarla.</summary>
         private void DrawSavingsGoal(LifePresenter presenter, SavingsGoalView goal)
         {
-            RectTransform card = UiFactory.Column(_body, "Meta", 24, 6, Theme.PaperOption);
+            RectTransform card = UiFactory.Column(_body, "Meta", 24, 6, _brand.Card);
             RectTransform top = Row(card, "Nombre y saldo", 12);
-            TextMeshProUGUI name = UiFactory.Label(top, goal.Name, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
+            TextMeshProUGUI name = UiFactory.Label(top, goal.Name, TextSize.Emphasis, _brand.Ink, FontStyles.Bold);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI balance = UiFactory.Label(top, goal.BalanceLabel, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+            TextMeshProUGUI balance = UiFactory.Label(top, goal.BalanceLabel, TextSize.Body, _brand.Ink, FontStyles.Bold, Face.Mono);
             balance.textWrappingMode = TextWrappingModes.NoWrap;
             if (goal.Percent >= 0)
             {
                 RectTransform progress = Row(card, "Avance", 12);
                 RectTransform back = UiFactory.Child(progress, "Barra");
-                back.gameObject.AddComponent<Image>().color = Theme.PaperBarBack;
+                back.gameObject.AddComponent<Image>().color = _brand.Border;
                 LayoutElement size = back.gameObject.AddComponent<LayoutElement>();
                 size.flexibleWidth = 1;
                 size.preferredHeight = 18;
                 RectTransform fill = UiFactory.Child(back, "Relleno");
-                fill.gameObject.AddComponent<Image>().color = goal.Percent >= 100 ? Theme.GoodPaperInk : Theme.Accent;
+                fill.gameObject.AddComponent<Image>().color = goal.Percent >= 100 ? _brand.Good : _brand.Accent;
                 UiFactory.Stretch(fill);
                 UiFactory.SetBar(fill, goal.Percent);
-                TextMeshProUGUI target = UiFactory.Label(progress, goal.TargetLabel, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
+                TextMeshProUGUI target = UiFactory.Label(progress, goal.TargetLabel, TextSize.Note, _brand.MutedInk, FontStyles.Normal, Face.Mono);
                 target.textWrappingMode = TextWrappingModes.NoWrap;
             }
 
-            UiFactory.Label(card, goal.Detail, TextSize.Note, Theme.PaperMutedInk);
+            UiFactory.Label(card, goal.Detail, TextSize.Note, _brand.MutedInk);
             if (goal.Status.Length > 0)
             {
-                UiFactory.Label(card, goal.Status, TextSize.Note, Theme.PaperInk, FontStyles.Bold);
+                UiFactory.Label(card, goal.Status, TextSize.Note, _brand.Ink, FontStyles.Bold);
             }
 
             GainsAndLosses(card, goal.Gains, System.Array.Empty<string>());
@@ -1100,7 +1134,7 @@ namespace MistakesLife.Unity
 
                 SavingsAmountView deposit = goal.Deposits[i];
                 int id = goal.Id;
-                Button button = UiFactory.MakeButton(row!, deposit.Label, Theme.Accent, Theme.AccentText, () =>
+                Button button = UiFactory.MakeButton(row!, deposit.Label, _brand.Accent, _brand.AccentInk, () =>
                 {
                     Haptics.Light();
                     SavingsAnswer(presenter.SaveInGoal(id, deposit.Amount));
@@ -1111,13 +1145,13 @@ namespace MistakesLife.Unity
             if (goal.WithdrawLabel.Length > 0)
             {
                 int id = goal.Id;
-                UiFactory.MakeButton(card, goal.WithdrawLabel, Theme.Paper, Theme.PaperInk, () => SavingsAnswer(presenter.WithdrawFromGoal(id)), TextSize.Note, 0, 14);
+                UiFactory.MakeButton(card, goal.WithdrawLabel, _brand.Screen, _brand.Ink, () => SavingsAnswer(presenter.WithdrawFromGoal(id)), TextSize.Note, 0, 14);
             }
 
             if (goal.CanClose)
             {
                 int id = goal.Id;
-                UiFactory.MakeButton(card, presenter.Text("ui.ahorro.cerrar"), Theme.Paper, Theme.PaperMutedInk, () =>
+                UiFactory.MakeButton(card, presenter.Text("ui.ahorro.cerrar"), _brand.Screen, _brand.MutedInk, () =>
                 {
                     Sounds.Play(Sound.PageTurn);
                     presenter.CloseSavingsGoal(id);
@@ -1133,14 +1167,14 @@ namespace MistakesLife.Unity
         /// </summary>
         private void DrawSavingsChooser(LifePresenter presenter, SavingsView savings, SavingsGoalKindView kind)
         {
-            UiFactory.Label(_body, kind.Name, TextSize.Subtitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
+            UiFactory.Label(_body, kind.Name, TextSize.Subtitle, _brand.Ink, FontStyles.Normal, Face.Title);
             if (kind.Note.Length > 0)
             {
-                UiFactory.Label(_body, kind.Note, TextSize.Note, Theme.PaperMutedInk);
+                UiFactory.Label(_body, kind.Note, TextSize.Note, _brand.MutedInk);
             }
 
             Caption(presenter.Text("ui.ahorro.elegir_donde"));
-            UiFactory.Label(_body, savings.ExampleLabel, TextSize.Note, Theme.PaperMutedInk);
+            UiFactory.Label(_body, savings.ExampleLabel, TextSize.Note, _brand.MutedInk);
             foreach (SavingsProductView product in savings.Products)
             {
                 RectTransform inner = SavingsProductCard(product, product.Id == kind.ProductId);
@@ -1148,7 +1182,7 @@ namespace MistakesLife.Unity
                 string productId = product.Id;
                 if (product.TermsDays.Count == 0)
                 {
-                    UiFactory.MakeButton(inner, presenter.Text("ui.ahorro.guardar_aqui"), Theme.Accent, Theme.AccentText, () => OpenGoal(presenter, goalId, productId, 0), TextSize.Body, 0, 18);
+                    UiFactory.MakeButton(inner, presenter.Text("ui.ahorro.guardar_aqui"), _brand.Accent, _brand.AccentInk, () => OpenGoal(presenter, goalId, productId, 0), TextSize.Body, 0, 18);
                     continue;
                 }
 
@@ -1156,12 +1190,12 @@ namespace MistakesLife.Unity
                 foreach (int days in product.TermsDays)
                 {
                     int term = days;
-                    Button button = UiFactory.MakeButton(terms, presenter.TermLabel(term), Theme.Accent, Theme.AccentText, () => OpenGoal(presenter, goalId, productId, term), TextSize.Note, 0, 14);
+                    Button button = UiFactory.MakeButton(terms, presenter.TermLabel(term), _brand.Accent, _brand.AccentInk, () => OpenGoal(presenter, goalId, productId, term), TextSize.Note, 0, 14);
                     button.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1;
                 }
             }
 
-            UiFactory.MakeButton(_body, presenter.Text("ui.boton.volver"), Theme.PaperOption, Theme.PaperInk, () =>
+            UiFactory.MakeButton(_body, presenter.Text("ui.boton.volver"), _brand.Card, _brand.Ink, () =>
             {
                 Sounds.Play(Sound.PageTurn);
                 _openingGoal = null;
@@ -1172,16 +1206,16 @@ namespace MistakesLife.Unity
         /// <summary>Un producto de ahorro en su papel (con borde amarillo si es el que conviene): nombre, cuánto tendrías en un año, cuándo se saca y lo que ganas y pierdes.</summary>
         private RectTransform SavingsProductCard(SavingsProductView product, bool suggested)
         {
-            RectTransform card = UiFactory.Column(_body, "Producto", 20, 6, suggested ? Theme.Accent : Theme.PaperOption);
-            RectTransform inner = UiFactory.Column(card, "Papel", 20, 6, Theme.Paper);
+            RectTransform card = UiFactory.Column(_body, "Producto", 20, 6, suggested ? _brand.Accent : _brand.Border);
+            RectTransform inner = UiFactory.Column(card, "Dentro", 20, 6, _brand.Card);
             RectTransform top = Row(inner, "Nombre y año", 12);
-            TextMeshProUGUI name = UiFactory.Label(top, product.Name, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
+            TextMeshProUGUI name = UiFactory.Label(top, product.Name, TextSize.Emphasis, _brand.Ink, FontStyles.Bold);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI year = UiFactory.Label(top, product.YearLabel, TextSize.Body, Theme.PaperInk, FontStyles.Bold, Face.Mono);
+            TextMeshProUGUI year = UiFactory.Label(top, product.YearLabel, TextSize.Body, _brand.Ink, FontStyles.Bold, Face.Mono);
             year.textWrappingMode = TextWrappingModes.NoWrap;
             if (product.Note.Length > 0)
             {
-                UiFactory.Label(inner, product.Note.ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+                UiFactory.Label(inner, product.Note.ToUpperInvariant(), TextSize.Note, _brand.MutedInk, FontStyles.Bold, Face.Mono);
             }
 
             GainsAndLosses(inner, product.Gains, product.Losses);
@@ -1210,161 +1244,182 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Lo que ganas (en verde, con +) y lo que pierdes (en rojo, con −).</summary>
-        private static void GainsAndLosses(Transform parent, IReadOnlyList<string> gains, IReadOnlyList<string> losses)
+        private void GainsAndLosses(Transform parent, IReadOnlyList<string> gains, IReadOnlyList<string> losses)
         {
             foreach (string gain in gains)
             {
-                UiFactory.Label(parent, "+ " + gain, TextSize.Note, Theme.GoodPaperInk);
+                UiFactory.Label(parent, "+ " + gain, TextSize.Note, _brand.Good);
             }
 
             foreach (string loss in losses)
             {
-                UiFactory.Label(parent, "− " + loss, TextSize.Note, Theme.BadPaperInk);
+                UiFactory.Label(parent, "− " + loss, TextSize.Note, _brand.Bad);
             }
         }
 
-        /// <summary>La pestaña "Cartola": un mes con cada movimiento y su fecha, y flechas para cambiar de mes.</summary>
+        /// <summary>
+        /// La cartola (opción 3A, 26-12-2026): el mes entre dos flechas, lo que entró y lo que salió en dos
+        /// cajas, y en qué se fue la plata, por grupos: el más caro abierto con sus movimientos y el botón
+        /// para cambiar esos gastos. Al final, lo que te entró.
+        /// </summary>
         private void DrawStatement(LifePresenter presenter, BankView bank)
         {
-            BankTitle(bank.BankId, bank.Kind, bank.Initials, bank.BankName, bank.AccountLabel);
             if (bank.Months.Count == 0)
             {
-                UiFactory.Label(_body, presenter.Text("ui.banco.sin_cartola"), TextSize.Body, Theme.PaperInk);
+                UiFactory.Label(_body, presenter.Text("ui.banco.sin_cartola"), TextSize.Body, _brand.Ink);
                 return;
             }
 
             _month = Mathf.Clamp(_month, 0, bank.Months.Count - 1);
             BankMonthView month = bank.Months[_month];
-            UiFactory.Label(_body, presenter.Text("ui.banco.cartola_de", month.Title), TextSize.Subtitle, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(_body, presenter.Text("ui.banco.cada_movimiento"), TextSize.Note, Theme.PaperMutedInk);
-            Rule();
-            foreach (MoneyLineView line in month.Lines)
+            Pieces.BankMonthHead(_body, _brand, month.Title, _month < bank.Months.Count - 1, _month > 0, () => TurnMonth(1), () => TurnMonth(-1));
+            Pieces.InAndOut(_body, _brand, (presenter.Text("ui.banco.entro"), month.InLabel.Length > 0 ? month.InLabel : presenter.Text("ui.banco.nada"), month.InShare),
+                (presenter.Text("ui.banco.salio"), month.OutLabel.Length > 0 ? month.OutLabel : presenter.Text("ui.banco.nada"), month.OutShare), string.Empty, string.Empty, true);
+
+            if (month.Groups.Count > 0)
             {
-                Line(line, line.IsIncome ? Theme.GoodPaperInk : Theme.KeyInk);
+                Pieces.AppKicker(_body, _brand, presenter.Text("ui.banco.cada_cien_titulo"));
+                string open = _openGroup ?? month.Groups[0].Id;
+                foreach (BankMonthGroupView group in month.Groups)
+                {
+                    string id = group.Id;
+                    bool isOpen = open == id;
+                    Pieces.BankGroup(_body, _brand, group, isOpen, () =>
+                    {
+                        Sounds.Play(Sound.PageTurn);
+                        _openGroup = isOpen ? string.Empty : id;
+                        Redraw(keepScroll: true);
+                    }, () =>
+                    {
+                        Sounds.Play(Sound.PageTurn);
+                        OpenBudget?.Invoke(presenter);
+                    });
+                }
             }
 
-            Rule();
-            if (month.InLabel.Length > 0)
+            RectTransform income = Pieces.AppCard(_body, _brand);
+            Pieces.AppKicker(income, _brand, presenter.Text("ui.banco.entra"));
+            if (month.InLabel.Length == 0)
             {
-                Line(new MoneyLineView(string.Empty, presenter.Text("ui.banco.entra"), month.InLabel, true, string.Empty), Theme.GoodPaperInk, bold: true);
+                UiFactory.Label(income, presenter.Text("ui.banco.sin_ingresos"), TextSize.Body, _brand.Ink);
             }
 
-            if (month.OutLabel.Length > 0)
+            foreach (MoneyLineView line in month.Lines.Where(l => l.IsIncome))
             {
-                Line(new MoneyLineView(string.Empty, presenter.Text("ui.banco.sale"), month.OutLabel, false, string.Empty), Theme.KeyInk, bold: true);
+                Pieces.BankMovement(income, _brand, line, false);
             }
 
-            // ‹ el mes de antes · el mes siguiente ›
-            RectTransform arrows = Row(_body, "Meses", 16);
-            Arrow(arrows, presenter.Text("ui.banco.mes_anterior"), _month < bank.Months.Count - 1, () => _month++);
-            Arrow(arrows, presenter.Text("ui.banco.mes_siguiente"), _month > 0, () => _month--);
-        }
-
-        /// <summary>Sin cuenta: los bancos de tu país en tarjetas, con lo bueno, lo malo y por qué uno no te abre.</summary>
-        private void DrawOffers(LifePresenter presenter)
-        {
-            UiFactory.Label(_body, presenter.Text("ui.banco.abrir_titulo"), TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            IReadOnlyList<BankOfferView> offers = presenter.BankOffers();
-            BankOfferView? chosen = offers.FirstOrDefault(o => o.BankId == _chosenBank && o.CanOpen);
-            foreach (BankOfferView offer in offers)
+            Pieces.AppButton(income, _brand, presenter.Text("ui.banco.ver_ano"), false, () =>
             {
-                OfferCard(offer, chosen == offer);
-            }
-
-            if (chosen != null)
-            {
-                BankOfferView pick = chosen;
-                UiFactory.MakeButton(_body, presenter.Text("ui.banco.abrir_en", pick.Name), Theme.Accent, Theme.AccentText, () => Open(pick));
-            }
-        }
-
-        /// <summary>La tarjeta de un banco: su logo, su nombre, tres líneas y, si no te abre, el motivo en rojo.</summary>
-        private void OfferCard(BankOfferView offer, bool chosen)
-        {
-            Color paper = chosen ? Theme.OfferChosen : offer.CanOpen ? Theme.PaperOption : Theme.OfferClosed;
-            RectTransform card = UiFactory.Column(_body, "Banco " + offer.BankId, 28, 8, paper);
-            Image image = card.GetComponent<Image>();
-            image.raycastTarget = true;
-            Button button = card.gameObject.AddComponent<Button>();
-            button.targetGraphic = image;
-            button.interactable = offer.CanOpen;
-            button.onClick.AddListener(() =>
-            {
-                Sounds.Play(Sound.PencilTap);
-                _chosenBank = offer.BankId;
+                OpenDoor(BankDoorView.Movements);
+                _year = true;
                 Redraw();
             });
-
-            RectTransform top = Row(card, "Quién", 20);
-            Badge(top, offer.BankId, offer.Kind, offer.Initials, 84);
-            RectTransform names = UiFactory.Column(top, "Nombre", 0, 2);
-            names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(names, offer.KindLabel.ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
-            UiFactory.Label(names, offer.Name, TextSize.Subtitle, Theme.PaperInk, FontStyles.Bold);
-            UiFactory.Label(card, offer.AccountLabel, TextSize.Body, Theme.PaperInk, FontStyles.Italic);
-            foreach (string line in offer.Lines)
-            {
-                UiFactory.Label(card, "· " + line, TextSize.Body, offer.CanOpen ? Theme.PaperInk : Theme.PaperMutedInk);
-            }
-
-            if (!offer.CanOpen && offer.Reason.Length > 0)
-            {
-                UiFactory.Label(card, offer.Reason, TextSize.Body, Theme.KeyInk, FontStyles.Bold);
-            }
         }
 
-        /// <summary>Pide la cuenta y muestra lo que contesta el banco.</summary>
+        /// <summary>Pasa al mes de antes (1) o al que sigue (-1).</summary>
+        private void TurnMonth(int step)
+        {
+            Sounds.Play(Sound.PageTurn);
+            _month += step;
+            _openGroup = null;
+            Redraw();
+        }
+
+        /// <summary>
+        /// Sin cuenta: los bancos de tu país de a uno, cada uno con sus colores, lo que cobra, lo que presta
+        /// y lo que pide (con si ya lo tienes). Los otros asoman a los lados y al tocarlos pasan al centro.
+        /// </summary>
+        private void DrawOffers(LifePresenter presenter)
+        {
+            IReadOnlyList<BankOfferView> offers = presenter.BankOffers();
+            UiFactory.Label(_body, presenter.Text("ui.banco.elegir"), TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(_body, presenter.Text("ui.banco.elegir_nota", offers.Count, offers.Count(o => o.CanOpen)), TextSize.Body, Theme.MutedInk);
+            if (offers.Count == 0)
+            {
+                return;
+            }
+
+            _offer = Mathf.Clamp(_offer, 0, offers.Count - 1);
+            BankOfferView offer = offers[_offer];
+            AppBrand brand = Theme.Bank(offer.BankId);
+            RectTransform deck = UiFactory.Child(_body, "Bancos");
+            HorizontalLayoutGroup layout = deck.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 16;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+            int before = (_offer + offers.Count - 1) % offers.Count;
+            int after = (_offer + 1) % offers.Count;
+            if (offers.Count > 1)
+            {
+                Pieces.BankPeek(deck, Theme.Bank(offers[before].BankId), () => PickOffer(before));
+            }
+
+            RectTransform card = Pieces.AppCard(deck, brand, 32, 20);
+            card.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            RectTransform top = Row(card, "Quién", 24);
+            Badge(top, offer.BankId, offer.Kind, offer.Initials, 130);
+            RectTransform names = UiFactory.Column(top, "Nombre", 0, 2);
+            names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(names, offer.Name, TextSize.Title, brand.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(names, offer.KindLabel, TextSize.Note, brand.MutedInk);
+            UiFactory.Label(card, offer.AccountLabel, TextSize.Body, brand.Ink, FontStyles.Italic);
+            Pieces.BankFacts(card, brand, new[]
+            {
+                (presenter.Text("ui.banco.cobra"), offer.FeeLabel, offer.IsFree),
+                (presenter.Text("ui.banco.presta"), offer.LendsLabel.Length > 0 ? offer.LendsLabel : presenter.Text("ui.banco.no_presta"), false),
+            });
+            Pieces.AppKicker(card, brand, presenter.Text("ui.banco.pide.titulo"));
+            foreach (BankRequirementView need in offer.Requirements)
+            {
+                Pieces.BankNeed(card, brand, need.Text, need.Met, presenter.Text(need.Met ? "ui.banco.pide.si" : "ui.banco.pide.no"));
+            }
+
+            foreach (string line in offer.Lines)
+            {
+                UiFactory.Label(card, "· " + line, TextSize.Body, brand.Ink);
+            }
+
+            if (offer.CardsLabel.Length > 0)
+            {
+                UiFactory.Label(card, "· " + presenter.Text("ui.banco.da_tarjetas", offer.CardsLabel), TextSize.Body, brand.Ink);
+            }
+
+            if (offer.CanOpen)
+            {
+                Pieces.AppButton(card, brand, presenter.Text("ui.banco.abrir_aqui"), true, () => Open(offer));
+            }
+            else
+            {
+                UiFactory.Label(card, "▲ " + offer.Reason, TextSize.Body, brand.Bad, FontStyles.Bold);
+            }
+
+            if (offers.Count > 1)
+            {
+                Pieces.BankPeek(deck, Theme.Bank(offers[after].BankId), () => PickOffer(after));
+            }
+
+            TextMeshProUGUI count = UiFactory.Label(_body, (_offer + 1) + " / " + offers.Count, TextSize.Note, Theme.MutedInk, FontStyles.Bold, Face.Mono);
+            count.alignment = TextAlignmentOptions.Center;
+        }
+
+        /// <summary>Pone otro banco al centro.</summary>
+        private void PickOffer(int index)
+        {
+            Sounds.Play(Sound.PencilTap);
+            _offer = index;
+            Redraw();
+        }
+
+        /// <summary>Pide la cuenta y muestra lo que contesta el banco, ya con sus colores.</summary>
         private void Open(BankOfferView offer)
         {
             LifePresenter presenter = _presenter!;
             BankAnswerView answer = presenter.OpenAccount(offer.BankId);
-            Sounds.Play(answer.Opened ? Sound.Register : Sound.RedMark);
-            if (answer.Opened)
-            {
-                Changed?.Invoke();
-            }
-
-            Begin(_title);
-            Sheet();
-            ToTop();
-            UiFactory.Label(_body, presenter.Text("ui.banco.abrir_titulo"), TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            RectTransform card = UiFactory.Column(_body, "Respuesta del banco", 32, 14, Theme.PaperOption);
-            RectTransform top = Row(card, "Quién", 20);
-            Badge(top, offer.BankId, offer.Kind, offer.Initials, 72);
-            TextMeshProUGUI from = UiFactory.Label(top, presenter.Text("ui.banco.respuesta", offer.Name), TextSize.Body, Theme.PaperMutedInk);
-            from.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(card, answer.Title, TextSize.Title, answer.Opened ? Theme.GoodPaperInk : Theme.KeyInk, FontStyles.Bold);
-            UiFactory.Label(card, answer.Message, TextSize.Body, Theme.PaperInk);
-
-            if (answer.Opened)
-            {
-                UiFactory.MakeButton(_body, presenter.Text("ui.banco.ver_cuenta"), Theme.Accent, Theme.AccentText, () =>
-                {
-                    Sounds.Play(Sound.PageTurn);
-                    _statement = false;
-                    Redraw();
-                });
-            }
-            else
-            {
-                _chosenBank = null;
-                UiFactory.MakeButton(_body, presenter.Text("ui.boton.volver"), Theme.PaperOption, Theme.PaperInk, () =>
-                {
-                    Sounds.Play(Sound.PageTurn);
-                    Redraw();
-                });
-            }
-        }
-
-        /// <summary>El logo del banco, su nombre y el tipo de cuenta, arriba del papel.</summary>
-        private void BankTitle(string bankId, string kind, string initials, string name, string account)
-        {
-            RectTransform top = Row(_body, "Tu banco", 24);
-            Badge(top, bankId, kind, initials, 96);
-            RectTransform names = UiFactory.Column(top, "Nombre", 0, 2);
-            names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(names, name, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(names, account, TextSize.Body, Theme.PaperMutedInk);
+            _brand = Theme.Bank(offer.BankId);
+            ShowAnswer(presenter.Text("ui.banco.abrir_titulo"), presenter.Bank(), answer);
         }
 
         /// <summary>
@@ -1394,7 +1449,7 @@ namespace MistakesLife.Unity
         {
             RectTransform block = UiFactory.Column(_body, "Movimiento", 0, 2);
             RectTransform row = Row(block, "Fila", 16);
-            TextMeshProUGUI name = UiFactory.Label(row, line.Label, TextSize.Body, Theme.PaperInk, bold ? FontStyles.Bold : FontStyles.Normal);
+            TextMeshProUGUI name = UiFactory.Label(row, line.Label, TextSize.Body, _brand.Ink, bold ? FontStyles.Bold : FontStyles.Normal);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             TextMeshProUGUI amount = UiFactory.Label(row, line.AmountLabel, TextSize.Body, amountColor, FontStyles.Bold, Face.Mono);
             amount.alignment = TextAlignmentOptions.TopRight;
@@ -1404,44 +1459,20 @@ namespace MistakesLife.Unity
             amountSize.minWidth = amount.GetPreferredValues(line.AmountLabel).x;
             if (line.Note.Length > 0)
             {
-                UiFactory.Label(block, line.Note, TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
+                UiFactory.Label(block, line.Note, TextSize.Note, _brand.MutedInk, FontStyles.Italic);
             }
         }
 
         private void Caption(string text) =>
-            UiFactory.Label(_body, text.ToUpperInvariant(), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            UiFactory.Label(_body, text.ToUpperInvariant(), TextSize.Note, _brand.MutedInk, FontStyles.Bold, Face.Mono);
 
         /// <summary>Una raya fina entre una parte y otra.</summary>
         private void Rule()
         {
             RectTransform rule = UiFactory.Child(_body, "Raya");
-            rule.gameObject.AddComponent<Image>().color = Theme.PaperOption;
+            rule.gameObject.AddComponent<Image>().color = _brand.Card;
             LayoutElement size = rule.gameObject.AddComponent<LayoutElement>();
             size.minHeight = size.preferredHeight = 3;
-        }
-
-        /// <summary>Un botón chico para elegir entre mes y año.</summary>
-        private void Toggle(Transform parent, string text, bool selected, System.Action select)
-        {
-            UiFactory.MakeButton(parent, text, selected ? Theme.ChipOn : Theme.PaperOption, selected ? Theme.ChipOnInk : Theme.PaperInk, () =>
-            {
-                Sounds.Play(Sound.PencilTap);
-                select();
-                Redraw();
-            }, TextSize.Note, 0, 18);
-        }
-
-        /// <summary>Una flecha para cambiar de mes; si no hay más meses para ese lado, queda apagada.</summary>
-        private void Arrow(Transform parent, string text, bool enabled, System.Action move)
-        {
-            Button arrow = UiFactory.MakeButton(parent, text, Theme.PaperOption, enabled ? Theme.PaperInk : Theme.PaperMutedInk, () =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                move();
-                Redraw();
-            }, TextSize.Note, 0, 20);
-            arrow.interactable = enabled;
-            arrow.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1;
         }
 
         /// <summary>Una fila horizontal que reparte a sus hijos de izquierda a derecha.</summary>

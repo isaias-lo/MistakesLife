@@ -1034,7 +1034,7 @@ namespace MistakesLife.Unity
             _phone = new PhoneScreen(safe) { Changed = MailRead, CallChanged = CallChanged, OpenBank = presenter => _bank.Show(presenter), OpenRecord = (presenter, record) => _health.ShowRecord(presenter, record),
                 OpenSickLeave = (presenter, leave) => _health.ShowLeave(presenter, leave), OpenDisability = (presenter, ruling) => _health.ShowDisability(presenter, ruling),
                 OpenAid = (presenter, aidId) => _health.ShowAid(presenter, aidId) };
-            _bank = new BankScreen(safe) { Changed = BankChanged };
+            _bank = new BankScreen(safe) { Changed = BankChanged, OpenBudget = presenter => _budget.Show(presenter) };
             _notices = new NoticeStack(safe)
             {
                 Open = notice =>

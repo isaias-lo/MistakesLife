@@ -392,6 +392,7 @@ La vida la ponen **el movimiento, los papeles de verdad y los datos que cuentan 
 - **Productos, en orden:** cuenta, tarjeta, crédito de consumo y ahorro primero. El hipotecario llega con Dónde vives y las inversiones con Mercado. También depósito a plazo y fondo a tasa fija.
 - **Puntaje bancario de 1 a 999**, con la forma de cada país (Equifax en Chile, Veraz o BCRA en Argentina: por verificar). Estar en DICOM lo hunde.
 - **Tarjetas** clásica, gold, platinum y black. Sus beneficios (millas, cashback, descuentos) se conectan con compras, gimnasio y universidad.
+- **El banco por dentro** (bocetos aprobados por Isaias el 26-12-2026: https://claude.ai/artifact/Epc8AxrzymsFmtKj2G7LHR). Es **una sola app**, la misma desde Tu dinero y desde el celular, con los colores del logo de tu banco. El inicio dice **qué puedes hacer** con verbos y un dato de hoy; lo que no te darían va al final, apagado y con lo que te falta. La cartola muestra **a qué se fue la plata**, cuánto de cada $100 se llevó cada cosa, y lleva a cambiarla. En vez de una ejecutiva, el banco tendrá un **chat que avisa cosas raras**: robos, depósitos o retiros fuera de lo normal.
 - **Tres bancos por país** con nombres parodia: uno estatal, uno grande y uno digital.
 - **Deudas:** el juicio se lleva a fondo en Trámites y leyes, con aviso en Deudas, un correo y "lo que se dice de ti".
 - **Pagos automáticos sin avisos** para lo que se repite, con un resumen de gastos.

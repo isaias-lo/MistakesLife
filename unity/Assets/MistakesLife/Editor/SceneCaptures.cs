@@ -2063,6 +2063,13 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: esta vida todavía no tiene presupuesto; no sale pantalla-presupuesto.png.");
             }
 
+            // El banco por dentro con sueldo y gastos de verdad (26-12-2026): la cuenta se abre y la vida
+            // sigue dos meses y medio, para ver "te quedaron" y en qué se fue la plata de un mes entero.
+            Effect.Parse("jugador.abrir_cuenta('banco.chile.pacifico')").Apply(new EventScope(world, content, player, null, readOnly: false));
+            AdvanceSettled(life, content, 10);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-banco-sueldo.png"), bank: BankCapture.Account);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-cartola-sueldo.png"), bank: BankCapture.Statement);
+
             return count;
         }
 
