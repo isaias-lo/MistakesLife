@@ -40,7 +40,7 @@ namespace MistakesLife.Unity
                 {
                     case HomeActivity.Cook when home.HasKitchen:
                         Transform stove = anchors["ancla.cocina"];
-                        Put(kit, stove, "gente.olla", new Vector3(0.20f, StoveTop, -0.04f), 0f);
+                        Models.Put(kit, stove, "gente.olla", new Vector3(0.20f, StoveTop, -0.04f), 0f);
                         Person(kit, member, i, stove, new Vector3(0.06f, 0f, -0.55f), 180f, new PersonStance(PersonDoing.Cook));
                         break;
 
@@ -56,8 +56,8 @@ namespace MistakesLife.Unity
 
                     case HomeActivity.Study when desk && member.IsPlayer:
                         Transform table = anchors["ancla.escritorio"];
-                        Put(kit, table, "mueble.silla", new Vector3(0f, 0f, -0.50f), 180f);
-                        Put(kit, table, "gente.cuaderno", new Vector3(0f, 0.80f, -0.12f), 180f);
+                        Models.Put(kit, table, "mueble.silla", new Vector3(0f, 0f, -0.50f), 180f);
+                        Models.Put(kit, table, "gente.cuaderno", new Vector3(0f, 0.80f, -0.12f), 180f);
                         Person(kit, member, i, table, new Vector3(0f, 0f, -0.46f), 180f, new PersonStance(PersonDoing.StudyDesk, ChairSeat, DeskTop));
                         break;
 
@@ -66,7 +66,7 @@ namespace MistakesLife.Unity
                         Transform low = anchors["ancla.mesa"];
                         float side = onFloor == 0 ? -0.32f : 0.34f;
                         onFloor++;
-                        Put(kit, low, "gente.cuaderno", new Vector3(side, 0.44f, 0.27f), 0f);
+                        Models.Put(kit, low, "gente.cuaderno", new Vector3(side, 0.44f, 0.27f), 0f);
                         Person(kit, member, i, low, new Vector3(side, 0f, 0.60f), 0f, new PersonStance(PersonDoing.StudyFloor, 0f, LowTableTop));
                         break;
 
@@ -136,12 +136,12 @@ namespace MistakesLife.Unity
                         break;
 
                     case HomeActivity.Read:
-                        Put(kit, anchor, "mueble.silla", spots[k] + Turned(turn, new Vector3(0f, 0f, 0.03f)), turn);
+                        Models.Put(kit, anchor, "mueble.silla", spots[k] + Turned(turn, new Vector3(0f, 0f, 0.03f)), turn);
                         stance = new PersonStance(PersonDoing.Read, ChairSeat);
                         break;
 
                     case HomeActivity.Play:
-                        Put(kit, anchor, "gente.cubos", spots[k] + Turned(turn, new Vector3(0f, 0f, -0.42f)), turn);
+                        Models.Put(kit, anchor, "gente.cubos", spots[k] + Turned(turn, new Vector3(0f, 0f, -0.42f)), turn);
                         stance = new PersonStance(PersonDoing.Play);
                         break;
 
@@ -189,19 +189,6 @@ namespace MistakesLife.Unity
             {
                 kit.Parent = previous;
             }
-        }
-
-        /// <summary>Pone algo que se usa (la olla, la silla, el cuaderno). Si falta su modelo, no va: no hay forma simple de reserva.</summary>
-        private static void Put(ShapeKit kit, Transform anchor, string id, Vector3 at, float turn)
-        {
-            if (Models.Find(id) == null)
-            {
-                return;
-            }
-
-            GameObject thing = Models.Place(kit, anchor, id, _ => { });
-            thing.transform.localPosition = at;
-            thing.transform.localRotation = Quaternion.Euler(0f, turn, 0f);
         }
     }
 }

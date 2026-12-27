@@ -153,6 +153,26 @@ namespace MistakesLife.Unity
                     Grip("agarra_der");
                     Hold("gente.mano_cuchara", BodyPose.RightHand, Palm(BodyPose.RightHand), new Vector3(-8f, 0f, 0f));
                     break;
+                case PersonDoing.Check:
+                    Grip("agarra_izq");
+                    Grip("agarra_der");
+                    Hold("gente.mano_tabla", BodyPose.LeftHand, Palm(BodyPose.LeftHand), new Vector3(-40f, 0f, 0f));
+                    break;
+                case PersonDoing.Tray:
+                    // Sobre la palma abierta, un poco más arriba que la mano.
+                    Hold("gente.mano_bandeja", BodyPose.RightHand, Palm(BodyPose.RightHand) + new Vector3(0f, 0.03f * _scale, 0f), Vector3.zero);
+                    break;
+                case PersonDoing.Shovel:
+                    // El mango va de una mano a la otra.
+                    Grip("agarra_izq");
+                    Grip("agarra_der");
+                    Vector3 grip = Palm(BodyPose.RightHand);
+                    Hold("gente.mano_pala", BodyPose.RightHand, grip, Quaternion.FromToRotation(Vector3.down, Palm(BodyPose.LeftHand) - grip).eulerAngles);
+                    break;
+                case PersonDoing.Plaster:
+                    Grip("agarra_der");
+                    Hold("gente.mano_llana", BodyPose.RightHand, Palm(BodyPose.RightHand), Vector3.zero);
+                    break;
                 case PersonDoing.Read:
                     // El libro va entre las dos manos.
                     Grip("agarra_izq");
