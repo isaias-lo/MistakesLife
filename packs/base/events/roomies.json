@@ -9,6 +9,7 @@
     "opciones": [
       {
         "texto": "opcion.roomie.no_paga.pagar",
+        "icono": "💵",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.dinero -= jugador.arriendo / (1 + jugador.roomies)",
@@ -18,6 +19,7 @@
       },
       {
         "texto": "opcion.roomie.no_paga.exigir",
+        "icono": "😤",
         "tendencia": "jugador.responsabilidad / 2 + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "persona.rencor += 4",
@@ -27,6 +29,7 @@
       },
       {
         "texto": "opcion.roomie.no_paga.que_se_vaya",
+        "icono": "🚪",
         "tendencia": "jugador.neuroticismo / 3 + (100 - jugador.amabilidad) / 3",
         "efectos": [
           "jugador.dinero -= jugador.arriendo / (1 + jugador.roomies)",
@@ -47,6 +50,7 @@
     "opciones": [
       {
         "texto": "opcion.roomie.ruido.aguantar",
+        "icono": "🎧",
         "tendencia": "jugador.amabilidad / 2 + (100 - jugador.extraversion) / 4",
         "efectos": [
           "jugador.energia -= 6",
@@ -55,6 +59,7 @@
       },
       {
         "texto": "opcion.roomie.ruido.hablar",
+        "icono": "🚪",
         "tendencia": "jugador.responsabilidad / 3 + jugador.extraversion / 3",
         "efectos": [
           "persona.confianza += 2",
@@ -63,6 +68,7 @@
       },
       {
         "texto": "opcion.roomie.ruido.sumarse",
+        "icono": "🎉",
         "tendencia": "jugador.extraversion / 2 + jugador.apertura / 4",
         "efectos": [
           "jugador.energia -= 8",

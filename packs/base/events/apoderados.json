@@ -123,6 +123,7 @@
     "opciones": [
       {
         "texto": "opcion.apoderados.prueba_escondida.verdad",
+        "icono": "🙋",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.confianza += 2",
@@ -131,6 +132,7 @@
       },
       {
         "texto": "opcion.apoderados.prueba_escondida.ibas",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "persona.confianza -= 4"
@@ -138,6 +140,7 @@
       },
       {
         "texto": "opcion.apoderados.prueba_escondida.quitar",
+        "icono": "✋",
         "tendencia": "jugador.neuroticismo / 3",
         "efectos": [
           "persona.carino -= 4",

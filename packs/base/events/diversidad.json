@@ -33,6 +33,7 @@
     "opciones": [
       {
         "texto": "opcion.identidad_adolescencia.informarse",
+        "icono": "🔎",
         "tendencia": "jugador.apertura",
         "efectos": [
           "jugador.marcar('siente_identidad')",
@@ -41,6 +42,7 @@
       },
       {
         "texto": "opcion.identidad_adolescencia.reprimir",
+        "icono": "😶",
         "tendencia": "100 - jugador.apertura",
         "efectos": [
           "jugador.marcar('siente_identidad')",
@@ -83,6 +85,7 @@
     "opciones": [
       {
         "texto": "opcion.cambio_registral.hacer_tramite",
+        "icono": "🪪",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.cambiar_genero(jugador.identidad)",
@@ -93,6 +96,7 @@
       },
       {
         "texto": "opcion.cambio_registral.esperar",
+        "icono": "⏳",
         "efectos": []
       }
     ]
@@ -267,6 +271,7 @@
     "opciones": [
       {
         "texto": "opcion.discriminacion.denunciar",
+        "icono": "⚖️",
         "condiciones": "jugador.edad >= 18 && ley('ley.antidiscriminacion')",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
@@ -276,6 +281,7 @@
       },
       {
         "texto": "opcion.discriminacion.responder",
+        "icono": "🗣️",
         "tendencia": "jugador.extraversion",
         "efectos": [
           "jugador.felicidad -= 3"
@@ -283,6 +289,7 @@
       },
       {
         "texto": "opcion.discriminacion.dejarlo_pasar",
+        "icono": "🚶",
         "tendencia": "jugador.neuroticismo",
         "efectos": [
           "jugador.felicidad -= 6"

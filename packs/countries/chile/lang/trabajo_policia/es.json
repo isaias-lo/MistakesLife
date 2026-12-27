@@ -55,12 +55,15 @@
 
   "evento.chile.quiebra_finiquito": "La empresa quebró y no hay plata para los finiquitos. Tus años de trabajo son un crédito laboral en la liquidación.",
   "opcion.chile.quiebra_finiquito.verificar": "Verificar tu crédito en la liquidación (los trabajadores cobran primero)",
+  "opcion.chile.quiebra_finiquito.verificar.corta": "Verificar tu crédito en la liquidación",
   "opcion.chile.quiebra_finiquito.dejar": "Darlo por perdido",
   "evento.chile.quiebra_reparto": "El liquidador vendió los bienes de la empresa y repartió: te llegó una parte de lo que te debían.",
 
   "evento.chile.posesion_efectiva": "Para recibir la herencia hay que pedir la posesión efectiva: inventariar los bienes y que el Registro Civil reconozca a los herederos.",
   "opcion.chile.posesion_efectiva.tramitar": "Hacer el trámite yo mismo en el Registro Civil",
+  "opcion.chile.posesion_efectiva.tramitar.corta": "Hacer el trámite en el Registro Civil",
   "opcion.chile.posesion_efectiva.abogado": "Pagarle a un abogado para que lo haga más rápido",
+  "opcion.chile.posesion_efectiva.abogado.corta": "Pagarle a un abogado",
   "opcion.chile.posesion_efectiva.despues": "Dejarlo para más adelante",
   "evento.chile.posesion_efectiva_lista": "Se inscribió la posesión efectiva: ya puedes usar lo que heredaste (y pagar el impuesto a la herencia, si corresponde).",
 

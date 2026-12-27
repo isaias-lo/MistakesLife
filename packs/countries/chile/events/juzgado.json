@@ -16,6 +16,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.divorcio.mutuo_acuerdo",
+        "icono": "📜",
         "condiciones": "jugador.conyuge.rencor < 50",
         "tendencia": "40 + jugador.amabilidad / 3",
         "efectos": [
@@ -27,6 +28,7 @@
       },
       {
         "texto": "opcion.chile.divorcio.esperar",
+        "icono": "⏳",
         "tendencia": "30 + jugador.neuroticismo / 4",
         "efectos": [
           "plantar('semilla.chile.separados_largo', jugador.conyuge)"
@@ -182,7 +184,7 @@
     ],
     "opciones": [
       {
-        "texto": "opcion.chile.cobro.repactar", "urgente": true,
+        "texto": "opcion.chile.cobro.repactar", "icono": "🏦", "urgente": true,
         "condiciones": "jugador.puede_repactar",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
@@ -192,7 +194,7 @@
         ]
       },
       {
-        "texto": "opcion.chile.cobro.defenderse", "urgente": true,
+        "texto": "opcion.chile.cobro.defenderse", "icono": "⚖️", "urgente": true,
         "tendencia": "15 + jugador.apertura / 4",
         "efectos": [
           "causa('causa.chile.cobro_deuda').ir_a('excepciones')",
@@ -201,6 +203,7 @@
       },
       {
         "texto": "opcion.chile.cobro.no_hacer_nada",
+        "icono": "🤷",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "causa('causa.chile.cobro_deuda').ir_a('embargo')"
@@ -216,7 +219,7 @@
     "tono": "grave",
     "opciones": [
       {
-        "texto": "opcion.chile.cobro.repactar", "urgente": true,
+        "texto": "opcion.chile.cobro.repactar", "icono": "🏦", "urgente": true,
         "condiciones": "jugador.puede_repactar",
         "tendencia": "30 + jugador.responsabilidad / 2",
         "efectos": [
@@ -227,6 +230,7 @@
       },
       {
         "texto": "opcion.chile.cobro.aceptar_fallo",
+        "icono": "🤷",
         "tendencia": "40",
         "efectos": [
           "causa('causa.chile.cobro_deuda').ir_a('embargo')"

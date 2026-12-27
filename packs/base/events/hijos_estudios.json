@@ -122,11 +122,13 @@
     "opciones": [
       {
         "texto": "opcion.revisar_colegio_hijos.seguir",
+        "icono": "🔁",
         "tendencia": "si(jugador.meses_en_rojo > 0, 20, 60)",
         "efectos": []
       },
       {
         "texto": "opcion.revisar_colegio_hijos.gratuito",
+        "icono": "🏫",
         "condiciones": "jugador.servicio('servicio.colegio_hijos') != 'servicio.colegio_hijos.gratuito'",
         "tendencia": "8 + si(jugador.meses_en_rojo > 0, 50, 0)",
         "efectos": [
@@ -135,6 +137,7 @@
       },
       {
         "texto": "opcion.revisar_colegio_hijos.copago",
+        "icono": "🪙",
         "condiciones": "jugador.servicio('servicio.colegio_hijos') != 'servicio.colegio_hijos.copago'",
         "tendencia": "12",
         "efectos": [
@@ -143,6 +146,7 @@
       },
       {
         "texto": "opcion.revisar_colegio_hijos.particular",
+        "icono": "🎓",
         "condiciones": "jugador.servicio('servicio.colegio_hijos') != 'servicio.colegio_hijos.particular' && jugador.trabaja && jugador.meses_en_rojo == 0",
         "tendencia": "2 + si(jugador.sueldo_liquido > sueldo_tipico() * 2, 20, 0)",
         "efectos": [
