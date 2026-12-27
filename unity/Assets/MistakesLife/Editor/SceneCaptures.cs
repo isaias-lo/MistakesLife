@@ -840,7 +840,20 @@ namespace MistakesLife.Unity.Editor
             count += GoBackAsk(content, folder);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-diario.png"), news: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo.png"), chapter: true);
+            // La portada: tu casa de día y de noche, y las dos vidas partidas cuando no hay una vida.
             count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-menu.png"));
+            Theme.LightMode = false;
+            try
+            {
+                count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-menu-noche.png"));
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-menu-sin-vida-noche.png"), emptyMenu: true);
+            }
+            finally
+            {
+                Theme.LightMode = true;
+            }
+
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-menu-sin-vida.png"), emptyMenu: true);
             count += MenuStore(content, folder, life);
             // Configuración (P3a): las cuatro pestañas de la carpeta, el sonido de cada app, Pausa y la primera vez.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion.png"), settings: 0);
@@ -872,8 +885,9 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pausa.png"), pause: true);
             // Terminar esta vida (21-12-2026): la pregunta antes de terminar, con lo que pasa después.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-pausa-terminar.png"), pauseEnd: true);
-            count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-primera-vez-edad.png"), firstTime: 2);
-            count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-primera-vez-leer.png"), firstTime: 3);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez.png"), firstTime: 1);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez-edad.png"), firstTime: 2);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez-leer.png"), firstTime: 3);
             // Nueva vida (P4b): la ficha del Registro Civil en sus tres pasos.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-1.png"), birthStep: 1);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-2.png"), birthStep: 2);
@@ -5264,7 +5278,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, bool emptyMenu = false)
         {
             if (!_keepVitrina)
             {
@@ -5276,6 +5290,11 @@ namespace MistakesLife.Unity.Editor
             {
                 LifeScreen screen = root.AddComponent<LifeScreen>();
                 screen.ShowForCapture(content, life, menu);
+                if (emptyMenu)
+                {
+                    screen.OpenEmptyMenuForCapture();
+                }
+
                 if (answer >= 0 && flip)
                 {
                     // Idea 15: la carta ya dada vuelta, con lo que pasó por detrás.

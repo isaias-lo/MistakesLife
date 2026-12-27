@@ -220,6 +220,13 @@ namespace MistakesLife.Unity
             _ => ChildhoodInk(kind, dark),
         };
 
+        /// <summary>La casa de la portada cuando en el celular ya es de noche (idea 73): un velo azul encima del 3D.</summary>
+        public static Color CoverNight => new Color(0.035f, 0.157f, 0.243f, 0.46f);
+
+        /// <summary>El tamaño de letra elegido (relleno) y su letra.</summary>
+        public static Color LetterChosen => LightMode ? Brand : Accent;
+        public static Color LetterChosenInk => LightMode ? BrandInk : AccentText;
+
         /// <summary>El fondo de las fotos de la infancia, detrás del lugar o de la cara.</summary>
         public static Color ChildhoodPhotoBack => LightMode ? UiFactory.Hex(0xC9DEE3) : UiFactory.Hex(0x1D6679);
 

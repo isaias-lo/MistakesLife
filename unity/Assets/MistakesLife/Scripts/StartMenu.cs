@@ -23,9 +23,6 @@ namespace MistakesLife.Unity
         /// <summary>Cuántos pasos tiene la ficha de Nueva vida.</summary>
         public const int BirthSteps = 3;
 
-        /// <summary>Cuadro del video de la portada que se usa como imagen quieta (con "Menos movimiento" se ve solo ese).</summary>
-        private const long StillFrame = 179;
-
         private readonly Transform _parent;
         private readonly ContentDatabase _content;
         private RectTransform? _layer;
@@ -86,104 +83,71 @@ namespace MistakesLife.Unity
         /// <summary>Se llama al tocar "Cómo se juega".</summary>
         public Action? HelpChosen { get; set; }
 
-        /// <summary>La vida en curso (para "Continuar"), o null si no hay.</summary>
-        public Func<LifeSnapshot?>? CurrentLife { get; set; }
+        /// <summary>La portada de la vida en curso, o null si no hay.</summary>
+        public Func<CoverView?>? Cover { get; set; }
+
+        /// <summary>Tu foto de ahora, para la portada (la misma de la pantalla de la vida).</summary>
+        public Func<CoverView, Texture>? CoverFace { get; set; }
+
+        /// <summary>Se llama cuando la portada deja ver tu casa: la capa del menú y el hueco donde se centra el 3D.</summary>
+        public Action<RectTransform, RectTransform>? HomeShown { get; set; }
+
+        /// <summary>Se llama al cerrar la portada con tu casa, para devolver la pantalla de la vida.</summary>
+        public Action? HomeHidden { get; set; }
+
+        /// <summary>Si la portada va con luz de noche: la hora del celular (las capturas ponen la suya).</summary>
+        public Func<bool> IsNight { get; set; } = PhoneNight;
 
         public bool IsOpen => _layer != null;
 
         /// <summary>
-        /// La portada (diseño A "dos vidas partidas", aprobado por Isaias el 05 y 06-12-2026; ver
-        /// docs/publicacion.md, sección 6): arriba una vida que salió así y abajo otra que salió
-        /// así, cada una con su video en bucle hecho en Blender; al medio el nombre del juego,
-        /// "Continuar" (si hay una vida en curso) y "Nueva vida"; abajo la franja con Tu familia,
-        /// Tienda, Configuración y Cómo se juega.
+        /// La portada (bocetos A, elegidos por Isaias el 27-12-2026). Sin una vida: las dos vidas en 3D a pantalla
+        /// completa y un solo botón grande, Nacer. Con una vida en curso, la portada es tu vida: tu casa en vivo,
+        /// tu cara y lo próximo que viene. Tienda, Configuración y Cómo se juega van abajo en íconos.
         /// </summary>
         public void ShowMenu()
         {
-            LifeSnapshot? current = CurrentLife?.Invoke();
+            CoverView? life = Cover?.Invoke();
             Close();
-            _layer = UiFactory.Overlay(_parent, "Portada", Theme.Brand);
-            VerticalLayoutGroup stack = _layer.gameObject.AddComponent<VerticalLayoutGroup>();
-            stack.childControlWidth = true;
-            stack.childControlHeight = true;
-            stack.childForceExpandWidth = true;
-            stack.childForceExpandHeight = false;
-
-            RectTransform above = Pieces.LoopingScene(_layer, "Menu/arriba", "Menu/arriba_video", 0.38f, Text("ui.inicio.escena_arriba"), false, StillFrame);
-            Grow(above, 1.3f, 420);
-
-            RectTransform middle = UiFactory.Column(_layer, "Menu", 48, 26);
-            middle.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(56, 56, 44, 48);
-            UiFactory.Label(middle, Text("ui.inicio.titulo"), TextSize.Cover, Theme.BrandInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(middle, Text("ui.inicio.lema"), TextSize.Body, Theme.BrandInk);
-
-            bool canContinue = current != null && current.Phase != LifePhase.Over;
-            if (canContinue)
+            string first = Text("ui.inicio.nombre_1");
+            string second = Text("ui.inicio.nombre_2");
+            if (life == null)
             {
-                string detail = Text("ui.inicio.continuar_detalle", current!.PlayerName, current.AgeLabel, current.Place, current.DateLabel);
-                ContinueCard(middle, detail, () => { Close(); ContinueChosen?.Invoke(); });
+                _layer = UiFactory.Overlay(_parent, "Portada", Theme.Brand);
+                Pieces.SplitCover(_layer, Pieces.CoverCut, first, second);
+                RectTransform card = Pieces.CoverCard(_layer);
+                Pieces.Button(card, Text("ui.inicio.nacer"), ButtonKind.Primary, ShowBirths);
+                Doors(card);
+                return;
             }
 
-            Pieces.Button(middle, Text("ui.inicio.nueva_vida"), ButtonKind.Primary,
-                () =>
-                {
-                    if (canContinue)
-                    {
-                        ShowReplaceWarning();
-                    }
-                    else
-                    {
-                        ShowBirths();
-                    }
-                });
-            TextMeshProUGUI soon = UiFactory.Label(middle, string.Empty, TextSize.Note, Theme.BrandInk);
-            soon.gameObject.SetActive(false);
-
-            RectTransform below = Pieces.LoopingScene(_layer, "Menu/abajo", "Menu/abajo_video", 0.28f, Text("ui.inicio.escena_abajo"), true, StillFrame);
-            Grow(below, 1f, 320);
-
-            // Tu familia todavía no tiene pantalla: avisa que llega pronto.
-            UnityEngine.Events.UnityAction Soon(string key) => () =>
+            _layer = UiFactory.Overlay(_parent, "Portada", Color.clear);
+            Texture? face = CoverFace?.Invoke(life);
+            (RectTransform sheet, RectTransform hole) = Pieces.HomeCover(_layer, first, second, face, life.Who, IsNight());
+            UiFactory.Label(sheet, life.Headline, TextSize.Amount, Theme.Ink, FontStyles.Normal, Face.Title);
+            Pieces.Button(sheet, Text("ui.inicio.seguir"), ButtonKind.Primary, () =>
             {
-                soon.text = Text("ui.inicio.pronto", Text(key));
-                soon.gameObject.SetActive(true);
-            };
-            Pieces.BottomBar(_layer, new (string, string, UnityEngine.Events.UnityAction)[]
+                Close();
+                ContinueChosen?.Invoke();
+            });
+            Pieces.Button(sheet, Text("ui.inicio.nacer_de_nuevo"), ButtonKind.Secondary, ShowReplaceWarning);
+            Doors(sheet);
+            HomeShown?.Invoke(_layer, hole);
+        }
+
+        private void Doors(Transform parent) =>
+            Pieces.CoverIcons(parent, new (string, string, UnityEngine.Events.UnityAction)[]
             {
-                (Icons.Family, Text("ui.inicio.tu_familia"), Soon("ui.inicio.tu_familia")),
                 (Icons.Store, Text("ui.inicio.tienda"), () => StoreChosen?.Invoke()),
                 (Icons.Settings, Text("ui.inicio.configuracion"), () => SettingsChosen?.Invoke()),
                 (Icons.Help, Text("ui.inicio.como_jugar"), () => HelpChosen?.Invoke()),
-            }, -1);
-        }
+            });
 
-        /// <summary>"Continuar" en papel beige: el nombre del botón y, debajo, quién eres, dónde y cuándo.</summary>
-        private void ContinueCard(Transform parent, string detail, UnityEngine.Events.UnityAction onClick)
+        /// <summary>Si en el celular ya es de noche (idea 73). Solo cambia la luz de la portada, nada de la vida.</summary>
+        private static bool PhoneNight()
         {
-            RectTransform card = UiFactory.Child(parent, "Continuar");
-            Image paper = card.gameObject.AddComponent<Image>();
-            paper.color = Theme.Paper;
-            Button button = card.gameObject.AddComponent<Button>();
-            button.targetGraphic = paper;
-            button.onClick.AddListener(onClick);
-            VerticalLayoutGroup lines = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            lines.padding = new RectOffset(40, 40, 28, 28);
-            lines.spacing = 6;
-            lines.childControlWidth = true;
-            lines.childControlHeight = true;
-            lines.childForceExpandWidth = true;
-            lines.childForceExpandHeight = false;
-            card.gameObject.AddComponent<LayoutElement>().minHeight = UiFactory.MinButtonHeight;
-            UiFactory.Label(card, Text("ui.inicio.continuar_titulo"), TextSize.Emphasis, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            UiFactory.Label(card, detail, TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
-        }
-
-        /// <summary>Cuánto crece una escena para llenar el alto que sobra (la de arriba un poco más).</summary>
-        private static void Grow(RectTransform scene, float weight, int minHeight)
-        {
-            LayoutElement size = scene.gameObject.AddComponent<LayoutElement>();
-            size.flexibleHeight = weight;
-            size.minHeight = minHeight;
+            int hour = DateTime.Now.Hour;
+            return hour >= 20 || hour < 7;
         }
 
         /// <summary>Antes de empezar otra vida se avisa que la vida en curso se pierde.</summary>
@@ -491,6 +455,7 @@ namespace MistakesLife.Unity
             {
                 UnityEngine.Object.Destroy(_layer.gameObject);
                 _layer = null;
+                HomeHidden?.Invoke();
             }
         }
 
