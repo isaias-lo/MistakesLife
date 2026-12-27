@@ -752,9 +752,13 @@ namespace MistakesLife.Core.Saving
             // PartnerRefusedWeek). Las partidas guardadas se leen pagándola solo.
             [128] = save => { },
 
-            // 129 → 130 (Tienda del menú): si en esta generación ya llegaron las cargas de Volver al pasado compradas
-            // (TimeMachine.Refilled). Las partidas guardadas se leen sin haberlas recibido.
+            // 129 → 130 (familias F4c-2, idea 34): el grupo de la familia en Mensajito (ChatInbox.Family). Los guardados
+            // viejos no lo tienen: empieza solo la semana siguiente.
             [129] = save => { },
+
+            // 130 → 131 (Tienda del menú): si en esta generación ya llegaron las cargas de Volver al pasado compradas
+            // (TimeMachine.Refilled). Las partidas guardadas se leen sin haberlas recibido.
+            [130] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>
