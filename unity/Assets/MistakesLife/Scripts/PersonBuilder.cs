@@ -13,8 +13,8 @@ using Object = UnityEngine.Object;
 namespace MistakesLife.Unity
 {
     /// <summary>
-    /// Arma a una persona con las piezas gente.* hechas en Blender (tools/blender/gente.py; acuerdo
-    /// con Isaias del 28-11-2026, "La gente y su cara" en docs/diseno-juego.md): el cuerpo según su
+    /// Arma a una persona con las piezas gente.* hechas en Blender (tools/blender/gente.py; acuerdos
+    /// con Isaias del 28-11 y del 27-12-2026, "La gente y su cara" en docs/diseno-juego.md): el cuerpo según su
     /// edad y su sexo, a su estatura, y la cabeza con su cara. La forma de la cara son llaves de forma
     /// (blend shapes) de 0 a 100, y los colores (piel, pelo, ojos, ropa) se ponen aquí. Todo sale de la
     /// cara que guarda el núcleo (<see cref="CoreFace"/>): Unity solo la dibuja.
@@ -24,14 +24,30 @@ namespace MistakesLife.Unity
         /// <summary>Cómo es la gente del país, para las figuras de fondo que no son nadie del mundo.</summary>
         public static FacePopulationDefinition? People { get; set; }
 
-        /// <summary>Radio de la cabeza de un adulto de 1,70 m en las piezas (R_CABEZA en gente.py).</summary>
-        private const float ModelHeadRadius = 0.124f;
-
         /// <summary>Estatura del cuerpo en las piezas.</summary>
         private const float ModelHeight = 1.70f;
 
-        /// <summary>Altura del cuello en las piezas: el centro de la cabeza va 0,92 radios más arriba.</summary>
-        private const float ModelNeck = 1.50f;
+        /// <summary>Alto de la cabeza (de la coronilla al mentón) en las piezas.</summary>
+        private const float ModelHead = 0.2406f;
+
+        /// <summary>Cuánto más adelante que los talones va el centro de la cabeza, en un cuerpo de 1,70 m.</summary>
+        private const float HeadForward = 0.058f;
+
+        /// <summary>El grueso de la suela, en un cuerpo de 1,70 m.</summary>
+        private const float Sole = 0.014f;
+
+        /// <summary>
+        /// Qué parte de la estatura es la cabeza a cada edad (medido en el cuerpo base, con la cabeza un 13 % más
+        /// grande que la real): de casi un cuarto al año a un séptimo de adulto.
+        /// </summary>
+        private static readonly (float Age, float Share)[] HeadShares =
+        {
+            (1f, 0.241f), (2f, 0.225f), (4f, 0.200f), (6f, 0.184f), (8f, 0.171f), (11f, 0.157f), (14f, 0.153f), (18f, 0.148f), (30f, 0.1415f),
+        };
+
+        /// <summary>Las edades de los cuerpos de Blender: el de niño y los de adulto.</summary>
+        private const float ChildBodyAge = 8f;
+        private const float AdultBodyAge = 30f;
 
         /// <summary>Seis tonos de piel, de muy claro a muy oscuro (los de la pieza de piel de los bocetos).</summary>
         private static readonly Color[] Skins =
@@ -60,7 +76,9 @@ namespace MistakesLife.Unity
             Rgb(0.20f, 0.26f, 0.40f), Rgb(0.30f, 0.28f, 0.25f), Rgb(0.16f, 0.17f, 0.20f), Rgb(0.45f, 0.40f, 0.32f),
         };
 
-        private static readonly Color Shoes = Rgb(0.15f, 0.12f, 0.10f);
+        private static readonly Color Shoes = Rgb(0.24f, 0.20f, 0.18f);
+
+        private static readonly Color Lashes = Rgb(0.10f, 0.07f, 0.06f);
 
         /// <summary>Para revisar en el registro cómo llegaron los nombres de las llaves (una vez).</summary>
         private static bool _namesLogged;
@@ -84,10 +102,12 @@ namespace MistakesLife.Unity
             CoreFace face = member.Face ?? FaceRules.Extra(member.Id, member.IsFemale, People);
             int age = member.AgeInYears;
             float height = (float)member.Height;
-            float scale = height / ModelHeight;
-            float headRadius = HeadRadius(height);
-            float headScale = headRadius / ModelHeadRadius;
-            float headCenter = (ModelNeck * scale) + (0.92f * headRadius);
+            // El cuerpo se achica un poco más que la estatura en los más chicos: su cabeza ocupa más.
+            float share = HeadShare(age);
+            float scale = height / ModelHeight * NeckAt(share) / NeckAt(HeadShare(age < 13 ? ChildBodyAge : AdultBodyAge));
+            float headScale = share * height / ModelHead;
+            float headCenter = (HeadCenterAt(share) * height) + (Sole * scale);
+            var headPlace = new Vector3(0f, headCenter, -HeadForward * height / ModelHeight);
 
             var root = new GameObject(member.Name.Length > 0 ? member.Name : "Persona");
             root.transform.SetParent(kit.Parent, false);
@@ -98,21 +118,21 @@ namespace MistakesLife.Unity
             GameObject? figure = Piece(root.transform, body, Vector3.zero, scale);
 
             var head = new List<GameObject>();
-            foreach (string id in HeadPieces(face, age))
+            foreach (string id in HeadPieces(face, age, member.IsFemale))
             {
-                GameObject? piece = Piece(root.transform, id, new Vector3(0f, headCenter, 0f), headScale);
+                GameObject? piece = Piece(root.transform, id, headPlace, headScale);
                 if (piece != null)
                 {
                     head.Add(piece);
                 }
             }
 
-            Dictionary<string, float> keys = Keys(face, age);
+            Dictionary<string, float> keys = Keys(face, age, member.IsFemale);
             // El gesto de la foto carnet (D15-5g): cómo está esa persona contigo.
             if (member.Expression == "cansancio")
             {
                 // Cansado: los párpados caen y la boca baja un poco (son las mismas llaves de la cara).
-                keys["edad"] = Mathf.Min(100f, keys["edad"] + TiredLids);
+                keys["parpadeo"] = TiredLids;
                 keys["pena"] = TiredMouth;
             }
             else if (member.Expression.Length > 0)
@@ -162,14 +182,15 @@ namespace MistakesLife.Unity
                 ["polera"] = shirt,
                 ["pantalon"] = Pants[Mathf.Abs(member.Id) % Pants.Length],
                 ["zapatos"] = Shoes,
+                ["pestanas"] = Lashes,
             };
-            Tint(kit, root, colors);
+            Tint(kit, root, colors, FaceSkin(age, member.IsFemale));
             PersonMotion? motion = stance == null || figure == null ? null : PersonMotion.Attach(root, figure, head, scale, member.Id, stance);
-            return headCenter + (headRadius * 1.15f) + (motion == null ? 0f : motion.NeckDrop);
+            return headCenter + (ModelHead * headScale * 0.62f) + (motion == null ? 0f : motion.NeckDrop);
         }
 
         /// <summary>Las piezas de la cabeza que lleva a esta edad.</summary>
-        private static IEnumerable<string> HeadPieces(CoreFace face, int age)
+        private static IEnumerable<string> HeadPieces(CoreFace face, int age, bool isFemale)
         {
             yield return "gente.cabeza";
             yield return "gente.ojos";
@@ -180,7 +201,8 @@ namespace MistakesLife.Unity
             switch (style)
             {
                 case HairStyle.Short:
-                    yield return "gente.pelo_corto";
+                    // El pelo corto de una mujer es una melena hasta el cuello.
+                    yield return isFemale && Models.Find("gente.pelo_melena") != null ? "gente.pelo_melena" : "gente.pelo_corto";
                     break;
                 case HairStyle.Buzzed:
                     yield return "gente.pelo_rapado";
@@ -213,8 +235,12 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Las llaves de forma (0 a 100) de la cabeza, el pelo, la barba y los ojos.</summary>
-        public static Dictionary<string, float> Keys(CoreFace face, int age)
+        public static Dictionary<string, float> Keys(CoreFace face, int age, bool isFemale)
         {
+            // La cara de guagua pasa a la de niño a los 8, y la de niño a la de adulto a los 18.
+            float baby = Mathf.Clamp01((8f - age) / 6.5f);
+            float child = age <= 8 ? 1f - baby : Mathf.Clamp01((18f - age) / 10f);
+            float grown = 1f - Mathf.Clamp01(baby + child);
             return new Dictionary<string, float>
             {
                 ["ancha"] = Mathf.Max(0, face.Width - 50) * 2f,
@@ -225,13 +251,17 @@ namespace MistakesLife.Unity
                 ["labios_gruesos"] = face.Lips,
                 ["pomulos"] = face.Cheekbones,
                 ["ojos_grandes"] = face.EyeSize,
-                // Desde los 45 el párpado cae de a poco: del todo a los 85.
-                ["edad"] = Mathf.Clamp((age - 45) * 2.5f, 0f, 100f),
+                ["guagua"] = baby * 100f,
+                ["nino"] = child * 100f,
+                // De chicos casi no se nota si es niña o niño; de grandes, sí.
+                ["mujer"] = isFemale ? 25f + (75f * grown) : 0f,
+                // La cara cambia de a poco desde los 25: a los 85 está entera la de una persona mayor.
+                ["edad"] = Mathf.Clamp((age - 25) / 60f * 100f, 0f, 100f),
             };
         }
 
         /// <summary>Cuánto caen los párpados y la boca de alguien cansado (de 0 a 100).</summary>
-        private const float TiredLids = 45f;
+        private const float TiredLids = 30f;
         private const float TiredMouth = 35f;
 
         /// <summary>
@@ -265,15 +295,37 @@ namespace MistakesLife.Unity
         /// <summary>El color de ojos que se ve.</summary>
         public static Color IrisColor(CoreFace face) => Irises[Mathf.Clamp((int)face.Eyes, 0, Irises.Length - 1)];
 
-        /// <summary>El radio de la cabeza según la estatura: los niños tienen la cabeza más grande para su cuerpo.</summary>
-        private static float HeadRadius(float height)
+        /// <summary>Qué parte de la estatura es la cabeza a esta edad.</summary>
+        private static float HeadShare(float age)
         {
-            if (height <= 1.28f)
+            for (int i = 1; i < HeadShares.Length; i++)
             {
-                return 0.075f + (Mathf.Max(0f, height - 0.5f) / 0.78f * 0.043f);
+                (float to, float after) = HeadShares[i];
+                if (age <= to)
+                {
+                    (float from, float before) = HeadShares[i - 1];
+                    return Mathf.Lerp(before, after, Mathf.InverseLerp(from, to, age));
+                }
             }
 
-            return Mathf.Min(ModelHeadRadius, 0.118f + ((height - 1.28f) * 0.02f));
+            return HeadShares[HeadShares.Length - 1].Share;
+        }
+
+        /// <summary>A qué altura va el centro de la cabeza, como parte de la estatura (medido en el cuerpo base).</summary>
+        private static float HeadCenterAt(float share) => 1f - (0.413f * share);
+
+        /// <summary>A qué altura va el cuello de la polera, como parte de la estatura: un poco bajo el mentón.</summary>
+        private static float NeckAt(float share) => HeadCenterAt(share) - (0.63f * share);
+
+        /// <summary>
+        /// La piel de la cara de esa edad: cambia a los 38 y a los 60 (arrugas, manchas y ojeras de verdad). Es casi
+        /// blanca y se multiplica por el color de piel de cada uno. Los niños usan la más lisa.
+        /// </summary>
+        private static Texture2D? FaceSkin(int age, bool isFemale)
+        {
+            string who = isFemale || age < 13 ? "mujer" : "hombre";
+            string when = age < 38 ? "joven" : age < 60 ? "media" : "mayor";
+            return Resources.Load<Texture2D>("Modelos/Texturas/gente.piel_" + who + "_" + when);
         }
 
         private static GameObject? Piece(Transform parent, string id, Vector3 position, float scale)
@@ -311,9 +363,13 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Pone el color de cada material según su nombre (piel, pelo, iris, polera...).</summary>
-        private static void Tint(ShapeKit kit, GameObject root, Dictionary<string, Color> colors)
+        /// <summary>El material de lo que está hecho de hebras (pelo, cejas, barba, pestañas): deja ver entre ellas.</summary>
+        private static Shader? _hair;
+
+        /// <summary>Pone el color de cada material según su nombre (piel, pelo, iris, polera...) y la piel de la cara.</summary>
+        private static void Tint(ShapeKit kit, GameObject root, Dictionary<string, Color> colors, Texture2D? faceSkin)
         {
+            _hair ??= Resources.Load<Shader>("Shaders/Pelo");
             var made = new Dictionary<Material, Material>();
             foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>())
             {
@@ -336,6 +392,15 @@ namespace MistakesLife.Unity
                             {
                                 tinted = new Material(shared) { color = color.Value };
                                 Matte(tinted, color.Key);
+                                if ((color.Key == "pelo" || color.Key == "pestanas") && _hair != null)
+                                {
+                                    tinted.shader = _hair;
+                                }
+                                else if (color.Key == "piel" && faceSkin != null && InHead(renderer.transform))
+                                {
+                                    tinted.mainTexture = faceSkin;
+                                }
+
                                 kit.Track(tinted);
                                 break;
                             }
@@ -358,6 +423,9 @@ namespace MistakesLife.Unity
                 }
             }
         }
+
+        private static bool InHead(Transform part) =>
+            part.name == "gente.cabeza" || (part.parent != null && part.parent.name == "gente.cabeza");
 
         /// <summary>
         /// Un color tal como se ve (el proyecto está en espacio gamma: Unity lo usa igual). Los mismos

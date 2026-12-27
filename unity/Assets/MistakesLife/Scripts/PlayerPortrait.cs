@@ -168,8 +168,8 @@ namespace MistakesLife.Unity
                     bounds.Encapsulate(shape.bounds);
                 }
 
-                size = bounds.size.y;
-                center = bounds.center;
+                // La pieza trae el cuello: el centro de la cabeza es su origen, y el alto sale de la coronilla.
+                size = (bounds.max.y - center.y) * 2.15f;
             }
 
             Vector3 target = center + new Vector3(0f, -size * 0.25f, 0f);
