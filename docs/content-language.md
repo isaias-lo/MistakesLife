@@ -1321,6 +1321,7 @@ El celular es un objeto de la vida: alguien se lo da (los papás, con `jugador.d
 | `requisito` | Lo que pide además: `cuenta` (cuenta en el banco) o nada |
 | `en_vitrina` | Si aparece en Vitrina (`true` si falta; las de fábrica nunca) |
 | `de_tu_gente` | Si es una app que usa tu gente (mensajes, fotos, videos, música): su ficha muestra 2 o 3 caras de tu gente con edad para usarla y "Para ti" te la sugiere al cumplir la edad (`false` si falta) |
+| `categoria` | Apps del celular (27-12-2026): la categoría de la app en Vitrina (`tu_gente`, `plata`, `trabajo`, `casa`, `videos`, `musica`, `citas`), para las pastillas de Categorías; su nombre va en la tabla de idioma con la clave `vitrina.categoria.<categoría>` (vacío si falta) |
 | `desconecta` | Vitrina parte 3: si borrarla es dejar una red (Instante, MiTubo). Mientras no bajes otra queda la marca `vitrina.desconectado`, que da un tiempo libre más al mes (`tiempo.sin_redes` en el tiempo libre del país, con `cuanto` negativo), y al mes llega `evento.vitrina.un_mes_sin` (`false` si falta) |
 | `imita` | Vitrina parte 3b: si es una **app falsa** casi igual a otra (`"app.banco"`). No sale en el catálogo: aparece al lado de la verdadera, con el nombre de esa con una letra cambiada (la última "l" pasa a "i"; si no hay, la última "o" pasa a cero) y el logo casi igual, solo si cumples lo que pide la verdadera (la cuenta), no la tienes y no la has visto antes. Vacío si falta |
 | `probabilidad_anual` | Con `imita`: la probabilidad de que la app falsa aparezca cada año (el mismo azar todo el año) |

@@ -338,6 +338,18 @@ namespace MistakesLife.Unity
                 case "mitubo.abajo":
                     return new VectorIcon().Stroke("M7 10l5 5 5-5", 2f);
 
+                // Vitrina (apps del celular, PR 1): Categorías en la barra de abajo, cuatro cuadritos.
+                case "vitrina.categorias":
+                    return new VectorIcon().StrokeRect(4f, 4f, 7f, 7f, 1.6f).StrokeRect(13f, 4f, 7f, 7f, 1.6f).StrokeRect(4f, 13f, 7f, 7f, 1.6f).StrokeRect(13f, 13f, 7f, 7f, 1.6f);
+
+                // Acciones con íconos (regla del 27-12-2026): bajar una app, leer un correo, borrar.
+                case "vitrina.bajar":
+                    return new VectorIcon().Stroke("M12 4v10").Stroke("M7.5 9.5 12 14l4.5-4.5").Stroke("M5 16.5V19h14v-2.5");
+                case "vitrina.borrar":
+                    return new VectorIcon().Stroke("M4.5 7h15").Stroke("M9.5 7V4.5h5V7").Stroke("M6.5 7l1 12.5h9l1-12.5").Stroke("M10.5 10.5v6").Stroke("M13.5 10.5v6");
+                case "celular.leer":
+                    return new VectorIcon().StrokeRect(3.5f, 6f, 17f, 12f, 1.8f).Stroke("M4 7l8 6 8-6");
+
                 // Vitrina (parte 3): las estrellas de las reseñas de tu gente, llena y vacía (nunca solo el color).
                 case "vitrina.estrella":
                     return new VectorIcon().Fill("M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z");

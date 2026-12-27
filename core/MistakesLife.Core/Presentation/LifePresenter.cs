@@ -2329,9 +2329,11 @@ namespace MistakesLife.Core.Presentation
 
             // Descargar apps (idea 7): la primera vez que se mira este celular, lo que tiene cuenta como
             // conocido; lo que llega después sale "Nueva" hasta que la abres.
+            // Vitrina no cuenta: en tu primer celular sale "Nueva" con su carta de bienvenida hasta que la abres
+            // (apps del celular, PR 1, 27-12-2026).
             if (player.Phone != null && player.Phone.Known == null)
             {
-                player.Phone.Know(installed);
+                player.Phone.Know(installed.Where(id => id != Devices.AppStoreRules.AppId));
             }
 
             IReadOnlyList<string>? known = player.Phone?.Known;

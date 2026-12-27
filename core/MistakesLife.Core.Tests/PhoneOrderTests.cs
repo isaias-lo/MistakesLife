@@ -87,6 +87,9 @@ namespace MistakesLife.Core.Tests
         {
             LifeSession session = WithPhone();
             var presenter = new LifePresenter(session);
+            // Vitrina es la excepción: sale nueva hasta que la abres (su carta de la primera vez).
+            Assert.Equal("app.vitrina", Assert.Single(presenter.Phone().Apps, a => a.IsNew).AppId);
+            presenter.OpenedApp("app.vitrina");
             Assert.DoesNotContain(presenter.Phone().Apps, a => a.IsNew);
 
             Run(session.World, "jugador.instalar_app('app.sonar')");
@@ -103,6 +106,7 @@ namespace MistakesLife.Core.Tests
             LifeSession session = WithPhone();
             var presenter = new LifePresenter(session);
             presenter.Phone();
+            presenter.OpenedApp("app.vitrina");
             Run(session.World, "jugador.instalar_app('app.sonar')");
 
             LifeSession loaded = LifeSession.Load(Content, session.SaveToText());
