@@ -25,7 +25,7 @@ namespace MistakesLife.Unity
     /// </summary>
     public sealed partial class PhoneScreen
     {
-        private const string ChatAppId = "app.mensajito";
+        public const string ChatAppId = "app.mensajito";
 
         /// <summary>Cuántas apps van por fila (y en el dock).</summary>
         private const int AppsPerRow = 4;

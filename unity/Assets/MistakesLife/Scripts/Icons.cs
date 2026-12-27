@@ -108,6 +108,9 @@ namespace MistakesLife.Unity
         /// <summary>Cómo estás: un medidor con su aguja.</summary>
         public const string Status = "estados";
 
+        /// <summary>El ícono de algo que se hace, según el "icono" de su acción en los paquetes; si no tiene dibujo, el de conversar.</summary>
+        public static string Action(string icon) => Draw("accion." + icon) != null ? "accion." + icon : "accion.charla";
+
         /// <summary>La música encendida: dos notas unidas.</summary>
         public const string Music = "musica";
 
@@ -251,6 +254,52 @@ namespace MistakesLife.Unity
                         .Stroke("M12 2.5v1.8").Stroke("M5.2 4.6l1.2 1.3").Stroke("M18.8 4.6l-1.2 1.3");
                 case Help:
                     return new VectorIcon().StrokeCircle(12f, 12f, 9f).Stroke("M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5").Stroke("M12 16.5v.5");
+
+                // Lo que se hace con tu gente (D16c, bocetos del 27-12-2026): el "icono" de cada acción.
+                case "accion.charla":
+                    return new VectorIcon().Stroke("M4 5H17V14H10L6.5 17V14H4Z").Stroke("M20 9V17H18V19.5L15 17H11.5").FillCircle(8f, 9.5f, 0.9f).FillCircle(10.8f, 9.5f, 0.9f).FillCircle(13.6f, 9.5f, 0.9f);
+                case "accion.salida":
+                    return new VectorIcon().Stroke("M12 21C12 21 18.5 15 18.5 9.8A6.5 6.5 0 0 0 5.5 9.8C5.5 15 12 21 12 21Z").StrokeCircle(12f, 9.8f, 2.3f);
+                case "accion.cine":
+                    return new VectorIcon().StrokeRect(3.5f, 9.5f, 17f, 10.5f, 1.6f).Stroke("M3.8 9.3L19.5 4.6").Stroke("M8 8L9.4 5.2").Stroke("M13 6.6L14.4 3.8").Fill("M10.4 12.4V17.2L14.6 14.8Z");
+                case "accion.comida":
+                    return new VectorIcon().Stroke("M7 3.5V20.5").Stroke("M4.5 3.5V8A2.5 2.5 0 0 0 9.5 8V3.5").Stroke("M17 20.5V3.5C14.5 5 14 8.5 14 12.5H17");
+                case "accion.cafe":
+                    return new VectorIcon().Stroke("M5 9H16V15A4 4 0 0 1 12 19H9A4 4 0 0 1 5 15Z").Stroke("M16 10.5H18A2.2 2.2 0 0 1 18 15H16").Stroke("M8.5 3.5V6").Stroke("M12.5 3.5V6");
+                case "accion.arbol":
+                    return new VectorIcon().StrokeCircle(12f, 8.8f, 5.6f).Stroke("M12 9.5V21").Stroke("M12 14.5L15 12").Stroke("M8 21H16");
+                case "accion.sol":
+                    return new VectorIcon().StrokeCircle(12f, 12f, 4f).Stroke("M12 3V5").Stroke("M12 19V21").Stroke("M3 12H5").Stroke("M19 12H21").Stroke("M5.6 5.6L7 7").Stroke("M17 17L18.4 18.4").Stroke("M18.4 5.6L17 7").Stroke("M7 17L5.6 18.4");
+                case "accion.pelota":
+                    return new VectorIcon().StrokeCircle(12f, 12f, 8.5f).Stroke("M12 8.5L15.3 10.9L14 14.8H10L8.7 10.9Z").Stroke("M12 8.5V3.6").Stroke("M15.3 10.9L20 9.4").Stroke("M14 14.8L17 18.8").Stroke("M10 14.8L7 18.8").Stroke("M8.7 10.9L4 9.4");
+                case "accion.pesas":
+                    return new VectorIcon().Stroke("M8 12H16").Stroke("M6.5 7V17").Stroke("M17.5 7V17").Stroke("M3.5 9.5V14.5").Stroke("M20.5 9.5V14.5");
+                case "accion.libro":
+                    return new VectorIcon().Stroke("M12 6.5C10 5 7 4.7 3.5 5V18C7 17.7 10 18 12 19.5C14 18 17 17.7 20.5 18V5C17 4.7 14 5 12 6.5Z").Stroke("M12 6.5V19.5");
+                case "accion.regalo":
+                    return new VectorIcon().StrokeRect(4.5f, 11f, 15f, 9f, 1.2f).StrokeRect(3.5f, 7.5f, 17f, 3.8f, 1f).Stroke("M12 7.5V20").Stroke("M12 7.5C9 7.5 7 6.5 7.5 4.7C8 3 11 3.8 12 7.5C13 3.8 16 3 16.5 4.7C17 6.5 15 7.5 12 7.5Z");
+                case "accion.corazon":
+                    return new VectorIcon().Stroke("M12 19.5S4.5 15 4.5 9.6A4 4 0 0 1 12 7.4A4 4 0 0 1 19.5 9.6C19.5 15 12 19.5 12 19.5Z");
+                case "accion.risa":
+                    return new VectorIcon().StrokeCircle(12f, 12f, 8.5f).Stroke("M7.5 13H16.5C16 16 14.3 17.5 12 17.5C9.7 17.5 8 16 7.5 13Z").Stroke("M7.5 9.8L10 9").Stroke("M16.5 9.8L14 9");
+                case "accion.secreto":
+                    return new VectorIcon().StrokeCircle(9f, 9f, 5f).Stroke("M4 20C4.3 16.8 6.3 15.2 9 15.2").Stroke("M16 7.5C17.2 8.7 17.2 10.5 16 11.7").Stroke("M18.5 5.5C20.8 7.8 20.8 11.4 18.5 13.7");
+                case "accion.manos":
+                    return new VectorIcon().Stroke("M3 9L7 7L12 9L17 7L21 9").Stroke("M3 15.5L6 15L10.5 19L13 18.5L17.5 14.5L21 15.5").Stroke("M12 9L9.5 12.5C10.5 13.8 12 13.6 13 12.4L17.5 14.5");
+                case "accion.plata":
+                    return new VectorIcon().StrokeRect(3f, 6.5f, 18f, 11f, 1.8f).StrokeCircle(12f, 12f, 2.8f).FillCircle(6f, 12f, 1f).FillCircle(18f, 12f, 1f);
+                case "accion.pega":
+                    return Draw(Work);
+                case "accion.casa":
+                    return Draw(Home);
+                case "accion.viaje":
+                    return new VectorIcon().StrokeRect(5f, 7.5f, 14f, 12f, 2f).Stroke("M9 7.5V4.5H15V7.5").Stroke("M9 11V16").Stroke("M15 11V16");
+                case "accion.baile":
+                    return new VectorIcon().Stroke("M9 17.5V5.5L18.5 3.5V15.5").Stroke("M9 9L18.5 7").FillCircle(6.8f, 17.5f, 2.4f).FillCircle(16.3f, 15.5f, 2.4f);
+                case "accion.copa":
+                    return new VectorIcon().Stroke("M6 4H18L17 10A5 5 0 0 1 7 10Z").Stroke("M12 14.5V20").Stroke("M8 20H16").Stroke("M6.6 8H17.4");
+                case "accion.adios":
+                    return new VectorIcon().Stroke("M12 19.5S4.5 15 4.5 9.6A4 4 0 0 1 12 7.4A4 4 0 0 1 19.5 9.6C19.5 15 12 19.5 12 19.5Z").Stroke("M12 7.4L10 11L13.5 13L11.5 16.5");
 
                 // MiTubo, la app de videos (boceto v3, 11-12-2026): la barra de abajo y los botones del video.
                 case "mitubo.inicio":

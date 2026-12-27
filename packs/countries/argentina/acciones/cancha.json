@@ -2,6 +2,7 @@
   {
     "id": "accion.argentina.cancha.picado",
     "grupo": "gente",
+    "icono": "pelota",
     "lugar": "lugar.argentina.cancha_futbol5",
     "con": "cualquiera",
     "edad_minima": 10,

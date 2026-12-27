@@ -9,27 +9,27 @@ using UnityEngine.UI;
 namespace MistakesLife.Unity
 {
     /// <summary>
-    /// Tu gente con la forma nueva (D15-3; Isaias aprobó el 29-11-2026 la lista "A, número y
-    /// filas", la ficha "B, todo en una" y la foto carnet chica). Tres páginas, todas con la
-    /// franja Pacífico arriba y armadas con las piezas comunes (<see cref="Pieces"/>):
-    /// <list type="bullet">
-    /// <item>La lista: cuántos cercanos tienes en número grande, con el aviso de quiénes llevan
-    /// meses sin saber de ti; cuatro filas con su foto carnet, y el resto detrás de "Ver los N".
-    /// Abajo, la gente que podrías conocer y tus conocidos, cada grupo en su propia página.</item>
-    /// <item>Un grupo (conocidos o gente que podrías conocer): su número y de a cinco filas.</item>
-    /// <item>La ficha: foto carnet chica, nombre y barra; su ficha de expediente (su ocupación,
-    /// dónde vive); ahí mismo lo que pueden hacer, en filas; y lo vivido en recortes.</item>
-    /// </list>
-    /// Todo lo que dice lo da el núcleo (<see cref="LifePresenter.People"/> y
-    /// <see cref="LifePresenter.PersonCard"/>); las fotos, <see cref="PeoplePhotos"/>.
+    /// Tu gente en una sola pantalla (D16c, boceto A aprobado por Isaias el 27-12-2026): las caras arriba como estados,
+    /// quién te necesita, adónde salir (con la foto 3D del lugar) y tu familia. Tocar a alguien o un lugar abre su
+    /// ventanita (PeopleScreen.Sheet). Detrás quedan "Toda tu gente", una cuadrícula de caras con filtros, y la ficha
+    /// completa de cada persona, con su expediente y lo vivido.
+    /// Todo lo que dice lo da el núcleo (<see cref="LifePresenter.PeopleHome"/>, <see cref="LifePresenter.PersonSheet"/>
+    /// y <see cref="LifePresenter.PersonCard"/>); las fotos, <see cref="PeoplePhotos"/> y <see cref="YearPhotos"/>.
     /// </summary>
-    public sealed class PeopleScreen
+    public sealed partial class PeopleScreen
     {
-        /// <summary>Cuántos cercanos se ven antes de "Ver los N" (regla de forma 4: listas de cuatro o cinco).</summary>
-        private const int CloseShown = 4;
+        /// <summary>Cuántas caras por fila en "Toda tu gente".</summary>
+        private const int GridColumns = 4;
 
-        /// <summary>De a cuántos se muestran los conocidos.</summary>
-        private const int GroupStep = 5;
+        /// <summary>De a cuántas caras se muestra "Toda tu gente".</summary>
+        private const int GridStep = 24;
+
+        /// <summary>Cuántos de tu familia salen en la pantalla que resume; el resto, en el árbol.</summary>
+        private const int FamilyShown = 4;
+
+        /// <summary>Medidas de las fotos de los lugares (dan para la tarjeta chica y para la ventanita).</summary>
+        private const int PlaceWidth = 960;
+        private const int PlaceHeight = 640;
 
         private readonly Transform _parent;
         private readonly PeoplePhotos _photos;
@@ -37,8 +37,12 @@ namespace MistakesLife.Unity
         private RectTransform _top = null!;
         private RectTransform _body = null!;
         private LifePresenter? _presenter;
-        private bool _allClose;
-        private int _groupShown = GroupStep;
+        private int _gridShown = GridStep;
+        private int _filter;
+        private YearPhotos? _placePhotos;
+
+        /// <summary>Vuelve a dibujar la página en que estás (después de hacer algo).</summary>
+        private System.Action _page = () => { };
 
         /// <summary>La página desde la que se abrió la ficha, para que Volver regrese ahí.</summary>
         private System.Action? _backFromCard;
@@ -55,36 +59,61 @@ namespace MistakesLife.Unity
         /// <summary>Se llama después de hacer algo o pedir un momento, para que la vida se vuelva a dibujar.</summary>
         public System.Action? Changed { get; set; }
 
+        /// <summary>Abre Mensajito en la conversación con esa persona.</summary>
+        public System.Action<int>? OpenChat { get; set; }
+
+        /// <summary>Abre "Tu tiempo libre" (al tocar la pastilla del reloj).</summary>
+        public System.Action? OpenFreeTime { get; set; }
+
+        /// <summary>Abre el mapa de tu barrio.</summary>
+        public System.Action? OpenMap { get; set; }
+
+        /// <summary>Abre el mapa en ese lugar, con esa actividad ya elegida.</summary>
+        public System.Action<string, string>? OpenPlace { get; set; }
+
+        /// <summary>Avisa que se abrió o se cerró, para marcar el botón de la barra.</summary>
+        public System.Action<bool>? Toggled { get; set; }
+
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
-        /// <summary>Abre la lista (<paramref name="personId"/> null) o directo la ficha de alguien.</summary>
-        public void Show(LifePresenter presenter, int? personId = null)
+        /// <summary>
+        /// Abre la pantalla que resume (<paramref name="personId"/> null) o directo la ficha de alguien.
+        /// </summary>
+        /// <param name="barRoom">Alto que se deja libre abajo para que se siga viendo la barra de grupos (0: tapa todo).</param>
+        public void Show(LifePresenter presenter, int? personId = null, float barRoom = 0f)
         {
             Ensure();
+            CloseSheet();
             _presenter = presenter;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
-            _allClose = false;
+            _layer.offsetMin = new Vector2(0f, barRoom);
+            Toggled?.Invoke(barRoom > 0f);
             if (personId.HasValue && presenter.PersonCard(personId.Value) is PersonCardView card)
             {
-                _backFromCard = DrawList;
+                _backFromCard = Close;
                 DrawCard(card, null);
             }
             else
             {
-                DrawList();
+                DrawHome();
             }
         }
 
         public void Close()
         {
+            CloseSheet();
             _family?.Close();
-            if (_layer != null)
+            if (_layer != null && _layer.gameObject.activeSelf)
             {
                 _layer.gameObject.SetActive(false);
                 _photos.Clear();
+                _placePhotos?.Clear();
+                Toggled?.Invoke(false);
             }
         }
+
+        private YearPhotos PlacePhotos => _placePhotos ??= new YearPhotos(_parent, PlaceWidth, PlaceHeight, Theme.PlacePhotoBack, 0f) { ShowMark = false };
 
         private void Ensure()
         {
@@ -101,7 +130,7 @@ namespace MistakesLife.Unity
             page.childForceExpandHeight = false;
 
             _top = UiFactory.Column(_layer, "Arriba", 0, 0);
-            _body = UiFactory.ScrollColumn(_layer, "Gente", 48, 20);
+            _body = UiFactory.ScrollColumn(_layer, "Gente", 38, 30);
             ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Color.clear;
         }
 
@@ -110,55 +139,185 @@ namespace MistakesLife.Unity
         {
             _photos.Trim();
             UiFactory.Clear(_top);
-            Pieces.TopBar(_top, title, () =>
+            FreeTimeView? free = _presenter!.FreeTime();
+            Pieces.SoftTop(_top, title, () =>
             {
                 Sounds.Play(Sound.PageTurn);
                 back();
+            }, free == null ? null : _presenter.Text("ui.gente.mes", free.Left, _presenter.Text("ui.mes." + _presenter.Session.World.Date.Month)), OpenFreeTime == null ? (UnityEngine.Events.UnityAction?)null : () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                OpenFreeTime();
             });
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
         }
 
-        /// <summary>La lista: el número de cercanos, cuatro filas, y las puertas a los otros dos grupos.</summary>
-        private void DrawList()
+        /// <summary>Tu gente en una pantalla: caras, quién te necesita, adónde salir y tu familia.</summary>
+        private void DrawHome()
         {
             LifePresenter presenter = _presenter!;
-            PeopleView people = presenter.People();
+            _page = DrawHome;
             StartPage(presenter.Text("ui.gente.titulo"), Close);
+            PeopleHomeView home = presenter.PeopleHome();
 
-            // Tu familia (familias F4b): arriba de todo, con quién vives hoy.
-            Pieces.Door(_body, presenter.Text("ui.familia.titulo"), presenter.FamilyTree().LivingWith, false, OpenFamily);
-
-            int alive = people.Close.Count(p => p.IsAlive);
-            Pieces.BigNumber(_body, presenter.Text("ui.gente.cercanos").ToUpperInvariant(), alive.ToString(),
-                people.CloseNote.Length > 0 ? people.CloseNote : null);
-
-            int shown = _allClose ? people.Close.Count : Mathf.Min(CloseShown, people.Close.Count);
-            for (int i = 0; i < shown; i++)
+            if (home.Faces.Count > 0)
             {
-                PersonRow(people.Close[i], DrawList);
+                RectTransform faces = Row(_body, "Caras", 12);
+                foreach (PeopleFaceView face in home.Faces)
+                {
+                    int id = face.Id;
+                    Color ring = face.Kind == PeopleFaceView.News ? Theme.Accent : face.Kind == PeopleFaceView.Far ? Theme.LevelLow : Theme.StrongRule;
+                    Color note = face.Kind == PeopleFaceView.News ? Theme.YoursInk : face.Kind == PeopleFaceView.Far ? Theme.Bad : Theme.MutedInk;
+                    Pieces.FaceTile(faces, _photos.Of(presenter, id), face.Name, face.Note, ring, note, () => Tap(id));
+                }
             }
 
-            if (people.Close.Count > CloseShown)
+            if (home.Need != null)
             {
-                string more = _allClose ? presenter.Text("ui.gente.ver_menos") : presenter.Text("ui.gente.ver_todos", people.Close.Count);
-                Pieces.Row(_body, more, "›", null, RowTone.Normal, () =>
+                NeedCard(home.Need);
+            }
+
+            if (home.Outings.Count > 0)
+            {
+                Pieces.SoftSection(_body, presenter.Text("ui.gente.salir.titulo"), presenter.Text("ui.gente.salir.barrio"), OpenMap == null ? (UnityEngine.Events.UnityAction?)null : () =>
                 {
                     Sounds.Play(Sound.PageTurn);
-                    _allClose = !_allClose;
-                    DrawList();
+                    OpenMap();
+                });
+                RectTransform places = Row(_body, "Lugares", 26);
+                foreach (OutingOfferView outing in home.Outings)
+                {
+                    OutingOfferView chosen = outing;
+                    Pieces.PlacePhotoCard(places, PlacePhotos.Get(outing.Photo), Icons.Action(outing.Icon), outing.Place, outing.FreeTimeCost, outing.Price, () =>
+                    {
+                        Sounds.Play(Sound.PhotoClick);
+                        OpenOuting(chosen, null, false);
+                    });
+                }
+            }
+
+            Pieces.SoftSection(_body, presenter.Text("ui.gente.familia.titulo"), presenter.Text("ui.gente.familia.ver"), OpenFamily);
+            RectTransform? pair = null;
+            for (int i = 0; i < Mathf.Min(home.Family.Count, FamilyShown); i++)
+            {
+                PersonRowView person = home.Family[i];
+                int id = person.Id;
+                if (i % 2 == 0)
+                {
+                    pair = Row(_body, "Familia", 26);
+                }
+
+                Pieces.FacePill(pair!, _photos.Of(presenter, id), person.Relation, presenter.PersonMood(id)?.Word ?? person.Feeling, MoodInk(person), () => Tap(id));
+            }
+
+            Pieces.SoftButton(_body, presenter.Text("ui.gente.todos", home.Everyone), false, () =>
+            {
+                Sounds.Play(Sound.PageTurn);
+                _filter = 0;
+                _gridShown = GridStep;
+                DrawEveryone();
+            }, icon: Icons.People);
+        }
+
+        /// <summary>Quién te necesita: su cara, por qué, y dos cosas que alcanzas a hacer ahora mismo.</summary>
+        private void NeedCard(PersonNeedView need)
+        {
+            LifePresenter presenter = _presenter!;
+            int personId = need.PersonId;
+            RectTransform card = Pieces.SoftCard(_body, "Te necesita", 32);
+            RectTransform head = Row(card, "Quién", 32);
+            head.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+            Pieces.FaceShape(head, _photos.Of(presenter, personId), 178f, null, round: false);
+            RectTransform text = Column(head, "Por qué", 8);
+            UiFactory.Label(text, need.Title, TextSize.Title, Theme.Ink, TMPro.FontStyles.Normal, Face.Title);
+            UiFactory.Label(text, need.Detail, TextSize.Body, Theme.MutedInk);
+            // La cara y el texto abren la ventanita, igual que en cualquier otra parte.
+            Image touch = head.gameObject.AddComponent<Image>();
+            touch.color = Color.clear;
+            Button open = head.gameObject.AddComponent<Button>();
+            open.targetGraphic = touch;
+            open.onClick.AddListener(() => Tap(personId));
+
+            RectTransform buttons = Row(card, "Qué hacer", 22);
+            buttons.GetComponent<HorizontalLayoutGroup>().childForceExpandHeight = true;
+            for (int i = 0; i < need.Actions.Count; i++)
+            {
+                DoableActionView action = need.Actions[i];
+                Pieces.SoftButton(buttons, action.Title, i == 0, () => Do(action.Id, personId), action.FreeTimeCost, action.Price);
+            }
+        }
+
+        private void Tap(int personId)
+        {
+            Sounds.Play(Sound.PhotoClick);
+            OpenPerson(personId);
+        }
+
+        /// <summary>
+        /// Toda tu gente: una cuadrícula de caras con filtros (familia, cercanos, conocidos y a quién podrías
+        /// conocer). Tocar una cara abre su ventanita.
+        /// </summary>
+        private void DrawEveryone()
+        {
+            LifePresenter presenter = _presenter!;
+            _page = DrawEveryone;
+            PeopleView people = presenter.People();
+            var family = new HashSet<int>(presenter.PeopleHome().Family.Select(p => p.Id));
+            var groups = new List<(string Label, List<PersonRowView> People)>
+            {
+                (presenter.Text("ui.gente.filtro.todos"), people.Close.Concat(people.Acquaintances).ToList()),
+                (presenter.Text("ui.gente.filtro.familia"), people.Close.Where(p => family.Contains(p.Id)).ToList()),
+                (presenter.Text("ui.gente.filtro.cercanos"), people.Close.Where(p => !family.Contains(p.Id)).ToList()),
+                (presenter.Text("ui.gente.filtro.conocidos"), people.Acquaintances.ToList()),
+                (presenter.Text("ui.gente.filtro.conocer"), people.Interesting.ToList()),
+            };
+            groups.RemoveAll(g => g.People.Count == 0);
+            StartPage(presenter.Text("ui.gente.titulo"), DrawHome);
+            _filter = Mathf.Clamp(_filter, 0, Mathf.Max(0, groups.Count - 1));
+            if (groups.Count == 0)
+            {
+                return;
+            }
+
+            Pieces.Tabs(_body, groups.Select(g => g.Label).ToList(), _filter, index =>
+            {
+                Sounds.Play(Sound.PencilTap);
+                _filter = index;
+                _gridShown = GridStep;
+                DrawEveryone();
+            });
+            List<PersonRowView> shown = groups[_filter].People.Take(_gridShown).ToList();
+            RectTransform? row = null;
+            for (int i = 0; i < shown.Count; i++)
+            {
+                PersonRowView person = shown[i];
+                int id = person.Id;
+                if (i % GridColumns == 0)
+                {
+                    row = Row(_body, "Fila de caras", 14);
+                }
+
+                string note = person.IsAlive ? person.Relation : person.Life;
+                Pieces.FaceTile(row!, _photos.Of(presenter, id), First(person.Name), note, null, Theme.MutedInk, () => Tap(id), 180f);
+            }
+
+            // La última fila se completa con lugares vacíos: las caras quedan todas del mismo ancho.
+            for (int i = shown.Count; row != null && i % GridColumns != 0; i++)
+            {
+                UiFactory.Child(row, "Vacío").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            }
+
+            int left = groups[_filter].People.Count - shown.Count;
+            if (left > 0)
+            {
+                Pieces.SoftButton(_body, presenter.Text("ui.gente.ver_mas") + " · " + left, false, () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    _gridShown += GridStep;
+                    DrawEveryone();
                 });
             }
-
-            if (people.Interesting.Count > 0)
-            {
-                // D4b2: la gente interesante de tu horario, en su propia página.
-                PersonRowView first = people.Interesting[0];
-                Pieces.Row(_body, presenter.Text("ui.gente.interesantes"), people.Interesting.Count + " ›", first.Name + ", " + first.Relation, RowTone.Normal, () => OpenGroup(true));
-            }
-
-            Pieces.Row(_body, people.AcquaintancesLabel, people.Acquaintances.Count > 0 ? "›" : null, people.AcquaintancesNote, RowTone.Normal,
-                people.Acquaintances.Count > 0 ? () => OpenGroup(false) : (UnityEngine.Events.UnityAction?)null);
         }
 
         /// <summary>Abre Tu familia; desde su árbol se abre la ficha de cada persona, que al volver regresa a Tu familia.</summary>
@@ -166,7 +325,7 @@ namespace MistakesLife.Unity
         {
             Sounds.Play(Sound.PageTurn);
             _family ??= new FamilyScreen(_parent);
-            _family.Show(_presenter!, DrawList, OpenFromFamily, () => Changed?.Invoke());
+            _family.Show(_presenter!, DrawHome, OpenFromFamily, () => Changed?.Invoke());
         }
 
         private void OpenFromFamily(int personId)
@@ -193,67 +352,6 @@ namespace MistakesLife.Unity
             }
         }
 
-        private void OpenGroup(bool interesting)
-        {
-            Sounds.Play(Sound.PageTurn);
-            _groupShown = GroupStep;
-            DrawGroup(interesting);
-        }
-
-        /// <summary>Un grupo en su página: tus conocidos o la gente que podrías conocer, de a cinco.</summary>
-        private void DrawGroup(bool interesting)
-        {
-            LifePresenter presenter = _presenter!;
-            PeopleView people = presenter.People();
-            IReadOnlyList<PersonRowView> group = interesting ? people.Interesting : people.Acquaintances;
-            string title = interesting ? presenter.Text("ui.gente.interesantes") : presenter.Text("ui.gente.conocidos.titulo");
-            StartPage(title, DrawList);
-
-            Pieces.BigNumber(_body, title.ToUpperInvariant(), group.Count.ToString(), interesting ? people.InterestingNote : people.AcquaintancesNote);
-            int shown = Mathf.Min(_groupShown, group.Count);
-            for (int i = 0; i < shown; i++)
-            {
-                PersonRow(group[i], () => DrawGroup(interesting));
-            }
-
-            if (shown < group.Count)
-            {
-                Pieces.Row(_body, presenter.Text("ui.gente.ver_mas"), (group.Count - shown) + " ›", null, RowTone.Normal, () =>
-                {
-                    Sounds.Play(Sound.PageTurn);
-                    _groupShown += GroupStep;
-                    DrawGroup(interesting);
-                });
-            }
-        }
-
-        /// <summary>
-        /// Una persona en una lista: su foto carnet, "Nombre, edad", qué es tuyo con cómo están (o
-        /// su vida, si murió) y la barra. Se toca para abrir su ficha.
-        /// </summary>
-        private void PersonRow(PersonRowView person, System.Action back)
-        {
-            // Con sello (D15-3g), su trabajo va escrito al lado: el ícono nunca va solo.
-            string relation = person.IconWord != null ? person.Relation + " · " + person.IconWord : person.Relation;
-            // Cómo está contigo (D15-5g): la palabra va junto a la cara de su foto, nunca la cara sola.
-            PersonMoodView? mood = person.IsAlive ? _presenter!.PersonMood(person.Id) : null;
-            string feeling = mood?.Word ?? person.Feeling;
-            string line = !person.IsAlive ? person.Relation + " · " + person.Life
-                : feeling.Length > 0 ? relation + " · " + feeling
-                : relation;
-            int id = person.Id;
-            Pieces.PersonRow(_body, _photos.Of(_presenter!, id), !person.IsAlive, person.Name + ", " + person.AgeInYears, line,
-                person.IsAlive ? person.Closeness / 100f : -1f, Tone(person), () =>
-                {
-                    Sounds.Play(Sound.PhotoClick);
-                    if (_presenter!.PersonCard(id) is PersonCardView card)
-                    {
-                        _backFromCard = back;
-                        DrawCard(card, null);
-                    }
-                }, person.Icon, mood != null && mood.TrendWord.Length > 0 ? mood.Trend : (int?)null, mood?.TrendWord ?? string.Empty);
-        }
-
         /// <summary>
         /// La ficha de una persona, todo en una página: quién es, lo que recién hicieron (si
         /// vienes de hacer algo), su ficha de expediente, lo que te puede aportar, lo que pueden
@@ -263,7 +361,15 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = _presenter!;
             PersonRowView person = card.Person;
-            StartPage(presenter.Text("ui.gente.titulo"), _backFromCard ?? DrawList);
+            int shownId = person.Id;
+            _page = () =>
+            {
+                if (presenter.PersonCard(shownId) is PersonCardView again)
+                {
+                    DrawCard(again, null);
+                }
+            };
+            StartPage(presenter.Text("ui.gente.titulo"), _backFromCard ?? DrawHome);
 
             // La palabra y el motivo de su cara (D15-5g): "Molesta · No fuiste a su cumpleaños (marzo)".
             PersonMoodView? mood = person.IsAlive ? presenter.PersonMood(person.Id) : null;
@@ -401,6 +507,47 @@ namespace MistakesLife.Unity
             : person.Level == LifeBarLevel.Good ? RowTone.Good
             : person.Level == LifeBarLevel.Middle ? RowTone.Normal
             : RowTone.Bad;
+
+        /// <summary>El color de la palabra de cómo está contigo: siempre va con la palabra.</summary>
+        private static Color MoodInk(PersonRowView person) =>
+            person.Closeness == 0 || person.Level == LifeBarLevel.Middle ? Theme.MutedInk
+            : person.Level == LifeBarLevel.Good ? Theme.Good : Theme.Bad;
+
+        private static string First(string name) => name.Split(' ')[0];
+
+        /// <summary>Para las capturas: "persona" (su ventanita), "mas" (todas sus opciones), "hecho" (después de hacer algo), "salir" (un lugar con alguien elegido) o "todos".</summary>
+        public void ShowForCapture(string page)
+        {
+            PeopleHomeView home = _presenter!.PeopleHome();
+            switch (page)
+            {
+                case "persona":
+                case "mas":
+                    if (home.Faces.Count > 0)
+                    {
+                        OpenPerson(home.Faces[0].Id, all: page == "mas");
+                    }
+
+                    break;
+                case "hecho":
+                    if (home.Need != null)
+                    {
+                        Do(home.Need.Actions[home.Need.Actions.Count - 1].Id, home.Need.PersonId);
+                    }
+
+                    break;
+                case "salir":
+                    if (home.Outings.Count > 0)
+                    {
+                        OutingOfferView outing = home.Outings[0];
+                        CompanionsView with = _presenter.Companions(outing.ActivityId);
+                        OpenOuting(outing, with.Tabs.SelectMany(t => t.People).Select(p => (int?)p.Id).FirstOrDefault(), false);
+                    }
+
+                    break;
+                case "todos": DrawEveryone(); break;
+            }
+        }
 
         private static string Capitalized(string text) =>
             text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);

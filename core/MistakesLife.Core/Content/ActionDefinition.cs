@@ -146,6 +146,20 @@ namespace MistakesLife.Core.Content
         [JsonProperty("le_gusta")]
         public string Likes { get; set; } = string.Empty;
 
+        /// <summary>El dibujo con que se ve en Tu gente (D16c), uno de <see cref="Icons"/>.</summary>
+        [JsonProperty("icono")]
+        public string Icon { get; set; } = DefaultIcon;
+
+        /// <summary>El dibujo de una acción que no dice cuál: dos globos de conversación.</summary>
+        public const string DefaultIcon = "charla";
+
+        /// <summary>Los dibujos que Unity sabe hacer (Icons.cs, "accion.&lt;nombre&gt;").</summary>
+        public static readonly string[] Icons =
+        {
+            "charla", "salida", "cine", "comida", "cafe", "arbol", "sol", "pelota", "pesas", "libro", "regalo", "corazon", "risa", "secreto",
+            "manos", "plata", "pega", "casa", "viaje", "baile", "copa", "adios",
+        };
+
         [JsonIgnore]
         public Expression? CompiledLikes { get; set; }
 
