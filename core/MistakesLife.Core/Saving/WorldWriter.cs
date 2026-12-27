@@ -419,6 +419,12 @@ namespace MistakesLife.Core.Saving
                             }).ToList(),
                             SharedWith = v.SharedWith.ToList(),
                         }).ToList(),
+                        Live = LiveOf(c.MiTubo.Studio.Live),
+                        Lives = c.MiTubo.Studio.Lives,
+                        BestLive = c.MiTubo.Studio.BestLive,
+                        Asked = c.MiTubo.Studio.Asked,
+                        HasMicrophone = c.MiTubo.Studio.HasMicrophone,
+                        ShowedStreet = c.MiTubo.Studio.ShowedStreet,
                         Blocked = c.MiTubo.Studio.Blocked.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
                         Found = c.MiTubo.Studio.Found.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
                         Stars = c.MiTubo.Studio.Stars.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
@@ -1097,5 +1103,43 @@ namespace MistakesLife.Core.Saving
                 NeighborVisit = purchase.NeighborVisit,
             };
         }
+
+        /// <summary>El directo de MiTubo en curso o su resumen, para guardarlo.</summary>
+        private static MiTuboLiveData? LiveOf(Devices.MiTuboLive? live) => live == null ? null : new MiTuboLiveData
+        {
+            CategoryId = live.CategoryId,
+            Goal = live.Goal,
+            Week = live.Date.TotalWeeks,
+            Number = live.Number,
+            GoalAmount = live.GoalAmount,
+            ModeratorId = live.ModeratorId,
+            Notify = live.Notify,
+            SlowChat = live.SlowChat,
+            Step = live.Step,
+            Viewers = live.Viewers,
+            Peak = live.Peak,
+            ViewerSum = live.ViewerSum,
+            Mood = live.Mood,
+            Visitors = live.Visitors,
+            Ask = live.Ask,
+            PollFirst = live.PollFirst,
+            Raised = live.Raised,
+            Paid = live.Paid,
+            NewSubscribers = live.NewSubscribers,
+            Finished = live.Finished,
+            GoalMet = live.GoalMet,
+            Present = live.Present.ToList(),
+            Done = live.Done.OrderBy(k => k, System.StringComparer.Ordinal).ToList(),
+            Poll = live.Poll.ToList(),
+            Lines = live.Lines.Select(l => new MiTuboLiveLineData
+            {
+                Kind = l.Kind,
+                TextKey = l.TextKey,
+                AuthorId = l.AuthorId,
+                ChannelId = l.ChannelId,
+                Seed = l.Seed,
+                Amount = l.Amount,
+            }).ToList(),
+        };
     }
 }

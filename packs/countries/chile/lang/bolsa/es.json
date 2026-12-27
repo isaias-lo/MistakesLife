@@ -93,6 +93,7 @@
   "opcion.chile.bolsa.salvaste.respirar.corta": "Respirar y seguir trabajando",
   "evento.chile.bolsa.salvaste_por_empeno": "Salió la lista de despidos y tú no estás. Tu jefatura te para en el pasillo: \"Se notó lo que hiciste estas semanas. Te necesitamos\".",
   "opcion.chile.bolsa.salvaste.agradecer": "Das las gracias y vuelves a tu puesto, con más calma que en semanas.",
+  "opcion.chile.bolsa.salvaste.agradecer.corta": "Dar las gracias y volver a tu puesto",
   "evento.chile.bolsa.bono_resultados": "La empresa informó buenos resultados a la bolsa. {persona} reúne al equipo: este año hay bono por resultados, un sueldo para cada uno. ¿Qué haces con el tuyo?",
   "opcion.chile.bolsa.bono.ahorrar": "Lo guardas entero. Nunca se sabe.",
   "opcion.chile.bolsa.bono.darse_gusto": "Guardas una parte y con el resto te das un gusto.",

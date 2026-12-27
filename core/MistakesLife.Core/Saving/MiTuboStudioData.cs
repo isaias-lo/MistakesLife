@@ -25,5 +25,18 @@ namespace MistakesLife.Core.Saving
         public List<string> Blocked { get; set; } = new List<string>();
 
         public Dictionary<int, int> MonthMinutes { get; set; } = new Dictionary<int, int>();
+
+        /// <summary>El directo en curso o su resumen (desde la versión 128, como lo que sigue).</summary>
+        public MiTuboLiveData? Live { get; set; }
+
+        public int Lives { get; set; }
+
+        public int BestLive { get; set; }
+
+        public string? Asked { get; set; }
+
+        public bool HasMicrophone { get; set; }
+
+        public bool ShowedStreet { get; set; }
     }
 }

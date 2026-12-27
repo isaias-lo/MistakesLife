@@ -10,6 +10,7 @@
     "opciones": [
       {
         "texto": "opcion.apendicitis.urgencia",
+        "icono": "🚑",
         "urgente": true,
         "efectos": [
           "jugador.marcar('operado_apendice')",
@@ -20,6 +21,7 @@
       },
       {
         "texto": "opcion.apendicitis.esperar",
+        "icono": "💊",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 5",
         "efectos": [
           "jugador.marcar('operado_apendice')",

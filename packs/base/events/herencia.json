@@ -9,6 +9,7 @@
     "opciones": [
       {
         "texto": "opcion.herencia.notaria.conservar",
+        "icono": "🏠",
         "tendencia": "20 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.decidir_casa_heredada('conservar')",
@@ -18,6 +19,7 @@
       },
       {
         "texto": "opcion.herencia.notaria.vender",
+        "icono": "💰",
         "tendencia": "30",
         "efectos": [
           "jugador.decidir_casa_heredada('vender')",
@@ -26,6 +28,7 @@
       },
       {
         "texto": "opcion.herencia.notaria.vender_parte",
+        "icono": "🤝",
         "tendencia": "15 + jugador.responsabilidad / 5",
         "efectos": [
           "jugador.decidir_casa_heredada('vender_parte')",
@@ -43,6 +46,7 @@
     "opciones": [
       {
         "texto": "opcion.herencia.roce.explicar",
+        "icono": "🗣️",
         "tendencia": "20 + jugador.amabilidad / 3",
         "efectos": [
           "semilla('semilla.herencia.roce').testigo.rencor -= 4",
@@ -51,6 +55,7 @@
       },
       {
         "texto": "opcion.herencia.roce.callar",
+        "icono": "🤐",
         "tendencia": "25",
         "efectos": [
           "semilla('semilla.herencia.roce').testigo.rencor += 4",

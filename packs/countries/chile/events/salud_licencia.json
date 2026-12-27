@@ -8,18 +8,21 @@
     "opciones": [
       {
         "texto": "opcion.salud.licencia_rechazada.reclamar",
+        "icono": "📄",
         "condiciones": "jugador.tardes_libres >= 1",
         "tendencia": "30 + jugador.responsabilidad / 3",
         "efectos": ["jugador.reclamar_licencia(0)"]
       },
       {
         "texto": "opcion.salud.licencia_rechazada.informe",
+        "icono": "🩺",
         "condiciones": "jugador.tardes_libres >= 2",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": ["jugador.reclamar_licencia(1)"]
       },
       {
         "texto": "opcion.salud.licencia_rechazada.no_reclamar",
+        "icono": "🙅",
         "tendencia": "15 + (100 - jugador.responsabilidad) / 4",
         "efectos": ["jugador.no_reclamar_licencia()", "jugador.felicidad -= 4"]
       }

@@ -206,6 +206,7 @@
     "opciones": [
       {
         "texto": "opcion.cuidar_hijos_sin_pareja.quedarse",
+        "icono": "🏠",
         "tendencia": "jugador.amabilidad / 2 + si(jugador.tipo_trabajo == 'informal', 20, 0)",
         "efectos": [
           "jugador.desmarcar('trabajando')",
@@ -216,6 +217,7 @@
       },
       {
         "texto": "opcion.cuidar_hijos_sin_pareja.seguir",
+        "icono": "💼",
         "tendencia": "jugador.responsabilidad / 2 + 30",
         "efectos": [
           "jugador.felicidad -= 2",
@@ -239,6 +241,7 @@
     "opciones": [
       {
         "texto": "opcion.dejar_de_buscar_por_hijos.quedarse",
+        "icono": "🏠",
         "tendencia": "jugador.amabilidad / 2 + si(jugador.pareja != nada, 15, 0)",
         "efectos": [
           "jugador.desmarcar('buscando_trabajo')",
@@ -249,6 +252,7 @@
       },
       {
         "texto": "opcion.dejar_de_buscar_por_hijos.seguir",
+        "icono": "🔎",
         "tendencia": "jugador.responsabilidad / 2 + 30",
         "efectos": [
           "jugador.felicidad -= 1"
@@ -268,6 +272,7 @@
     "opciones": [
       {
         "texto": "opcion.volver_a_trabajar_tras_cuidar.buscar",
+        "icono": "🔎",
         "tendencia": "40 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.desmarcar('cuida_hijos_en_casa')",
@@ -277,6 +282,7 @@
       },
       {
         "texto": "opcion.volver_a_trabajar_tras_cuidar.esperar",
+        "icono": "⏳",
         "condiciones": "jugador.hijos_menores > 0",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": []

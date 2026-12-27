@@ -39,6 +39,7 @@
     "opciones": [
       {
         "texto": "opcion.software.claves_filtradas.avisar",
+        "icono": "🔐",
         "tendencia": "jugador.responsabilidad + jugador.amabilidad / 3",
         "efectos": [
           "jugador.desempeno -= 4",
@@ -47,6 +48,7 @@
       },
       {
         "texto": "opcion.software.claves_filtradas.callar",
+        "icono": "🤫",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 2 + jugador.neuroticismo / 4",
         "efectos": [
           "plantar('semilla.software.oculto_filtracion')"
@@ -81,6 +83,7 @@
     "opciones": [
       {
         "texto": "opcion.software.caso_absurdo.paciencia",
+        "icono": "🙂",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.desempeno += 4",
@@ -89,6 +92,7 @@
       },
       {
         "texto": "opcion.software.caso_absurdo.rapido",
+        "icono": "🔌",
         "tendencia": "50",
         "efectos": [
           "jugador.desempeno += 1",
@@ -150,6 +154,7 @@
     "opciones": [
       {
         "texto": "opcion.software.pruebas_eternas.critico",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desempeno += 4",
@@ -158,6 +163,7 @@
       },
       {
         "texto": "opcion.software.pruebas_eternas.firmar",
+        "icono": "✅",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.desempeno -= 2"
@@ -175,6 +181,7 @@
     "opciones": [
       {
         "texto": "opcion.software.bug_lanzamiento.reportar",
+        "icono": "🐛",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.desempeno -= 3",
@@ -183,6 +190,7 @@
       },
       {
         "texto": "opcion.software.bug_lanzamiento.ocultar",
+        "icono": "🤫",
         "tendencia": "10 + jugador.neuroticismo / 3 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.desempeno += 4",

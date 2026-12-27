@@ -141,6 +141,7 @@
     "opciones": [
       {
         "texto": "opcion.proyecto.flojo.hacer",
+        "icono": "📝",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "jugador.energia -= 5",
@@ -149,6 +150,7 @@
       },
       {
         "texto": "opcion.proyecto.flojo.hablar",
+        "icono": "🗣️",
         "tendencia": "jugador.extraversion / 3 + jugador.responsabilidad / 3",
         "efectos": [
           "persona.carino -= 1",
@@ -157,6 +159,7 @@
       },
       {
         "texto": "opcion.proyecto.flojo.sacar",
+        "icono": "✂️",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "persona.carino -= 5",
@@ -174,6 +177,7 @@
     "opciones": [
       {
         "texto": "opcion.electivo.clinica",
+        "icono": "🛋️",
         "tendencia": "jugador.amabilidad / 3 + jugador.apertura / 4",
         "efectos": [
           "jugador.elegir_electivo('carrera.psicologia.area.clinica')",
@@ -182,6 +186,7 @@
       },
       {
         "texto": "opcion.electivo.educacional",
+        "icono": "🏫",
         "tendencia": "jugador.amabilidad / 3 + jugador.responsabilidad / 5",
         "efectos": [
           "jugador.elegir_electivo('carrera.psicologia.area.educacional')",
@@ -190,6 +195,7 @@
       },
       {
         "texto": "opcion.electivo.organizacional",
+        "icono": "🏢",
         "tendencia": "jugador.extraversion / 3 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.elegir_electivo('carrera.psicologia.area.organizacional')",
@@ -198,6 +204,7 @@
       },
       {
         "texto": "opcion.electivo.forense",
+        "icono": "⚖️",
         "tendencia": "jugador.responsabilidad / 4 + (100 - jugador.neuroticismo) / 5",
         "efectos": [
           "jugador.elegir_electivo('carrera.psicologia.area.forense')",
@@ -219,6 +226,7 @@
     "opciones": [
       {
         "texto": "opcion.electivo.entrega.preparar",
+        "icono": "📊",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.entregar(1)",
@@ -228,6 +236,7 @@
       },
       {
         "texto": "opcion.electivo.entrega.natural",
+        "icono": "🙂",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "jugador.entregar(0)"
@@ -235,6 +244,7 @@
       },
       {
         "texto": "opcion.electivo.entrega.medias",
+        "icono": "📄",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.entregar(-1)",
@@ -253,6 +263,7 @@
     "opciones": [
       {
         "texto": "opcion.tesis.tema.pasion",
+        "icono": "❤️",
         "tendencia": "jugador.apertura / 2",
         "efectos": [
           "jugador.entregar(1)",
@@ -262,6 +273,7 @@
       },
       {
         "texto": "opcion.tesis.tema.profe",
+        "icono": "🧑‍🏫",
         "tendencia": "jugador.responsabilidad / 3 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.entregar(1)",
@@ -272,6 +284,7 @@
       },
       {
         "texto": "opcion.tesis.tema.facil",
+        "icono": "😌",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.entregar(-1)",
@@ -291,6 +304,7 @@
     "opciones": [
       {
         "texto": "opcion.tesis.correcciones.todo",
+        "icono": "📝",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.entregar(2)",
@@ -300,6 +314,7 @@
       },
       {
         "texto": "opcion.tesis.correcciones.justo",
+        "icono": "✏️",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.apertura / 5",
         "efectos": [
           "jugador.entregar(0)"
@@ -307,6 +322,7 @@
       },
       {
         "texto": "opcion.tesis.correcciones.discutir",
+        "icono": "🗣️",
         "tendencia": "(100 - jugador.amabilidad) / 3 + jugador.extraversion / 5",
         "efectos": [
           "jugador.entregar(0)",
@@ -326,6 +342,7 @@
     "opciones": [
       {
         "texto": "opcion.tesis.terreno.todas",
+        "icono": "💪",
         "tendencia": "jugador.responsabilidad / 2 + jugador.extraversion / 5",
         "efectos": [
           "jugador.entregar(2)",
@@ -334,6 +351,7 @@
       },
       {
         "texto": "opcion.tesis.terreno.menos",
+        "icono": "🗣️",
         "tendencia": "jugador.amabilidad / 4 + jugador.apertura / 4",
         "efectos": [
           "jugador.entregar(0)",
@@ -342,6 +360,7 @@
       },
       {
         "texto": "opcion.tesis.terreno.inventar",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 4 + (100 - jugador.amabilidad) / 6",
         "efectos": [
           "jugador.entregar(1)",
@@ -362,6 +381,7 @@
     "opciones": [
       {
         "texto": "opcion.tesis.defensa.preparada",
+        "icono": "📊",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.entregar(1)",
@@ -372,6 +392,7 @@
       },
       {
         "texto": "opcion.tesis.defensa.segura",
+        "icono": "💪",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "jugador.entregar(1)",
@@ -383,6 +404,7 @@
       },
       {
         "texto": "opcion.tesis.defensa.nervios",
+        "icono": "😰",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "jugador.entregar(-1)",
@@ -401,6 +423,7 @@
     "opciones": [
       {
         "texto": "opcion.tesis.datos.reconocer",
+        "icono": "🙋",
         "condiciones": "jugador.estudia == 'carrera.psicologia'",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
@@ -412,6 +435,7 @@
       },
       {
         "texto": "opcion.tesis.datos.reconocer",
+        "icono": "🙋",
         "condiciones": "jugador.estudia != 'carrera.psicologia'",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
@@ -422,6 +446,7 @@
       },
       {
         "texto": "opcion.tesis.datos.negar",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.felicidad -= 5",

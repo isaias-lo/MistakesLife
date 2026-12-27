@@ -105,6 +105,7 @@
     "opciones": [
       {
         "texto": "opcion.ofrecen_isapre.cambiarse",
+        "icono": "🏨",
         "tendencia": "si(jugador.sueldo * 0.07 >= precio(plan_salud('prevision.chile.isapre.preferente')), 30, 3)",
         "efectos": [
           "jugador.afiliarse('prevision.chile.isapre.preferente')",
@@ -113,6 +114,7 @@
       },
       {
         "texto": "opcion.ofrecen_isapre.quedarse",
+        "icono": "🏥",
         "tendencia": "60",
         "efectos": []
       }

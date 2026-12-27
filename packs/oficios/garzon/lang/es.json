@@ -63,6 +63,7 @@
   "opcion.garzon.cliente_fijo.servir": "Seguir atendiéndolo como siempre",
   "evento.garzon.desafio.jefe_salon": "Sábado con el salón reservado para un matrimonio. {persona} te pasa el plano de las mesas: \"Hoy el salón es tuyo. Si este mes cerramos bien, quedas de jefe de salón\".",
   "opcion.garzon.desafio.jefe_salon.preparar": "Llegar temprano, repartir las mesas y ensayar los tiempos",
+  "opcion.garzon.desafio.jefe_salon.preparar.corta": "Llegar temprano y ensayar los tiempos",
   "opcion.garzon.desafio.jefe_salon.asi_no_mas": "Hacerlo a tu manera, sin tanto ensayo",
   "opcion.garzon.desafio.jefe_salon.no": "Decir que prefieres seguir en tus mesas",
   "evento.garzon.desafio.maitre": "Viene la temporada alta y {persona} quiere probar si puedes llevar el salón y las reservas a la vez: \"Si este mes sale redondo, eres el nuevo maître\".",

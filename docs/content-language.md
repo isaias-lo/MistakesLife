@@ -1744,6 +1744,20 @@ Lo que pasa con tus videos ya publicados vive en `Devices.MiTuboAfterRules` y se
 
 El jugador modera: corazón (+1 de cariño la primera vez a alguien de tu gente), fijar (uno por video), responder una vez (`gracias`, `bromear`, `contar` a lo amable; `calma` o `devolver` a lo feo: devolver trae 10 % más de vistas pero se van 2 suscriptores), borrar (si es de tu gente, se da cuenta: −3 de cariño) y bloquear a un desconocido (se borran sus comentarios y no vuelve). Si nadie lo vio, lo puede mandar por Mensajito (`mitubo.tu_video.compartir`; quien te quiere lo ve y comenta) o cambiar la miniatura una vez mientras junta vistas. Las estadísticas (`LifePresenter.MiTuboOwnVideo`): de cada 100 a las que se lo mostró la app, cuántas entraron (3,5 por lo que atraen título y miniatura, ±20 %; la mitad de los canales está entre 2 y 10 según la ayuda de YouTube), la curva de cuántos siguen viendo, de dónde llegaron, edades, tus últimos 10 videos y las metas del programa de socios. Los avisos nuevos suman al globo de MiTubo y bajan como aviso del celular.
 
+### El directo (parte 4)
+
+Las reglas viven en `Devices.MiTuboLiveRules` y el directo en curso (o su resumen) en `MiTuboStudio.Live`; se guarda desde la versión 128. Un directo son 12 ratos de 6 minutos: en cada uno llega una línea al chat. Todo sale de la vida y del número del directo, así que la misma vida lo repite igual.
+
+- **Requisitos reales:** desde los 16 años; antes, con un adulto de tu familia en cámara. Para recibir aportes: 18 años, 500 suscriptores, 3 videos en 3 meses y 3.000 horas vistas en 12 meses. Al jugador le queda el 70 %.
+- **Estimaciones del juego:** cuánta gente entra (tu gente que te quiere, un 6 % de tus suscriptores y curiosos), cuántos se suscriben, qué tan seguido llega un aporte, un pesado o un canal que te manda gente.
+- **Resolver algo** (`AskTroll`, `AskStreet`) detiene el chat hasta que el jugador responde. Mostrar tu calle trae más gente, le baja la confianza a tu familia que estaba mirando y trae más pesados a los directos siguientes.
+- **La encuesta** deja una idea pedida (`Asked`): su carta lo dice y ese video llega a un 25 % más de gente.
+- **Si el tiempo avanza** con un directo abierto, se termina solo y queda como video (`MiTuboOwnVideo.Form` = `directo`).
+
+El precio del micrófono que sirve de meta va en `economia.mitubo.microfono` del país, en plata del año de referencia; sube con los precios. Chile: $79.990 (un micrófono USB de tienda, oferta vista el 27-12-2026). Argentina: $64.500 (referencia de un micrófono de mano de agosto de 2026: es una estimación).
+
+Textos en `lang/mitubo`: `mitubo.cat.<tema>.vivo` (el título del directo), `mitubo.vivo.gente.1` a `10`, `mitubo.vivo.publico.1` a `12` y `mitubo.vivo.aporte.1` a `5`. Si agregas más, sube `PeopleTexts`, `FanTexts` o `SupportTexts`.
+
 ## La bolsa: Mercado (economia.bolsa)
 
 Mercado es la app de inversiones del celular, desde los 18 años (la edad para abrir una cuenta en una corredora). La bolsa de cada país va en `economia.bolsa` de su `country.json`; si falta, el país no tiene bolsa. **Las empresas de la bolsa son empresas del mundo**: al abrirse la bolsa se crean como empresas grandes (o se toma la que ya existía con ese nombre), contratan gente de las carreras que dicen, salen en los avisos de Vacante y no quiebran ni cambian de tamaño como las demás (les pasa lo de la bolsa). Su gerente general es una persona del juego que aparece la primera vez que alguien la mira (`StockMarketRules.ManagerFor`) y deja el cargo a los 65, si se va o si muere. El Banco Nacional de la bolsa es el mismo banco donde abres tu cuenta.
