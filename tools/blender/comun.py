@@ -307,6 +307,8 @@ def exportar_fbx(ruta):
     for img in bpy.data.images:
         if img.source != "GENERATED" and not img.name.startswith(id_modelo):
             continue
+        if os.path.dirname(os.path.abspath(bpy.path.abspath(img.filepath_raw or "//"))) == os.path.abspath(texturas):
+            continue  # ya está ahí: es una textura que comparten varias piezas (la gente)
         archivo = os.path.join(texturas, f"{id_modelo}.{img.name}.png")
         img.filepath_raw = archivo
         img.file_format = "PNG"

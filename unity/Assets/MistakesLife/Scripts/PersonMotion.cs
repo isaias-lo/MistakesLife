@@ -23,6 +23,8 @@ namespace MistakesLife.Unity
         private Transform _hips = null!;
         private Vector3 _hipsRest;
         private float _scale;
+        private BodySize _size = BodySize.Adult;
+        private GameObject _body = null!;
         private float _offset;
         private PersonStance _stance = PersonStance.Standing;
 
@@ -48,6 +50,7 @@ namespace MistakesLife.Unity
             motion._hips = hips;
             motion._hipsRest = root.transform.InverseTransformPoint(hips.position);
             motion._scale = scale;
+            motion._body = body;
             motion._stance = stance;
             // Cada persona va a su ritmo: dos que hacen lo mismo no se mueven a la vez.
             motion._offset = Mathf.Abs(personId % 97) * 1.37f;
@@ -63,6 +66,7 @@ namespace MistakesLife.Unity
                 }
             }
 
+            motion._size = motion.Measure();
             foreach (GameObject piece in head)
             {
                 piece.transform.SetParent(neck, true);
@@ -72,6 +76,31 @@ namespace MistakesLife.Unity
             motion.TakeThings();
             return motion;
         }
+
+        /// <summary>Mide el cuerpo por sus huesos, parado y antes de moverse.</summary>
+        private BodySize Measure()
+        {
+            Vector3? hip = JointAt(BodyPose.LeftThigh);
+            Vector3? spine = JointAt(BodyPose.Spine);
+            Vector3? shoulder = JointAt(BodyPose.LeftArm);
+            Vector3? elbow = JointAt(BodyPose.LeftForearm);
+            Vector3? wrist = JointAt(BodyPose.LeftHand);
+            if (hip == null || spine == null || shoulder == null || elbow == null || wrist == null)
+            {
+                return BodySize.Adult;
+            }
+
+            return new BodySize(
+                hip.Value.y,
+                shoulder.Value.y,
+                shoulder.Value.y - spine.Value.y,
+                Vector3.Distance(shoulder.Value, elbow.Value),
+                Vector3.Distance(elbow.Value, wrist.Value));
+        }
+
+        /// <summary>Dónde empieza un hueso, medido desde los pies en un cuerpo de 1,70 m.</summary>
+        private Vector3? JointAt(int bone) =>
+            _bones[bone] == null ? (Vector3?)null : transform.InverseTransformPoint(_bones[bone]!.position) / _scale;
 
         /// <summary>Cuánto bajó o subió el cuello con la postura, en metros (para la marca sobre la cabeza).</summary>
         public float NeckDrop { get; private set; }
@@ -86,7 +115,7 @@ namespace MistakesLife.Unity
 
         private void Apply(float time)
         {
-            PersonPoses.Sample(_stance.Doing, time, _stance.Seat / _scale, _stance.Table / _scale, _stance.Look, _pose);
+            PersonPoses.Sample(_stance.Doing, time, _stance.Seat / _scale, _stance.Table / _scale, _stance.Look, _size, _pose);
             Transform? neck = _bones[BodyPose.Neck];
             float before = neck == null ? 0f : neck.position.y;
             _hips.position = transform.TransformPoint(_hipsRest + (_pose.Hips * _scale));
@@ -117,15 +146,35 @@ namespace MistakesLife.Unity
             switch (_stance.Doing)
             {
                 case PersonDoing.Phone:
+                    Grip("agarra_der");
                     Hold("gente.mano_celular", BodyPose.RightHand, Palm(BodyPose.RightHand), new Vector3(-38f, 0f, 0f));
                     break;
                 case PersonDoing.Cook:
+                    Grip("agarra_der");
                     Hold("gente.mano_cuchara", BodyPose.RightHand, Palm(BodyPose.RightHand), new Vector3(-8f, 0f, 0f));
                     break;
                 case PersonDoing.Read:
                     // El libro va entre las dos manos.
+                    Grip("agarra_izq");
+                    Grip("agarra_der");
                     Hold("gente.mano_libro", BodyPose.LeftHand, (Palm(BodyPose.LeftHand) + Palm(BodyPose.RightHand)) / 2f, new Vector3(-42f, 0f, 0f));
                     break;
+            }
+        }
+
+        /// <summary>Cierra los dedos de una mano sobre lo que sostiene (una llave de forma del cuerpo).</summary>
+        private void Grip(string key)
+        {
+            foreach (SkinnedMeshRenderer skinned in _body.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                Mesh? mesh = skinned.sharedMesh;
+                for (int i = 0; mesh != null && i < mesh.blendShapeCount; i++)
+                {
+                    if (mesh.GetBlendShapeName(i).EndsWith(key, StringComparison.Ordinal))
+                    {
+                        skinned.SetBlendShapeWeight(i, 100f);
+                    }
+                }
             }
         }
 

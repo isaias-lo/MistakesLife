@@ -89,9 +89,17 @@ en el .fbx y que dicen dónde van los muebles y los objetos de la vida del jugad
 hacia donde queda el muro, y Unity gira el mueble. Un interior nuevo de otro país se agrega igual: su script con el nombre de la
 vivienda después de `interior.`, y el juego lo usa solo.
 
-`gente.py` tiene las piezas para armar personas (`gente.*`): una cabeza base con llaves de forma
-(blend shapes: ancha, angosta, menton, nariz_grande, nariz_chica, labios_gruesos, pomulos), ojos,
-cejas, lentes, peinados, barbas y cuerpos. El pelo y la barba tienen las mismas llaves que la cabeza.
+`gente.py` tiene las piezas para armar personas (`gente.*`): una cabeza con llaves de forma (blend shapes),
+ojos con pestañas, cejas, lentes, peinados, barbas y cuerpos. Las llaves son: sexo y edad (`mujer`, `nino`, `guagua`,
+`edad`), los rasgos que se heredan (`ancha`, `angosta`, `menton`, `nariz_grande`, `nariz_chica`,
+`labios_gruesos`, `pomulos`, `ojos_grandes`) y los gestos (`sonrisa`, `enojo`, `pena`, `parpadeo`). El pelo y la
+barba tienen las mismas llaves que la cabeza; los cuerpos tienen `agarra_izq` y `agarra_der`, que cierran la mano.
+
+Todo sale de un **cuerpo humano base de uso libre** (MakeHuman, licencia CC0: se puede vender el juego), que lee
+`humano.py`. La primera vez baja los datos (paquete `anny` de PyPI y `ara3d-data` 1.4.0 de npm) y los guarda en
+`~/.cache/mistakeslife-humano`; la variable `MISTAKESLIFE_HUMANO` cambia la carpeta. No se usan los datos de
+MakeHuman que reparte Ubuntu (licencia AGPL) ni la forma `smplx` de `anny` (no comercial). Al terminar, `gente.py`
+imprime dónde va la cabeza en cada cuerpo: si cambia, se corrige en `PersonBuilder.cs`.
 
 ## Reglas
 
