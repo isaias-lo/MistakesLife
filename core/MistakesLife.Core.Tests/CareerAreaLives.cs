@@ -1649,6 +1649,56 @@ namespace MistakesLife.Core.Tests
         }
 
         /// <summary>
+        /// La subasta en Argentina (D7b-3d-4): vidas con casa propia y un crédito UVA que no pueden pagar, para la
+        /// carta documento, el oficial de justicia, el edicto y la subasta.
+        /// </summary>
+        public static HashSet<string> ArgentinaForeclosureEvents(ContentDatabase content, int lives)
+        {
+            var seen = new HashSet<string>();
+            for (int i = 0; i < lives; i++)
+            {
+                var session = new LifeSession(content, 3920 + (ulong)i, "pais.argentina");
+                session.TimeMachine.Enabled = false;
+                World world = session.World;
+                new Simulation.WeekCycle().AdvanceWeeks(world, (30 * GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+                while (session.Pending is PendingEvent old)
+                {
+                    session.Choose(old.AvailableOptions[0]);
+                }
+
+                Character player = world.Player;
+                if (!player.IsAlive || player.Residence?.CountryId != "pais.argentina")
+                {
+                    continue;
+                }
+
+                ListingRules.MoveTo(world, content, player, "comuna.caballito");
+                var purchase = new HomePurchase("remate.vidas_argentina", "comuna.caballito", PurchaseRules.Listings(world, content, player, "comuna.caballito")[0].TypeId, 80000, 0, 0, 0, world.Date);
+                player.Home = new OwnedHome(purchase, world.Date) { LivesThere = true };
+                player.SetFlag(HousingRules.LivesOnOwnFlag);
+                double priceIndex = world.EconomyOf("pais.argentina")?.PriceIndex ?? 1;
+                player.AddDebt(new Debt("deuda.argentina.hipotecario_uva", 50000000000m, 240, priceIndex) { AnnualRate = 0.067 });
+                int before = world.EventHistory.Count;
+                int target = world.Date.TotalWeeks + (4 * GameDate.WeeksPerYear);
+                while (player.IsAlive && world.Date.TotalWeeks < target && !world.EventHistory.Skip(before).Any(r => r.EventId == "evento.argentina.remate.subasta"))
+                {
+                    if (session.Pending is PendingEvent pending)
+                    {
+                        bool foreclosure = pending.EventId.StartsWith("evento.argentina.remate.", StringComparison.Ordinal);
+                        session.Choose(foreclosure ? pending.AvailableOptions[pending.AvailableOptions.Count - 1] : pending.AvailableOptions[0]);
+                        continue;
+                    }
+
+                    session.Advance(1);
+                }
+
+                seen.UnionWith(world.EventHistory.Skip(before).Select(r => r.EventId));
+            }
+
+            return seen;
+        }
+
+        /// <summary>
         /// Remate parte 3 (D7b-3d-3): vidas con casa propia que atrasan el dividendo y le piden la plata
         /// a alguien de su gente que les tiene cariño y confianza. Meses después esa persona les pide
         /// que se la devuelvan (evento.devolver_prestamo_casa), que solo nace de ese botón.

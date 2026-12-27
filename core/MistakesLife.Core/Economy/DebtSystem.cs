@@ -138,6 +138,9 @@ namespace MistakesLife.Core.Economy
 
             // D7b-3d-3: el seguro de cesantía del crédito paga el dividendo si te despidieron, o cobra su prima.
             MortgageInsuranceRules.BeforeDividend(world, content, character, debt, installment + insurance);
+
+            // D7b-3d-4: si tu pareja paga la cuota contigo, pone su parte antes de que se cobre.
+            HomePartnerPayRules.BeforeDividend(world, content, character, debt, installment + insurance);
             if (character.Money < installment + insurance)
             {
                 debt.MonthsLate++;

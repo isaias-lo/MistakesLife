@@ -1,0 +1,135 @@
+[
+  {
+    "id": "evento.argentina.remate.carta",
+    "con": "cobranza",
+    "lugar": "lugar.casa",
+    "fecha": "remate_casa",
+    "importante": true,
+    "condiciones": "jugador.remate_paso == 'cobranza'",
+    "enfriamiento_semanas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.argentina.remate.carta.pagar",
+        "condiciones": "jugador.puede_pagar_atrasados_casa",
+        "tendencia": "30 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.pagar_atrasados_casa()",
+          "jugador.remate_responder()",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.remate.carta.llamar",
+        "tendencia": "25 + jugador.amabilidad / 4",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 2"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.remate.carta.guardar",
+        "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 1",
+          "jugador.energia -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.remate.oficial",
+    "con": "receptor",
+    "lugar": "lugar.casa",
+    "fecha": "remate_casa",
+    "dia_clave": true,
+    "tono": "grave",
+    "condiciones": "jugador.remate_paso == 'receptor'",
+    "enfriamiento_semanas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.argentina.remate.oficial.pagar",
+        "condiciones": "jugador.puede_pagar_atrasados_casa",
+        "tendencia": "30 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.pagar_atrasados_casa()",
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 1"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.remate.oficial.recibir",
+        "tendencia": "30 + jugador.responsabilidad / 5",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 5"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.remate.oficial.no_abrir",
+        "tendencia": "10 + jugador.neuroticismo / 5",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 4",
+          "jugador.energia -= 3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.remate.edicto",
+    "lugar": "lugar.casa",
+    "fecha": "remate_casa",
+    "importante": true,
+    "condiciones": "jugador.remate_paso == 'aviso'",
+    "enfriamiento_semanas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.argentina.remate.edicto.pagar",
+        "condiciones": "jugador.puede_pagar_atrasados_casa",
+        "tendencia": "40 + jugador.responsabilidad / 3",
+        "efectos": [
+          "jugador.pagar_atrasados_casa()",
+          "jugador.remate_responder()",
+          "jugador.felicidad += 2"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.remate.edicto.esperar",
+        "tendencia": "30",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 4"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.argentina.remate.subasta",
+    "lugar": "lugar.casa",
+    "fecha": "remate_casa",
+    "dia_clave": true,
+    "tono": "grave",
+    "condiciones": "jugador.remate_paso == 'remate'",
+    "enfriamiento_semanas": 4,
+    "opciones": [
+      {
+        "texto": "opcion.argentina.remate.subasta.mirar",
+        "tendencia": "25 + jugador.apertura / 4",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 5"
+        ]
+      },
+      {
+        "texto": "opcion.argentina.remate.subasta.no_mirar",
+        "tendencia": "25 + jugador.neuroticismo / 4",
+        "efectos": [
+          "jugador.remate_responder()",
+          "jugador.felicidad -= 3",
+          "jugador.energia -= 3"
+        ]
+      }
+    ]
+  }
+]
