@@ -16,7 +16,7 @@ namespace MistakesLife.Unity
     public sealed partial class PlaceScreen
     {
         /// <summary>Alto de la hoja de Trabajo.</summary>
-        private const float WorkSheet = 960f;
+        private const float WorkSheet = 1010f;
 
         /// <summary>Caras del equipo que se ven en la pantalla que resume; todas están en el mapa.</summary>
         private const int TeamFaces = 4;

@@ -299,7 +299,7 @@ namespace MistakesLife.Core.Tests
 
         [Fact]
         public void Medidor_SinElTiempoEnElCargo_DiceCuantoFalta() =>
-            Assert.Equal("Para ascender: llegar a 100 y 6 meses más en tu cargo.", NextStep(12, 62));
+            Assert.Equal("Para ascender: 100 y 6 meses más.", NextStep(12, 62));
 
         [Fact]
         public void Medidor_En100SinElTiempo_SoloFaltaElTiempo() =>

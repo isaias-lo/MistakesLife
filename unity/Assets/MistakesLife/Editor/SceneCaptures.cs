@@ -4439,7 +4439,8 @@ namespace MistakesLife.Unity.Editor
 
             int count = CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-libreta-rojo.png"), studies: 0);
             string thisMonth = copy.Text("ui.sala.este_mes");
-            bool Testing() => copy.Phase == LifePhase.Living && copy.StudiesHome()?.Focus is StudyFocusView focus && focus.IsTest && focus.When == thisMonth;
+            // La prueba se anuncia con un momento: se responde antes de mirar.
+            bool Testing() => Settle(copy, content, null) && copy.StudiesHome()?.Focus is StudyFocusView focus && focus.IsTest && focus.When == thisMonth;
             for (int week = 0; week < 40 && !Testing(); week++)
             {
                 AdvanceSettled(copy, content, 1);
