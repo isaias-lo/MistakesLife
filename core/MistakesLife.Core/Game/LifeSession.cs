@@ -986,6 +986,40 @@ namespace MistakesLife.Core.Game
             Health.DisabilityAidRules.Apply(World, Content, World.Player, aidId);
         }
 
+        /// <summary>Piden hora para los exámenes de fertilidad desde Salud (D8-5c), después de un año buscando.</summary>
+        public void AskFertilityExams()
+        {
+            RequireNoPending();
+            Health.FertilityTreatmentRules.AskExams(World, Content, World.Player);
+        }
+
+        /// <summary>Empiezan un camino de tratamiento desde Salud (D8-5c): pagan el primer intento al decidirlo.</summary>
+        public void StartFertilityTreatment(string pathId)
+        {
+            RequireNoPending();
+            FertilityPathDefinition path = Health.FertilityTreatmentRules.AllPaths(World, Content, World.Player).FirstOrDefault(p => p.Id == pathId)
+                ?? throw new InvalidOperationException($"El camino {pathId} no es para esta pareja.");
+            if (!Health.FertilityTreatmentRules.CanChoosePath(World, World.Player))
+            {
+                throw new InvalidOperationException("Todavía no pueden elegir un camino: primero van los exámenes, y no puede haber otro en curso.");
+            }
+
+            if (World.Player.Money < Health.FertilityTreatmentRules.AttemptCost(World, World.Player, path))
+            {
+                throw new InvalidOperationException($"No le alcanza para un intento de {pathId}.");
+            }
+
+            Health.FertilityTreatmentRules.Start(World, Content, World.Player, pathId);
+        }
+
+        /// <summary>Dejan el tratamiento en curso desde Salud; pueden seguir buscando por su cuenta.</summary>
+        public void StopFertilityTreatment()
+        {
+            RequireNoPending();
+            World.Player.SetFlag(Health.FertilityTreatmentRules.NoTreatmentFlag);
+            Health.FertilityTreatmentRules.Stop(World, World.Player);
+        }
+
         /// <summary>El jugador empieza su terapia desde Salud (D8-4b), si su médica lo derivó y no eligió en el momento.</summary>
         public void StartTherapy(string formId)
         {

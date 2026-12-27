@@ -20,6 +20,15 @@ namespace MistakesLife.Core.Health
         /// <summary>La marca de que ya se hicieron los exámenes.</summary>
         public const string ExaminedFlag = "fertilidad.examinada";
 
+        /// <summary>La marca de que pidieron hora para los exámenes (el momento de los exámenes la espera).</summary>
+        public const string ConsultFlag = "fertilidad.consultar";
+
+        /// <summary>Diario: pidieron la hora para los exámenes.</summary>
+        public const string ConsultJournal = "diario.fertilidad.consultar";
+
+        /// <summary>En qué se fue el tiempo libre al pedir la hora desde Salud.</summary>
+        public const string ConsultKey = "accion.salud.examenes_fertilidad";
+
         /// <summary>La marca de que decidieron no hacer tratamiento por ahora.</summary>
         public const string NoTreatmentFlag = "fertilidad.sin_tratamiento";
 
@@ -109,7 +118,7 @@ namespace MistakesLife.Core.Health
 
         /// <summary>Las claves de texto que usa el núcleo.</summary>
         public static IEnumerable<string> TextKeys =>
-            new[] { PayMovement, StartJournal, FailedJournal, StopJournal, FrozenJournal, "fertilidad.congelar_ovulos", FindingJournal(NormalFinding) }.Concat(Findings.Select(FindingJournal));
+            new[] { ConsultKey, PayMovement, StartJournal, FailedJournal, StopJournal, FrozenJournal, "fertilidad.congelar_ovulos", FindingJournal(NormalFinding) }.Concat(Findings.Select(FindingJournal));
 
         /// <summary>Los tratamientos del país donde vive, o null.</summary>
         public static FertilityCareDefinition? RulesFor(ContentDatabase content, Character character) =>
@@ -167,6 +176,54 @@ namespace MistakesLife.Core.Health
             return finding;
         }
 
+        /// <summary>
+        /// Si pueden pedir hora para los exámenes desde Salud (D8-5c): llevan un año buscando, no se los han hecho y
+        /// no la han pedido. Dos mamás van directo a la clínica con donante; dos papás, a la adopción.
+        /// </summary>
+        public static bool CanAskExams(World world, ContentDatabase content, Character player)
+        {
+            FertilityDefinition? rules = FertilityRules.Rules(content);
+            return rules != null && RulesFor(content, player) != null && player.Pregnancy == null
+                && player.HasFlag(FertilityRules.TryingFlag) && FertilityRules.Carrier(world, player) != null
+                && FertilityRules.MonthsTrying(world, player) >= rules.WarningMonths
+                && !player.HasFlag(ExaminedFlag) && !player.HasFlag(ConsultFlag);
+        }
+
+        /// <summary>Piden hora para los exámenes desde Salud: gasta un tiempo libre y la médica los ve en el momento de los exámenes.</summary>
+        public static void AskExams(World world, ContentDatabase content, Character player)
+        {
+            if (!CanAskExams(world, content, player))
+            {
+                throw new InvalidOperationException("Todavía no toca pedir los exámenes de fertilidad (hace falta un año buscando, y no haberlos pedido).");
+            }
+
+            if (Life.FreeTimeRules.Left(world, content, player) < 1)
+            {
+                throw new InvalidOperationException("No le queda tiempo libre este mes para pedir hora.");
+            }
+
+            Life.FreeTimeRules.Spend(world, player, 1, ConsultKey);
+            player.SetFlag(FertilityRules.WarnedFlag);
+            player.SetFlag(ConsultFlag);
+            world.WriteJournal(player.Id, ConsultJournal);
+        }
+
+        /// <summary>
+        /// Los caminos que existen para esa pareja en su país, los pueda usar o no: con donante si son dos mamás, los
+        /// demás si son hombre y mujer. Los que hoy sí puede: <see cref="Paths"/>.
+        /// </summary>
+        public static IReadOnlyList<FertilityPathDefinition> AllPaths(World world, ContentDatabase content, Character player)
+        {
+            bool donor = FertilityRules.TwoMothers(world, player);
+            return RulesFor(content, player)?.Paths.Where(p => p.Donor == donor).ToList() ?? new List<FertilityPathDefinition>();
+        }
+
+        /// <summary>Si ya pueden elegir un camino: con los exámenes hechos, o dos mamás que ya eligieron quién lo lleva; sin tratamiento ni embarazo en curso.</summary>
+        public static bool CanChoosePath(World world, Character player) =>
+            player.Pregnancy == null && player.FertilityTreatment == null && player.HasFlag(FertilityRules.TryingFlag)
+            && FertilityRules.TreatmentCarrier(world, player) != null
+            && (player.HasFlag(ExaminedFlag) || FertilityRules.TwoMothers(world, player));
+
         /// <summary>Los caminos que puede elegir hoy (según su previsión).</summary>
         public static IReadOnlyList<FertilityPathDefinition> Paths(World world, ContentDatabase content, Character player)
         {
@@ -177,7 +234,7 @@ namespace MistakesLife.Core.Health
             }
 
             var scope = new EventScope(world, content, player, null, readOnly: true);
-            return rules.Paths.Where(p => p.CompiledWhen == null || p.CompiledWhen.Evaluate(scope).AsBool(p.Id)).ToList();
+            return AllPaths(world, content, player).Where(p => p.CompiledWhen == null || p.CompiledWhen.Evaluate(scope).AsBool(p.Id)).ToList();
         }
 
         /// <summary>Lo que cuesta un intento de ese camino, a precios de hoy.</summary>

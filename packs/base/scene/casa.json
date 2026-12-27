@@ -33,6 +33,8 @@
   { "id": "escena.casa.remedios", "lugar": "casa", "condiciones": "jugador.salud < 40" },
   { "id": "escena.casa.flores", "lugar": "casa", "condiciones": "jugador.felicidad >= 80" },
   { "id": "escena.casa.desorden", "lugar": "casa", "condiciones": "jugador.felicidad < 30" },
+  { "id": "escena.casa.ecografia", "lugar": "casa", "condiciones": "jugador.mes_embarazo >= 3 && jugador.embarazo_decidido != 'adopcion'" },
+  { "id": "escena.casa.cosas_bebe", "lugar": "casa", "condiciones": "jugador.mes_embarazo >= 5 && jugador.embarazo_decidido != 'adopcion'" },
   { "id": "escena.casa.juguetes", "lugar": "casa", "condiciones": "jugador.hijos_menores > 0" },
   { "id": "escena.casa.foto_pareja", "lugar": "casa", "condiciones": "jugador.pareja != nada && jugador.etapa_pareja != 'saliendo'" },
   { "id": "escena.casa.foto_pareja_luto", "lugar": "casa", "condiciones": "jugador.en_viudez" },

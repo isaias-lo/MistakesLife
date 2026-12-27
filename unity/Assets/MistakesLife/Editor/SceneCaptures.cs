@@ -2254,6 +2254,9 @@ namespace MistakesLife.Unity.Editor
             // mano y se quita al final, para que no cambie las capturas que siguen.
             count += TherapyScreens(content, life, folder);
 
+            // Fertilidad (D8-5c): los caminos después de los exámenes y "Tu embarazo" en el mes 5 y en el 8.
+            count += FertilityScreens(content, life, folder);
+
             // La licencia médica (D8-2b, D8-2c): si la vida tiene trabajo, se accidenta en la pega y la mutual
             // le da 18 días de licencia. Salen la vida con la franja roja, la pieza con el reposo y las muletas,
             // y el expediente con su timbre.
@@ -4343,6 +4346,71 @@ namespace MistakesLife.Unity.Editor
             player.ClearFlag(MistakesLife.Core.Health.TherapyRules.ReferredFlag);
             player.Money = money;
             player.Stats.Happiness = happiness;
+            return count;
+        }
+
+        /// <summary>
+        /// Buscar un hijo con los exámenes hechos (los dos y los caminos) y el embarazo en el mes 5 y el 8. Se arma a mano
+        /// y se deshace al final, para que no cambie las capturas que siguen.
+        /// </summary>
+        private static int FertilityScreens(ContentDatabase content, LifePresenter life, string folder)
+        {
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (content.FertilityCare("pais.chile") == null || player.Residence?.CountryId != "pais.chile" || player.PartnerId.HasValue || player.Pregnancy != null)
+            {
+                Debug.LogWarning("Capturas: esta vida no es de Chile o ya tiene pareja; no sale pantalla-fertilidad.png.");
+                return 0;
+            }
+
+            // Pareja de prueba: alguien del otro sexo que ya conoce; sin nadie así, no hay captura.
+            MistakesLife.Core.Characters.Character? partner = world.Characters
+                .Where(c => c.IsAlive && c.Id != player.Id && c.Sex != player.Sex && !c.PartnerId.HasValue && c.Id != player.MotherId && c.Id != player.FatherId)
+                .Where(c => c.AgeInYears(world.Date) >= 25 && c.AgeInYears(world.Date) <= 40)
+                .OrderBy(c => c.Id)
+                .FirstOrDefault();
+            if (partner == null)
+            {
+                Debug.LogWarning("Capturas: nadie puede ser su pareja de prueba; no sale pantalla-fertilidad.png.");
+                return 0;
+            }
+
+            decimal money = player.Money;
+            player.Money = 4000000;
+            player.PartnerId = partner.Id;
+            partner.PartnerId = player.Id;
+            string[] flags = { "buscando_hijo", "fertilidad.examinada", "fertilidad.hallazgo.ovulos" };
+            foreach (string flag in flags)
+            {
+                player.SetFlag(flag);
+            }
+
+            player.TryingSince = new MistakesLife.Core.Time.GameDate(Math.Max(0, world.Date.TotalWeeks - 60));
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-fertilidad-caminos.png"), health: "fertilidad");
+
+            int carrier = player.Sex == MistakesLife.Core.Characters.Sex.Female ? player.Id : partner.Id;
+            foreach ((int month, int weeks) in new[] { (5, 19), (8, 32) })
+            {
+                player.Pregnancy = new MistakesLife.Core.Characters.Pregnancy(carrier, carrier == player.Id ? partner.Id : player.Id,
+                    new MistakesLife.Core.Time.GameDate(Math.Max(0, world.Date.TotalWeeks - weeks)), true, null) { Told = true };
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-embarazo-mes-" + month + ".png"), health: "fertilidad");
+                if (month == 5)
+                {
+                    // El papel de los dos y la pieza quedan más abajo: la entrada de Salud muestra la fila.
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-embarazo-vida.png"));
+                }
+            }
+
+            player.Pregnancy = null;
+            player.TryingSince = null;
+            foreach (string flag in flags)
+            {
+                player.ClearFlag(flag);
+            }
+
+            player.PartnerId = null;
+            partner.PartnerId = null;
+            player.Money = money;
             return count;
         }
 

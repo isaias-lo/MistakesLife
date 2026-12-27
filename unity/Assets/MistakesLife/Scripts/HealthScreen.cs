@@ -18,7 +18,7 @@ namespace MistakesLife.Unity
     /// Solo dibuja lo que da el núcleo (LifePresenter.HealthSection, OpenHealthPlace, MedicalRecord):
     /// nada se calcula aquí.
     /// </summary>
-    public sealed class HealthScreen
+    public sealed partial class HealthScreen
     {
         private enum Page
         {
@@ -32,6 +32,7 @@ namespace MistakesLife.Unity
             Consult,
             Therapy,
             Therapists,
+            Fertility,
         }
 
         /// <summary>Alto de la foto de tu pieza, antes y ahora.</summary>
@@ -165,6 +166,12 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            if (page == "fertilidad")
+            {
+                Open(presenter, presenter.Fertility() != null ? Page.Fertility : Page.Home);
+                return;
+            }
+
             if (page == "consulta")
             {
                 Open(presenter, presenter.LastConsult() != null ? Page.Consult : Page.Home);
@@ -204,6 +211,7 @@ namespace MistakesLife.Unity
             _mailLeave = null;
             _mailDisability = null;
             _askingQuit = false;
+            _askingPath = string.Empty;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             Redraw();
@@ -231,6 +239,7 @@ namespace MistakesLife.Unity
             _doctorId = null;
             _booked = false;
             _askingQuit = false;
+            _askingPath = string.Empty;
             Redraw();
         }
 
@@ -329,6 +338,18 @@ namespace MistakesLife.Unity
                     }
 
                     break;
+                case Page.Fertility:
+                    FertilityView? fertility = presenter.Fertility();
+                    if (fertility != null)
+                    {
+                        DrawFertility(presenter, fertility);
+                    }
+                    else
+                    {
+                        DrawHome(presenter);
+                    }
+
+                    break;
                 case Page.Aid:
                     DisabilityAidSheetView? sheet = presenter.DisabilityAidSheet(_aidId);
                     if (sheet != null)
@@ -415,6 +436,17 @@ namespace MistakesLife.Unity
                 if (therapyRow.Referred)
                 {
                     // Lo que tienes pendiente se ve como tuyo: la raya amarilla.
+                    Pieces.MarkYours(row);
+                }
+            }
+
+            FertilityView? fertilityRow = presenter.Fertility();
+            if (fertilityRow != null)
+            {
+                RectTransform row = Pieces.Row(_body, fertilityRow.Title, "›", fertilityRow.Summary, RowTone.Normal, () => Go(Page.Fertility));
+                if (fertilityRow.CanAskExams || fertilityRow.Paths.Count > 0)
+                {
+                    // Hay algo que pueden hacer hoy: la raya amarilla.
                     Pieces.MarkYours(row);
                 }
             }
