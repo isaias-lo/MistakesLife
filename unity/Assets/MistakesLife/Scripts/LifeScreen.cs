@@ -635,7 +635,14 @@ namespace MistakesLife.Unity
             LifePresenter presenter = _presenter!;
             PeopleView people = presenter.People();
             int? id = card && people.Close.Count > 0 ? people.Close[0].Id : (int?)null;
-            _people.Show(presenter, id);
+            _people.Show(presenter, id, id.HasValue ? 0f : GroupBarHeight);
+        }
+
+        /// <summary>Tu gente en una de sus ventanitas (ver <see cref="PeopleScreen.ShowForCapture"/>), para las capturas.</summary>
+        public void OpenPeoplePageForCapture(string page)
+        {
+            _people.Show(_presenter!, barRoom: GroupBarHeight);
+            _people.ShowForCapture(page);
         }
 
         /// <summary>Abre Tu familia en una de sus páginas, para las capturas.</summary>
@@ -1107,7 +1114,15 @@ namespace MistakesLife.Unity
                 OpenPosting = id => _phone.ShowJobPosting(_presenter!, id),
             };
             _actions = new ActionsScreen(safe) { Changed = ActionDone, OpenFreeTime = presenter => _freeTimeScreen.Show(presenter) };
-            _people = new PeopleScreen(safe) { Changed = ActionDone };
+            _people = new PeopleScreen(safe)
+            {
+                Changed = ActionDone,
+                OpenChat = id => _phone.ShowApp(_presenter!, PhoneScreen.ChatAppId, id),
+                OpenFreeTime = () => _freeTimeScreen.Show(_presenter!),
+                OpenMap = () => _map.Show(_presenter!),
+                OpenPlace = (place, activity) => _map.ShowAt(_presenter!, place, activity),
+                Toggled = open => MarkGroup(open ? "gente" : null),
+            };
             _place = new PlaceScreen(safe, _home)
             {
                 Changed = ActionDone,
@@ -1972,7 +1987,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// La barra de grupos: Tu gente, Estudios (o Trabajo, si trabajas y no estudias),
+        /// La barra de grupos: Tu gente, lo que haces hoy (Colegio, La U o Trabajo),
         /// Dinero, Celular y Más. Un grupo que todavía no tienes (sin celular, sin estudios ni
         /// pega) se ve apagado y no abre nada. El punto rojo dice que hay algo nuevo o en problemas.
         /// </summary>
@@ -1980,9 +1995,8 @@ namespace MistakesLife.Unity
         {
             UiFactory.Clear(_groups);
             bool living = presenter.Phase == LifePhase.Living;
-            bool studies = StudiesScreen.HasStudies(presenter);
-            // Trabajo aparece con tu pega o, sin pega, con tu búsqueda (D15-3g).
-            bool team = presenter.Team() != null || presenter.JobSearchPage() != null;
+            // Colegio, La U o Trabajo: el botón se llama como lo que haces hoy (D16c, idea 15).
+            DailyButtonView daily = presenter.DailyButton();
             PhoneView phone = presenter.Phone();
             bool hasPhone = phone.HasPhone || phone.HasMail;
             MoneyView money = presenter.Money();
@@ -1997,21 +2011,62 @@ namespace MistakesLife.Unity
                 }
             }
 
-            Group(Icons.People, presenter.Text("ui.grupo.tu_gente"), living, false, () => OpenGroup(presenter, "gente"), Sound.PhotoClick);
-            if (studies || !team)
-            {
-                Group(Icons.Studies, presenter.Text("ui.grupo.estudios"), living && studies, failing, () => OpenGroup(presenter, "estudios"), Sound.PageTurn);
-            }
-            else
-            {
-                Group(Icons.Work, presenter.Text("ui.grupo.trabajo"), living, false, () => OpenGroup(presenter, "trabajo"), Sound.PageTurn);
-            }
-
+            Group(Icons.People, presenter.Text("ui.grupo.tu_gente"), living, false, () => OpenGroup(presenter, "gente"), Sound.PhotoClick, _openGroup == "gente");
+            Group(daily.Kind == DailyButtonView.Work ? Icons.Work : Icons.Studies, daily.Label, living && daily.Enabled,
+                failing && daily.Group == "estudios", () => OpenDaily(presenter, daily), Sound.PageTurn);
             Group(Icons.Money, presenter.Text("ui.grupo.dinero"), living, money.Debts.Count > 0, () => _money.Show(presenter), Sound.Register);
             Group(Icons.Phone, presenter.Text("ui.grupo.celular"), living && hasPhone, phone.UnreadMail + phone.UnreadChats > 0 || phone.Apps.Any(a => a.IsBank && a.Unread > 0), () => _phone.Show(presenter), Sound.PencilTap);
             // Tu vida (reemplaza a Más, 14-12-2026): los módulos en cinco grupos; el punto rojo si algo te espera.
             bool waiting = living && presenter.LifePlaces().Badge > 0;
             Group(Icons.LifeHub, presenter.Text("ui.grupo.tu_vida"), living, waiting, () => _hub.Show(presenter), Sound.PageTurn);
+        }
+
+        private RectTransform? _dailySheet;
+
+        /// <summary>Si estudias y trabajas a la vez, una ventanita pregunta a cuál entras (lo que te toca ahora va primero); si no, se abre directo.</summary>
+        private void OpenDaily(LifePresenter presenter, DailyButtonView daily)
+        {
+            if (daily.Other == null)
+            {
+                OpenGroup(presenter, daily.Group);
+                return;
+            }
+
+            CloseDailySheet();
+            _dailySheet = Pieces.HalfSheet(_safe, "Estudios o trabajo", CloseDailySheet, out RectTransform body);
+            Pieces.SoftSection(body, presenter.Text("ui.grupo.diario.elige"));
+            foreach (string kind in new[] { daily.Kind, daily.Other })
+            {
+                Pieces.SoftButton(body, presenter.Text("ui.grupo.diario." + kind), kind == daily.Kind, () =>
+                {
+                    Sounds.Play(Sound.PageTurn);
+                    CloseDailySheet();
+                    OpenGroup(presenter, DailyButtonView.GroupOf(kind));
+                }, icon: kind == DailyButtonView.Work ? Icons.Work : Icons.Studies);
+            }
+
+            Moves.FadeIn(_dailySheet.gameObject, 0.18f);
+        }
+
+        private void CloseDailySheet()
+        {
+            if (_dailySheet != null)
+            {
+                Destroy(_dailySheet.gameObject);
+                _dailySheet = null;
+            }
+        }
+
+        /// <summary>El grupo que está abierto con la barra a la vista; null si ninguno.</summary>
+        private string? _openGroup;
+
+        private void MarkGroup(string? group)
+        {
+            if (_openGroup != group && _presenter != null)
+            {
+                _openGroup = group;
+                DrawGroups(_presenter);
+            }
         }
 
         /// <summary>
@@ -2021,10 +2076,10 @@ namespace MistakesLife.Unity
         /// </summary>
         private void OpenGroup(LifePresenter presenter, string group)
         {
-            // Tu gente abre el mapa de tu barrio (D5c2): tocas un lugar, eliges qué hacer y con quién.
-            if (group == "gente" && MapScreen.Has(presenter))
+            // Tu gente es su pantalla (D16c); el mapa de tu barrio queda dentro, en "Ver el barrio".
+            if (group == "gente")
             {
-                _map.Show(presenter);
+                _people.Show(presenter, barRoom: GroupBarHeight);
                 return;
             }
 
@@ -2125,7 +2180,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Un botón de la barra de grupos: ícono de línea fina, nombre chico y, si hay algo, el punto rojo.</summary>
-        private void Group(string icon, string label, bool enabled, bool dot, UnityEngine.Events.UnityAction open, Sound sound)
+        private void Group(string icon, string label, bool enabled, bool dot, UnityEngine.Events.UnityAction open, Sound sound, bool selected = false)
         {
             RectTransform item = UiFactory.Column(_groups, label, 0, 10);
             // Los cinco del mismo ancho, repartidos en toda la barra.
@@ -2144,10 +2199,21 @@ namespace MistakesLife.Unity
             button.onClick.AddListener(() =>
             {
                 Sounds.Play(sound);
+                _people.Close();
                 open();
             });
+            if (selected)
+            {
+                // El grupo en que estás: relleno Pacífico y letra clara, además de quedar abierto arriba.
+                RectTransform mark = UiFactory.Child(item, "Estás aquí");
+                mark.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                UiFactory.Stretch(mark);
+                mark.offsetMin = new Vector2(6f, -14f);
+                mark.offsetMax = new Vector2(-6f, 14f);
+                Pieces.Soft(mark.gameObject, Theme.BarSelected, 40f).raycastTarget = false;
+            }
 
-            Color color = enabled ? Theme.Ink : Translucent(Theme.MutedInk, 0.5f);
+            Color color = selected ? Theme.BarSelectedInk : enabled ? Theme.Ink : Translucent(Theme.MutedInk, 0.5f);
             Image drawing = Icons.Place(item, icon, 72f, color);
             if (dot && enabled)
             {
