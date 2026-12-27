@@ -133,7 +133,7 @@ namespace MistakesLife.Unity
 
             Pieces.Section(_body, presenter.Text("ui.nombre_hijo.pregunta"));
             _box = Pieces.NameBox(_body, presenter.Text("ui.nombre_hijo.escribe"), MaxLetters, Typed);
-            Pieces.DiceButton(_body, presenter.Text("ui.nombre_hijo.dado"), Roll);
+            Pieces.DiceButton(_body, presenter.Text("ui.nombre_hijo.dado"), Roll, Theme.Ink);
             RectTransform? row = null;
             int shown = 0;
             foreach (string name in view.Suggestions.Take(NamesShown))

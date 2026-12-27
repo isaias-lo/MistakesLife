@@ -349,14 +349,12 @@ namespace MistakesLife.Unity
                 Pieces.EmojiIcon(card, emoji, 78);
             }
 
-            TextMeshProUGUI words = UiFactory.Label(card, text, TextSize.Body, Theme.Ink);
+            // El texto toma lo que sobra al lado del botón y su alto sale solo de cuántas líneas ocupa: con un alto
+            // fijado a mano, una noticia corta no se dibujaba.
+            TextMeshProUGUI words = UiFactory.Label(card, Shorten(text), TextSize.Body, Theme.Ink);
             LayoutElement wordsSize = words.gameObject.AddComponent<LayoutElement>();
-            // El texto toma lo que sobra: el botón nunca se achica por una noticia larga.
             wordsSize.minWidth = wordsSize.preferredWidth = 0;
             wordsSize.flexibleWidth = 1;
-            words.overflowMode = TextOverflowModes.Ellipsis;
-            words.maxVisibleLines = NewsTextLines;
-            wordsSize.preferredHeight = Mathf.Min(NewsTextLines, 1 + (text.Length / NewsLineLetters)) * TextSize.Body * Settings.LetterScale * 1.3f;
             if (action == null || open == null)
             {
                 back.raycastTarget = false;
@@ -381,11 +379,20 @@ namespace MistakesLife.Unity
             OneLine(UiFactory.Label(word, action, TextSize.Emphasis, Theme.SoftButtonInk, FontStyles.Bold));
         }
 
-        /// <summary>Cuántas letras caben más o menos en una línea de la noticia, con el botón al lado.</summary>
-        private const int NewsLineLetters = 27;
+        /// <summary>Hasta cuántas letras de la noticia se ven (unas tres líneas); lo completo está detrás de "Leer".</summary>
+        private const int NewsLetters = 75;
 
-        /// <summary>Cuántas líneas de la noticia se ven; lo completo está detrás de "Leer".</summary>
-        private const int NewsTextLines = 3;
+        /// <summary>La noticia cortada en una palabra entera, con puntos suspensivos si no cabe toda.</summary>
+        private static string Shorten(string text)
+        {
+            if (text.Length <= NewsLetters)
+            {
+                return text;
+            }
+
+            int space = text.LastIndexOf(' ', NewsLetters);
+            return text.Substring(0, space > 0 ? space : NewsLetters).TrimEnd(' ', ',', ';', ':', '.') + "…";
+        }
 
         // ─── Las estadísticas en una línea ───
 
