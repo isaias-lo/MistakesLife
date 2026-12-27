@@ -895,6 +895,17 @@ namespace MistakesLife.Core.Game
             return Economy.ConsumerLoanRules.Take(World, Content, World.Player, amount, months);
         }
 
+        /// <summary>El jugador adelanta una parte de su crédito de consumo, o lo paga entero; null si ya no se puede.</summary>
+        public Economy.LoanPrepayment? PrepayLoan(decimal amount)
+        {
+            if (Pending != null)
+            {
+                throw new InvalidOperationException("Hay un evento pendiente: primero se elige su opción.");
+            }
+
+            return Economy.LoanPrepaymentRules.Pay(World, Content, World.Player, amount);
+        }
+
         /// <summary>Lo que contestaría tu banco por cada tarjeta de crédito que da (D6-2c). No cambia nada.</summary>
         public IReadOnlyList<CardOffer>? CardOffers() =>
             Economy.CreditCardRules.Offers(World, Content, World.Player);

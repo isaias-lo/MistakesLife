@@ -684,7 +684,7 @@ namespace MistakesLife.Unity
                 _bank.ShowScoreForCapture();
             }
 
-            // 1: simula un crédito; 2: además lo pide, para ver la respuesta del banco.
+            // 1: simula un crédito; 2: además lo pide, para ver la respuesta del banco; 3: lo firma; 4: la carta para pagarlo antes.
             LoanView? view = loan > 0 ? _presenter!.Loan() : null;
             if (view != null && view.Amounts.Count > 0)
             {
@@ -692,6 +692,14 @@ namespace MistakesLife.Unity
                 if (loan == 2)
                 {
                     _bank.TakeLoanForCapture();
+                }
+                else if (loan == 3)
+                {
+                    _bank.SignLoanForCapture();
+                }
+                else if (loan == 4)
+                {
+                    _bank.PrepayLoanForCapture();
                 }
             }
 

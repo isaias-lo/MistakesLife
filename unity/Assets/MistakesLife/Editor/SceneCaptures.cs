@@ -2183,6 +2183,11 @@ namespace MistakesLife.Unity.Editor
             {
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-credito.png"), bank: BankCapture.Loan);
 
+                if (!LoanApproved(life))
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-credito-no.png"), bank: BankCapture.LoanAnswer);
+                }
+
                 // Si el banco todavía no le presta (por ejemplo, lleva poco en su pega), la vida sigue
                 // hasta que sí, como mucho medio año, para ver la respuesta que aprueba y la hoja en la mesa.
                 for (int week = 0; week < 26 && !LoanApproved(life); week++)
@@ -2198,6 +2203,11 @@ namespace MistakesLife.Unity.Editor
 
                 Settle(life, content, "carrera.software.");
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-credito-respuesta.png"), bank: BankCapture.LoanAnswer);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-credito-firmado.png"), bank: BankCapture.LoanSigned);
+
+                // Con plata de sobra, lo paga antes (la carta con lo que se ahorra).
+                life.Session.World.Player.Move(life.Session.World.Date, "movimiento.devolucion_impuestos", life.Session.World.Player.Debts.Sum(d => d.Balance));
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-credito-antes.png"), bank: BankCapture.LoanPrepay);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "casa-credito.png"));
             }
             else
@@ -2641,6 +2651,8 @@ namespace MistakesLife.Unity.Editor
             Score,
             Loan,
             LoanAnswer,
+            LoanSigned,
+            LoanPrepay,
             Cards,
             CardAnswer,
             Budget,
@@ -5040,7 +5052,7 @@ namespace MistakesLife.Unity.Editor
                 }
                 else if (bank != BankCapture.None)
                 {
-                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : 0, bank == BankCapture.Cards ? 1 : bank == BankCapture.CardAnswer ? 2 : 0, bank == BankCapture.Movements);
+                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : bank == BankCapture.LoanSigned ? 3 : bank == BankCapture.LoanPrepay ? 4 : 0, bank == BankCapture.Cards ? 1 : bank == BankCapture.CardAnswer ? 2 : 0, bank == BankCapture.Movements);
                 }
 
                 if (night == "reclamo")

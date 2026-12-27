@@ -345,6 +345,7 @@
         "plazos": [12, 24, 36, 48, 60, 72],
         "maximo_cuotas_sueldo": 0.3,
         "meses_trabajo_minimo": 3,
+        "prepago": { "comision": 0.0363, "gratis_desde_parte": 0.25, "gratis_desde_meses": 6 },
         "diario_aprobado": "diario.argentina.banco.credito_aprobado"
       },
       "tarjetas": {

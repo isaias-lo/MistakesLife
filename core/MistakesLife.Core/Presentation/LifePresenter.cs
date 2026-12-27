@@ -3374,19 +3374,47 @@ namespace MistakesLife.Core.Presentation
 
         private LoanQuoteView LoanQuoteOf(Economy.LoanQuote quote)
         {
-            int salaryDays = quote.Net > 0 ? (int)Math.Ceiling(quote.Installment / (quote.Net / 30m)) : 0;
-            string days = salaryDays == 0 ? string.Empty : Text(salaryDays == 1 ? "ui.credito.un_dia" : "ui.credito.dias", salaryDays);
+            int percent = quote.Net > 0 ? Math.Max(1, PercentOf(quote.Installment, quote.Net)) : 0;
+
+            // Mirar antes de firmar: el último mes cerrado, con esta cuota (y sin la del crédito que se junta).
+            (int Month, decimal Left)? left = Session.World.Player.Account == null ? null : LastClosedMonth(Session.World.Player.Account);
+            List<BankRequirementView> checks = LoanChecks(quote);
+            decimal after = (left?.Left ?? 0) - quote.Installment + PreviousInstallment();
             return new LoanQuoteView(
                 MoneyLabel(quote.Installment),
                 Text("ui.credito.cuotas", quote.Months),
-                days,
+                percent == 0 ? string.Empty : Text("ui.credito.parte", percent),
                 MoneyLabel(quote.Total),
                 quote.Tax > 0 ? Text("ui.credito.impuesto", MoneyLabel(quote.Tax)) : string.Empty,
                 quote.Previous > 0 ? Text("ui.credito.se_junta", MoneyLabel(quote.Previous)) : string.Empty,
                 quote.Approved,
                 LoanRefusal(quote),
                 quote.Offer,
-                quote.Offer > 0 ? Text("ui.credito.oferta", MoneyLabel(quote.Offer)) : string.Empty);
+                quote.Offer > 0 ? Text("ui.credito.oferta", MoneyLabel(quote.Offer)) : string.Empty)
+            {
+                SharePercent = percent,
+                CostLabel = Text("ui.credito.cuesta", MoneyLabel(quote.Total - quote.Previous - quote.Amount)),
+                LeftLabel = left == null ? string.Empty : Text(after >= 0 ? "ui.credito.te_quedarian" : "ui.credito.te_faltarian", MoneyLabel(Math.Abs(after))),
+                LeftNowLabel = left == null ? string.Empty : Text(left.Value.Left >= 0 ? "ui.credito.te_quedaron" : "ui.credito.te_faltaron", T("ui.mes." + left.Value.Month), MoneyLabel(Math.Abs(left.Value.Left))),
+                LeftGood = after >= 0,
+                AmountLabel = MoneyLabel(quote.Amount),
+                RateLabel = Percent(quote.AnnualRate) + " %",
+                PaidShare = quote.Total > 0 ? (float)(quote.Amount / quote.Total) : 0f,
+                Months = quote.Months,
+                CheaperLabel = CheaperTerm(quote),
+                Checks = checks,
+                WaitLabel = LoanWait(quote, checks),
+            };
+        }
+
+        /// <summary>La cuota del crédito de consumo que ya paga (0 si no tiene): al pedir otro, se juntan en una sola.</summary>
+        private decimal PreviousInstallment()
+        {
+            Character player = Session.World.Player;
+            string? id = Economy.BankRules.BanksFor(Session.Content, player)?.Loan?.Debt;
+            Economy.Debt? debt = player.Debts.FirstOrDefault(d => d.TypeId == id && d.Balance > 0);
+            Content.DebtTypeDefinition? type = id == null || player.Residence == null ? null : Session.Content.GetCountry(player.Residence.CountryId).Economy?.Debts?.Type(id);
+            return debt == null || type == null ? 0 : Economy.DebtSystem.InstallmentOf(debt, type);
         }
 
         private string LoanRefusal(Economy.LoanQuote quote)
