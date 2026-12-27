@@ -43,7 +43,8 @@ namespace MistakesLife.Unity
                         break;
                     case BarButtonView.Daily:
                         DailyButtonView daily = presenter.DailyButton();
-                        Group(daily.Kind == DailyButtonView.Work ? Icons.Work : Icons.Studies, button, () => OpenDaily(presenter, daily), Sound.PageTurn);
+                        Group(daily.Kind == DailyButtonView.Work ? Icons.Work : Icons.Studies, button, () => OpenDaily(presenter, daily), Sound.PageTurn,
+                            (_openGroup == "estudios" || _openGroup == "trabajo") && (daily.Group == _openGroup || daily.Other != null));
                         break;
                     case BarButtonView.Health:
                         Group(Icons.Health, button, () => _health.Show(presenter), Sound.PageTurn);

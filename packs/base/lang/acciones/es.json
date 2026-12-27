@@ -55,6 +55,8 @@
   "ui.tardes.costo": "{0} tiempos libres",
   "ui.accion.carino_sube": "{0} te quiere más",
   "ui.accion.carino_baja": "{0} te quiere menos",
+  "ui.accion.valora_sube": "{0} te valora más",
+  "ui.accion.valora_baja": "{0} te valora menos",
   "ui.accion.prueba_preparada": "Prueba mejor preparada",
   "ui.tardes.donde": "lo gastas en lo que haces en cada grupo",
   "ui.accion.titulo": "Qué puedes hacer con tu tiempo libre",

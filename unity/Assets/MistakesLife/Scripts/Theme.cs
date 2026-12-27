@@ -125,6 +125,9 @@ namespace MistakesLife.Unity
         /// <summary>Líneas finas sobre el papel (separan los semestres de la malla).</summary>
         public static Color PaperRule => HighContrast ? UiFactory.Hex(0x5E523F) : LightMode ? UiFactory.Hex(0xDDD1B5) : UiFactory.Hex(0xB9A985);
 
+        /// <summary>El lomo de la libreta de notas; de noche, más oscuro que el fondo Pacífico para que se vea.</summary>
+        public static Color BookSpine => LightMode ? Brand : UiFactory.Hex(0x072A33);
+
         /// <summary>Lo que ya pasó, sobre el papel (un semestre que no cursaste).</summary>
         public static Color PaperFaded => HighContrast ? UiFactory.Hex(0x4A4033) : LightMode ? UiFactory.Hex(0x6E6148) : UiFactory.Hex(0x584C36);
 
@@ -269,6 +272,15 @@ namespace MistakesLife.Unity
 
         /// <summary>Tinta de algo malo sobre el papel.</summary>
         public static readonly Color BadPaperInk = UiFactory.Hex(0x8C1210);
+
+        /// <summary>El papelito amarillo de la tarea del mes (D16c, parte 3).</summary>
+        public static Color Sticky => LightMode ? UiFactory.Hex(0xFFF3A6) : UiFactory.Hex(0xE9D98A);
+
+        /// <summary>La cinta que pega el papelito.</summary>
+        public static readonly Color StickyTape = new Color(0.788f, 0.847f, 0.859f, 0.9f);
+
+        /// <summary>Letra chica sobre el papelito amarillo.</summary>
+        public static readonly Color StickyMutedInk = UiFactory.Hex(0x4F4100);
 
         /// <summary>El papel más claro de "Lo que hiciste por costumbre" en el capítulo (P4a, boceto A aprobado el 10-12-2026).</summary>
         public static Color HabitPaper => LightMode ? UiFactory.Hex(0xFFF9EC) : UiFactory.Hex(0xE8DFCC);

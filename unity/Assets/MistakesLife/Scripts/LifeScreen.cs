@@ -120,6 +120,7 @@ namespace MistakesLife.Unity
         private StudiesScreen _studies = null!;
         private StudyScreen _study = null!;
         private TeamScreen _team = null!;
+        private CompanySheet _company = null!;
         private ActionsScreen _actions = null!;
         private PeopleScreen _people = null!;
         private PlaceScreen _place = null!;
@@ -586,10 +587,16 @@ namespace MistakesLife.Unity
             return _study.ShowForCapture(_presenter!, stage, () => _studies.Show(_presenter!));
         }
 
-        /// <summary>Abre una página de tu pega (equipo, agenda o lo que decides) encima de la vida, para las capturas.</summary>
+        /// <summary>Abre el mapa de tu equipo (o tu búsqueda) encima de la vida o, con <paramref name="page"/> 1, la ventanita de tu empresa, para las capturas.</summary>
         public void OpenTeamForCapture(int page)
         {
-            _team.Show(_presenter!, page);
+            if (page == 1)
+            {
+                _company.Show(_presenter!);
+                return;
+            }
+
+            _team.Show(_presenter!);
         }
 
         /// <summary>Abre lo que puedes hacer en un grupo (gente, estudios, salud), para las capturas.</summary>
@@ -659,10 +666,13 @@ namespace MistakesLife.Unity
                 return false;
             }
 
-            _place.Show(presenter, group);
+            _place.Show(presenter, group, GroupBarHeight);
             if (person && (place.People.Count > 0 || place.Lead != null))
             {
-                _place.SelectForCapture(place.People.Count > 0 ? place.People[0].Id : place.Lead!.Id);
+                // En la sala, alguien con quien se pueda estudiar, para ver el botón de estudiar.
+                StudyFocusView? focus = group == "estudios" ? presenter.StudiesHome()?.Focus : null;
+                int? partner = focus == null || focus.Blocked != null ? null : focus.Partners.FirstOrDefault(p => p.PersonId.HasValue)?.PersonId;
+                _place.SelectForCapture(partner ?? (place.People.Count > 0 ? place.People[0].Id : place.Lead!.Id));
             }
 
             return true;
@@ -1106,14 +1116,31 @@ namespace MistakesLife.Unity
             _childhood = new ChildhoodScreen(safe, transform);
             _folder = new FolderScreen(safe);
             _habits = new HabitsScreen(safe, transform);
-            _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
+            _studies = new StudiesScreen(safe)
+            {
+                OpenCard = id => _people.Show(_presenter!, id),
+                StartStudy = (subject, partner) => _study.ShowSubject(_presenter!, subject, partner),
+            };
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };
             _team = new TeamScreen(safe)
             {
                 Changed = MailRead,
-                OpenCard = id => _people.Show(_presenter!, id),
+                OpenPerson = id => _people.ShowSheet(_presenter!, id, LeaveWork),
+                OpenCompany = () => _company.Show(_presenter!),
                 OpenPortal = page => _phone.ShowJobPortal(_presenter!, page),
                 OpenPosting = id => _phone.ShowJobPosting(_presenter!, id),
+            };
+            _company = new CompanySheet(safe)
+            {
+                Changed = ActionDone,
+                Requested = () =>
+                {
+                    LeaveWork();
+                    MailRead();
+                },
+                OpenPayslip = () => _money.Show(_presenter!, true),
+                OpenStock = id => _phone.ShowMercado(_presenter!, MercadoScreen.Page.Card, id),
+                OpenPortal = () => _phone.ShowJobPortal(_presenter!, 0),
             };
             _actions = new ActionsScreen(safe) { Changed = ActionDone, OpenFreeTime = presenter => _freeTimeScreen.Show(presenter) };
             _people = new PeopleScreen(safe)
@@ -1123,20 +1150,22 @@ namespace MistakesLife.Unity
                 OpenFreeTime = () => _freeTimeScreen.Show(_presenter!),
                 OpenMap = () => _map.Show(_presenter!),
                 OpenPlace = (place, activity) => _map.ShowAt(_presenter!, place, activity),
-                Toggled = open => MarkGroup(open ? "gente" : null),
+                Toggled = open => MarkGroup(open ? "gente" : _place != null && _place.IsOpen && _place.KeepsBar ? _place.Group : null),
             };
             _place = new PlaceScreen(safe, _home)
             {
                 Changed = ActionDone,
                 Requested = MailRead,
-                Toggled = open => _page.gameObject.SetActive(!open),
+                Toggled = PlaceToggled,
+                OpenPerson = (id, first, cost, begin) => _people.ShowSheet(_presenter!, id, () => _place.Close(), first, cost, begin),
+                StartStudy = (subject, partner) => _study.ShowSubject(_presenter!, subject, partner),
+                ReadSubject = subject => _study.ShowSubject(_presenter!, subject, null),
                 OpenList = group => GroupScreen(_presenter!, group)?.Invoke(),
                 OpenNotebook = () => _studies.Show(_presenter!, 0),
                 OpenStudy = () => OpenStudy(_presenter!),
-                OpenAgenda = () => _team.Show(_presenter!, TeamScreen.AgendaPage),
-                OpenTeam = page => _team.Show(_presenter!, page),
+                OpenCompany = () => _company.Show(_presenter!),
+                OpenTeam = () => _team.Show(_presenter!),
                 OpenOthers = group => OpenActions(_presenter!, group),
-                OpenCard = id => _people.Show(_presenter!, id),
             };
             _map = new MapScreen(safe, _home)
             {
@@ -1144,7 +1173,7 @@ namespace MistakesLife.Unity
                 Toggled = open => _page.gameObject.SetActive(!open),
                 OpenPeople = () => _people.Show(_presenter!),
                 OpenCard = id => _people.Show(_presenter!, id),
-                OpenSection = group => _place.Show(_presenter!, group),
+                OpenSection = group => OpenGroup(_presenter!, group),
                 OpenHealthPlace = placeId => _health.ShowPlace(_presenter!, placeId),
             };
 
@@ -1232,7 +1261,7 @@ namespace MistakesLife.Unity
             }
             else if ((id == "escena.casa.credencial_pega" || id == "escena.casa.agenda_pega") && presenter.Team() != null)
             {
-                _team.Show(presenter, id == "escena.casa.agenda_pega" ? TeamScreen.AgendaPage : TeamScreen.TeamPage);
+                OpenGroup(presenter, "trabajo");
             }
         }
 
@@ -2025,6 +2054,28 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>
+        /// Se abrió o se cerró un lugar (tu sala, tu pega): la vida se esconde. En Estudios la barra de grupos se queda
+        /// a la vista, así que se esconde todo lo demás: el hueco sin apagarlo (es el que empuja la barra abajo) y la hoja.
+        /// </summary>
+        private void PlaceToggled(bool open)
+        {
+            bool bar = open && _place.KeepsBar;
+            _page.gameObject.SetActive(!open || bar);
+            CanvasGroup room = _focus.TryGetComponent(out CanvasGroup own) ? own : _focus.gameObject.AddComponent<CanvasGroup>();
+            room.alpha = bar ? 0f : 1f;
+            room.blocksRaycasts = !bar;
+            _sheet.gameObject.SetActive(!bar);
+            MarkGroup(bar ? _place.Group : null);
+        }
+
+        /// <summary>Se pidió un momento de la pega: se cierran el mapa y el lugar para vivirlo en su carta.</summary>
+        private void LeaveWork()
+        {
+            _team.Close();
+            _place.Close();
+        }
+
         /// <summary>El grupo que está abierto con la barra a la vista; null si ninguno.</summary>
         private string? _openGroup;
 
@@ -2051,8 +2102,8 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            // Sin pega, Trabajo es tu búsqueda con la vitrina de la app de empleo (D15-3g).
-            if (group == "trabajo" && presenter.Team() == null && presenter.JobSearchPage() != null)
+            // Sin pega, Trabajo es tu búsqueda con la vitrina de la app de empleo (D15-3g); por tu cuenta, tu pega sin equipo.
+            if (group == "trabajo" && !PlaceScreen.Has(presenter, group))
             {
                 _team.Show(presenter);
                 return;
@@ -2061,7 +2112,7 @@ namespace MistakesLife.Unity
             // Cada sección es un lugar que se toca (D5c): tu sala, tu aula o tu pega con su gente.
             if ((group == "estudios" || group == "trabajo") && PlaceScreen.Has(presenter, group))
             {
-                _place.Show(presenter, group);
+                _place.Show(presenter, group, GroupBarHeight);
                 return;
             }
 

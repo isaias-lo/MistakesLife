@@ -199,14 +199,16 @@ namespace MistakesLife.Core.Tests
             Assert.DoesNotContain("{plazo}", text);
 
             EventDefinition ev = Content.GetEvent(session.Pending.EventId);
+            string task = new LifePresenter(session).PendingTaskId()!;
             session.Choose(session.Pending.AvailableOptions.Single(i => ev.Options[i].TextKey.EndsWith(".calma", System.StringComparison.Ordinal)));
-            Assert.Contains(player.Job.Tasks, t => t.Done);
+            // Si se responde justo al cerrar el mes, la del mes nuevo ya reemplazó a esta; cómo salió se sabe igual.
+            Assert.True(new LifePresenter(session).TaskOutcome(task)!.Good);
             Assert.NotEqual(before, player.Job.Performance);
 
             TeamView team = new LifePresenter(session).Team()!;
             Assert.Equal(player.Job.Performance, team.BossView);
             Assert.False(string.IsNullOrEmpty(team.BossPhrase));
-            Assert.Contains(team.Tasks, t => t.Done);
+            Assert.NotEmpty(team.Tasks);
             Assert.All(team.Tasks, t => Assert.Matches(@"^[a-z]+ · (semana \d|última semana)$", t.Due));
         }
 

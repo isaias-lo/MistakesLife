@@ -846,7 +846,8 @@ namespace MistakesLife.Core.Events
         private static bool HasHappened(World world, string eventId, int characterId) =>
             world.EventHistory.Any(r => r.EventId == eventId && r.CharacterId == characterId);
 
-        private static bool InCooldown(World world, EventDefinition definition, int characterId)
+        /// <summary>Si pasó hace poco y todavía no puede volver a pasar.</summary>
+        internal static bool InCooldown(World world, EventDefinition definition, int characterId)
         {
             if (definition.CooldownWeeks <= 0)
             {

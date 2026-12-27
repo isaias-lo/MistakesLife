@@ -84,6 +84,7 @@ namespace MistakesLife.Unity
         {
             Ensure();
             CloseSheet();
+            _outside = null;
             _presenter = presenter;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
@@ -98,6 +99,42 @@ namespace MistakesLife.Unity
             {
                 DrawHome();
             }
+        }
+
+        /// <summary>Quién abrió la ventanita desde otra pantalla (tu sala): qué hacer si se pide un momento, y el botón que va primero.</summary>
+        private OutsideSheet? _outside;
+
+        /// <summary>
+        /// Abre solo la ventanita de alguien encima de otra pantalla (tu sala en Estudios): es la misma de Tu gente.
+        /// </summary>
+        /// <param name="requested">Qué hacer si se le propone algo que detiene el tiempo (cerrar esa pantalla).</param>
+        /// <param name="first">El texto del botón que va primero ("Estudiar Matemática"); null si no hay.</param>
+        public void ShowSheet(LifePresenter presenter, int personId, System.Action requested, string? first = null, int freeTime = 0, System.Action? onFirst = null)
+        {
+            _presenter = presenter;
+            _photos.Trim();
+            _page = () => { };
+            _outside = new OutsideSheet(requested, first, freeTime, onFirst);
+            OpenPerson(personId);
+        }
+
+        private sealed class OutsideSheet
+        {
+            public OutsideSheet(System.Action requested, string? first, int freeTime, System.Action? onFirst)
+            {
+                Requested = requested;
+                First = first;
+                FreeTime = freeTime;
+                OnFirst = onFirst;
+            }
+
+            public System.Action Requested { get; }
+
+            public string? First { get; }
+
+            public int FreeTime { get; }
+
+            public System.Action? OnFirst { get; }
         }
 
         public void Close()
