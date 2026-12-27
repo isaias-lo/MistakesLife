@@ -72,6 +72,100 @@ namespace MistakesLife.Unity
             KeepWhole(UiFactory.Label(face, left.ToString(), inside ? TextSize.Body : TextSize.Title, Theme.FreeTimeOnChip, FontStyles.Bold));
         }
 
+        /// <summary>El reloj de la barra destacado con un aro amarillo, para la guía: el mismo lugar y tamaño, encima del velo.</summary>
+        public static void GuideClock(RectTransform layer, int left, UnityAction onClick)
+        {
+            RectTransform spot = UiFactory.Child(layer, "Tiempo libre destacado");
+            spot.anchorMin = spot.anchorMax = new Vector2(0.5f, 0f);
+            spot.pivot = new Vector2(0.5f, 0f);
+            float size = BarClockSize + 40f;
+            spot.sizeDelta = new Vector2(size, size);
+            // El reloj de la barra empieza a 22 + 44 de su borde de abajo; este velo empieza donde la barra termina.
+            spot.anchoredPosition = new Vector2(0f, BarClockBottom - BarHeight - 12f);
+            Image ring = spot.gameObject.AddComponent<Image>();
+            ring.sprite = Icons.Get(Icons.Disc);
+            ring.color = Theme.Accent;
+            BarClock(spot, left, false);
+            RectTransform clock = (RectTransform)spot.Find("Aro");
+            clock.anchorMin = clock.anchorMax = clock.pivot = new Vector2(0.5f, 0.5f);
+            clock.anchoredPosition = Vector2.zero;
+            Button button = spot.gameObject.AddComponent<Button>();
+            button.targetGraphic = ring;
+            button.onClick.AddListener(onClick);
+        }
+
+        /// <summary>El borde amarillo sobre un botón cuadrado de la barra (Ciudad), para la guía.</summary>
+        public static void GuideFrame(RectTransform item)
+        {
+            RectTransform frame = UiFactory.Child(item, "Destacado");
+            frame.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(frame);
+            frame.offsetMin = new Vector2(4f, -14f);
+            frame.offsetMax = new Vector2(-4f, 14f);
+            Soft(frame.gameObject, Theme.Accent, 40f).raycastTarget = false;
+            RectTransform inside = UiFactory.Child(frame, "Fondo");
+            UiFactory.Stretch(inside);
+            inside.offsetMin = new Vector2(10f, 10f);
+            inside.offsetMax = new Vector2(-10f, -10f);
+            Soft(inside.gameObject, Theme.Card, 32f).raycastTarget = false;
+        }
+
+        /// <summary>El globo de la guía: la cara de quien te habla, su nombre y lo que te dice. Devuelve la columna, para agregarle un botón.</summary>
+        public static RectTransform GuideBubble(RectTransform layer, Texture? face, string name, string text, float bottom)
+        {
+            RectTransform bubble = UiFactory.Column(layer, "Globo", 0, 26);
+            bubble.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 38, 38);
+            bubble.anchorMin = Vector2.zero;
+            bubble.anchorMax = new Vector2(1f, 0f);
+            bubble.pivot = new Vector2(0.5f, 0f);
+            bubble.sizeDelta = new Vector2(-72f, 0f);
+            bubble.anchoredPosition = new Vector2(0f, bottom);
+            bubble.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            Soft(bubble.gameObject, Theme.Card, 48f).raycastTarget = true;
+            RectTransform row = Line(bubble, "Quién te habla");
+            HorizontalLayoutGroup across = row.GetComponent<HorizontalLayoutGroup>();
+            across.spacing = 34;
+            across.childAlignment = TextAnchor.MiddleLeft;
+            Carnet(row, face, 150);
+            RectTransform words = UiFactory.Column(row, "Lo que te dice", 0, 8);
+            LayoutElement size = words.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = 0f;
+            size.flexibleWidth = 1f;
+            UiFactory.Label(words, name, TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(words, text, TextSize.Body, Theme.Ink);
+            return bubble;
+        }
+
+        /// <summary>La primera vez que gastas tiempo libre: "9 → 8" en grande con su reloj y qué significa.</summary>
+        public static RectTransform SpentCard(RectTransform layer, int before, int left, string title, string line)
+        {
+            RectTransform card = UiFactory.Column(layer, "Gasto", 0, 26);
+            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(52, 52, 48, 48);
+            card.anchorMin = new Vector2(0.08f, 0.5f);
+            card.anchorMax = new Vector2(0.92f, 0.5f);
+            card.pivot = new Vector2(0.5f, 0.5f);
+            card.sizeDelta = Vector2.zero;
+            card.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            Soft(card.gameObject, Theme.Card, 56f).raycastTarget = true;
+            RectTransform row = Line(card, "Antes y ahora");
+            HorizontalLayoutGroup across = row.GetComponent<HorizontalLayoutGroup>();
+            across.spacing = 34;
+            across.childAlignment = TextAnchor.MiddleCenter;
+            Icons.Place(row, Icons.FreeTime, 100f, Theme.FreeTime);
+            KeepWhole(UiFactory.Label(row, before.ToString(), TextSize.BigTitle, Theme.MutedInk, FontStyles.Bold));
+            KeepWhole(UiFactory.Label(row, "→", TextSize.BigTitle, Theme.MutedInk, FontStyles.Bold));
+            KeepWhole(UiFactory.Label(row, left.ToString(), TextSize.BigTitle, Theme.FreeTime, FontStyles.Bold));
+            UiFactory.Label(card, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold).alignment = TextAlignmentOptions.Center;
+            UiFactory.Label(card, line, TextSize.Body, Theme.Ink).alignment = TextAlignmentOptions.Center;
+            return card;
+        }
+
+        /// <summary>El alto de la barra de abajo.</summary>
+        public const float BarHeight = 194f;
+
+        /// <summary>Dónde empieza el reloj, contando desde el borde de abajo de la barra: su margen más el nombre del botón.</summary>
+        private const float BarClockBottom = 66f;
+
         /// <summary>El ancho del reloj de la barra.</summary>
         private const float BarClockSize = 156f;
 
