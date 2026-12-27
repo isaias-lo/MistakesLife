@@ -1611,6 +1611,27 @@ namespace MistakesLife.Core.Game
         /// <summary>Le cambia la miniatura a uno de sus videos (una vez).</summary>
         public void ChangeMiTuboThumbnail(int video, int thumbnail, bool bigText) => MiTuboAfterRules.ChangeThumbnail(World, World.Player, video, thumbnail, bigText);
 
+        /// <summary>Empieza un directo en su canal de MiTubo.</summary>
+        public MiTuboLiveRules.Refusal StartMiTuboLive(MiTuboLiveDraft draft) => MiTuboLiveRules.Start(World, Content, World.Player, OwnsCreatorPack, draft);
+
+        /// <summary>Pasa un rato del directo (llega una línea al chat).</summary>
+        public void NextMiTuboLive() => MiTuboLiveRules.Next(World, Content, World.Player);
+
+        /// <summary>Resuelve lo que pasó en el directo (una de <see cref="MiTuboLiveRules.Answers"/>).</summary>
+        public void AnswerMiTuboLive(string answer) => MiTuboLiveRules.Answer(World, World.Player, answer);
+
+        /// <summary>Encuesta, gracias o pedir que se suscriban (una de <see cref="MiTuboLiveRules.Actions"/>).</summary>
+        public void ActMiTuboLive(string action) => MiTuboLiveRules.Act(World, Content, World.Player, action);
+
+        /// <summary>Termina el directo y deja su resumen.</summary>
+        public void FinishMiTuboLive() => MiTuboLiveRules.Finish(World, World.Player);
+
+        /// <summary>Cierra el resumen del directo; con true, lo guarda como video.</summary>
+        public void CloseMiTuboLive(bool save) => MiTuboLiveRules.Close(World, Content, World.Player, save);
+
+        /// <summary>Compra el micrófono para su canal.</summary>
+        public void BuyMiTuboMicrophone() => MiTuboLiveRules.BuyMicrophone(World, Content, World.Player);
+
         /// <summary>El jugador abre un video de MiTubo (cuenta lo que ve este mes).</summary>
         public void WatchMiTubo(string videoKey) => MiTuboRules.Watch(World, Content, World.Player, videoKey);
 

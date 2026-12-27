@@ -243,6 +243,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.fiscalizacion.reconocer",
+        "icono": "🙋",
         "tendencia": "jugador.amabilidad / 2 + 20",
         "efectos": [
           "jugador.felicidad -= 4"
@@ -250,6 +251,7 @@
       },
       {
         "texto": "opcion.contabilidad.fiscalizacion.culpar",
+        "icono": "💻",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "jugador.felicidad -= 1",

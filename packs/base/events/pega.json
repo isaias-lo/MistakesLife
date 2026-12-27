@@ -514,6 +514,7 @@
     "opciones": [
       {
         "texto": "opcion.pega.llamado.escuchar",
+        "icono": "👂",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.desempeno += 6",
@@ -523,6 +524,7 @@
       },
       {
         "texto": "opcion.pega.llamado.defender",
+        "icono": "🛡️",
         "tendencia": "(100 - jugador.amabilidad) / 2 + jugador.neuroticismo / 4",
         "efectos": [
           "persona.respeto -= 3",
@@ -532,6 +534,7 @@
       },
       {
         "texto": "opcion.pega.llamado.callar",
+        "icono": "🙇",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "jugador.desempeno += 2",

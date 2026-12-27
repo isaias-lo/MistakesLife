@@ -61,6 +61,9 @@ namespace MistakesLife.Unity
 
             /// <summary>Tu video, después de subirlo: avisos, comentarios y estadísticas (la clave es su posición en tu canal).</summary>
             MyVideo,
+
+            /// <summary>El directo: prepararlo, vivirlo y su resumen (paquete Creador de contenido).</summary>
+            Live,
         }
 
         /// <summary>Lo que el celular le presta a MiTubo para dibujarse.</summary>
@@ -142,9 +145,11 @@ namespace MistakesLife.Unity
             LifePresenter presenter = frame.Presenter;
             string title = page == Page.Watch ? presenter.Text("ui.mitubo.video") : page == Page.Profile ? presenter.Text("ui.mitubo.tu")
                 : page == Page.Studio ? presenter.Text("ui.mitubo.estudio")
+                : page == Page.Live ? LiveTitle(presenter)
                 : page == Page.MyVideo ? presenter.Text("ui.mitubo.tv.titulo") : string.Empty;
             CloseCard();
-            frame.Prepare(title, page == Page.Watch || page == Page.MyVideo);
+            StopLive();
+            frame.Prepare(title, page == Page.Watch || page == Page.MyVideo || page == Page.Live);
             MiTuboView? view = presenter.MiTubo(Filter);
             if (view == null)
             {
@@ -164,6 +169,9 @@ namespace MistakesLife.Unity
                     break;
                 case Page.MyVideo:
                     DrawMyVideo(frame, videoKey);
+                    break;
+                case Page.Live:
+                    DrawLive(frame);
                     break;
                 case Page.Profile:
                     DrawProfile(frame, view);

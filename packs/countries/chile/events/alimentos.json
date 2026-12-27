@@ -7,6 +7,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.cuidado_hijos.conmigo",
+        "icono": "🏠",
         "condiciones": "jugador.coprogenitor.rencor < 60",
         "tendencia": "30 + jugador.responsabilidad / 3",
         "efectos": [
@@ -18,6 +19,7 @@
       },
       {
         "texto": "opcion.chile.cuidado_hijos.compartido",
+        "icono": "🔁",
         "condiciones": "jugador.coprogenitor.rencor < 40",
         "tendencia": "25 + jugador.amabilidad / 3",
         "efectos": [
@@ -28,6 +30,7 @@
       },
       {
         "texto": "opcion.chile.cuidado_hijos.con_otro",
+        "icono": "📅",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.hijos_con_el_otro()",
@@ -37,6 +40,7 @@
       },
       {
         "texto": "opcion.chile.cuidado_hijos.demandar",
+        "icono": "⚖️",
         "tendencia": "10 + jugador.neuroticismo / 4 + si(jugador.coprogenitor != nada && jugador.coprogenitor.rencor >= 60, 30, 0)",
         "efectos": [
           "abrir_causa('causa.chile.cuidado_personal', jugador.coprogenitor)",

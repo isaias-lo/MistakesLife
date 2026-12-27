@@ -91,6 +91,7 @@
     "opciones": [
       {
         "texto": "opcion.negocio.socio_caja.conversar",
+        "icono": "📋",
         "tendencia": "jugador.amabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "persona.confianza -= 3",
@@ -100,6 +101,7 @@
       },
       {
         "texto": "opcion.negocio.socio_caja.cerrar",
+        "icono": "🚪",
         "tendencia": "(100 - jugador.amabilidad) / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.cerrar_negocio()",
@@ -110,6 +112,7 @@
       },
       {
         "texto": "opcion.negocio.socio_caja.callar",
+        "icono": "🤐",
         "tendencia": "jugador.neuroticismo / 3 + (100 - jugador.extraversion) / 4",
         "efectos": [
           "jugador.felicidad -= 3",

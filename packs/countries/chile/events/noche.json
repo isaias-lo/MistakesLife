@@ -488,6 +488,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.noche.fraude_audiencia.abogado",
+        "icono": "⚖️",
         "condiciones": "jugador.dinero >= precio(450000)",
         "tendencia": "25 + jugador.responsabilidad / 3",
         "efectos": [
@@ -498,6 +499,7 @@
       },
       {
         "texto": "opcion.chile.noche.fraude_audiencia.solo",
+        "icono": "🧍",
         "tendencia": "15 + jugador.neuroticismo / 5",
         "efectos": [
           "jugador.desmarcar('fraude_con_abogado')",
@@ -506,6 +508,7 @@
       },
       {
         "texto": "opcion.chile.noche.fraude_audiencia.aceptar",
+        "icono": "🤝",
         "tendencia": "20 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.aceptar_fraude()",

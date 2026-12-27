@@ -431,6 +431,7 @@
     "opciones": [
       {
         "texto": "opcion.carta.tarea_hijo.ayudar",
+        "icono": "📚",
         "tendencia": "jugador.amabilidad / 3 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.energia -= 3",
@@ -440,6 +441,7 @@
       },
       {
         "texto": "opcion.carta.tarea_hijo.solo",
+        "icono": "🧒",
         "tendencia": "(100 - jugador.amabilidad) / 3 + 10",
         "efectos": [
           "jugador.energia += 1",
