@@ -40,6 +40,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("impuesto_maximo")]
         public double MaxTax { get; set; }
 
+        /// <summary>Pagar el crédito antes, con lo que la ley deja cobrar por eso; sin él, no se ofrece.</summary>
+        [JsonProperty("prepago")]
+        public LoanPrepaymentDefinition? Prepayment { get; set; }
+
         /// <summary>Línea del diario cuando el banco presta.</summary>
         [JsonProperty("diario_aprobado")]
         public string? ApprovedJournal { get; set; }

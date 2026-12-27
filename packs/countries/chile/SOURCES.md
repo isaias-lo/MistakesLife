@@ -454,8 +454,9 @@ Estimaciones por revisar:
 | Dato | Fuente | Valor en el juego |
 |---|---|---|
 | Los créditos pagan el Impuesto de Timbres y Estampillas: 0,066 % por cada mes de plazo, con tope de 0,8 % | Ley de Timbres y Estampillas (DL 3.475), tasas vigentes desde 2016; de memoria, por verificar en el SII | `impuesto_por_mes` 0,00066 e `impuesto_maximo` 0,008, que se suman a lo que se debe |
-| Antes de firmar, el banco entrega una hoja resumen con la cuota, el costo total y la CAE | Ley 20.555 (Sernac Financiero); de memoria | La simulación muestra la cuota, los días de sueldo y el total; en la mesa queda la hoja resumen sobre el pagaré (`escena.casa.hoja_credito`, con `jugador.credito_consumo`) |
+| Antes de firmar, el banco entrega una hoja resumen con la cuota, el costo total y la CAE | Ley 20.555 (Sernac Financiero); de memoria | La simulación muestra la cuota, qué parte del sueldo se lleva y el total; en la mesa queda la hoja resumen sobre el pagaré (`escena.casa.hoja_credito`, con `jugador.credito_consumo`) |
 | Los bancos piden liquidaciones o boletas, una antigüedad laboral y que la carga de deudas no pase una parte del sueldo | Conocimiento general (requisitos publicados por los bancos) | **Del juego**: contrato o boletas, 6 meses en la pega y como mucho el 25 % del sueldo líquido en cuotas (lo mismo que mira el puntaje). Puntaje mínimo: Banco Nacional 450, Tapp 500, Banco Pacífico 550. Tope: Nacional $15.000.000, Pacífico $40.000.000, Tapp $3.000.000 (el digital presta menos). El interés es el de `deuda.chile.consumo` (30 % al año) |
+| Pagar antes un crédito de consumo: el banco puede cobrar hasta un mes de interés de lo que se adelanta; menos del 10 % de la deuda necesita su permiso | Ley 18.010 art. 10 y [CMF Educa](https://www.cmfchile.cl/educa/621/w3-article-27324.html), revisado el 2026-12-27. Normas más viejas hablan de 20 % y 25 %: por verificar en el texto vigente | `prepago`: `meses_interes` 1 y `minimo_parte` 0,1 |
 
 ### La línea de crédito (D6-2d)
 

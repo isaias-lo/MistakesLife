@@ -26,6 +26,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>El número de la meta (el que se pasa a LifePresenter.SaveInGoal y los demás).</summary>
         public int Id { get; }
 
+        /// <summary>El id de la meta (meta.emergencia), para su dibujo.</summary>
+        public string KindId { get; set; } = string.Empty;
+
+        /// <summary>"Si pierdes la pega, hoy vives 5 meses con esto." (solo la de emergencia; si no, vacío).</summary>
+        public string MonthsLabel { get; set; } = string.Empty;
+
         /// <summary>"Por si pasa algo".</summary>
         public string Name { get; }
 

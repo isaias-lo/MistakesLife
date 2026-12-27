@@ -572,7 +572,7 @@ Con la cuenta, el banco le pone nota a cómo pagas, de 1 a 999 (`CreditScoreRule
 
 ##### El crédito de consumo (`economia.bancos.consumo`, D6-2b)
 
-El jugador lo pide en su banco, en la pestaña "Crédito": elige cuánto y en cuántas cuotas, ve la cuota, cuántos días de su sueldo son y el total, y el banco contesta al tiro (`ConsumerLoanRules`). Un país sin `consumo`, o un banco sin `consumo_maximo`, no muestra la pestaña.
+El jugador lo pide en su banco, en la pestaña "Crédito": elige cuánto y en cuántas cuotas, ve la cuota, qué parte de su sueldo se lleva y el total, y el banco contesta al tiro (`ConsumerLoanRules`). Un país sin `consumo`, o un banco sin `consumo_maximo`, no muestra la pestaña.
 
 ```json
 "consumo": {
@@ -586,6 +586,7 @@ El jugador lo pide en su banco, en la pestaña "Crédito": elige cuánto y en cu
 }
 ```
 
+- `prepago` (opcional): pagar el crédito antes (`LoanPrepaymentRules`). `meses_interes` (cuántos meses de interés de lo adelantado cobra el banco), `comision` (qué parte de lo adelantado cobra), `minimo_parte` (la menor parte de la deuda que se puede adelantar) y `gratis_desde_parte` con `gratis_desde_meses` (pagarlo entero no cuesta nada después de esa parte del plazo y de esos meses). Sin él, no se ofrece.
 - En cada banco de `lista`: `consumo_maximo` (lo más que presta, en dinero de los paquetes; 0 o sin él, no presta) y `consumo_puntaje_minimo` (el puntaje que pide).
 - `deuda`: el tipo de `economia.deudas` que queda; debe entregar dinero y pagarse en cuotas fijas. Su `tasa_anual` es el interés del crédito. Si ya tiene una deuda de ese tipo, el crédito nuevo se junta con ella y vuelve a tener las cuotas elegidas.
 - `montos`: lo que se puede pedir, de menor a mayor (el primero es el mínimo); se muestran los que no pasan el máximo de su banco.

@@ -779,7 +779,7 @@ namespace MistakesLife.Unity
                 _bank.ShowScoreForCapture();
             }
 
-            // 1: simula un crédito; 2: además lo pide, para ver la respuesta del banco.
+            // 1: simula un crédito; 2: además lo pide, para ver la respuesta del banco; 3: lo firma; 4: la carta para pagarlo antes.
             LoanView? view = loan > 0 ? _presenter!.Loan() : null;
             if (view != null && view.Amounts.Count > 0)
             {
@@ -788,12 +788,25 @@ namespace MistakesLife.Unity
                 {
                     _bank.TakeLoanForCapture();
                 }
+                else if (loan == 3)
+                {
+                    _bank.SignLoanForCapture();
+                }
+                else if (loan == 4)
+                {
+                    _bank.PrepayLoanForCapture();
+                }
             }
 
-            // 1: las tarjetas de crédito de tu banco; 2: además pide la primera que te dan.
+            // 1: las tarjetas de crédito de tu banco; 2: además pide la primera que te dan; 3: la carta de cuánto pagas.
             if (cards > 0)
             {
                 _bank.ShowCardsForCapture();
+                if (cards == 3)
+                {
+                    _bank.ShowCardPayForCapture();
+                }
+
                 if (cards == 2)
                 {
                     _bank.RequestCardForCapture();
