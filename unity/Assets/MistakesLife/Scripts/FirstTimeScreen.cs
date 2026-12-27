@@ -38,6 +38,7 @@ namespace MistakesLife.Unity
             {
                 Open(Pieces.CoverCut);
                 Pieces.CoverPill(_layer!, Text("ui.config.idioma_espanol"), Language);
+                Pieces.CoverMusic(_layer!);
                 RectTransform foot = Pieces.CoverCard(_layer!);
                 foot.GetComponent<Image>().color = Color.clear;
                 Pieces.Button(foot, Text("ui.primera.tocar"), ButtonKind.Primary, () => Show(2));

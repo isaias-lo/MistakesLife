@@ -118,6 +118,7 @@ namespace MistakesLife.Unity
                 RectTransform card = Pieces.CoverCard(_layer);
                 Pieces.Button(card, Text("ui.inicio.nacer"), ButtonKind.Primary, ShowBirths);
                 Doors(card);
+                Pieces.CoverMusic(_layer);
                 return;
             }
 
@@ -132,6 +133,7 @@ namespace MistakesLife.Unity
             });
             Pieces.Button(sheet, Text("ui.inicio.nacer_de_nuevo"), ButtonKind.Secondary, ShowReplaceWarning);
             Doors(sheet);
+            Pieces.CoverMusic(_layer);
             HomeShown?.Invoke(_layer, hole);
         }
 

@@ -108,6 +108,12 @@ namespace MistakesLife.Unity
         /// <summary>Cómo estás: un medidor con su aguja.</summary>
         public const string Status = "estados";
 
+        /// <summary>La música encendida: dos notas unidas.</summary>
+        public const string Music = "musica";
+
+        /// <summary>La música apagada: las notas tachadas.</summary>
+        public const string MusicOff = "musica_no";
+
         /// <summary>
         /// El dibujo de un ícono, por su nombre. Los de las barras son "barra." más el id de la
         /// barra ("barra.felicidad", "barra.salud", "barra.inteligencia", "barra.apariencia",
@@ -197,6 +203,10 @@ namespace MistakesLife.Unity
                 case Status:
                 case "banco.puntaje":
                     return new VectorIcon().Stroke("M4 17a8 8 0 0 1 16 0").Stroke("M12 17l3.5-5").FillCircle(12f, 17f, 1.4f);
+                case Music:
+                    return new VectorIcon().Stroke("M9 17.5V6l10-2v11.5").StrokeCircle(6.8f, 17.5f, 2.2f).StrokeCircle(16.8f, 15.5f, 2.2f);
+                case MusicOff:
+                    return new VectorIcon().Stroke("M9 17.5V6l10-2v11.5").StrokeCircle(6.8f, 17.5f, 2.2f).StrokeCircle(16.8f, 15.5f, 2.2f).Stroke("M4 4l16 16", 2.4f);
                 case Dice:
                     return new VectorIcon().StrokeRect(4f, 4f, 16f, 16f, 3f, 2f)
                         .FillCircle(9f, 9f, 1.3f).FillCircle(15f, 15f, 1.3f).FillCircle(15f, 9f, 1.3f).FillCircle(9f, 15f, 1.3f);

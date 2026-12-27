@@ -228,6 +228,33 @@ namespace MistakesLife.Unity
             UiFactory.Label(pill, text, TextSize.Emphasis, Theme.Ink, FontStyles.Bold).textWrappingMode = TextWrappingModes.NoWrap;
         }
 
+        /// <summary>El botón redondo de la música, arriba a la derecha: al tocarlo se apaga o vuelve (las notas salen tachadas).</summary>
+        public static void CoverMusic(RectTransform layer)
+        {
+            RectTransform round = UiFactory.Child(layer, "Música");
+            Image back = round.gameObject.AddComponent<Image>();
+            back.sprite = Icons.Get(Icons.Disc);
+            back.color = Theme.OverSceneBar;
+            round.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            round.anchorMin = round.anchorMax = round.pivot = Vector2.one;
+            round.anchoredPosition = new Vector2(-40f, -40f);
+            round.sizeDelta = new Vector2(ButtonHeight, ButtonHeight);
+            Image note = Icons.Place(round, Settings.Music > 0 ? Icons.Music : Icons.MusicOff, 72f, Theme.Ink);
+            var at = (RectTransform)note.transform;
+            at.anchorMin = at.anchorMax = at.pivot = new Vector2(0.5f, 0.5f);
+            at.sizeDelta = new Vector2(72f, 72f);
+            Button button = round.gameObject.AddComponent<Button>();
+            button.targetGraphic = back;
+            button.onClick.AddListener(() =>
+            {
+                Settings.Music = Settings.Music > 0 ? 0 : MusicBack;
+                note.sprite = Icons.Get(Settings.Music > 0 ? Icons.Music : Icons.MusicOff);
+            });
+        }
+
+        /// <summary>Con qué volumen vuelve la música al encenderla (el que trae el juego).</summary>
+        private const int MusicBack = 2;
+
         /// <summary>
         /// Los tres tamaños de letra, cada uno con su "Aa" de verdad. El elegido va relleno y con ✓ (no solo por color).
         /// </summary>
