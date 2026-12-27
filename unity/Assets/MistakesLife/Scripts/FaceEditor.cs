@@ -331,6 +331,6 @@ namespace MistakesLife.Unity
             return rect;
         }
 
-        private string Text(string key) => _content.Text(key);
+        private string Text(string key) => _content.Text(key, PlayerLanguage.Of(_content));
     }
 }
