@@ -470,12 +470,14 @@ namespace MistakesLife.Unity
             Clear();
 
             _kit.Parent = _room;
+            int first = _room.childCount;
             Anchors anchors = RoomBuilder.CreateAnchors(_room, home);
             RoomBuilder.BuildRoom(_kit, home, anchors);
             RoomBuilder.BuildFurniture(_kit, home, anchors);
             HomePeople.Build(_kit, home, anchors);
             SceneObjectBuilder.BuildRoomObjects(_kit, home, anchors);
             (_roomShift, _roomZoom) = RoomBuilder.Frame(_room, home);
+            GroundShadow.Build(_kit, _room, first);
 
             _kit.Parent = _block;
             NeighborhoodBuilder.Build(_kit, home, place);
@@ -536,7 +538,7 @@ namespace MistakesLife.Unity
         /// </summary>
         public Texture2D RenderToTexture(int width, int height, float shift = 0f)
         {
-            var target = new RenderTexture(width, height, 24);
+            var target = new RenderTexture(width, height, 24) { antiAliasing = Mathf.Max(1, QualitySettings.antiAliasing) };
             RenderTexture? previous = RenderTexture.active;
             Rect onScreen = _camera.rect;
             _camera.targetTexture = target;

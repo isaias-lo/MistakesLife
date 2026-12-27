@@ -56,6 +56,15 @@ namespace MistakesLife.Unity.Editor
             string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "capturas"));
             Directory.CreateDirectory(folder);
             int saved = 0;
+
+            // Las capturas se sacan con la calidad del teléfono, no con la del computador: así se ve lo
+            // mismo que verá quien juega. "Medium" es la de Android en ProjectSettings/QualitySettings.asset.
+            int phone = Array.IndexOf(QualitySettings.names, "Medium");
+            if (phone >= 0)
+            {
+                QualitySettings.SetQualityLevel(phone, true);
+            }
+
             try
             {
                 TextSetup.Ensure();
