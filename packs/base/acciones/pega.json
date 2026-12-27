@@ -1,0 +1,19 @@
+[
+  { "id": "accion.pega.curso", "grupo": "trabajo", "icono": "libro", "edad_minima": 15,
+    "condiciones": "jugador.trabaja",
+    "cambia": { "inteligencia": 1, "energia": -2 },
+    "efectos": ["jugador.desempeno += 1"] },
+  { "id": "accion.pega.ponerse_al_dia", "grupo": "trabajo", "icono": "pega", "edad_minima": 15,
+    "condiciones": "jugador.trabaja",
+    "cambia": { "energia": -4 },
+    "efectos": ["jugador.desempeno += 1"] },
+  { "id": "accion.pega.preguntar_como_vas", "grupo": "trabajo", "icono": "charla", "con": "jefe", "edad_minima": 15,
+    "condiciones": "jugador.trabaja",
+    "cambia": { "carino": 1 },
+    "efectos": ["persona.respeto += 1"] },
+  { "id": "accion.pega.almuerzo_equipo", "grupo": "trabajo", "icono": "comida", "edad_minima": 15,
+    "condiciones": "jugador.trabaja && jugador.colega != nada",
+    "precio": { "pais.chile": 8000, "pais.argentina": 15000 },
+    "cambia": { "felicidad": 3 },
+    "efectos": ["jugador.colega.carino += 2"] }
+]

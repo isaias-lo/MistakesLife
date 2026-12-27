@@ -149,6 +149,15 @@ namespace MistakesLife.Core.Economy
         /// </summary>
         public System.Collections.Generic.List<Work.WorkTask> Tasks { get; } = new System.Collections.Generic.List<Work.WorkTask>();
 
+        /// <summary>La primera semana del mes para el que ya se repartieron las tareas; null si todavía no le tocan.</summary>
+        public int? TasksWeek { get; internal set; }
+
+        /// <summary>
+        /// Las del mes que recién terminó, para poder contar cómo salió la última si se respondió justo al cerrar el
+        /// mes. No se guarda: solo sirve en ese mismo momento.
+        /// </summary>
+        internal System.Collections.Generic.List<Work.WorkTask> LastMonthTasks { get; } = new System.Collections.Generic.List<Work.WorkTask>();
+
         public JobKind Kind { get; }
 
         /// <summary>Sueldo bruto mensual en dinero de los paquetes.</summary>

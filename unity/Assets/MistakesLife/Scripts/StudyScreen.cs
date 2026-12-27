@@ -71,6 +71,7 @@ namespace MistakesLife.Unity
         /// </summary>
         public void Show(LifePresenter presenter, System.Action openReport, System.Action? openOthers)
         {
+            _direct = false;
             _taskQuiz = false;
             _presenter = presenter;
             _openReport = openReport;
@@ -79,6 +80,47 @@ namespace MistakesLife.Unity
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             DrawList();
+        }
+
+        /// <summary>Si se entró directo a un ramo desde la sala (D16c): al salir o terminar se vuelve a la sala, no a la lista.</summary>
+        private bool _direct;
+
+        /// <summary>
+        /// Entra directo a un ramo desde la sala: con <paramref name="partner"/>, a las preguntas con esa persona; sin
+        /// nadie elegido, a leer lo que se está pasando.
+        /// </summary>
+        public void ShowSubject(LifePresenter presenter, string subjectId, StudyPartnerView? partner)
+        {
+            _direct = true;
+            _taskQuiz = false;
+            _presenter = presenter;
+            Ensure();
+            _layer!.gameObject.SetActive(true);
+            _layer.SetAsLastSibling();
+            if (partner == null)
+            {
+                DrawIntro(subjectId, false);
+                return;
+            }
+
+            string name = presenter.StudyIntro(subjectId).Name;
+            _partner = partner;
+            StudyQuestionView question = presenter.StartStudy(subjectId, partner.PersonId, partner.Teacher);
+            Changed?.Invoke();
+            DrawQuestion(name, question);
+        }
+
+        /// <summary>Vuelve a tus ramos o, si se entró directo desde la sala, a la sala.</summary>
+        private void Back()
+        {
+            if (!_direct)
+            {
+                DrawList();
+                return;
+            }
+
+            Close();
+            Changed?.Invoke();
         }
 
         /// <summary>
@@ -288,7 +330,7 @@ namespace MistakesLife.Unity
                 _chosen = 0;
             }
 
-            StartPage(intro.Name, DrawList);
+            StartPage(intro.Name, Back);
             Pieces.Clipping(_body, presenter.Text("ui.estudio.lo_que_vas").ToUpperInvariant(), intro.Reading);
             Pieces.Section(_body, presenter.Text("ui.estudio.dominio_corto"), intro.Mastery + "%");
             Pieces.Meter(_body, intro.Mastery / 100f, intro.Level == LifeBarLevel.Good ? RowTone.Good : intro.Level == LifeBarLevel.Middle ? RowTone.Normal : RowTone.Bad);
@@ -452,7 +494,7 @@ namespace MistakesLife.Unity
             }
 
             UiFactory.Label(_body, result.Note, TextSize.Note, Theme.MutedInk);
-            Pieces.Button(_body, presenter.Text("ui.estudio.listo"), ButtonKind.Primary, DrawList);
+            Pieces.Button(_body, presenter.Text("ui.estudio.listo"), ButtonKind.Primary, Back);
         }
 
         /// <summary>Cómo salió la tarea resuelta con lo que sabes: aciertos y la frase en tu hoja, y la barra de tu jefa.</summary>
