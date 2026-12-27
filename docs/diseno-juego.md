@@ -192,7 +192,9 @@ La identidad del juego es **un diario y un expediente de tu vida**: titulares de
 
 Flechazo, la app de citas (Isaias eligió la identidad A "Vino" el 01-12-2026): en modo oscuro granate profundo #1A1014, tarjetas #2A1A21 y rosado #E0577E; en modo claro fondo #FBF3F5, tarjetas blancas y vino #A8264F. Titulares en Fraunces (Google Fonts, OFL), el resto en la letra del juego. Bocetos: https://claude.ai/artifact/3nXwTSPSLgocs3U3j4m5xW
 
-**Sonidos del sistema** (objetos reales del mundo del diario, siempre el mismo para la misma acción): botón amarillo = pasada de destacador; seguir un mes = hojas de diario que pasan; un año = fajo de diarios que cae; momento de rutina = papel que se desliza; momento grave = golpe grave y teletipo; algo queda registrado = timbre de goma; capítulo = rotativa de imprenta; mensaje o correo = vibración corta; dinero = clic de cajero, más grave si sale; no se puede = golpe seco.
+**Sonidos del sistema** (objetos reales del mundo del diario, siempre el mismo para la misma acción): botón amarillo = pasada de destacador; seguir un mes = hojas de diario que pasan; un año = fajo de diarios que cae; momento de rutina = papel que se desliza; momento grave = golpe grave y teletipo; algo queda registrado = timbre de goma; capítulo = rotativa de imprenta; mensaje o correo = vibración corta; dinero = clic de cajero, más grave si sale; no se puede = golpe seco. Todo botón que no tiene su propio sonido hace un toque suave.
+
+**Música y sonido del lugar** (idea 4, aprobada por Isaias el 26-12-2026: "Tu casa suena"). El menú tiene su tema. Mientras vives, la música es suave, termina y deja un silencio largo antes de la siguiente, para no cansar; cuando llega algo grave se apaga sola. Lo que se ve en el 3D se oye: la casa (tele en la otra pieza, loza, la calle; más callada si vives solo), el barrio, la plaza, la sala, la oficina, el café y los lugares con mucha gente. Efectos, música y sonido del lugar se apagan por separado en Configuración. Solo música propia o con licencia que permita vender el juego (`tools/sonido/README.md`). Todo lugar nuevo del 3D dice cómo suena en `SoundScape.cs`.
 
 **Dos reglas para cuidarla:**
 

@@ -29,6 +29,9 @@ namespace MistakesLife.Unity
         private Transform _work = null!;
         private Transform _place = null!;
         private string? _placeShown;
+        private string _placeHeard = SoundScape.QuietRoom;
+        private string _workHeard = SoundScape.QuietRoom;
+        private string _homeHeard = SoundScape.QuietRoom;
         private GameObject? _highlight;
 
         /// <summary>El color de la marca de la persona del momento: el mismo coral cálido de "Momento clave".</summary>
@@ -138,6 +141,15 @@ namespace MistakesLife.Unity
                 ApplyMode();
             }
         }
+
+        /// <summary>Cómo suena lo que se está viendo (D16b): un lugar de <see cref="SoundScape"/>.</summary>
+        public string Heard => _view switch
+        {
+            SceneView.Room => _homeHeard,
+            SceneView.Neighborhood => SoundScape.Street,
+            SceneView.Work => _workHeard,
+            _ => _placeHeard,
+        };
 
         /// <summary>Cuánto está girada la cámara, de 0 a 360 grados.</summary>
         public float Yaw => _yaw;
@@ -274,6 +286,7 @@ namespace MistakesLife.Unity
             }
 
             _placeShown = place.Signature;
+            _placeHeard = place.Workplace == null ? SoundScape.Classroom : SoundScape.OfWork(OfficeBuilder.PlaceOf(place.Workplace));
             ShapeKit.ClearChildren(_place);
             _kit.Parent = _place;
             PlaceBuilder.Build(_kit, place);
@@ -294,6 +307,7 @@ namespace MistakesLife.Unity
             }
 
             _placeShown = signature;
+            _placeHeard = SoundScape.Street;
             ShapeKit.ClearChildren(_place);
             _kit.Parent = _place;
             MapBuilder.Build(_kit, map, player);
@@ -310,6 +324,7 @@ namespace MistakesLife.Unity
             }
 
             _placeShown = signature;
+            _placeHeard = SoundScape.OfOuting(outing.Shape);
             ShapeKit.ClearChildren(_place);
             _kit.Parent = _place;
             OutingBuilder.Build(_kit, outing);
@@ -331,6 +346,7 @@ namespace MistakesLife.Unity
             }
 
             _placeShown = signature;
+            _placeHeard = SoundScape.QuietRoom;
             ShapeKit.ClearChildren(_place);
             _kit.Parent = _place;
             Anchors anchors = RoomBuilder.CreateAnchors(_place, home);
@@ -460,6 +476,8 @@ namespace MistakesLife.Unity
             }
 
             _shown = signature;
+            _homeHeard = SoundScape.OfHome(home.Members.Count);
+            _workHeard = workplace == null ? SoundScape.QuietRoom : SoundScape.OfWork(OfficeBuilder.PlaceOf(workplace));
             Clear();
 
             _kit.Parent = _room;

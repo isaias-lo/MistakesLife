@@ -273,6 +273,7 @@ namespace MistakesLife.Unity
         {
             Settings.Apply();
             Build();
+            FollowSound();
             try
             {
                 _content = CoreLoader.LoadContent();
