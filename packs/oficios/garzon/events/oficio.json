@@ -59,6 +59,7 @@
     "opciones": [
       {
         "texto": "opcion.garzon.turno_cortado.local",
+        "icono": "🪑",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.desempeno += 2",
@@ -68,6 +69,7 @@
       },
       {
         "texto": "opcion.garzon.turno_cortado.casa",
+        "icono": "🚌",
         "tendencia": "jugador.extraversion / 3 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.salud -= 1",
@@ -76,6 +78,7 @@
       },
       {
         "texto": "opcion.garzon.turno_cortado.corrido",
+        "icono": "🌙",
         "tendencia": "jugador.extraversion / 2 + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "persona.respeto -= 1",
@@ -100,6 +103,7 @@
     "opciones": [
       {
         "texto": "opcion.garzon.mesa_dificil.sonreir",
+        "icono": "🙂",
         "tendencia": "jugador.amabilidad / 2 + (100 - jugador.neuroticismo) / 4",
         "efectos": [
           "persona.respeto += 2",
@@ -108,6 +112,7 @@
       },
       {
         "texto": "opcion.garzon.mesa_dificil.explicar",
+        "icono": "🗣️",
         "tendencia": "jugador.extraversion / 3",
         "efectos": [
           "jugador.dinero += precio(5000)",
@@ -116,6 +121,7 @@
       },
       {
         "texto": "opcion.garzon.mesa_dificil.mala_cara",
+        "icono": "😒",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "persona.respeto -= 3",
@@ -135,6 +141,7 @@
     "opciones": [
       {
         "texto": "opcion.garzon.pozo.si",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 4",
@@ -143,6 +150,7 @@
       },
       {
         "texto": "opcion.garzon.pozo.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.carino -= 3"
@@ -150,6 +158,7 @@
       },
       {
         "texto": "opcion.garzon.pozo.votar",
+        "icono": "🗳️",
         "tendencia": "jugador.extraversion / 3 + jugador.responsabilidad / 4",
         "efectos": [
           "persona.carino += 1",
@@ -213,6 +222,7 @@
     "opciones": [
       {
         "texto": "opcion.garzon.cocina.paciencia",
+        "icono": "🍞",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "persona.carino += 3",
@@ -221,6 +231,7 @@
       },
       {
         "texto": "opcion.garzon.cocina.apurar",
+        "icono": "⏰",
         "tendencia": "jugador.extraversion / 3 + jugador.neuroticismo / 4",
         "efectos": [
           "persona.carino -= 3"
@@ -228,6 +239,7 @@
       },
       {
         "texto": "opcion.garzon.cocina.culpar",
+        "icono": "👉",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.carino -= 5",

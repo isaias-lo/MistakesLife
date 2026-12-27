@@ -266,6 +266,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.noche.hurto_billetera.denunciar",
+        "icono": "🚓",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.denunciar('denuncia.hurto')",
@@ -275,6 +276,7 @@
       },
       {
         "texto": "opcion.chile.noche.hurto_billetera.dejar",
+        "icono": "🤷",
         "tendencia": "20 + (100 - jugador.responsabilidad) / 3",
         "efectos": [
           "jugador.no_denunciar('denuncia.hurto')",
@@ -400,6 +402,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.noche.seguro_celular.cobrar",
+        "icono": "📱",
         "condiciones": "jugador.seguro_celular_cubre",
         "efectos": [
           "jugador.cobrar_seguro_celular()",
@@ -410,6 +413,7 @@
       },
       {
         "texto": "opcion.chile.noche.seguro_celular.rechazo",
+        "icono": "🚫",
         "condiciones": "!jugador.seguro_celular_cubre",
         "efectos": [
           "jugador.felicidad -= 3",

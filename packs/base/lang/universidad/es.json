@@ -39,6 +39,7 @@
   "evento.universidad.ayudantia": "Terminando la clase, {persona} te pregunta si quieres ser ayudante del ramo el próximo semestre. Son dos horas a la semana y pagan poco.",
   "opcion.universidad.ayudantia.aceptar": "Aceptar",
   "opcion.universidad.ayudantia.pensar": "Decir que lo vas a pensar y no volver a tocar el tema",
+  "opcion.universidad.ayudantia.pensar.corta": "Decir que lo vas a pensar",
   "opcion.universidad.ayudantia.no": "Decirle que no te da el tiempo",
   "diario.universidad.examen_filtrado": "Vi las preguntas del examen la noche antes. Me fue bien y no se lo conté a nadie.",
   "evento.universidad.examen_filtrado": "La noche antes del examen, {persona} te muestra en el celular unas fotos borrosas: \"Son las preguntas de mañana. Me las pasaron del otro paralelo\".",

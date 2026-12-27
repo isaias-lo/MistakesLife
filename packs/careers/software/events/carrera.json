@@ -92,6 +92,7 @@
     "opciones": [
       {
         "texto": "opcion.software.practica.empresa",
+        "icono": "🏢",
         "efectos": [
           "jugador.marcar('hizo_practica')",
           "jugador.inteligencia += 1"
@@ -99,6 +100,7 @@
       },
       {
         "texto": "opcion.software.practica.startup",
+        "icono": "🚀",
         "efectos": [
           "jugador.marcar('hizo_practica')",
           "jugador.inteligencia += 2",

@@ -145,6 +145,7 @@
     "opciones": [
       {
         "texto": "opcion.amigo_no_devuelve_plata.reclamar",
+        "icono": "😤",
         "tendencia": "100 - jugador.amabilidad",
         "efectos": [
           "semilla('semilla.presto_plata_amigo').testigo.rencor += 20",
@@ -154,6 +155,7 @@
       },
       {
         "texto": "opcion.amigo_no_devuelve_plata.dejar_pasar",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.felicidad -= 3"
@@ -161,6 +163,7 @@
       },
       {
         "texto": "opcion.amigo_no_devuelve_plata.cortar",
+        "icono": "✂️",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "semilla('semilla.presto_plata_amigo').testigo.alejarse()",
@@ -414,6 +417,7 @@
     "opciones": [
       {
         "texto": "opcion.discusion_plata_pareja.conversar",
+        "icono": "🧾",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "persona.rencor += 3",
@@ -422,6 +426,7 @@
       },
       {
         "texto": "opcion.discusion_plata_pareja.culpar",
+        "icono": "👉",
         "tendencia": "jugador.neuroticismo",
         "efectos": [
           "persona.rencor += 20",

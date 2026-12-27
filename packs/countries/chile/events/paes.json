@@ -52,6 +52,7 @@
       },
       {
         "texto": "opcion.paes.resultados.tecnica",
+        "icono": "🎓",
         "condiciones": "jugador.puntaje_paes < 458",
         "tendencia": "60",
         "efectos": [

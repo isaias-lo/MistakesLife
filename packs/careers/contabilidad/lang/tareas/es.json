@@ -12,6 +12,7 @@
   "evento.contabilidad.tarea.iva": "El formulario 29 de los clientes vence el 20. {persona} te pasa la lista: hay que revisar las compras y ventas de cada uno y declarar antes de que termine {plazo}.",
   "tarea.contabilidad.iva": "Declarar el IVA (F29)",
   "opcion.contabilidad.tarea.conciliacion.calma": "Revisar movimiento por movimiento hasta encontrarla",
+  "opcion.contabilidad.tarea.conciliacion.calma.corta": "Revisar movimiento por movimiento",
   "opcion.contabilidad.tarea.conciliacion.rapido": "Dejarla como partida por aclarar",
   "opcion.contabilidad.tarea.conciliacion.ayuda": "Revisarla con alguien que lleva esa cuenta",
   "opcion.contabilidad.tarea.conciliacion.dejar": "Dejarla para la otra semana",

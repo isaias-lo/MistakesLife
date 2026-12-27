@@ -12,6 +12,7 @@
   "evento.despido_por_desempeno": "Te despiden: no mejoraste tu desempeño, como te pidieron.",
   "opcion.plazo_imposible.trasnochar": "Trasnochas varias semanas para cumplir.",
   "opcion.plazo_imposible.negociar": "Explicas qué se puede hacer de verdad y negocias el plazo.",
+  "opcion.plazo_imposible.negociar.corta": "Negociar el plazo",
   "opcion.plazo_imposible.prometer": "Dices que sí y ves qué pasa.",
   "evento.plazo_imposible": "Al cliente le prometieron un plazo imposible y {persona} te avisa que el trabajo cae en tu equipo.",
   "opcion.credito_robado.reclamar": "Lo aclaras, con pruebas.",

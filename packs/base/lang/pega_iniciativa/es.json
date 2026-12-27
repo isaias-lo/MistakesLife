@@ -30,6 +30,7 @@
   "diario.pega.renuncia_hoy": "Renuncié y me fui el mismo día. No hubo despedida.",
   "evento.pega.ultimo_dia": "Es tu último día en la pega. Entregas tus cosas, firmas el finiquito y te pagan las vacaciones que no alcanzaste a tomar.",
   "opcion.pega.ultimo_dia.despedirse": "Despedirte de cada uno y llevar algo para compartir",
+  "opcion.pega.ultimo_dia.despedirse.corta": "Despedirte y llevar algo para compartir",
   "opcion.pega.ultimo_dia.callado": "Irte sin hacer mucho ruido",
   "diario.pega.ultimo_dia": "Último día en la pega. Se cierra una etapa.",
   "ui.pega.te_vas": "Renunciaste: te quedan {0} semanas en la pega",

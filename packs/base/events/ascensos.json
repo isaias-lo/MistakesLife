@@ -10,6 +10,7 @@
     "opciones": [
       {
         "texto": "opcion.oferta_ascenso.aceptar",
+        "icono": "📈",
         "tendencia": "60 + jugador.extraversion / 4",
         "efectos": [
           "jugador.ascender()",
@@ -20,6 +21,7 @@
       },
       {
         "texto": "opcion.oferta_ascenso.rechazar",
+        "icono": "🙅",
         "tendencia": "5 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.felicidad += 1"
@@ -124,6 +126,7 @@
     "opciones": [
       {
         "texto": "opcion.plazo_imposible.trasnochar",
+        "icono": "🌙",
         "tendencia": "jugador.responsabilidad / 2 + 20",
         "efectos": [
           "jugador.desempeno += 6",
@@ -132,6 +135,7 @@
       },
       {
         "texto": "opcion.plazo_imposible.negociar",
+        "icono": "🗣️",
         "tendencia": "jugador.extraversion / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.desempeno += 2",
@@ -140,6 +144,7 @@
       },
       {
         "texto": "opcion.plazo_imposible.prometer",
+        "icono": "🤞",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "jugador.desempeno -= 8"
@@ -197,6 +202,7 @@
     "opciones": [
       {
         "texto": "opcion.curso_empresa.tomar",
+        "icono": "📚",
         "tendencia": "jugador.apertura",
         "efectos": [
           "jugador.inteligencia += 2",
@@ -206,6 +212,7 @@
       },
       {
         "texto": "opcion.curso_empresa.no",
+        "icono": "🛋️",
         "tendencia": "100 - jugador.apertura",
         "efectos": [
           "jugador.felicidad += 1",

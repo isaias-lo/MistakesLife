@@ -12,6 +12,7 @@
     "opciones": [
       {
         "texto": "opcion.apoderados.reunion_rojos.contar",
+        "icono": "🗣️",
         "tendencia": "jugador.amabilidad / 3 + (100 - jugador.neuroticismo) / 3",
         "efectos": [
           "persona.confianza += 5",
@@ -20,6 +21,7 @@
       },
       {
         "texto": "opcion.apoderados.reunion_rojos.prometer",
+        "icono": "🤞",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.confianza += 1",
@@ -28,6 +30,7 @@
       },
       {
         "texto": "opcion.apoderados.reunion_rojos.culpar",
+        "icono": "👉",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "persona.confianza -= 5",
@@ -189,6 +192,7 @@
     "opciones": [
       {
         "texto": "opcion.apoderados.felicitacion.contar",
+        "icono": "📚",
         "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 4",
         "efectos": [
           "persona.carino += 4",
@@ -197,6 +201,7 @@
       },
       {
         "texto": "opcion.apoderados.felicitacion.nada",
+        "icono": "🤷",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "persona.carino += 1"
@@ -204,6 +209,7 @@
       },
       {
         "texto": "opcion.apoderados.felicitacion.pedir",
+        "icono": "🎁",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "persona.carino -= 1",

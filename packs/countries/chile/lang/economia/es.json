@@ -37,6 +37,7 @@
   "opcion.oferta_tarjeta.rechazar": "Le dices que no, gracias. Mejor no tentarse.",
   "evento.compra_tarjeta": "En el mall ves algo que quieres hace tiempo: un televisor nuevo, ropa, un celular. Con la tarjeta lo puedes tener hoy.",
   "opcion.compra_tarjeta.comprar": "Lo compras con la tarjeta. Total, después pagas el mínimo.",
+  "opcion.compra_tarjeta.comprar.corta": "Comprarlo con la tarjeta",
   "opcion.compra_tarjeta.no_comprar": "Lo dejas pasar. No es el momento.",
   "deuda.chile.tarjeta": "Tarjeta de crédito",
   "deuda.chile.linea_credito": "Línea de crédito",

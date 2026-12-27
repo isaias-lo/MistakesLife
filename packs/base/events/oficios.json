@@ -9,6 +9,7 @@
     "opciones": [
       {
         "texto": "opcion.oficio.llamado.compromiso",
+        "icono": "🙋",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.desempeno += 6",
@@ -20,6 +21,7 @@
       },
       {
         "texto": "opcion.oficio.llamado.explicar",
+        "icono": "🗣️",
         "tendencia": "jugador.extraversion / 3 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.desempeno += 2",
@@ -29,6 +31,7 @@
       },
       {
         "texto": "opcion.oficio.llamado.molestarse",
+        "icono": "😤",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "persona.respeto -= 3",

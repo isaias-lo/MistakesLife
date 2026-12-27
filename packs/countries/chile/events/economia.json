@@ -248,6 +248,7 @@
     "opciones": [
       {
         "texto": "opcion.compra_tarjeta.comprar",
+        "icono": "💳",
         "tendencia": "100 - jugador.responsabilidad / 2",
         "efectos": [
           "jugador.cargar_tarjeta(sueldo_tipico() * 0.6)",
@@ -256,6 +257,7 @@
       },
       {
         "texto": "opcion.compra_tarjeta.no_comprar",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.felicidad -= 1"

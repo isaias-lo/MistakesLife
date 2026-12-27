@@ -41,6 +41,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.renta.ayudar",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.inteligencia += 1",
@@ -49,12 +50,14 @@
       },
       {
         "texto": "opcion.contabilidad.renta.cobrar",
+        "icono": "💵",
         "efectos": [
           "jugador.felicidad += 2"
         ]
       },
       {
         "texto": "opcion.contabilidad.renta.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.extraversion) / 3",
         "efectos": []
       }
@@ -68,6 +71,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.practica.auditora",
+        "icono": "🏢",
         "efectos": [
           "jugador.marcar('hizo_practica')",
           "jugador.marcar('practica_auditora')",
@@ -77,6 +81,7 @@
       },
       {
         "texto": "opcion.contabilidad.practica.estudio",
+        "icono": "🏘️",
         "efectos": [
           "jugador.marcar('hizo_practica')",
           "jugador.inteligencia += 1"
@@ -84,6 +89,7 @@
       },
       {
         "texto": "opcion.contabilidad.practica.municipalidad",
+        "icono": "🏛️",
         "efectos": [
           "jugador.marcar('hizo_practica')",
           "jugador.felicidad += 1"
@@ -101,6 +107,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.boleta.registrar",
+        "icono": "🧾",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.neuroticismo / 4",
         "efectos": [
           "plantar('semilla.contabilidad.gasto_falso')"
@@ -108,6 +115,7 @@
       },
       {
         "texto": "opcion.contabilidad.boleta.negarse",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.felicidad -= 2",
@@ -116,6 +124,7 @@
       },
       {
         "texto": "opcion.contabilidad.boleta.preguntar",
+        "icono": "🙋",
         "tendencia": "30",
         "efectos": [
           "jugador.inteligencia += 1"
@@ -152,6 +161,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.trabajo.auditor",
+        "icono": "🔍",
         "condiciones": "jugador.tiene('practica_auditora') && jugador.puede_trabajar_en('carrera.contabilidad.area.auditoria')",
         "efectos": [
           "jugador.marcar('trabaja_auditoria')",
@@ -160,12 +170,14 @@
       },
       {
         "texto": "opcion.contabilidad.trabajo.asistente",
+        "icono": "📒",
         "efectos": [
           "jugador.postular_en('carrera.contabilidad.area.general')"
         ]
       },
       {
         "texto": "opcion.contabilidad.trabajo.impuestos",
+        "icono": "🧾",
         "condiciones": "jugador.puede_trabajar_en('carrera.contabilidad.area.impuestos')",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
@@ -174,6 +186,7 @@
       },
       {
         "texto": "opcion.contabilidad.trabajo.remuneraciones",
+        "icono": "💵",
         "condiciones": "jugador.puede_trabajar_en('carrera.contabilidad.area.remuneraciones')",
         "tendencia": "jugador.amabilidad / 3",
         "efectos": [
@@ -182,6 +195,7 @@
       },
       {
         "texto": "opcion.contabilidad.trabajo.cualquiera",
+        "icono": "🤷",
         "tendencia": "15 + jugador.meses_en_rojo * 10",
         "efectos": [
           "jugador.postular_en('cualquier_trabajo')"

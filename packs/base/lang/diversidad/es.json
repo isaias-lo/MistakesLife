@@ -27,6 +27,7 @@
   "evento.familia_acepta_con_el_tiempo": "Con el tiempo, tu familia empezó a entender. Hoy te preguntaron por tu vida como antes. Algo se arregló.",
   "evento.marcha_orgullo": "{persona} te escribe: este sábado es la Marcha del Orgullo en Santiago y quiere que vayan juntos.",
   "opcion.marcha_orgullo.ir": "Vas. La Alameda se llena de colores, música y gente que se siente libre.",
+  "opcion.marcha_orgullo.ir.corta": "Ir a la marcha",
   "opcion.marcha_orgullo.no_ir": "Esta vez no vas.",
   "evento.discriminacion": "En la calle, alguien te grita un insulto por quién eres. La gente alrededor mira y nadie dice nada.",
   "opcion.discriminacion.denunciar": "Lo denuncias. La ley contra la discriminación te protege.",

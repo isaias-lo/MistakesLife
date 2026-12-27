@@ -3,6 +3,7 @@
   "evento.oficio.llamado": "{persona} te pide que pases a la oficina y te muestra la planilla: tres meses seguidos bajo la meta. \"Necesito que esto cambie. No te lo voy a decir de nuevo de palabra\".",
   "opcion.oficio.llamado.compromiso": "Reconocerlo y decir qué vas a cambiar",
   "opcion.oficio.llamado.explicar": "Explicar que los meses han estado malos para todos",
+  "opcion.oficio.llamado.explicar.corta": "Explicar que los meses han estado malos",
   "opcion.oficio.llamado.molestarse": "Decir que la meta es imposible",
   "diario.oficio.amonestacion": "Me amonestaron por escrito en la pega. Una más y me echan.",
   "evento.oficio.amonestacion": "Otra vez bajo la meta. {persona} te entrega una carta de amonestación por escrito, como dice el reglamento interno, y te pide que firmes que la recibiste. Una copia queda en tu carpeta.",

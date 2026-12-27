@@ -59,6 +59,7 @@
     "opciones": [
       {
         "texto": "opcion.maestro.lluvia.ordenar",
+        "icono": "📦",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.desempeno += 2",
@@ -67,6 +68,7 @@
       },
       {
         "texto": "opcion.maestro.lluvia.irse",
+        "icono": "🏠",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.felicidad += 1"
@@ -74,6 +76,7 @@
       },
       {
         "texto": "opcion.maestro.lluvia.pololo",
+        "icono": "🔧",
         "tendencia": "jugador.extraversion / 3 + jugador.responsabilidad / 4",
         "efectos": [
           "jugador.dinero += precio(25000)",
@@ -160,6 +163,7 @@
     "opciones": [
       {
         "texto": "opcion.maestro.colacion.aceptar",
+        "icono": "🍲",
         "tendencia": "jugador.extraversion / 2 + jugador.amabilidad / 3",
         "efectos": [
           "persona.carino += 5",
@@ -168,6 +172,7 @@
       },
       {
         "texto": "opcion.maestro.colacion.traer",
+        "icono": "🙏",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
           "persona.carino += 3",
@@ -176,6 +181,7 @@
       },
       {
         "texto": "opcion.maestro.colacion.solo",
+        "icono": "🚗",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": []
       }

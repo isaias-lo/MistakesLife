@@ -12,6 +12,7 @@
     "opciones": [
       {
         "texto": "opcion.familia.separacion_papas.con_mama",
+        "icono": "👩",
         "tendencia": "72",
         "efectos": [
           "persona.terminar_pareja()",
@@ -22,6 +23,7 @@
       },
       {
         "texto": "opcion.familia.separacion_papas.con_papa",
+        "icono": "👨",
         "tendencia": "18",
         "efectos": [
           "persona.terminar_pareja()",
@@ -32,6 +34,7 @@
       },
       {
         "texto": "opcion.familia.separacion_papas.los_dos",
+        "icono": "🔁",
         "tendencia": "10",
         "efectos": [
           "persona.terminar_pareja()",
@@ -159,6 +162,7 @@
     "opciones": [
       {
         "texto": "opcion.familia.pareja_papa.oportunidad",
+        "icono": "🤝",
         "tendencia": "35 + jugador.amabilidad / 3",
         "efectos": [
           "jugador.padre.nueva_pareja()",
@@ -169,6 +173,7 @@
       },
       {
         "texto": "opcion.familia.pareja_papa.lo_justo",
+        "icono": "🙂",
         "tendencia": "25 + (100 - jugador.extraversion) / 4",
         "efectos": [
           "jugador.padre.nueva_pareja()",
@@ -178,6 +183,7 @@
       },
       {
         "texto": "opcion.familia.pareja_papa.rechazo",
+        "icono": "🙅",
         "tendencia": "10 + jugador.neuroticismo / 3",
         "efectos": [
           "jugador.padre.nueva_pareja()",
@@ -233,6 +239,7 @@
     "opciones": [
       {
         "texto": "opcion.familia.pension_fijada.preguntas",
+        "icono": "❓",
         "tendencia": "30 + jugador.apertura / 3",
         "efectos": [
           "jugador.marcar('pension_alimentos')",
@@ -242,6 +249,7 @@
       },
       {
         "texto": "opcion.familia.pension_fijada.no_quieres_saber",
+        "icono": "🚪",
         "tendencia": "20 + jugador.neuroticismo / 3",
         "efectos": [
           "jugador.marcar('pension_alimentos')",
@@ -262,6 +270,7 @@
     "opciones": [
       {
         "texto": "opcion.familia.pension_no_llego.escribirle",
+        "icono": "💬",
         "tendencia": "25 + jugador.extraversion / 3",
         "efectos": [
           "jugador.padre.rencor += 8",
@@ -271,6 +280,7 @@
       },
       {
         "texto": "opcion.familia.pension_no_llego.callar",
+        "icono": "🫂",
         "tendencia": "25 + (100 - jugador.extraversion) / 3",
         "efectos": [
           "jugador.padre.carino -= 5",
@@ -291,6 +301,7 @@
     "opciones": [
       {
         "texto": "opcion.familia.hermanastros.compartir",
+        "icono": "🎮",
         "tendencia": "30 + jugador.amabilidad / 3",
         "efectos": [
           "jugador.hermanastro.carino += 12",
@@ -300,6 +311,7 @@
       },
       {
         "texto": "opcion.familia.hermanastros.distancia",
+        "icono": "🙂",
         "tendencia": "25 + (100 - jugador.extraversion) / 4",
         "efectos": [
           "jugador.hermanastro.carino += 3",
@@ -308,6 +320,7 @@
       },
       {
         "texto": "opcion.familia.hermanastros.territorio",
+        "icono": "🚪",
         "tendencia": "10 + jugador.neuroticismo / 3",
         "efectos": [
           "jugador.hermanastro.rencor += 12",
