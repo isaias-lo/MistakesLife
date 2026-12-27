@@ -50,7 +50,9 @@ namespace MistakesLife.Unity
                 Pieces.Meter(who, person.Closeness / 100f, Tone(person));
             }
 
-            string feeling = !person.IsAlive ? person.Life : sheet.Mood != null ? sheet.Mood.Word + " · " + sheet.Mood.Reason : Capitalized(person.Feeling);
+            // El motivo no se repite si ya sale abajo, en "Lo último que vivieron", ni tapa lo que recién hicieron.
+            bool tellsWhy = sheet.Mood != null && result == null && (sheet.Last == null || !sheet.Mood.Reason.StartsWith(sheet.Last.Text, System.StringComparison.Ordinal));
+            string feeling = !person.IsAlive ? person.Life : sheet.Mood == null ? Capitalized(person.Feeling) : tellsWhy ? sheet.Mood.Word + " · " + sheet.Mood.Reason : sheet.Mood.Word;
             UiFactory.Label(who, feeling, TextSize.Body, person.IsAlive ? MoodInk(person) : Theme.MutedInk, TMPro.FontStyles.Bold);
             Pieces.RoundButton(head, "×", "Cerrar", Theme.Option, CloseSheet);
 
