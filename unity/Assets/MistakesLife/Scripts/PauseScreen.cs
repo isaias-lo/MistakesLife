@@ -205,9 +205,9 @@ namespace MistakesLife.Unity
         {
             RectTransform pair = Row(_body, "Rapidos", 24);
             pair.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
-            QuickSwitch(pair, presenter.Text("ui.pausa.sonido"), Settings.Volume > 0, presenter, on =>
+            QuickSwitch(pair, presenter.Text("ui.pausa.sonido"), Settings.SoundOn, presenter, on =>
             {
-                Settings.Volume = on ? Settings.VolumeLevels.Length - 1 : 0;
+                Settings.SoundOn = on;
                 Sounds.Play(Sound.PencilTap);
             });
             QuickSwitch(pair, presenter.Text("ui.config.menos_movimiento"), Settings.LessMotion, presenter, on => Settings.LessMotion = on);

@@ -15,7 +15,7 @@ namespace MistakesLife.Unity
     /// Configuración (P3a y parte de P3b; bocetos CF1 a CF7 aprobados por Isaias el 06-12-2026 y el 14-12-2026,
     /// docs/publicacion.md sección 5): una carpeta de archivador sobre el azul Pacífico con cuatro pestañas.
     /// <list type="bullet">
-    /// <item>Básico: idioma, cómo se ve, íconos de las apps, volumen, vibración y el sonido de cada app.</item>
+    /// <item>Básico: idioma, cómo se ve, íconos de las apps, volumen de efectos, música y ambiente, vibración y el sonido de cada app.</item>
     /// <item>Ver mejor: la muestra del diario que cambia en vivo, perfiles de un toque, letra, letra impresa y menos movimiento.</item>
     /// <item>Tu vida: tu forma de vivir (con el timbre PENDIENTE hasta cerrar el año) y preguntar antes de Volver al pasado.</item>
     /// <item>Cuenta: tu vida guardada, Cómo se juega y la versión.</item>
@@ -63,6 +63,8 @@ namespace MistakesLife.Unity
             (Basic, "ui.config.como_se_ve", "ui.config.oscuro", "ui.config.como_se_ve"),
             (Basic, "ui.config.iconos", "ui.config.iconos_linea", "ui.config.como_se_ve"),
             (Basic, "ui.config.efectos", "ui.config.efectos_linea", "ui.config.sonido"),
+            (Basic, "ui.config.musica", "ui.config.musica_linea", "ui.config.sonido"),
+            (Basic, "ui.config.ambiente", "ui.config.ambiente_linea", "ui.config.sonido"),
             (Basic, "ui.config.vibracion", "ui.config.vibracion_linea", "ui.config.sonido"),
             (Basic, "ui.config.sonido_apps", "ui.config.sonido_apps_nota", "ui.config.sonido"),
             (SeeBetter, "ui.config.perfiles", null, "ui.config.perfiles"),
@@ -380,6 +382,18 @@ namespace MistakesLife.Unity
             {
                 Settings.Volume = level;
                 Sounds.Play(Sound.PencilTap);
+                Draw();
+            });
+            Pieces.SettingRow(_paper, Text("ui.config.musica"), Text("ui.config.musica_linea"));
+            Pieces.SettingChoice(_paper, levels, Settings.Music, level =>
+            {
+                Settings.Music = level;
+                Draw();
+            });
+            Pieces.SettingRow(_paper, Text("ui.config.ambiente"), Text("ui.config.ambiente_linea"));
+            Pieces.SettingChoice(_paper, levels, Settings.Ambience, level =>
+            {
+                Settings.Ambience = level;
                 Draw();
             });
             RectTransform vibration = Pieces.SettingRow(_paper, Text("ui.config.vibracion"), Text("ui.config.vibracion_linea"));

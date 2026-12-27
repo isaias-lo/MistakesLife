@@ -29,6 +29,9 @@ namespace MistakesLife.Unity
     public static class Settings
     {
         private const string VolumeKey = "ajuste_volumen";
+        private const string MusicKey = "ajuste_musica";
+        private const string AmbienceKey = "ajuste_ambiente";
+        private const string BeforeSilenceKey = "ajuste_antes_del_silencio";
         private const string VibrationKey = "ajuste_vibracion";
         private const string MutedAppsKey = "ajuste_apps_calladas";
         private const string LetterKey = "ajuste_letra";
@@ -60,6 +63,56 @@ namespace MistakesLife.Unity
 
         /// <summary>Lo que multiplica a cada sonido (0 si está apagado).</summary>
         public static float VolumeFactor => VolumeLevels[Volume];
+
+        /// <summary>El volumen de la música, de 0 (apagada) a 3 (alto). Viene en medio: acompaña, no manda.</summary>
+        public static int Music
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetInt(MusicKey, 2), 0, VolumeLevels.Length - 1);
+            set => Save(MusicKey, Mathf.Clamp(value, 0, VolumeLevels.Length - 1));
+        }
+
+        /// <summary>Lo que multiplica a la música (0 si está apagada).</summary>
+        public static float MusicFactor => VolumeLevels[Music];
+
+        /// <summary>El volumen del sonido de cada lugar (la casa, la calle, la sala), de 0 a 3. Viene en alto: ya es suave.</summary>
+        public static int Ambience
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetInt(AmbienceKey, 3), 0, VolumeLevels.Length - 1);
+            set => Save(AmbienceKey, Mathf.Clamp(value, 0, VolumeLevels.Length - 1));
+        }
+
+        /// <summary>Lo que multiplica al sonido del lugar (0 si está apagado).</summary>
+        public static float AmbienceFactor => VolumeLevels[Ambience];
+
+        /// <summary>
+        /// El interruptor de Pausa: apaga efectos, música y ambiente de un toque, y al encender vuelve cada
+        /// uno a como estaba.
+        /// </summary>
+        public static bool SoundOn
+        {
+            get => Volume > 0 || Music > 0 || Ambience > 0;
+            set
+            {
+                if (value == SoundOn)
+                {
+                    return;
+                }
+
+                if (value)
+                {
+                    int before = PlayerPrefs.GetInt(BeforeSilenceKey, 323);
+                    Volume = before / 100;
+                    Music = before / 10 % 10;
+                    Ambience = before % 10;
+                    return;
+                }
+
+                Save(BeforeSilenceKey, (Volume * 100) + (Music * 10) + Ambience);
+                Volume = 0;
+                Music = 0;
+                Ambience = 0;
+            }
+        }
 
         /// <summary>Si el celular vibra corto al tocar y en los timbres. Viene encendido.</summary>
         public static bool Vibration
@@ -209,6 +262,9 @@ namespace MistakesLife.Unity
         public static void ResetBasic()
         {
             PlayerPrefs.DeleteKey(VolumeKey);
+            PlayerPrefs.DeleteKey(MusicKey);
+            PlayerPrefs.DeleteKey(AmbienceKey);
+            PlayerPrefs.DeleteKey(BeforeSilenceKey);
             PlayerPrefs.DeleteKey(VibrationKey);
             PlayerPrefs.DeleteKey(MutedAppsKey);
             _mutedApps = null;

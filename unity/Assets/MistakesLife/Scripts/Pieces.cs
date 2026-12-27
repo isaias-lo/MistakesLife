@@ -111,7 +111,11 @@ namespace MistakesLife.Unity
         /// Lo que cuesta o lo que trae la opción, en letra de máquina a la derecha ("1 tarde",
         /// "$12.000"). Con pista el texto va a la izquierda, como las opciones de un momento.
         /// </param>
-        public static UnityEngine.UI.Button Button(Transform parent, string text, ButtonKind kind, UnityAction onClick, string? hint = null)
+        /// <param name="outline">
+        /// El borde y la letra de un botón sin relleno sobre un fondo que no cambia con el día y la noche
+        /// (la Tienda, siempre oscura). Sin él, la tinta del tema.
+        /// </param>
+        public static UnityEngine.UI.Button Button(Transform parent, string text, ButtonKind kind, UnityAction onClick, string? hint = null, Color? outline = null)
         {
             RectTransform rect = UiFactory.Child(parent, "Boton");
             Image image = rect.gameObject.AddComponent<Image>();
@@ -125,7 +129,7 @@ namespace MistakesLife.Unity
             {
                 image.sprite = Frame;
                 image.fillCenter = false;
-                image.color = kind == ButtonKind.Urgent ? Theme.Bad : Theme.Ink;
+                image.color = kind == ButtonKind.Urgent ? Theme.Bad : outline ?? Theme.Ink;
             }
 
             UnityEngine.UI.Button button = rect.gameObject.AddComponent<UnityEngine.UI.Button>();
@@ -150,7 +154,7 @@ namespace MistakesLife.Unity
             layout.childAlignment = hint == null ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
             rect.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight;
 
-            Color ink = kind == ButtonKind.Primary ? Theme.AccentText : Theme.Ink;
+            Color ink = kind == ButtonKind.Primary ? Theme.AccentText : outline ?? Theme.Ink;
             TextMeshProUGUI label = UiFactory.Label(rect, text, TextSize.Emphasis, ink, FontStyles.Bold);
             if (hint == null)
             {
