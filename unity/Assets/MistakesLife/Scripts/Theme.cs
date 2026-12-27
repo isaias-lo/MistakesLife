@@ -444,15 +444,94 @@ namespace MistakesLife.Unity
         };
 
         /// <summary>
+        /// La app de tu banco con los colores de su logo (bocetos aprobados por Isaias el 26-12-2026): en
+        /// modo oscuro, su fondo oscuro con identidad (nunca negro); en modo claro, su color sobre blanco.
+        /// Todas las letras pasan 4,5:1 sobre su fondo y su tarjeta.
+        /// </summary>
+        public static AppBrand Bank(string bankId)
+        {
+            if (LightMode)
+            {
+                Color own = BankOwn(bankId);
+                return BankBrand(bankId, own, Color.Lerp(own, Color.white, 0.9f), Color.white, Color.Lerp(own, Color.white, 0.6f),
+                    Color.Lerp(own, Color.black, 0.75f), Color.Lerp(own, Color.black, 0.4f), own, Color.white,
+                    UiFactory.Hex(0x1B6E46), UiFactory.Hex(0xB3261E), Color.Lerp(own, Color.white, 0.8f));
+            }
+
+            Color good = UiFactory.Hex(0x9BE3BD);
+            Color bad = UiFactory.Hex(0xFF9C92);
+            return bankId switch
+            {
+                "banco.chile.nacional" => BankBrand(bankId, UiFactory.Hex(0x2E6B4F), UiFactory.Hex(0x12241B), UiFactory.Hex(0x1D392C), UiFactory.Hex(0x345846),
+                    UiFactory.Hex(0xEDF5F0), UiFactory.Hex(0xADC9BA), UiFactory.Hex(0x8FE0B6), UiFactory.Hex(0x0B1A12), UiFactory.Hex(0x8FE0B6), bad, UiFactory.Hex(0x0F1E16)),
+                "banco.chile.pacifico" => BankBrand(bankId, UiFactory.Hex(0x1F3A68), UiFactory.Hex(0x101A2C), UiFactory.Hex(0x1C2B47), UiFactory.Hex(0x35486B),
+                    UiFactory.Hex(0xEBF1FB), UiFactory.Hex(0xAFC0DB), UiFactory.Hex(0xA9C6F8), UiFactory.Hex(0x0D1626), good, bad, UiFactory.Hex(0x0C1423)),
+                "banco.chile.tapp" => BankBrand(bankId, UiFactory.Hex(0x6B3FA0), UiFactory.Hex(0x1C1229), UiFactory.Hex(0x2E1E42), UiFactory.Hex(0x4D3769),
+                    UiFactory.Hex(0xF4EEFB), UiFactory.Hex(0xC4B1DA), UiFactory.Hex(0xD2B5F7), UiFactory.Hex(0x1C1229), good, bad, UiFactory.Hex(0x160D21)),
+                "banco.argentina.patria" => BankBrand(bankId, UiFactory.Hex(0x24557A), UiFactory.Hex(0x0F1D29), UiFactory.Hex(0x1B3346), UiFactory.Hex(0x345A74),
+                    UiFactory.Hex(0xEAF3FA), UiFactory.Hex(0xAFC6D8), UiFactory.Hex(0xA5CFF0), UiFactory.Hex(0x0B1620), good, bad, UiFactory.Hex(0x0B1720)),
+                "banco.argentina.porteno" => BankBrand(bankId, UiFactory.Hex(0x8A4B2A), UiFactory.Hex(0x22140C), UiFactory.Hex(0x3C2618), UiFactory.Hex(0x6B4730),
+                    UiFactory.Hex(0xFAF1EA), UiFactory.Hex(0xD9BFAD), UiFactory.Hex(0xF5BC96), UiFactory.Hex(0x22140C), good, bad, UiFactory.Hex(0x1A0F09)),
+                _ => BankBrand(bankId, BankOwn(bankId), UiFactory.Hex(0x171A20), UiFactory.Hex(0x272C36), UiFactory.Hex(0x475064),
+                    UiFactory.Hex(0xF1F4F8), UiFactory.Hex(0xB5BDCB), UiFactory.Hex(0xD3DAE6), UiFactory.Hex(0x171A20), good, bad, UiFactory.Hex(0x101319)),
+            };
+        }
+
+        /// <summary>El color propio de cada banco: el de su plástico y el de su logo en modo claro.</summary>
+        public static Color BankOwn(string bankId) => bankId switch
+        {
+            "banco.chile.nacional" => UiFactory.Hex(0x2E6B4F),
+            "banco.chile.pacifico" => UiFactory.Hex(0x1F3A68),
+            "banco.chile.tapp" => UiFactory.Hex(0x6B3FA0),
+            "banco.argentina.patria" => UiFactory.Hex(0x24557A),
+            "banco.argentina.porteno" => UiFactory.Hex(0x8A4B2A),
+            _ => UiFactory.Hex(0x4A5568),
+        };
+
+        private static AppBrand BankBrand(string id, Color own, Color screen, Color card, Color border, Color ink, Color muted,
+            Color accent, Color accentInk, Color good, Color bad, Color header) => new AppBrand
+        {
+            Id = id,
+            Header = header,
+            HeaderInk = ink,
+            Screen = screen,
+            Card = card,
+            Border = border,
+            Ink = ink,
+            MutedInk = muted,
+            Accent = accent,
+            AccentInk = accentInk,
+            Good = good,
+            Bad = bad,
+            Badge = own,
+            BadgeInk = Color.white,
+        };
+
+        /// <summary>El color de cada grupo de la cartola (siempre con su ícono y su nombre).</summary>
+        public static Color BankGroup(string groupId) => groupId switch
+        {
+            "casa" => UiFactory.Hex(0xF2C14E),
+            "comida" => UiFactory.Hex(0xF09A6B),
+            "tu" => UiFactory.Hex(0xA9C6F8),
+            "moverte" => UiFactory.Hex(0xC9B2F2),
+            "deudas" => UiFactory.Hex(0xF2A0A0),
+            "ahorro" => UiFactory.Hex(0x8FE0B6),
+            _ => UiFactory.Hex(0xC9CDD4),
+        };
+
+        /// <summary>El ícono sobre el color de cada grupo de la cartola.</summary>
+        public static readonly Color BankGroupInk = UiFactory.Hex(0x1A1712);
+
+        /// <summary>
         /// La tarjeta de tu banco arriba de la pantalla (D15-3h3): del color de tu banco si no tienes
         /// tarjeta de crédito o tienes la más básica; dorada, platino o negra (grafito, nunca negro
         /// puro) según su nivel, como la que queda sobre la mesa en la escena. El nivel va escrito.
         /// </summary>
-        public static Color BankCardFill(int tier, string kind) =>
+        public static Color BankCardFill(int tier, string bankId) =>
             tier >= 3 ? UiFactory.Hex(0x24252A)
             : tier == 2 ? UiFactory.Hex(0xA7ABB2)
             : tier == 1 ? UiFactory.Hex(0xC9A55A)
-            : BankKind(kind);
+            : BankOwn(bankId);
 
         /// <summary>La letra de la tarjeta del banco: oscura sobre la dorada y la platino, clara sobre las demás.</summary>
         public static Color BankCardInk(int tier) => tier == 1 || tier == 2 ? UiFactory.Hex(0x1A1712) : UiFactory.Hex(0xF7F4EE);

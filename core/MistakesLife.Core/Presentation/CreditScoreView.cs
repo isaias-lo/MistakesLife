@@ -42,5 +42,14 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>La frase de cada tramo, en el mismo orden que <see cref="BandStarts"/>: el dial los escribe, no solo los pinta.</summary>
         public IReadOnlyList<string> BandPhrases { get; set; } = new List<string>();
+
+        /// <summary>"Te faltan 186 puntos para Excelente pagador"; vacío si ya estás en el tramo más alto.</summary>
+        public string NextLabel { get; set; } = string.Empty;
+
+        /// <summary>Lo que cuesta atrasarse ("Atrasarte te baja hasta 60 puntos en un mes").</summary>
+        public string LateCostLabel { get; set; } = string.Empty;
+
+        /// <summary>Lo que tu puntaje ya te abre en tu banco y lo que todavía no.</summary>
+        public IReadOnlyList<BankRequirementView> Opens { get; set; } = new List<BankRequirementView>();
     }
 }

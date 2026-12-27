@@ -369,6 +369,7 @@ namespace MistakesLife.Unity
         private static void MoneyBox(Transform row, AppBrand brand, string title, string amount, float share, Color edge)
         {
             RectTransform box = UiFactory.Column(row, "Caja", 22, 8, brand.Card);
+            EqualWidth(box.gameObject.AddComponent<LayoutElement>());
             Edge(box, edge);
             UiFactory.Label(box, title, TextSize.Note, brand.MutedInk);
             TextMeshProUGUI money = UiFactory.Label(box, amount, TextSize.Subtitle, brand.Ink, FontStyles.Bold, Face.Mono);

@@ -2387,13 +2387,13 @@ namespace MistakesLife.Unity
         /// <see cref="Theme.BankCardFill"/>), pero el nivel siempre va escrito. Si el banco te la
         /// bloqueó, una franja roja de lado a lado dice por qué.
         /// </summary>
-        public static RectTransform BankCard(Transform parent, int tier, string bankKind, string bank, string account, string level,
+        public static RectTransform BankCard(Transform parent, int tier, string bankId, string bank, string account, string level,
             string balanceCaption, string balance, string holderCaption, string holder, string? blocked)
         {
             Color ink = Theme.BankCardInk(tier);
             Color muted = Theme.BankCardMutedInk(tier);
             RectTransform edge = UiFactory.Column(parent, "Tarjeta del banco", 3, 0, Theme.BankCardEdge);
-            RectTransform card = UiFactory.Column(edge, "Frente", 44, 14, Theme.BankCardFill(tier, bankKind));
+            RectTransform card = UiFactory.Column(edge, "Frente", 44, 14, Theme.BankCardFill(tier, bankId));
             card.gameObject.AddComponent<LayoutElement>().minHeight = BankCardHeight;
 
             RectTransform top = Line(card, "Banco");
