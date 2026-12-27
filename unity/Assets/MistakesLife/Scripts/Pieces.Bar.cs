@@ -38,7 +38,42 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>El botón redondo del tiempo libre: el reloj y cuántos te quedan, siempre al medio de la barra.</summary>
+        /// <summary>
+        /// El botón redondo del tiempo libre, siempre al medio: el reloj, cuántos te quedan y un aro claro. Sobresale
+        /// de la barra porque es tu otra moneda, aparte de la plata.
+        /// </summary>
+        public static void BarClock(RectTransform item, int left)
+        {
+            RectTransform ring = UiFactory.Child(item, "Aro");
+            ring.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            ring.anchorMin = ring.anchorMax = new Vector2(0.5f, 0f);
+            ring.pivot = new Vector2(0.5f, 0f);
+            ring.sizeDelta = new Vector2(BarClockSize + 16f, BarClockSize + 16f);
+            ring.anchoredPosition = new Vector2(0f, 44f);
+            Image edge = ring.gameObject.AddComponent<Image>();
+            edge.sprite = Icons.Get(Icons.Disc);
+            edge.color = Theme.Card;
+
+            RectTransform disc = UiFactory.Child(ring, "Reloj");
+            disc.anchorMin = disc.anchorMax = new Vector2(0.5f, 0.5f);
+            disc.sizeDelta = new Vector2(BarClockSize, BarClockSize);
+            Image back = disc.gameObject.AddComponent<Image>();
+            back.sprite = Icons.Get(Icons.Disc);
+            back.color = Theme.FreeTime;
+            back.raycastTarget = false;
+            RectTransform inside = UiFactory.Column(disc, "Reloj y número", 0, -4);
+            UiFactory.Stretch(inside);
+            VerticalLayoutGroup column = inside.GetComponent<VerticalLayoutGroup>();
+            column.childAlignment = TextAnchor.MiddleCenter;
+            column.childForceExpandWidth = false;
+            Icons.Place(inside, Icons.FreeTime, 54f, Theme.FreeTimeOnChip);
+            KeepWhole(UiFactory.Label(inside, left.ToString(), TextSize.Title, Theme.FreeTimeOnChip, FontStyles.Bold));
+        }
+
+        /// <summary>El ancho del reloj de la barra.</summary>
+        private const float BarClockSize = 156f;
+
+        /// <summary>El reloj del tiempo libre en redondo, con cuántos te quedan al lado (arriba de su ventanita).</summary>
         public static RectTransform ClockDisc(Transform parent, int left, float size)
         {
             RectTransform disc = UiFactory.Child(parent, "Reloj");

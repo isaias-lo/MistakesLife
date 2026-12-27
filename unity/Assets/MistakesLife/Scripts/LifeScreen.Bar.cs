@@ -20,9 +20,6 @@ namespace MistakesLife.Unity
         private const int LeisureColumns = 4;
         private const int CityColumns = 2;
 
-        /// <summary>El círculo del tiempo libre, un poco más grande que los otros dibujos: es tu otra moneda.</summary>
-        private const float ClockSize = 124f;
-
         private RectTransform? _barSheet;
 
         /// <summary>El grupo de Tiempo libre que miraste la última vez.</summary>
@@ -100,7 +97,7 @@ namespace MistakesLife.Unity
             Color color = selected ? Theme.BarSelectedInk : Theme.Ink;
             if (view.Count is int left)
             {
-                Pieces.ClockDisc(item, left, ClockSize);
+                Pieces.BarClock(item, left);
             }
             else
             {
@@ -111,7 +108,7 @@ namespace MistakesLife.Unity
                 }
             }
 
-            TextMeshProUGUI name = UiFactory.Label(item, view.Label, TextSize.Note, color, view.Count.HasValue ? FontStyles.Bold : FontStyles.Normal);
+            TextMeshProUGUI name = UiFactory.Label(item, view.Label, TextSize.Note, view.Count.HasValue ? Theme.FreeTime : color, view.Count.HasValue ? FontStyles.Bold : FontStyles.Normal);
             name.alignment = TextAlignmentOptions.Center;
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.rectTransform.sizeDelta = new Vector2(210f, 44f);
