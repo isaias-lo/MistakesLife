@@ -466,6 +466,7 @@
         "meses_trabajo_minimo": 6,
         "impuesto_por_mes": 0.00066,
         "impuesto_maximo": 0.008,
+        "prepago": { "meses_interes": 1, "minimo_parte": 0.1 },
         "diario_aprobado": "diario.chile.banco.credito_aprobado"
       },
       "tarjetas": {

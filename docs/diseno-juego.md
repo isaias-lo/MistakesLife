@@ -392,7 +392,7 @@ La vida la ponen **el movimiento, los papeles de verdad y los datos que cuentan 
 - **Productos, en orden:** cuenta, tarjeta, crédito de consumo y ahorro primero. El hipotecario llega con Dónde vives y las inversiones con Mercado. También depósito a plazo y fondo a tasa fija.
 - **Puntaje bancario de 1 a 999**, con la forma de cada país (Equifax en Chile, Veraz o BCRA en Argentina: por verificar). Estar en DICOM lo hunde.
 - **Tarjetas** clásica, gold, platinum y black. Sus beneficios (millas, cashback, descuentos) se conectan con compras, gimnasio y universidad.
-- **El banco por dentro** (bocetos aprobados por Isaias el 26-12-2026: https://claude.ai/artifact/Epc8AxrzymsFmtKj2G7LHR). Es **una sola app**, la misma desde Tu dinero y desde el celular, con los colores del logo de tu banco. El inicio dice **qué puedes hacer** con verbos y un dato de hoy; lo que no te darían va al final, apagado y con lo que te falta. La cartola muestra **a qué se fue la plata**, cuánto de cada $100 se llevó cada cosa, y lleva a cambiarla. En vez de una ejecutiva, el banco tendrá un **chat que avisa cosas raras**: robos, depósitos o retiros fuera de lo normal.
+- **El banco por dentro** (bocetos aprobados por Isaias el 26-12-2026: https://claude.ai/artifact/Epc8AxrzymsFmtKj2G7LHR). Es **una sola app**, la misma desde Tu dinero y desde el celular, con los colores del logo de tu banco. El inicio dice **qué puedes hacer** con verbos y un dato de hoy; lo que no te darían va al final, apagado y con lo que te falta. La cartola muestra **a qué se fue la plata**, cuánto de cada $100 se llevó cada cosa, y lleva a cambiarla. En vez de una ejecutiva, el banco tendrá un **chat que avisa cosas raras**: robos, depósitos o retiros fuera de lo normal. En el crédito se **mira antes de firmar**: qué parte del sueldo se lleva la cuota y lo que quedaría al mes; el banco contesta en una carta al centro, con el papel aprobado o con lo que cumples y lo que falta, y el crédito se puede **pagar antes** con lo que la ley de cada país deja cobrar. Las **tarjetas** van apiladas por nivel con la tuya abierta y el **ahorro** muestra cada meta con su objeto en 3D, cuántos meses vivirías con la de emergencia y lo que gana cada lugar donde guardar; cuánto pagar del estado de cuenta y cuánto guardar se deciden en la carta al centro.
 - **Tres bancos por país** con nombres parodia: uno estatal, uno grande y uno digital.
 - **Deudas:** el juicio se lleva a fondo en Trámites y leyes, con aviso en Deudas, un correo y "lo que se dice de ti".
 - **Pagos automáticos sin avisos** para lo que se repite, con un resumen de gastos.
@@ -584,3 +584,12 @@ Todo lo que este documento no cambia sigue igual: el ritmo "rutina + momentos" (
 
 1. **Bocetos antes de programar** cada módulo, con opciones para que Isaias elija: los botones de avanzar ya están elegidos; siguen la ficha de persona, Estudios y Dinero.
 2. Recién con bocetos aprobados se programa, un módulo por PR (ver la serie D en `docs/roadmap.md`).
+
+## La casa viva (ideas 1 a 3 aprobadas el 27-12-2026)
+
+Crítica de Isaias tras jugar: la gente del 3D estaba parada, "es solo una imagen que se puede mover en 360". Prueba en una sola escena, tu casa:
+
+- **Cada persona hace algo que sale de su vida**, no de un dado: tú, lo que pusiste en tu horario; quien busca pega mira avisos en el celular; quien va al colegio hace tareas o juega; quien jubiló lee o ve tele; los adultos se turnan para cocinar. Cambia una vez al mes. Lo elige el núcleo (`HomeActivityRules`) y no cambia nada de la partida. Una actividad nueva lleva: su valor en `HomeActivity`, su postura en `PersonPoses.cs`, su lugar en `HomePeople.cs` y su frase `ui.casa.haciendo.*`.
+- **Se toca a una persona** y sale una ventanita con su cara, lo que hace, cómo está contigo y hasta tres cosas para hacer juntos.
+- **La luz sigue la estación** (`SeasonLight.cs`): sol alto en verano, dorado en otoño, bajo y pálido en invierno.
+- Con "Menos movimiento" la gente queda quieta en su postura. Los movimientos son lentos y nada parpadea.

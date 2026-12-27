@@ -1,0 +1,23 @@
+{
+  "ui.casa.persona": "{0}, {1}",
+  "ui.casa.haciendo.conversar": "Está conversando",
+  "ui.casa.haciendo.conversar.tu": "Estás conversando",
+  "ui.casa.haciendo.buscar_pega": "Está mirando avisos de trabajo en el celular",
+  "ui.casa.haciendo.celular": "Está en el celular",
+  "ui.casa.haciendo.celular.tu": "Estás en el celular",
+  "ui.casa.haciendo.cocinar": "Está cocinando",
+  "ui.casa.haciendo.cocinar.tu": "Estás cocinando",
+  "ui.casa.haciendo.tele": "Está viendo tele",
+  "ui.casa.haciendo.tele.tu": "Estás viendo tele",
+  "ui.casa.haciendo.leer": "Está leyendo",
+  "ui.casa.haciendo.leer.tu": "Estás leyendo",
+  "ui.casa.haciendo.estudiar": "Está estudiando",
+  "ui.casa.haciendo.estudiar.tu": "Estás estudiando",
+  "ui.casa.haciendo.jugar": "Está jugando",
+  "ui.casa.haciendo.jugar.tu": "Estás jugando",
+  "ui.casa.haciendo.nada": "Está en la casa",
+  "ui.casa.haciendo.nada.tu": "Estás en la casa",
+  "ui.casa.persona.sin_acciones": "Ahora no pueden hacer nada juntos. Se necesita tiempo libre.",
+  "ui.casa.persona.ficha": "Ver su ficha",
+  "ui.casa.persona.ficha.tu": "Ver tu historia"
+}

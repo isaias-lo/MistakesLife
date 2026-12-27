@@ -609,6 +609,9 @@ namespace MistakesLife.Unity
         /// <summary>El borde fino de la tarjeta del banco, para que la negra se vea sobre el fondo oscuro.</summary>
         public static Color BankCardEdge => LightMode ? UiFactory.Hex(0x8FAAB1) : UiFactory.Hex(0x4F93A5);
 
+        /// <summary>El fondo de la barra del cupo, sobre cualquiera de los colores de la tarjeta.</summary>
+        public static readonly Color BankCardTrack = new Color(0f, 0f, 0f, 0.35f);
+
         /// <summary>El chip dorado de la tarjeta del banco.</summary>
         public static readonly Color BankCardChip = UiFactory.Hex(0xD8BC72);
 

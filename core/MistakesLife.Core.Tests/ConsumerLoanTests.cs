@@ -14,7 +14,7 @@ using Xunit;
 namespace MistakesLife.Core.Tests
 {
     /// <summary>
-    /// D6-2b: el crédito de consumo se pide en tu banco. Lo simulas (cuota, días de sueldo, total)
+    /// D6-2b: el crédito de consumo se pide en tu banco. Lo simulas (cuota, parte del sueldo, total)
     /// y el banco te dice que sí o que no con el motivo, y te ofrece lo más que sí te presta.
     /// </summary>
     public class ConsumerLoanTests
@@ -52,7 +52,7 @@ namespace MistakesLife.Core.Tests
             Expression.Parse(expression).Evaluate(new EventScope(world, Content, world.Player, null, readOnly: true)).AsBool(expression);
 
         [Fact]
-        public void Simular_NoCambiaNada_YMuestraCuotaDiasYTotal()
+        public void Simular_NoCambiaNada_YMuestraCuotaParteDelSueldoYTotal()
         {
             LifeSession session = Worker();
             var presenter = new LifePresenter(session);
@@ -65,7 +65,7 @@ namespace MistakesLife.Core.Tests
             Assert.Empty(session.World.Player.Debts);
             Assert.StartsWith("$", quote.InstallmentLabel);
             Assert.Equal("24 cuotas, una cada mes", quote.TermLabel);
-            Assert.StartsWith("Son ", quote.DaysLabel);
+            Assert.Contains("de cada $100 de tu sueldo", quote.ShareLabel);
             Assert.Contains("impuesto", quote.TaxLabel);
             Assert.Empty(quote.Reason);
         }
@@ -222,13 +222,14 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
-        public void UnaCuotaChica_EsUnDiaDeSueldo_EnSingular()
+        public void UnaCuotaChica_SeCuentaPorCadaCienPesosDelSueldo()
         {
             LifeSession session = Worker(net: 3000000m);
 
             LoanQuoteView quote = new LifePresenter(session).LoanQuote(300000m, 48)!;
 
-            Assert.Equal("Es 1 día de tu sueldo cada mes", quote.DaysLabel);
+            Assert.InRange(quote.SharePercent, 1, 2);
+            Assert.Equal("$" + quote.SharePercent + " de cada $100 de tu sueldo", quote.ShareLabel);
         }
 
         [Fact]

@@ -78,6 +78,7 @@ namespace MistakesLife.Unity.Editor
                 saved += PiecesShowcase(folder);
                 saved += StreetShowcase(content, folder);
                 saved += InteriorShowcase(content, folder);
+                saved += LivingHomeShowcase(folder);
                 saved += RoomShowcase(content, folder);
                 saved += PeopleShowcase(folder);
                 saved += CardShowcase(folder);
@@ -584,6 +585,50 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>
+        /// La casa viva (D16b): la misma familia de cinco haciendo cosas en las cuatro estaciones y con
+        /// todas las actividades (vitrina-casa-viva-&lt;estación&gt;-room.png).
+        /// </summary>
+        private static int LivingHomeShowcase(string folder)
+        {
+            HomeActivity[][] doing =
+            {
+                new[] { HomeActivity.Study, HomeActivity.Cook, HomeActivity.WatchTv, HomeActivity.Play, HomeActivity.Read },
+                new[] { HomeActivity.Phone, HomeActivity.WatchTv, HomeActivity.Cook, HomeActivity.Study, HomeActivity.WatchTv },
+                new[] { HomeActivity.Talk, HomeActivity.Talk, HomeActivity.Phone, HomeActivity.Play, HomeActivity.Read },
+                new[] { HomeActivity.WatchTv, HomeActivity.Around, HomeActivity.Read, HomeActivity.Study, HomeActivity.Talk },
+            };
+            int count = 0;
+            foreach (Season season in new[] { Season.Summer, Season.Autumn, Season.Winter, Season.Spring })
+            {
+                HomeActivity[] now = doing[(int)season];
+                var home = new HomeView("comuna.puente_alto", 50, season == Season.Spring ? LifeStage.Adult : LifeStage.Teen, new[]
+                {
+                    new HomeMemberView(1, string.Empty, string.Empty, 16, LifeStage.Teen, false, true) { Activity = now[0] },
+                    new HomeMemberView(2, string.Empty, string.Empty, 44, LifeStage.Adult, true, false) { Activity = now[1] },
+                    new HomeMemberView(3, string.Empty, string.Empty, 47, LifeStage.Adult, false, false) { Activity = now[2] },
+                    new HomeMemberView(4, string.Empty, string.Empty, 7, LifeStage.Child, true, false) { Activity = now[3] },
+                    new HomeMemberView(5, string.Empty, string.Empty, 72, LifeStage.Elder, true, false) { Activity = now[4] },
+                }, new string[0], null, null, "vivienda.casa_villa") { Season = season };
+                HomeScene scene = HomeScene.Create();
+                try
+                {
+                    scene.Show(home, DailyPlace.Home, null);
+                    scene.View = SceneView.Room;
+                    Texture2D image = scene.RenderToTexture(Width, Height);
+                    File.WriteAllBytes(Path.Combine(folder, $"vitrina-casa-viva-{season.ToString().ToLowerInvariant()}-room.png"), image.EncodeToPNG());
+                    UnityEngine.Object.DestroyImmediate(image);
+                    count++;
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(scene.gameObject);
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>
         /// Vitrina de la pieza con todos los objetos de la casa del paquete a la vez (aunque en
         /// una vida no salgan juntos), con día despejado y con cielo nublado, para revisar
         /// que cada objeto se vea y no choque con los muebles.
@@ -693,6 +738,7 @@ namespace MistakesLife.Unity.Editor
             // La pantalla principal nueva (26-12-2026): de día, de noche y con la ventanita de una estadística.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-principal.png"));
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-principal-ventanita.png"), stat: "energia");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-principal-persona.png"), homePerson: true);
             Theme.LightMode = false;
             try
             {
@@ -2108,6 +2154,84 @@ namespace MistakesLife.Unity.Editor
             return count;
         }
 
+        /// <summary>
+        /// El crédito y las tarjetas cuando el banco dice que sí (D6-2b, D6-2c): una copia de la vida con
+        /// contrato pide el crédito, lo firma, lo paga antes, pide la tarjeta, la usa mes y medio
+        /// y paga la cuenta. En una copia, para no cambiar las demás capturas.
+        /// </summary>
+        private static int LoanAndCards(ContentDatabase content, LifePresenter life, string folder)
+        {
+            var copy = new LifePresenter(LifeSession.Load(content, life.Session.SaveToText()));
+            var world = copy.Session.World;
+            var player = world.Player;
+            decimal net = MistakesLife.Core.Economy.PayrollCalculator.ToToday(1200000m, world.EconomyOf("pais.chile")!.PriceIndex);
+            player.SetFlag("trabajando");
+            player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, net, 1);
+            player.LastPayslip = new MistakesLife.Core.Economy.Payslip(world.Date, MistakesLife.Core.Economy.JobKind.Employee, net, new List<MistakesLife.Core.Economy.PayslipLine>(), net);
+
+            // El banco pide unos meses en la pega: la vida sigue hasta que le presta, como mucho un año.
+            for (int week = 0; week < 52 && !LoanApproved(copy); week++)
+            {
+                if (copy.Phase == LifePhase.Choosing)
+                {
+                    copy.Choose(Pick(copy, content, "carrera.software."));
+                    continue;
+                }
+
+                copy.Session.Advance(1);
+            }
+
+            Settle(copy, content, "carrera.software.");
+            int count = 0;
+            if (LoanApproved(copy))
+            {
+                count += CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-credito.png"), bank: BankCapture.Loan);
+                count += CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-credito-respuesta.png"), bank: BankCapture.LoanAnswer);
+                count += CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-credito-firmado.png"), bank: BankCapture.LoanSigned);
+
+                // Con plata de sobra, lo paga antes (la carta con lo que se ahorra).
+                player.Move(world.Date, "movimiento.devolucion_impuestos", player.Debts.Sum(d => d.Balance));
+                count += CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-credito-antes.png"), bank: BankCapture.LoanPrepay);
+                count += CaptureScreen(content, copy, false, Path.Combine(folder, "casa-credito.png"));
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: el banco no presta ni con contrato; no sale pantalla-credito.png.");
+            }
+
+            if (!(copy.Cards()?.Cards.Any(c => c.Approved) ?? false))
+            {
+                Debug.LogWarning("Capturas: el banco no le da ninguna tarjeta; no sale pantalla-tarjetas.png.");
+                return count;
+            }
+
+            count += CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-tarjetas.png"), bank: BankCapture.Cards);
+            count += CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-tarjeta-respuesta.png"), bank: BankCapture.CardAnswer);
+
+            // Con la tarjeta: carga todos sus gastos del mes y vive mes y medio, para ver el estado de cuenta y la tarjeta en la mesa.
+            foreach (CardExpenseView expense in copy.Cards()?.Use?.Expenses ?? new List<CardExpenseView>())
+            {
+                copy.SetCardExpense(expense.Key, true);
+            }
+
+            for (int week = 0; week < 6; week++)
+            {
+                if (copy.Phase == LifePhase.Choosing)
+                {
+                    copy.Choose(Pick(copy, content, "carrera.software."));
+                    continue;
+                }
+
+                copy.Session.Advance(1);
+            }
+
+            Settle(copy, content, "carrera.software.");
+            count += CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-tarjeta-uso.png"), bank: BankCapture.Cards);
+            count += CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-tarjeta-pago.png"), bank: BankCapture.CardPay);
+            count += CaptureScreen(content, copy, false, Path.Combine(folder, "casa-tarjeta.png"));
+            return count;
+        }
+
         private static int Bank(ContentDatabase content, string folder)
         {
             var life = new LifePresenter(new LifeSession(content, 1, "pais.chile"));
@@ -2197,69 +2321,13 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: a los 25 la vida no tiene celular; no sale pantalla-celular-banco.png.");
             }
 
-            // El crédito de consumo (D6-2b): la simulación, la respuesta del banco y la hoja en la mesa.
-            if (life.Loan() != null)
+            // El crédito de consumo (D6-2b): sin un sueldo que se pueda demostrar, el banco dice que no.
+            if (life.Loan() != null && !LoanApproved(life))
             {
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-credito.png"), bank: BankCapture.Loan);
-
-                // Si el banco todavía no le presta (por ejemplo, lleva poco en su pega), la vida sigue
-                // hasta que sí, como mucho medio año, para ver la respuesta que aprueba y la hoja en la mesa.
-                for (int week = 0; week < 26 && !LoanApproved(life); week++)
-                {
-                    if (life.Phase == LifePhase.Choosing)
-                    {
-                        life.Choose(Pick(life, content, "carrera.software."));
-                        continue;
-                    }
-
-                    life.Session.Advance(1);
-                }
-
-                Settle(life, content, "carrera.software.");
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-credito-respuesta.png"), bank: BankCapture.LoanAnswer);
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "casa-credito.png"));
-            }
-            else
-            {
-                Debug.LogWarning("Capturas: a los 25 el banco no da crédito de consumo; no sale pantalla-credito.png.");
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-credito-no.png"), bank: BankCapture.LoanAnswer);
             }
 
-            // Las tarjetas de crédito (D6-2c): las que da tu banco y, si te dan una, la respuesta.
-            CardsView? cards = life.Cards();
-            if (cards != null)
-            {
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tarjetas.png"), bank: BankCapture.Cards);
-                if (cards.Cards.Any(c => c.Approved))
-                {
-                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tarjeta-respuesta.png"), bank: BankCapture.CardAnswer);
-
-                    // Con la tarjeta: carga todos sus gastos del mes y vive mes y medio, para ver el estado de cuenta y la tarjeta en la mesa.
-                    foreach (CardExpenseView expense in life.Cards()?.Use?.Expenses ?? new List<CardExpenseView>())
-                    {
-                        life.SetCardExpense(expense.Key, true);
-                    }
-
-                    for (int week = 0; week < 6; week++)
-                    {
-                        if (life.Phase == LifePhase.Choosing)
-                        {
-                            life.Choose(Pick(life, content, "carrera.software."));
-                            continue;
-                        }
-
-                        life.Session.Advance(1);
-                    }
-
-                    Settle(life, content, "carrera.software.");
-                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tarjeta-uso.png"), bank: BankCapture.Cards);
-                    count += CaptureScreen(content, life, false, Path.Combine(folder, "casa-tarjeta.png"));
-                }
-                else
-                {
-                    Debug.LogWarning("Capturas: el banco no le da ninguna tarjeta; no sale pantalla-tarjeta-respuesta.png.");
-                }
-            }
-
+            count += LoanAndCards(content, life, folder);
             count += BankCard(content, life, folder);
 
             if (life.Savings() != null)
@@ -2762,8 +2830,11 @@ namespace MistakesLife.Unity.Editor
             Score,
             Loan,
             LoanAnswer,
+            LoanSigned,
+            LoanPrepay,
             Cards,
             CardAnswer,
+            CardPay,
             Budget,
             BudgetCompare,
             BudgetReceipt,
@@ -5193,7 +5264,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false)
         {
             if (!_keepVitrina)
             {
@@ -5370,7 +5441,7 @@ namespace MistakesLife.Unity.Editor
                 }
                 else if (bank != BankCapture.None)
                 {
-                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : 0, bank == BankCapture.Cards ? 1 : bank == BankCapture.CardAnswer ? 2 : 0, bank == BankCapture.Movements);
+                    screen.OpenBankForCapture(bank == BankCapture.Statement, bank == BankCapture.Answer, bank == BankCapture.Score, bank == BankCapture.Loan ? 1 : bank == BankCapture.LoanAnswer ? 2 : bank == BankCapture.LoanSigned ? 3 : bank == BankCapture.LoanPrepay ? 4 : 0, bank == BankCapture.Cards ? 1 : bank == BankCapture.CardAnswer ? 2 : bank == BankCapture.CardPay ? 3 : 0, bank == BankCapture.Movements);
                 }
 
                 if (night == "reclamo")
@@ -5465,6 +5536,11 @@ namespace MistakesLife.Unity.Editor
                     {
                         screen.OpenSettingsForCapture(settings);
                     }
+                }
+
+                if (homePerson)
+                {
+                    screen.OpenHomePersonForCapture();
                 }
 
                 if (stat != null)

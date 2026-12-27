@@ -24,6 +24,18 @@ namespace MistakesLife.Core.Presentation
             Movements = movements;
         }
 
+        /// <summary>"$2.417.917": lo que todavía puedes gastar con ella.</summary>
+        public string SpendableLabel { get; set; } = string.Empty;
+
+        /// <summary>"Usaste $320.000 de $2.737.917".</summary>
+        public string UsedLabel { get; set; } = string.Empty;
+
+        /// <summary>Qué parte del cupo usaste, de 0 a 1: el largo de su barra.</summary>
+        public float UsedShare { get; set; }
+
+        /// <summary>Cuánto pagas cada mes, con lo que pasa si pagas todo o el mínimo.</summary>
+        public CardPayView? Pay { get; set; }
+
         /// <summary>"Te quedan $1.230.000 de cupo".</summary>
         public string AvailableLabel { get; }
 

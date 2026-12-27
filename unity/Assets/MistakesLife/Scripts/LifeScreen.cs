@@ -779,7 +779,7 @@ namespace MistakesLife.Unity
                 _bank.ShowScoreForCapture();
             }
 
-            // 1: simula un crédito; 2: además lo pide, para ver la respuesta del banco.
+            // 1: simula un crédito; 2: además lo pide, para ver la respuesta del banco; 3: lo firma; 4: la carta para pagarlo antes.
             LoanView? view = loan > 0 ? _presenter!.Loan() : null;
             if (view != null && view.Amounts.Count > 0)
             {
@@ -788,12 +788,25 @@ namespace MistakesLife.Unity
                 {
                     _bank.TakeLoanForCapture();
                 }
+                else if (loan == 3)
+                {
+                    _bank.SignLoanForCapture();
+                }
+                else if (loan == 4)
+                {
+                    _bank.PrepayLoanForCapture();
+                }
             }
 
-            // 1: las tarjetas de crédito de tu banco; 2: además pide la primera que te dan.
+            // 1: las tarjetas de crédito de tu banco; 2: además pide la primera que te dan; 3: la carta de cuánto pagas.
             if (cards > 0)
             {
                 _bank.ShowCardsForCapture();
+                if (cards == 3)
+                {
+                    _bank.ShowCardPayForCapture();
+                }
+
                 if (cards == 2)
                 {
                     _bank.RequestCardForCapture();
@@ -1127,13 +1140,13 @@ namespace MistakesLife.Unity
             Canvas.willRenderCanvases -= Slide;
         }
 
-        /// <summary>Abajo del hueco, un aviso chico: "Arrastra para girar". Se va cuando el jugador gira una vez.</summary>
+        /// <summary>Abajo del hueco, un aviso chico: "Arrastra para girar, toca a alguien". Se va cuando el jugador gira una vez.</summary>
         private void BuildOrbitHint(RectTransform window)
         {
             _orbitHint = UiFactory.Child(window, "Aviso de girar");
             _orbitHint.anchorMin = _orbitHint.anchorMax = new Vector2(0.5f, 0f);
             _orbitHint.pivot = new Vector2(0.5f, 0f);
-            _orbitHint.sizeDelta = new Vector2(460f, 72f);
+            _orbitHint.sizeDelta = new Vector2(760f, 72f);
             // Encima de la etiqueta del lugar, que va abajo del todo.
             _orbitHint.anchoredPosition = new Vector2(0f, PlaceHeight + PillInset + 24f);
             UiFactory.RoundedImage(_orbitHint.gameObject, Translucent(Theme.Background, 0.75f)).raycastTarget = false;
@@ -1169,7 +1182,13 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            if (id.StartsWith("escena.casa.celular", System.StringComparison.Ordinal))
+            if (id.StartsWith(RoomBuilder.FamilyPrefix, System.StringComparison.Ordinal)
+                && int.TryParse(id.Substring(RoomBuilder.FamilyPrefix.Length), out int person))
+            {
+                Sounds.Play(Sound.PhotoClick);
+                OpenHomePerson(person);
+            }
+            else if (id.StartsWith("escena.casa.celular", System.StringComparison.Ordinal))
             {
                 PhoneView phone = presenter.Phone();
                 if (phone.HasPhone || phone.HasMail)
