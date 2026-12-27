@@ -1,5 +1,6 @@
 #nullable enable
 
+using System.Collections.Generic;
 using System.Linq;
 using MistakesLife.Core.Presentation;
 using UnityEngine;
@@ -8,29 +9,15 @@ using UnityEngine.UI;
 namespace MistakesLife.Unity
 {
     /// <summary>
-    /// Tu pega en páginas (D15-3c, bocetos aprobados por Isaias el 29-11-2026), con las mismas
-    /// piezas que el curso de Estudios:
-    /// <list type="bullet">
-    /// <item><b>Tu equipo:</b> cuántos son en grande, tu jefa arriba con la barra de cómo te ve y
-    /// cada colega con su foto carnet y la barra de cariño. Al tocar a alguien se abre su ficha.</item>
-    /// <item><b>Agenda del mes:</b> "2 de 4" hechas en grande y cada tarea en una fila con su
-    /// plazo y cómo va (la palabra siempre, además del color).</item>
-    /// <item><b>Lo que decides:</b> pedir aumento, vacaciones, ascenso o renunciar, cada cosa con
-    /// lo que significa debajo. El botón solo pide el momento al núcleo (<c>Session.Request</c>);
-    /// la decisión se toma después en el momento, como cualquier otro.</item>
-    /// </list>
-    /// Abajo de cada página, las puertas a las otras. Todo lo da <see cref="LifePresenter.Team"/>.
+    /// Lo que se abre desde Trabajo: el mapa de tu equipo por jerarquía (D16c, parte 3, boceto B aprobado por Isaias el
+    /// 27-12-2026), con tu jefa arriba, tú al medio y lo que puedes pedir abajo; tu pega si trabajas por tu cuenta (sin
+    /// equipo); y tu búsqueda, si no tienes pega. Todo lo dan <see cref="LifePresenter.WorkHome"/> y
+    /// <see cref="LifePresenter.JobSearchPage"/>.
     /// </summary>
     public sealed class TeamScreen
     {
-        /// <summary>Las páginas de tu pega.</summary>
-        public const int TeamPage = 0;
-        public const int AgendaPage = 1;
-        public const int DecisionsPage = 2;
-
-        /// <summary>Colegas que se ven al abrir el equipo; el resto con "Ver más".</summary>
-        private const int MatesShown = 4;
-        private const int MatesStep = 5;
+        /// <summary>Casillas por fila en el mapa del equipo.</summary>
+        private const int BoxesPerRow = 3;
 
         private readonly Transform _parent;
         private readonly PeoplePhotos _photos;
@@ -38,8 +25,6 @@ namespace MistakesLife.Unity
         private RectTransform _top = null!;
         private RectTransform _body = null!;
         private LifePresenter? _presenter;
-        private int _page;
-        private int _matesShown = MatesShown;
 
         public TeamScreen(Transform parent)
         {
@@ -50,8 +35,11 @@ namespace MistakesLife.Unity
         /// <summary>Se llama después de pedir un momento, para que la vida dibuje su carta.</summary>
         public System.Action? Changed { get; set; }
 
-        /// <summary>La ficha completa de un colega o de tu jefa, en Tu gente.</summary>
-        public System.Action<int>? OpenCard { get; set; }
+        /// <summary>La ventanita de un colega o de tu jefa, la misma de Tu gente.</summary>
+        public System.Action<int>? OpenPerson { get; set; }
+
+        /// <summary>La ventanita de tu empresa.</summary>
+        public System.Action? OpenCompany { get; set; }
 
         /// <summary>Abre la app de empleo en el celular: 0 los avisos, 2 tus postulaciones (D15-3g).</summary>
         public System.Action<int>? OpenPortal { get; set; }
@@ -64,16 +52,23 @@ namespace MistakesLife.Unity
 
         public bool IsOpen => _layer != null && _layer.gameObject.activeSelf;
 
-        public void Show(LifePresenter presenter) => Show(presenter, TeamPage);
-
-        /// <summary>Abre en una página: <see cref="TeamPage"/>, <see cref="AgendaPage"/> o <see cref="DecisionsPage"/>.</summary>
-        public void Show(LifePresenter presenter, int page)
+        public void Show(LifePresenter presenter)
         {
             Ensure();
             _presenter = presenter;
             _layer!.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
-            Open(page);
+            Draw();
+            Sounds.Play(Sound.PageTurn);
+        }
+
+        /// <summary>Vuelve a dibujarla si está abierta (después de hacer algo).</summary>
+        public void Redraw()
+        {
+            if (IsOpen && _presenter != null)
+            {
+                Draw();
+            }
         }
 
         public void Close()
@@ -100,63 +95,126 @@ namespace MistakesLife.Unity
             page.childForceExpandHeight = false;
 
             _top = UiFactory.Column(_layer, "Arriba", 0, 0);
-            _body = UiFactory.ScrollColumn(_layer, "Hojas", 48, 20);
+            _body = UiFactory.ScrollColumn(_layer, "Hojas", 38, 26);
             ((RectTransform)_body.parent!.parent!).GetComponent<Image>().color = Color.clear;
-        }
-
-        /// <summary>Pasa a una página desde su principio (con la lista otra vez corta).</summary>
-        private void Open(int page)
-        {
-            _page = Mathf.Clamp(page, TeamPage, DecisionsPage);
-            _matesShown = MatesShown;
-            Draw();
-            Sounds.Play(Sound.PageTurn);
         }
 
         private void Draw()
         {
             LifePresenter presenter = _presenter!;
-            TeamView? team = presenter.Team();
+            WorkHomeView? work = presenter.WorkHome();
             _photos.Trim();
             UiFactory.Clear(_top);
             UiFactory.Clear(_body);
             _body.anchoredPosition = Vector2.zero;
-            JobSearchPageView? search = team == null ? presenter.JobSearchPage() : null;
-            string title = search != null ? presenter.Text("ui.busqueda.titulo")
-                : presenter.Text(_page == AgendaPage ? "ui.pega.agenda" : _page == DecisionsPage ? "ui.pega.decides" : "ui.pega.titulo");
-            Pieces.TopBar(_top, title, () =>
+            JobSearchPageView? search = work == null ? presenter.JobSearchPage() : null;
+            Pieces.SoftTop(_top, search != null ? presenter.Text("ui.busqueda.titulo") : work?.Team != null ? presenter.Text("ui.trabajo.equipo") : presenter.Text("ui.lugar.titulo.pega"), () =>
             {
                 Sounds.Play(Sound.WoodKnock);
                 Close();
             });
-            if (team == null)
+            if (search != null)
             {
-                if (search != null)
-                {
-                    DrawSearch(presenter, search);
-                }
-                else
-                {
-                    UiFactory.Label(_body, presenter.Text("ui.pega.sin_equipo"), TextSize.Body, Theme.MutedInk);
-                }
+                DrawSearch(presenter, search);
+            }
+            else if (work != null)
+            {
+                DrawPeople(presenter, work);
+            }
+        }
 
-                return;
+        /// <summary>El mapa del equipo (o tu empresa, si trabajas por tu cuenta) y lo que puedes pedir.</summary>
+        private void DrawPeople(LifePresenter presenter, WorkHomeView work)
+        {
+            if (work.Team != null)
+            {
+                DrawMap(presenter, work.Team, work.Role);
+            }
+            else
+            {
+                Pieces.CompanyRow(_body, work.Icon, work.Company, work.Role, presenter.Text("ui.trabajo.ver_empresa"), () =>
+                {
+                    Sounds.Play(Sound.PencilTap);
+                    OpenCompany?.Invoke();
+                });
+                UiFactory.Label(_body, presenter.Text("ui.trabajo.sin_equipo"), TextSize.Body, Theme.MutedInk);
+                if (work.Task != null)
+                {
+                    PlaceScreen.DrawTask(_body, presenter, work, _photos, () =>
+                    {
+                        Sounds.Play(Sound.PencilTap);
+                        if (presenter.Session.StartWorkTask())
+                        {
+                            Leave();
+                        }
+                    });
+                }
             }
 
-            switch (_page)
+            if (presenter.WorkCompany() is WorkCompanyView company)
             {
-                case AgendaPage:
-                    DrawAgenda(presenter, team);
-                    break;
-                case DecisionsPage:
-                    DrawDecisions(presenter, team);
-                    break;
-                default:
-                    DrawTeam(presenter, team);
-                    break;
+                CompanySheet.Asks(_body, presenter, company, Leave);
+            }
+        }
+
+        private void Leave()
+        {
+            Close();
+            Changed?.Invoke();
+        }
+
+        /// <summary>Tu jefa arriba, la rama que baja y las casillas de a tres, contigo al medio de la primera fila.</summary>
+        private void DrawMap(LifePresenter presenter, TeamView team, string role)
+        {
+            RectTransform map = Pieces.SoftCard(_body, "Mapa del equipo", 22);
+            if (team.Boss != null)
+            {
+                ClassmateView boss = team.Boss;
+                RectTransform top = Pieces.Line(map, "Jefatura");
+                Pieces.TeamGap(top);
+                string note = (boss.Bond ?? string.Empty) + (team.BossView is int view ? " · " + presenter.Text("ui.trabajo.te_ve_en", view) : string.Empty);
+                RectTransform box = Pieces.TeamBox(top, _photos.Of(presenter, boss.Id), boss.Name, note, false, () => Touch(boss.Id));
+                box.GetComponent<LayoutElement>().flexibleWidth = 2.4f;
+                Pieces.TeamGap(top);
+                Pieces.TeamBranch(map);
             }
 
-            DrawDoors(presenter, team);
+            // Cada casilla: una persona del equipo, o tú (null).
+            List<ClassmateView?> boxes = team.Colleagues.Select(c => (ClassmateView?)c).ToList();
+            boxes.Insert(Mathf.Min(1, boxes.Count), null);
+            for (int first = 0; first < boxes.Count; first += BoxesPerRow)
+            {
+                RectTransform row = Pieces.Line(map, "Fila del equipo");
+                HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+                layout.spacing = 18;
+                layout.childForceExpandHeight = true;
+                for (int i = first; i < first + BoxesPerRow; i++)
+                {
+                    if (i >= boxes.Count)
+                    {
+                        Pieces.TeamGap(row);
+                    }
+                    else if (boxes[i] is ClassmateView mate)
+                    {
+                        Pieces.TeamBox(row, _photos.Of(presenter, mate.Id), mate.Name.Split(' ')[0], mate.Bond ?? presenter.Text("ui.trabajo.colega"), false, () => Touch(mate.Id));
+                    }
+                    else
+                    {
+                        Pieces.TeamBox(row, _photos.Of(presenter, presenter.Session.World.Player.Id), presenter.Text("ui.trabajo.tu"), role.Split('·')[0].Trim(), true, null);
+                    }
+                }
+            }
+
+            if (team.Left.Count > 0)
+            {
+                UiFactory.Label(map, presenter.Text("ui.curso.se_fueron") + ": " + string.Join(", ", team.Left.Select(p => p.Name)), TextSize.Note, Theme.MutedInk);
+            }
+        }
+
+        private void Touch(int personId)
+        {
+            Sounds.Play(Sound.PhotoClick);
+            OpenPerson?.Invoke(personId);
         }
 
         /// <summary>
@@ -248,174 +306,6 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PencilTap);
                 OpenPortal?.Invoke(0);
             });
-        }
-
-        /// <summary>Las puertas a las otras páginas, con lo que hay en cada una.</summary>
-        private void DrawDoors(LifePresenter presenter, TeamView team)
-        {
-            if (_page != TeamPage)
-            {
-                Door(presenter.Text("ui.pega.titulo"), People(team).ToString(), TeamPage);
-            }
-
-            if (_page != AgendaPage && team.Tasks.Count > 0)
-            {
-                Door(presenter.Text("ui.pega.agenda"), AgendaWord(presenter, team), AgendaPage);
-            }
-
-            if (_page != DecisionsPage && (team.Actions.Count > 0 || team.Status != null))
-            {
-                Door(presenter.Text("ui.pega.decides"), team.Actions.Count > 0 ? team.Actions.Count.ToString() : null, DecisionsPage);
-            }
-        }
-
-        private void Door(string text, string? value, int page)
-        {
-            Pieces.Row(_body, text, value == null ? "›" : value + " ›", null, RowTone.Normal, () => Open(page));
-        }
-
-        /// <summary>Cuántas personas trabajan contigo: tu jefa y tus colegas.</summary>
-        public static int People(TeamView team) => team.Colleagues.Count + (team.Boss != null ? 1 : 0);
-
-        /// <summary>Cómo va la agenda en pocas palabras, para su puerta: "atrasadas: 1", "pendientes: 2" o "al día".</summary>
-        public static string AgendaWord(LifePresenter presenter, TeamView team)
-        {
-            int late = team.Tasks.Count(t => t.Late && !t.Done);
-            int pending = team.Tasks.Count(t => !t.Done);
-            return late > 0 ? presenter.Text("ui.pega.atrasadas", late)
-                : pending > 0 ? presenter.Text("ui.pega.pendientes", pending)
-                : presenter.Text("ui.pega.al_dia");
-        }
-
-        /// <summary>
-        /// Tu equipo: cuántos son, tu jefa con la barra de cómo te ve (si tienes cargo) y cada
-        /// colega con su foto carnet y lo unidos que están. Quienes se fueron, al final.
-        /// </summary>
-        private void DrawTeam(LifePresenter presenter, TeamView team)
-        {
-            Pieces.BigNumber(_body, presenter.Text("ui.pega.titulo").ToUpperInvariant(), People(team).ToString(), presenter.Text("ui.pega.trabajan_contigo"));
-            if (team.Boss != null)
-            {
-                ClassmateView boss = team.Boss;
-                if (team.BossView is int view)
-                {
-                    // La barra de la jefa es cómo te ve en la pega, con su frase.
-                    Pieces.Section(_body, team.BossTitle ?? boss.Bond ?? string.Empty, view.ToString());
-                    Person(presenter, boss.Id, boss.Name, (boss.Bond ?? string.Empty) + (team.BossPhrase != null ? " · " + team.BossPhrase : string.Empty), view, false);
-                }
-                else
-                {
-                    Person(presenter, boss.Id, boss.Name, boss.Bond ?? string.Empty, boss.Affection, false);
-                }
-            }
-
-            if (team.Colleagues.Count > 0)
-            {
-                Pieces.Section(_body, presenter.Text("ui.pega.colegas"), team.Colleagues.Count.ToString());
-            }
-
-            int shown = Mathf.Min(_matesShown, team.Colleagues.Count);
-            for (int i = 0; i < shown; i++)
-            {
-                ClassmateView mate = team.Colleagues[i];
-                Person(presenter, mate.Id, mate.Name, mate.Bond ?? mate.Memory ?? string.Empty, mate.Affection, false);
-            }
-
-            if (shown < team.Colleagues.Count)
-            {
-                Pieces.Row(_body, presenter.Text("ui.curso.ver_mas"), (team.Colleagues.Count - shown) + " ›", null, RowTone.Normal, () =>
-                {
-                    Sounds.Play(Sound.PageTurn);
-                    _matesShown += MatesStep;
-                    Draw();
-                });
-            }
-            else if (team.Left.Count > 0)
-            {
-                Pieces.Section(_body, presenter.Text("ui.curso.se_fueron"), team.Left.Count.ToString());
-                foreach (ClassmateView mate in team.Left)
-                {
-                    Person(presenter, mate.Id, mate.Name, mate.Bond ?? string.Empty, mate.Affection, true);
-                }
-            }
-        }
-
-        /// <summary>Una persona de tu pega: su foto carnet, su nombre, qué es y su barra (0 a 100). Se toca para abrir su ficha.</summary>
-        private void Person(LifePresenter presenter, int id, string name, string line, int value, bool gone)
-        {
-            LifeBarLevel level = LifeBarView.LevelOf(value);
-            RowTone tone = level == LifeBarLevel.Good ? RowTone.Good : level == LifeBarLevel.Low ? RowTone.Bad : RowTone.Normal;
-            Pieces.PersonRow(_body, _photos.Of(presenter, id), gone, name, line, Mathf.Clamp01(value / 100f), tone,
-                OpenCard == null ? (UnityEngine.Events.UnityAction?)null : () =>
-                {
-                    Sounds.Play(Sound.PhotoClick);
-                    OpenCard?.Invoke(id);
-                });
-        }
-
-        /// <summary>
-        /// La agenda del mes: cuántas hechas en grande y cada tarea en una fila con su plazo y cómo
-        /// va. Lo hecho, apagado; lo atrasado, en rojo; la que viene, con la raya amarilla de lo tuyo.
-        /// </summary>
-        private void DrawAgenda(LifePresenter presenter, TeamView team)
-        {
-            if (team.Tasks.Count == 0)
-            {
-                UiFactory.Label(_body, presenter.Text("ui.pega.sin_tareas"), TextSize.Body, Theme.MutedInk);
-                return;
-            }
-
-            int done = team.Tasks.Count(t => t.Done);
-            int late = team.Tasks.Count(t => t.Late && !t.Done);
-            Pieces.BigNumber(_body, presenter.Text("ui.tarea.titulo").ToUpperInvariant(), presenter.Text("ui.pega.agenda_de", done, team.Tasks.Count),
-                late > 0 ? presenter.Text("ui.pega.agenda_hechas_atrasadas", late) : presenter.Text("ui.pega.agenda_hechas"),
-                late > 0 ? RowTone.Bad : RowTone.Normal);
-            bool marked = false;
-            foreach (WorkTaskView task in team.Tasks)
-            {
-                RowTone tone = task.Late && !task.Done ? RowTone.Bad : RowTone.Normal;
-                RectTransform row = Pieces.Row(_body, task.Text, task.Due, task.State, tone);
-                if (task.Done)
-                {
-                    Pieces.Dim(row);
-                }
-                else if (!marked && !task.Late)
-                {
-                    // La que viene: la primera pendiente que no está atrasada.
-                    Pieces.MarkYours(row);
-                    marked = true;
-                }
-            }
-        }
-
-        /// <summary>Lo que decides tú en la pega: cómo va tu contrato (vacaciones, renuncia) y cada cosa que puedes pedir con lo que significa.</summary>
-        private void DrawDecisions(LifePresenter presenter, TeamView team)
-        {
-            if (team.Status != null)
-            {
-                Pieces.Clipping(_body, presenter.Text("ui.pega.tu_contrato").ToUpperInvariant(), team.Status);
-            }
-
-            if (team.Actions.Count == 0)
-            {
-                UiFactory.Label(_body, presenter.Text("ui.pega.nada_que_decidir"), TextSize.Body, Theme.MutedInk);
-                return;
-            }
-
-            Pieces.Section(_body, presenter.Text("ui.pega.decides"), presenter.FreeTime()?.Label);
-            foreach (ActionView action in team.Actions)
-            {
-                string eventId = action.EventId;
-                Pieces.Row(_body, action.Label, "›", action.Note, RowTone.Normal, () =>
-                {
-                    Sounds.Play(Sound.PencilTap);
-                    if (presenter.Session.Request(eventId))
-                    {
-                        Close();
-                        Changed?.Invoke();
-                    }
-                });
-            }
         }
     }
 }

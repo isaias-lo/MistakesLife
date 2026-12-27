@@ -270,6 +270,15 @@ namespace MistakesLife.Unity
         /// <summary>Tinta de algo malo sobre el papel.</summary>
         public static readonly Color BadPaperInk = UiFactory.Hex(0x8C1210);
 
+        /// <summary>El papelito amarillo de la tarea del mes (D16c, parte 3).</summary>
+        public static Color Sticky => LightMode ? UiFactory.Hex(0xFFF3A6) : UiFactory.Hex(0xE9D98A);
+
+        /// <summary>La cinta que pega el papelito.</summary>
+        public static readonly Color StickyTape = new Color(0.788f, 0.847f, 0.859f, 0.9f);
+
+        /// <summary>Letra chica sobre el papelito amarillo.</summary>
+        public static readonly Color StickyMutedInk = UiFactory.Hex(0x4F4100);
+
         /// <summary>El papel más claro de "Lo que hiciste por costumbre" en el capítulo (P4a, boceto A aprobado el 10-12-2026).</summary>
         public static Color HabitPaper => LightMode ? UiFactory.Hex(0xFFF9EC) : UiFactory.Hex(0xE8DFCC);
 

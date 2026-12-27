@@ -214,6 +214,14 @@ namespace MistakesLife.Core.Work
         public static WorkTask? Pending(Character character, int week) =>
             character.Job?.Tasks.Where(t => !t.Done && t.DueWeek <= week).OrderBy(t => t.DueWeek).FirstOrDefault();
 
+        /// <summary>La tarea que sigue, aunque todavía no venza (la de plazo más cercano); null si no le queda ninguna.</summary>
+        public static WorkTask? Next(Character character) =>
+            character.Job?.Tasks.Where(t => !t.Done).OrderBy(t => t.DueWeek).FirstOrDefault();
+
+        /// <summary>El momento en que se vive esa tarea (el que pregunta por ella en sus condiciones); null si no hay.</summary>
+        public static EventDefinition? MomentOf(ContentDatabase content, string taskId) =>
+            content.Events.FirstOrDefault(e => e.Conditions != null && e.Conditions.Contains("'" + taskId + "'"));
+
         /// <summary>Hace la tarea que toca de esa forma (<see cref="Approaches"/>) y mueve cómo lo ve su jefa.</summary>
         public static void Do(World world, Character character, string approach)
         {

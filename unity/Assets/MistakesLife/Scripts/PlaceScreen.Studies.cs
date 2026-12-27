@@ -41,22 +41,13 @@ namespace MistakesLife.Unity
         /// <summary>Si este lugar deja la barra de grupos a la vista.</summary>
         public bool KeepsBar => _barRoom > 0f;
 
+        /// <summary>El grupo que se está viendo ("estudios" o "trabajo").</summary>
+        public string Group => _group;
+
         private void DrawStudies(PlaceView place, StudiesHomeView home)
         {
             LifePresenter presenter = _presenter!;
-            FreeTimeView? free = home.FreeTime;
-            Pieces.SoftTop(_top, home.Title, () =>
-            {
-                Sounds.Play(Sound.WoodKnock);
-                Close();
-            }, free == null ? null : presenter.Text("ui.gente.mes", free.Left, presenter.Text("ui.mes." + presenter.Session.World.Date.Month)), OpenFreeTime == null ? (UnityEngine.Events.UnityAction?)null : () =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                OpenFreeTime();
-            });
-            _follow.Follow(new List<(string Id, RectTransform Tag)>());
-            UiFactory.Clear(_tags);
-
+            SoftHead(home.Title, home.FreeTime);
             if (home.Focus != null)
             {
                 FocusCard(home.Focus);
@@ -92,7 +83,7 @@ namespace MistakesLife.Unity
             Pieces.TagLine(card, focus.When, focus.Name, focus.IsTest);
             UiFactory.Label(card, focus.Title, TextSize.Title, Theme.Ink, TMPro.FontStyles.Normal, Face.Title);
             Pieces.BarLine(card, focus.Mastery / 100f, focus.MasteryLabel,
-                focus.Level == LifeBarLevel.Good ? Theme.LevelGood : focus.Level == LifeBarLevel.Middle ? Theme.LevelMiddle : Theme.LevelLow);
+                LevelColor(focus.Level));
             if (focus.Blocked != null)
             {
                 UiFactory.Label(card, focus.Blocked, TextSize.Body, Theme.MutedInk, TMPro.FontStyles.Bold);

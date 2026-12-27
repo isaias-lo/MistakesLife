@@ -2934,14 +2934,14 @@ namespace MistakesLife.Unity.Editor
             _keepVitrina = true;
             try
             {
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda-web.png"), team: TeamScreen.TeamPage);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda-web.png"), team: 0);
             }
             finally
             {
                 _keepVitrina = false;
             }
 
-            return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda.png"), team: TeamScreen.TeamPage);
+            return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda.png"), team: 0);
         }
 
         /// <summary>
@@ -4174,10 +4174,21 @@ namespace MistakesLife.Unity.Editor
                     TeamView? team = life.Team();
                     if (team != null && (!withTasks || team.Tasks.Count > 0))
                     {
-                        int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-equipo.png"), team: TeamScreen.TeamPage);
-                        // D15-3c: las otras páginas de tu pega.
-                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-agenda.png"), team: TeamScreen.AgendaPage);
-                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-decisiones.png"), team: TeamScreen.DecisionsPage);
+                        int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-equipo.png"), team: 0);
+                        // D16c, parte 3: la ventanita de tu empresa, y las tres de noche.
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-empresa.png"), team: 1);
+                        Theme.LightMode = false;
+                        try
+                        {
+                            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-equipo-noche.png"), team: 0);
+                            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-empresa-noche.png"), team: 1);
+                            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-pega-noche.png"), place: "trabajo");
+                        }
+                        finally
+                        {
+                            Theme.LightMode = true;
+                        }
+
                         // D5c: tu pega que se toca, sola y tocando a un colega.
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-pega.png"), place: "trabajo");
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-pega-persona.png"), place: "trabajo", placePerson: true);
