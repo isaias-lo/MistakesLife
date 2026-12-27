@@ -7985,6 +7985,12 @@ namespace MistakesLife.Core.Presentation
                 members.Add(Member(roommate, T("ui.relacion.roomie"), isPlayer: false));
             }
 
+            // En la casa se les nota en la cara cómo están (D16b-3): a ti, tu ánimo; a los demás, cómo están contigo.
+            foreach (HomeMemberView member in members)
+            {
+                member.Expression = member.IsPlayer ? PlayerExpression() : PersonMood(member.Id)?.Expression ?? string.Empty;
+            }
+
             // La escena dibuja la forma de la vivienda (pieza, depto o casa) y, si es una de las viviendas con aviso, su interior (D7a-5e).
             // Si vive en su casa propia (D7b-2a-3), es esa: la que compró, con sus muebles.
             string? livesIn = player.Lease?.TypeId ?? (HomeKeysRules.LivesInOwnHome(player) ? player.Home!.TypeId : null);
