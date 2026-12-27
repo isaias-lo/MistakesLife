@@ -78,6 +78,7 @@ namespace MistakesLife.Unity.Editor
                 saved += PiecesShowcase(folder);
                 saved += StreetShowcase(content, folder);
                 saved += InteriorShowcase(content, folder);
+                saved += LivingHomeShowcase(folder);
                 saved += RoomShowcase(content, folder);
                 saved += PeopleShowcase(folder);
                 saved += CardShowcase(folder);
@@ -584,6 +585,50 @@ namespace MistakesLife.Unity.Editor
         }
 
         /// <summary>
+        /// La casa viva (D16b): la misma familia de cinco haciendo cosas en las cuatro estaciones y con
+        /// todas las actividades (vitrina-casa-viva-&lt;estación&gt;-room.png).
+        /// </summary>
+        private static int LivingHomeShowcase(string folder)
+        {
+            HomeActivity[][] doing =
+            {
+                new[] { HomeActivity.Study, HomeActivity.Cook, HomeActivity.WatchTv, HomeActivity.Play, HomeActivity.Read },
+                new[] { HomeActivity.Phone, HomeActivity.WatchTv, HomeActivity.Cook, HomeActivity.Study, HomeActivity.WatchTv },
+                new[] { HomeActivity.Talk, HomeActivity.Talk, HomeActivity.Phone, HomeActivity.Play, HomeActivity.Read },
+                new[] { HomeActivity.WatchTv, HomeActivity.Around, HomeActivity.Read, HomeActivity.Study, HomeActivity.Talk },
+            };
+            int count = 0;
+            foreach (Season season in new[] { Season.Summer, Season.Autumn, Season.Winter, Season.Spring })
+            {
+                HomeActivity[] now = doing[(int)season];
+                var home = new HomeView("comuna.puente_alto", 50, season == Season.Spring ? LifeStage.Adult : LifeStage.Teen, new[]
+                {
+                    new HomeMemberView(1, string.Empty, string.Empty, 16, LifeStage.Teen, false, true) { Activity = now[0] },
+                    new HomeMemberView(2, string.Empty, string.Empty, 44, LifeStage.Adult, true, false) { Activity = now[1] },
+                    new HomeMemberView(3, string.Empty, string.Empty, 47, LifeStage.Adult, false, false) { Activity = now[2] },
+                    new HomeMemberView(4, string.Empty, string.Empty, 7, LifeStage.Child, true, false) { Activity = now[3] },
+                    new HomeMemberView(5, string.Empty, string.Empty, 72, LifeStage.Elder, true, false) { Activity = now[4] },
+                }, new string[0], null, null, "vivienda.casa_villa") { Season = season };
+                HomeScene scene = HomeScene.Create();
+                try
+                {
+                    scene.Show(home, DailyPlace.Home, null);
+                    scene.View = SceneView.Room;
+                    Texture2D image = scene.RenderToTexture(Width, Height);
+                    File.WriteAllBytes(Path.Combine(folder, $"vitrina-casa-viva-{season.ToString().ToLowerInvariant()}-room.png"), image.EncodeToPNG());
+                    UnityEngine.Object.DestroyImmediate(image);
+                    count++;
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(scene.gameObject);
+                }
+            }
+
+            return count;
+        }
+
+        /// <summary>
         /// Vitrina de la pieza con todos los objetos de la casa del paquete a la vez (aunque en
         /// una vida no salgan juntos), con día despejado y con cielo nublado, para revisar
         /// que cada objeto se vea y no choque con los muebles.
@@ -693,6 +738,7 @@ namespace MistakesLife.Unity.Editor
             // La pantalla principal nueva (26-12-2026): de día, de noche y con la ventanita de una estadística.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-principal.png"));
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-principal-ventanita.png"), stat: "energia");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-principal-persona.png"), homePerson: true);
             Theme.LightMode = false;
             try
             {
@@ -5175,7 +5221,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, int childhood = 0, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, int childhood = 0, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false)
         {
             if (!_keepVitrina)
             {
@@ -5447,6 +5493,11 @@ namespace MistakesLife.Unity.Editor
                     {
                         screen.OpenSettingsForCapture(settings);
                     }
+                }
+
+                if (homePerson)
+                {
+                    screen.OpenHomePersonForCapture();
                 }
 
                 if (stat != null)

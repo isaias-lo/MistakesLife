@@ -1169,7 +1169,13 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            if (id.StartsWith("escena.casa.celular", System.StringComparison.Ordinal))
+            if (id.StartsWith(RoomBuilder.FamilyPrefix, System.StringComparison.Ordinal)
+                && int.TryParse(id.Substring(RoomBuilder.FamilyPrefix.Length), out int person))
+            {
+                Sounds.Play(Sound.PhotoClick);
+                OpenHomePerson(person);
+            }
+            else if (id.StartsWith("escena.casa.celular", System.StringComparison.Ordinal))
             {
                 PhoneView phone = presenter.Phone();
                 if (phone.HasPhone || phone.HasMail)

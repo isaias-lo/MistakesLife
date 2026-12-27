@@ -7838,12 +7838,21 @@ namespace MistakesLife.Core.Presentation
                 ownHouse = commune?.FamilyHomeFor(player.HouseholdLevel);
             }
 
-            return new HomeView(player.Residence?.CommuneId ?? string.Empty, player.HouseholdLevel, StageOf(age), members, SceneObjects(player), housingForm,
+            var home = new HomeView(player.Residence?.CommuneId ?? string.Empty, player.HouseholdLevel, StageOf(age), members, SceneObjects(player), housingForm,
                 StreetView.For(commune, ownHouse), ownHouse)
             {
                 // El logo de tu banco va en tus tarjetas sobre la mesa (idea 9 de los logos).
                 BankId = player.Account?.BankId,
+                Season = SeasonRules.Of(world.Date.Month, player.Residence != null && Session.Content.GetCountry(player.Residence.CountryId).Northern),
             };
+
+            IReadOnlyList<HomeActivity> doing = HomeActivityRules.For(world, members.Select(m => world.GetCharacter(m.Id)).ToList(), home.HasTv, home.HasSofa, home.HasKitchen);
+            for (int i = 0; i < members.Count; i++)
+            {
+                members[i].Activity = doing[i];
+            }
+
+            return home;
         }
 
         /// <summary>
