@@ -816,12 +816,18 @@ namespace MistakesLife.Core.Economy
             decimal price = Money(world, content, player, units);
             Debt? mortgage = HomeKeysRules.Mortgage(content, player);
             decimal owed = mortgage?.Balance ?? 0;
+            if (mortgage != null && home.Foreclosure is HomeForeclosure lawsuit && lawsuit.Sued)
+            {
+                // Si el banco ya lo demandó, con el precio también se pagan la mora y las costas del juicio.
+                owed += lawsuit.Penalty + lawsuit.Costs;
+            }
+
             decimal prepayment = 0;
             if (mortgage != null && definition != null && definition.PrepaymentInterestMonths > 0)
             {
                 DebtTypeDefinition? type = content.GetCountry(player.Residence!.CountryId).Economy?.Debts?.Type(mortgage.TypeId);
                 double monthly = type == null ? 0 : DebtSystem.MonthlyRateOf(mortgage, type);
-                prepayment = Math.Round(owed * (decimal)(monthly * definition.PrepaymentInterestMonths), 0, MidpointRounding.AwayFromZero);
+                prepayment = Math.Round(mortgage.Balance * (decimal)(monthly * definition.PrepaymentInterestMonths), 0, MidpointRounding.AwayFromZero);
             }
 
             decimal broker = definition != null && byBroker ? Math.Round(price * (decimal)(definition.BrokerFee * (1 + definition.BrokerFeeTax)), 0, MidpointRounding.AwayFromZero) : 0;

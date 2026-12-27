@@ -61,6 +61,12 @@ namespace MistakesLife.Core.Economy
         /// <summary>Cuántos dividendos ya pagó el seguro por esa cesantía.</summary>
         public int InsurancePaid { get; set; }
 
+        /// <summary>Tu pareja, si paga la cuota contigo (D7b-3d-4), o null si la pagas solo.</summary>
+        public int? PartnerPaysId { get; set; }
+
+        /// <summary>La semana en que tu pareja te dijo que no quería pagar la cuota contigo, o null.</summary>
+        public int? PartnerRefusedWeek { get; set; }
+
         /// <summary>La vivienda ("vivienda.depto_dos_dormitorios").</summary>
         public string TypeId => Purchase.TypeId;
 

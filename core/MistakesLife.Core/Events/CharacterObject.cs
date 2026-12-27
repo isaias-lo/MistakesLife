@@ -277,6 +277,9 @@ namespace MistakesLife.Core.Events
                     return TextOrNull(MistakesLife.Core.Health.FertilityRules.Step(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "embarazo":
                     return Value.FromBool(_character.Pregnancy != null);
+                case "mes_embarazo":
+                    // D8-5c: en qué mes va el embarazo que ya se sabe (1 a 9), o 0.
+                    return Value.FromNumber(MistakesLife.Core.Health.FertilityRules.PregnancyMonth(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "embarazo_buscado":
                     return Value.FromBool(_character.Pregnancy != null && _character.Pregnancy.Planned);
                 case "lleva_embarazo":

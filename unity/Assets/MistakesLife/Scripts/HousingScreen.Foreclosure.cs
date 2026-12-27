@@ -35,6 +35,7 @@ namespace MistakesLife.Unity
                 UiFactory.Label(said, _rentAnswer.Message, TextSize.Body, brand.Ink);
             }
 
+            ForeclosureDrawing.DrawQuota(_body, brand, presenter.HomeQuota(), id => Faces.Of(presenter, id));
             if (presenter.HomeForeclosure() is HomeForeclosureView view)
             {
                 Texture? face = view.PersonId is int id ? Faces.Of(presenter, id) : null;
@@ -54,7 +55,9 @@ namespace MistakesLife.Unity
                     years => RentAction(presenter.AskReschedule(years)),
                     id => RentAction(presenter.AskHomeLoan(id)),
                     () => RentAction(presenter.ContractHomeInsurance()),
-                    () => RentAction(presenter.CancelHomeInsurance()));
+                    () => RentAction(presenter.CancelHomeInsurance()),
+                    () => RentAction(presenter.AskPartnerPay()),
+                    () => Go(Page.Sell));
             }
         }
 

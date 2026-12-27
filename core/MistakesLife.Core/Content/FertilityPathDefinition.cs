@@ -33,6 +33,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("lugar")]
         public string? Place { get; set; }
 
+        /// <summary>Si es con semen de donante (para dos mamás). Los demás caminos son para una pareja de hombre y mujer.</summary>
+        [JsonProperty("donante")]
+        public bool Donor { get; set; }
+
         [JsonIgnore]
         public Expression? CompiledWhen { get; set; }
     }

@@ -96,3 +96,13 @@ cejas, lentes, peinados, barbas y cuerpos. El pelo y la barba tienen las mismas 
 - Sin azar suelto: las texturas (veta de madera, apuntes) usan semillas fijas, para que el mismo
   script dé siempre el mismo modelo.
 - Pocos polígonos: es un juego para celular.
+
+`pieza_bebe.py` tiene la pieza que se prepara en un embarazo (`salida.pieza_bebe_1`, `_2` y `_3`: vacía, a
+medio armar y lista), con las mismas paredes y ventana en las tres para que se note que es la misma pieza.
+
+`ecografias.py` no exporta modelos: esculpe al bebé de cada mes, le toma un corte como el de un ecógrafo y deja
+las fotos en `unity/Assets/MistakesLife/Resources/Ecografias/mes_2.jpg` a `mes_9.jpg`:
+
+```bash
+python tools/blender/ecografias.py
+```

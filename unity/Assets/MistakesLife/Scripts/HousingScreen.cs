@@ -96,6 +96,13 @@ namespace MistakesLife.Unity
             Redraw();
         }
 
+        /// <summary>Abre directo la página para vender tu casa (desde la app del banco, "Venderla antes").</summary>
+        public void ShowSell(LifePresenter presenter)
+        {
+            Show(presenter);
+            Go(Page.Sell);
+        }
+
         public void Close()
         {
             if (_layer != null)
@@ -375,6 +382,12 @@ namespace MistakesLife.Unity
             {
                 Pieces.Door(_body, presenter.Text(late.Auctioned ? "ui.remate.pagina.rematada" : "ui.remate.pagina.dividendo"), late.DoorFact, true,
                     () => Go(late.Auctioned ? Page.Auctioned : Page.Dividend));
+            }
+
+            else if (presenter.HomeQuota() is HomeQuotaView quota)
+            {
+                // Al día (D7b-3d-4): cuánto pagas y qué parte de tu sueldo se lleva, en rojo si pasa del tope.
+                Pieces.Door(_body, presenter.Text("ui.remate.pagina.dividendo"), quota.DoorFact, quota.Over, () => Go(Page.Dividend));
             }
 
             // Dos puertas (D7b-3c): Arrendarla y Venderla, cada una con su dato.

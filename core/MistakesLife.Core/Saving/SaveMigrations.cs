@@ -748,9 +748,13 @@ namespace MistakesLife.Core.Saving
             // leen sin directos hechos.
             [127] = save => { },
 
-            // 128 → 129 (JD2a): la hora para casarse (Character.WeddingDate) y el régimen de bienes (PropertyRegime,
-            // MoneyAtUnion). Las parejas ya casadas se leen sin régimen elegido: no reparten nada al terminar, como antes.
+            // 128 → 129 (D7b-3d-4): tu pareja paga la cuota de la casa contigo (OwnedHome.PartnerPaysId y
+            // PartnerRefusedWeek). Las partidas guardadas se leen pagándola solo.
             [128] = save => { },
+
+            // 129 → 130 (JD2a): la hora para casarse (Character.WeddingDate) y el régimen de bienes (PropertyRegime,
+            // MoneyAtUnion). Las parejas ya casadas se leen sin régimen elegido: no reparten nada al terminar, como antes.
+            [129] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

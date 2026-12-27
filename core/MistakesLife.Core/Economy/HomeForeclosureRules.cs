@@ -109,7 +109,9 @@ namespace MistakesLife.Core.Economy
 
             if (foreclosure != null && foreclosure.Sued)
             {
-                return foreclosure.Owed + foreclosure.Penalty + foreclosure.Costs;
+                // Si el banco cobra todo (Argentina), lo que se debe es el crédito entero, no solo lo atrasado.
+                decimal claimed = Definition(content, player)?.ClaimsAll == true ? HomeKeysRules.Mortgage(content, player)?.Balance ?? 0 : foreclosure.Owed;
+                return claimed + foreclosure.Penalty + foreclosure.Costs;
             }
 
             Debt? debt = HomeKeysRules.Mortgage(content, player);
@@ -139,12 +141,18 @@ namespace MistakesLife.Core.Economy
             HomeForeclosure? foreclosure = Of(player);
             bool sued = foreclosure?.Sued == true;
             int months = sued ? foreclosure!.MonthsOwed : debt.MonthsLate;
-            decimal principal = sued ? foreclosure!.Owed : amount;
+            decimal principal = sued ? amount - foreclosure!.Penalty - foreclosure.Costs : amount;
             player.Move(world.Date, ArrearsMovement, -amount, player.Home!.TypeId);
             debt.Balance = Math.Max(0, debt.Balance - principal);
             debt.RemainingInstallments = Math.Max(1, debt.RemainingInstallments - months);
             debt.MonthsLate = 0;
             player.Home.Foreclosure = null;
+            if (debt.Balance <= 0)
+            {
+                // Pagó el crédito entero (el juicio cobraba todo): la casa queda sin hipoteca.
+                player.RemoveDebt(debt);
+            }
+
             if (sued)
             {
                 world.WriteJournal(player.Id, PaidJournal);
@@ -222,8 +230,13 @@ namespace MistakesLife.Core.Economy
             // En el juicio: el dividendo de este mes que no pagó se suma a lo que cobra, y lo atrasado suma mora.
             if (debt.MonthsLate > 0)
             {
-                foreclosure.Owed += Installment(content, player);
+                foreclosure.Owed += definition.ClaimsAll ? 0 : Installment(content, player);
                 foreclosure.MonthsOwed++;
+            }
+
+            if (definition.ClaimsAll)
+            {
+                foreclosure.Owed = debt.Balance;
             }
 
             foreclosure.Penalty += Round(foreclosure.Owed * (decimal)definition.MonthlyPenalty);
@@ -266,7 +279,12 @@ namespace MistakesLife.Core.Economy
             if (!foreclosure.NoticeSent && now >= auction - HomeRentalRules.Weeks(definition.NoticeMonths))
             {
                 foreclosure.NoticeSent = true;
-                foreclosure.Minimum = Math.Max(foreclosure.Minimum, MinimumOwed(content, player, foreclosure));
+                if (foreclosure.Deserted == 0)
+                {
+                    // El primero parte del mínimo de ley; tras uno desierto vale el mínimo rebajado.
+                    foreclosure.Minimum = Math.Max(foreclosure.Minimum, FirstMinimum(world, content, player, definition, foreclosure));
+                }
+
                 Open(world, foreclosure, NoticeStep);
                 world.WriteJournal(player.Id, NoticeJournal);
             }
@@ -280,6 +298,12 @@ namespace MistakesLife.Core.Economy
         /// <summary>Lo que se debe al banco con la mora y las costas: el mínimo del primer remate (art. 104 de la Ley General de Bancos).</summary>
         public static decimal MinimumOwed(ContentDatabase content, Character player, HomeForeclosure foreclosure) =>
             (HomeKeysRules.Mortgage(content, player)?.Balance ?? 0) + foreclosure.Penalty + foreclosure.Costs;
+
+        /// <summary>El mínimo del primer remate: la parte del valor de la casa que fija el país (Argentina) o lo que se debe al banco (Chile).</summary>
+        public static decimal FirstMinimum(World world, ContentDatabase content, Character player, HomeForeclosureDefinition definition, HomeForeclosure foreclosure) =>
+            definition.BaseShare > 0
+                ? Round(HomeValueRules.Money(world, content, player) * (decimal)definition.BaseShare)
+                : MinimumOwed(content, player, foreclosure);
 
         /// <summary>Los meses que faltan para el remate (0 si es este mes o ya pasó; null si no hay remate fijado).</summary>
         public static int? MonthsToAuction(World world, Character player)
@@ -302,7 +326,7 @@ namespace MistakesLife.Core.Economy
             decimal installment = Installment(content, player);
             foreclosure.SuedWeek = world.Date.TotalWeeks;
             foreclosure.MonthsOwed = debt.MonthsLate;
-            foreclosure.Owed = installment * debt.MonthsLate;
+            foreclosure.Owed = definition.ClaimsAll ? debt.Balance : installment * debt.MonthsLate;
             foreclosure.Costs = Round(debt.Balance * (decimal)definition.Costs);
             foreclosure.ReceptorId = FamilyFactory.CreateOfficial(world, content, player, "receptor", definition.OfficialAges).Id;
             GameRandom random = Seeded(world, "remate.meses", player.Id);
@@ -324,17 +348,24 @@ namespace MistakesLife.Core.Economy
                 return;
             }
 
-            decimal minimum = foreclosure.Minimum > 0 ? foreclosure.Minimum : MinimumOwed(content, player, foreclosure);
+            decimal minimum = foreclosure.Minimum > 0 ? foreclosure.Minimum : FirstMinimum(world, content, player, definition, foreclosure);
             GameRandom random = Seeded(world, "remate." + foreclosure.Deserted.ToString(CultureInfo.InvariantCulture), player.Id);
             bool toBank = false;
             decimal price;
-            if (random.Chance(definition.DesertedChance))
+            if (definition.NoBaseAfter > 0 && foreclosure.Deserted >= definition.NoBaseAfter)
+            {
+                // Subasta sin base: nadie quiso pagar la última base, así que se vende por menos que eso.
+                decimal low = minimum * (decimal)(1 - definition.DesertedCut);
+                price = Round(low + ((minimum - low) * (decimal)random.NextDouble()));
+            }
+            else if (random.Chance(definition.DesertedChance))
             {
                 foreclosure.Deserted++;
-                if (foreclosure.Deserted < definition.DesertedToBank)
+                if (definition.NoBaseAfter > 0 || foreclosure.Deserted < definition.DesertedToBank)
                 {
-                    // Nadie ofreció: el mínimo baja y se hace otro remate.
-                    foreclosure.Minimum = Round(minimum * (decimal)(1 - definition.DesertedCut));
+                    // Nadie ofreció: el mínimo baja y se hace otro remate (si el que sigue es sin base, ya no baja más).
+                    bool noBase = definition.NoBaseAfter > 0 && foreclosure.Deserted >= definition.NoBaseAfter;
+                    foreclosure.Minimum = noBase ? minimum : Round(minimum * (decimal)(1 - definition.DesertedCut));
                     foreclosure.AuctionWeek = world.Date.TotalWeeks + HomeRentalRules.Weeks(definition.RetryMonths);
                     foreclosure.NoticeSent = false;
                     world.WriteJournal(player.Id, DesertedJournal);

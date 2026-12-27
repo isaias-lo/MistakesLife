@@ -305,6 +305,8 @@ namespace MistakesLife.Core.Saving
                     InsuredSince = owned.InsuredSince,
                     InsuranceClaimWeek = owned.InsuranceClaimWeek,
                     InsurancePaid = owned.InsurancePaid,
+                    PartnerPaysId = owned.PartnerPaysId,
+                    PartnerRefusedWeek = owned.PartnerRefusedWeek,
                     MoveDate = Week(owned.MoveWeek),
                     MovedOn = Week(owned.MovedWeek),
                 };
