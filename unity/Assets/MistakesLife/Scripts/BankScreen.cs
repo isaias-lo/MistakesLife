@@ -18,7 +18,7 @@ namespace MistakesLife.Unity
     /// cartola muestra en qué se fue la plata. Solo dibuja lo que da el núcleo (LifePresenter.Bank(),
     /// CreditScore(), BankOffers()...): nada se inventa aquí.
     /// </summary>
-    public sealed class BankScreen
+    public sealed partial class BankScreen
     {
         private readonly Transform _parent;
         private RectTransform? _layer;
@@ -120,6 +120,7 @@ namespace MistakesLife.Unity
 
         public void Close()
         {
+            CloseCard();
             if (_layer != null)
             {
                 _layer.gameObject.SetActive(false);
@@ -231,9 +232,24 @@ namespace MistakesLife.Unity
         /// <summary>Para las capturas: pide el crédito que está simulado, para ver la respuesta.</summary>
         public void TakeLoanForCapture()
         {
+            AskLoan();
+        }
+
+        /// <summary>Para las capturas: firma el crédito que está simulado (la plata ya está en la cuenta).</summary>
+        public void SignLoanForCapture()
+        {
             if (_presenter?.Loan() != null)
             {
                 TakeLoan(_loanAmount, _loanTerm);
+            }
+        }
+
+        /// <summary>Para las capturas: abre la carta para pagar el crédito antes.</summary>
+        public void PrepayLoanForCapture()
+        {
+            if (_presenter != null)
+            {
+                DrawPrepayCard(_presenter);
             }
         }
 
@@ -726,111 +742,6 @@ namespace MistakesLife.Unity
             if (presenter.Cards()?.Use != null)
             {
                 Pieces.AppButton(_scroll, _brand, presenter.Text("ui.puntaje.ir_tarjeta"), true, () => OpenDoor(BankDoorView.Cards));
-            }
-        }
-
-        /// <summary>
-        /// La pestaña "Crédito" (D6-2b): eliges cuánto y en cuántas cuotas, y al tiro ves la cuota,
-        /// cuántos días de tu sueldo son, lo que pagas en total y si el banco te lo presta. Si no,
-        /// el motivo y lo más que sí te presta.
-        /// </summary>
-        private void DrawLoan(LifePresenter presenter, LoanView loan)
-        {
-            UiFactory.Label(_body, presenter.Text("ui.credito.titulo"), TextSize.Subtitle, _brand.Ink, FontStyles.Normal, Face.Title);
-            UiFactory.Label(_body, loan.RateLabel, TextSize.Note, _brand.MutedInk);
-            if (loan.CurrentLabel.Length > 0)
-            {
-                RectTransform current = UiFactory.Column(_body, "Tu crédito", 24, 4, _brand.Card);
-                UiFactory.Label(current, loan.CurrentLabel, TextSize.Note, _brand.Ink);
-            }
-
-            if (loan.Amounts.Count == 0)
-            {
-                return;
-            }
-
-            if (!loan.Amounts.Contains(_loanAmount) && _loanAmount <= 0)
-            {
-                _loanAmount = loan.Amounts[System.Math.Min(2, loan.Amounts.Count - 1)];
-            }
-
-            if (!loan.Terms.Contains(_loanTerm))
-            {
-                _loanTerm = loan.Terms[loan.Terms.Count / 2];
-            }
-
-            // ¿Cuánto? en filas de tres botones; ¿en cuántas cuotas? en una fila.
-            Caption(presenter.Text("ui.credito.cuanto"));
-            RectTransform? row = null;
-            for (int i = 0; i < loan.Amounts.Count; i++)
-            {
-                if (i % 3 == 0)
-                {
-                    row = Row(_body, "Montos", 12);
-                }
-
-                decimal amount = loan.Amounts[i];
-                Chip(row!, loan.AmountLabels[i], amount == _loanAmount, () => _loanAmount = amount);
-            }
-
-            Caption(presenter.Text("ui.credito.plazo"));
-            RectTransform terms = Row(_body, "Plazos", 12);
-            foreach (int term in loan.Terms)
-            {
-                int pick = term;
-                Chip(terms, term.ToString(), term == _loanTerm, () => _loanTerm = pick);
-            }
-
-            LoanQuoteView? quote = presenter.LoanQuote(_loanAmount, _loanTerm);
-            if (quote == null)
-            {
-                return;
-            }
-
-            // La simulación, como la hoja que te muestra el ejecutivo.
-            RectTransform sheet = UiFactory.Column(_body, "Simulación", 28, 6, _brand.Card);
-            UiFactory.Label(sheet, presenter.Text("ui.credito.tu_cuota").ToUpperInvariant(), TextSize.Note, _brand.MutedInk, FontStyles.Bold, Face.Mono);
-            UiFactory.Label(sheet, quote.InstallmentLabel, TextSize.ScreenTitle, _brand.Ink, FontStyles.Bold, Face.Mono);
-            UiFactory.Label(sheet, quote.TermLabel, TextSize.Note, _brand.Ink);
-            if (quote.DaysLabel.Length > 0)
-            {
-                UiFactory.Label(sheet, quote.DaysLabel, TextSize.Note, _brand.Bad, FontStyles.Bold);
-            }
-
-            RectTransform total = Row(sheet, "Total", 12);
-            TextMeshProUGUI totalTitle = UiFactory.Label(total, presenter.Text("ui.credito.total"), TextSize.Body, _brand.Ink);
-            totalTitle.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI totalAmount = UiFactory.Label(total, quote.TotalLabel, TextSize.Body, _brand.Ink, FontStyles.Bold, Face.Mono);
-            totalAmount.textWrappingMode = TextWrappingModes.NoWrap;
-            if (quote.TaxLabel.Length > 0)
-            {
-                UiFactory.Label(sheet, quote.TaxLabel, TextSize.Note, _brand.MutedInk, FontStyles.Italic);
-            }
-
-            if (quote.PreviousLabel.Length > 0)
-            {
-                UiFactory.Label(sheet, quote.PreviousLabel, TextSize.Note, _brand.MutedInk, FontStyles.Italic);
-            }
-
-            if (quote.Approved)
-            {
-                decimal amount = _loanAmount;
-                int term = _loanTerm;
-                UiFactory.MakeButton(_body, presenter.Text("ui.credito.pedir"), _brand.Accent, _brand.AccentInk, () => TakeLoan(amount, term));
-                return;
-            }
-
-            UiFactory.Label(_body, quote.Reason, TextSize.Body, _brand.Bad, FontStyles.Bold);
-            if (quote.Offer > 0)
-            {
-                decimal offer = quote.Offer;
-                UiFactory.Label(_body, presenter.Text("ui.credito.oferta_nota"), TextSize.Note, _brand.MutedInk);
-                UiFactory.MakeButton(_body, quote.OfferLabel, _brand.Card, _brand.Ink, () =>
-                {
-                    Sounds.Play(Sound.PencilTap);
-                    _loanAmount = offer;
-                    Redraw();
-                });
             }
         }
 

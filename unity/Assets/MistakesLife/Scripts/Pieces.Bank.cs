@@ -251,6 +251,53 @@ namespace MistakesLife.Unity
             return line;
         }
 
+        /// <summary>Una barra: qué parte de algo se lleva (la cuota de tu sueldo). El dato va siempre escrito al lado.</summary>
+        public static RectTransform BankShare(Transform parent, AppBrand brand, float share, Color fill)
+        {
+            RectTransform track = UiFactory.Child(parent, "Barra");
+            track.gameObject.AddComponent<LayoutElement>().preferredHeight = 24;
+            track.gameObject.AddComponent<Image>().color = brand.Border;
+            Zone(track, 0f, Mathf.Clamp01(share), fill);
+            return track;
+        }
+
+        /// <summary>
+        /// El papel con lo que mira el banco antes de prestarte: cada cosa con tu dato de hoy y su timbre con la
+        /// palabra (cumples o te falta; nunca solo el color).
+        /// </summary>
+        public static RectTransform BankPaper(Transform parent, IReadOnlyList<BankRequirementView> checks, string met, string missing)
+        {
+            RectTransform paper = UiFactory.Column(parent, "Papel del banco", 28, 18);
+            Image back = paper.gameObject.AddComponent<Image>();
+            back.sprite = Straight;
+            back.type = Image.Type.Sliced;
+            back.color = Theme.Paper;
+            back.raycastTarget = false;
+            foreach (BankRequirementView check in checks)
+            {
+                RectTransform line = Line(paper, "Requisito");
+                RectTransform words = Stack(line, "Qué", 2);
+                words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                UiFactory.Label(words, check.Text, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
+                if (check.Detail.Length > 0)
+                {
+                    UiFactory.Label(words, check.Detail, TextSize.Note, Theme.PaperMutedInk);
+                }
+
+                RectTransform room = UiFactory.Child(line, "Lugar del timbre");
+                LayoutElement size = room.gameObject.AddComponent<LayoutElement>();
+                size.minWidth = size.preferredWidth = PaperStampWidth;
+                size.minHeight = PaperStampHeight;
+                Stamp(room, check.Met ? met : missing, new Vector2(1f, 0.5f), Vector2.zero, check.Met ? Theme.GoodPaperInk : Theme.KeyInk, Theme.Paper, Face.Mono);
+            }
+
+            return paper;
+        }
+
+        /// <summary>Lo que ocupa el timbre de cada línea del papel del banco.</summary>
+        private const int PaperStampWidth = 270;
+        private const int PaperStampHeight = 96;
+
         /// <summary>El banco de al lado, que asoma a un costado: su color y su logo. Al tocarlo pasa al centro.</summary>
         public static RectTransform BankPeek(Transform parent, AppBrand brand, UnityAction onTap)
         {

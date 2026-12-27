@@ -45,7 +45,7 @@ namespace MistakesLife.Core.Presentation
                 return "casa";
             }
 
-            if (movement.Id == ExpenseSystem.LateBillsLine || movement.Id == DebtPaymentMovement || movement.Id == CreditCardRules.PaymentMovement)
+            if (movement.Id == ExpenseSystem.LateBillsLine || movement.Id == LoanPrepaymentRules.PaymentMovement || movement.Id == LoanPrepaymentRules.FeeMovement || movement.Id == DebtPaymentMovement || movement.Id == CreditCardRules.PaymentMovement)
             {
                 return "deudas";
             }
@@ -118,20 +118,13 @@ namespace MistakesLife.Core.Presentation
                     false);
             }
 
-            // El último mes que ya cerró: el de ahora todavía puede tener el arriendo cobrado y el sueldo por llegar.
-            int now = (Session.World.Date.Year * 100) + Session.World.Date.Month;
-            IGrouping<int, BankMovement>? month = account.Movements
-                .GroupBy(m => (m.Date.Year * 100) + m.Date.Month)
-                .Where(g => g.Key < now)
-                .OrderByDescending(g => g.Key)
-                .FirstOrDefault();
-            if (month == null || !month.Any(m => m.Amount > 0 && !NotIncome.Contains(m.Id)))
+            if (!(LastClosedMonth(account) is (int Month, decimal Left) closed))
             {
                 return null;
             }
 
-            string name = T("ui.mes." + month.First().Date.Month);
-            decimal left = month.Where(m => m.Amount < 0 || !NotIncome.Contains(m.Id)).Sum(m => m.Amount);
+            string name = T("ui.mes." + closed.Month);
+            decimal left = closed.Left;
             if (left < 0)
             {
                 return new BankHighlightView(Text("ui.banco.hoy.falto", name), MoneyLabel(-left), T("ui.banco.hoy.falto_nota"),
@@ -143,6 +136,98 @@ namespace MistakesLife.Core.Presentation
             return free <= 0 || Savings() == null ? null
                 : new BankHighlightView(Text("ui.banco.hoy.quedo", name), MoneyLabel(free), T("ui.banco.hoy.quedo_nota"),
                     T("ui.banco.hoy.quedo_boton"), BankDoorView.Savings, true);
+        }
+
+        /// <summary>
+        /// Cómo cerró el último mes completo de la cuenta: lo que te quedó (o te faltó, en negativo). El mes
+        /// de ahora no sirve: puede tener el arriendo cobrado y el sueldo por llegar. Null si no te entró nada.
+        /// </summary>
+        private (int Month, decimal Left)? LastClosedMonth(BankAccount account)
+        {
+            int now = (Session.World.Date.Year * 100) + Session.World.Date.Month;
+            IGrouping<int, BankMovement>? month = account.Movements
+                .GroupBy(m => (m.Date.Year * 100) + m.Date.Month)
+                .Where(g => g.Key < now)
+                .OrderByDescending(g => g.Key)
+                .FirstOrDefault();
+            return month == null || !month.Any(m => m.Amount > 0 && !NotIncome.Contains(m.Id))
+                ? ((int, decimal)?)null
+                : (month.First().Date.Month, month.Where(m => m.Amount < 0 || !NotIncome.Contains(m.Id)).Sum(m => m.Amount));
+        }
+
+        /// <summary>
+        /// Lo que mira el banco antes de prestarte (boceto de "Todavía no te prestan"): cada cosa con tu dato
+        /// de hoy y si la cumples.
+        /// </summary>
+        private List<BankRequirementView> LoanChecks(LoanQuote quote)
+        {
+            Character player = Session.World.Player;
+            BanksDefinition banks = BankRules.BanksFor(Session.Content, player)!;
+            BankDefinition bank = BankRules.BankOf(Session.Content, player)!;
+            ConsumerLoanDefinition loan = banks.Loan!;
+            bool income = player.Job != null && player.Job.Kind != JobKind.Informal && quote.Net > 0;
+            var checks = new List<BankRequirementView>
+            {
+                Check("al_dia", !player.Delinquent && player.Debts.All(d => d.MonthsLate == 0)),
+                income ? Check("sueldo", true, MoneyLabel(quote.Net)) : Check("sueldo", false),
+            };
+            if (income && loan.MinMonthsInJob > 0)
+            {
+                checks.Add(Check("pega", player.Job!.MonthsInJob >= loan.MinMonthsInJob, player.Job.MonthsInJob, loan.MinMonthsInJob));
+            }
+
+            int score = player.Account!.CreditScore;
+            checks.Add(Check("puntaje", score >= bank.LoanMinScore, score, bank.LoanMinScore));
+            if (income)
+            {
+                decimal dues = quote.Installment + quote.OtherDues;
+                checks.Add(Check("cuota", dues <= quote.Net * (decimal)loan.MaxDebtShare, PercentOf(dues, quote.Net), (int)Math.Round(loan.MaxDebtShare * 100)));
+            }
+
+            return checks;
+        }
+
+        private BankRequirementView Check(string id, bool met, params object[] data) =>
+            new BankRequirementView(T("ui.credito.mira." + id), met) { Detail = data.Length == 0 ? string.Empty : Text("ui.credito.mira." + id + ".detalle", data) };
+
+        /// <summary>Si lo único que falta es tiempo en la pega, cuánto: "En 2 meses más ya puedes" (si no, vacío).</summary>
+        private string LoanWait(LoanQuote quote, List<BankRequirementView> checks)
+        {
+            Character player = Session.World.Player;
+            int missing = quote.Refusal != ConsumerLoanRules.Refusal.Seniority || checks.Count(c => !c.Met) != 1
+                ? 0
+                : BankRules.BanksFor(Session.Content, player)!.Loan!.MinMonthsInJob - player.Job!.MonthsInJob;
+            return missing <= 0 ? string.Empty : Text(missing == 1 ? "ui.credito.espera_uno" : "ui.credito.espera", missing);
+        }
+
+        /// <summary>Lo que costaría el mismo crédito en el plazo más corto (vacío si ya es ese).</summary>
+        private string CheaperTerm(LoanQuote quote)
+        {
+            int shortest = BankRules.BanksFor(Session.Content, Session.World.Player)!.Loan!.Terms.Min();
+            LoanQuote? other = shortest >= quote.Months ? null : Session.QuoteLoan(quote.Amount, shortest);
+            return other == null ? string.Empty : Text("ui.credito.mas_barato", shortest, MoneyLabel(other.Total - other.Previous - other.Amount));
+        }
+
+        /// <summary>Las formas de pagar hoy tu crédito antes (idea 9), de menos a más. Vacía si no puedes.</summary>
+        public IReadOnlyList<LoanPrepaymentView> LoanPrepayments()
+        {
+            Character player = Session.World.Player;
+            return LoanPrepaymentRules.Options(Session.Content, player).Select(o => new LoanPrepaymentView(
+                o.Amount,
+                Text(o.All ? "ui.credito.adelantar_todo" : "ui.credito.adelantar", MoneyLabel(o.Amount)),
+                Text(o.Saved > 0 ? "ui.credito.ahorras" : "ui.credito.no_ahorras", MoneyLabel(Math.Abs(o.Saved))),
+                o.Saved > 0,
+                Text("ui.credito.te_queda_hoy", MoneyLabel(player.Money - o.Amount - o.Fee)) + (o.Fee > 0 ? " " + Text("ui.credito.cobra_adelanto", MoneyLabel(o.Fee)) : string.Empty),
+                o.All ? T("ui.credito.sin_cuotas") : Text("ui.credito.cuota_baja", MoneyLabel(o.InstallmentNow), MoneyLabel(o.InstallmentAfter)))).ToList();
+        }
+
+        /// <summary>Adelantas esa cantidad de tu crédito y el banco te dice cómo quedó.</summary>
+        public BankAnswerView PrepayLoan(decimal amount)
+        {
+            LoanPrepayment? done = Session.PrepayLoan(amount);
+            return done == null ? new BankAnswerView(false, T("ui.credito.adelanto_no"), T("ui.credito.adelanto_no_detalle"))
+                : done.All ? new BankAnswerView(true, T("ui.credito.pagado"), Text("ui.credito.pagado_detalle", MoneyLabel(done.Amount)))
+                : new BankAnswerView(true, T("ui.credito.adelantado"), Text("ui.credito.adelantado_detalle", MoneyLabel(done.Amount), done.Remaining, MoneyLabel(done.InstallmentAfter)));
         }
 
         /// <summary>
