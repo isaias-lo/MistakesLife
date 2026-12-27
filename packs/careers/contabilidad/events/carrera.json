@@ -215,6 +215,7 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.cierre.quedarse",
+        "icono": "🕘",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.salud -= 3",
@@ -223,6 +224,7 @@
       },
       {
         "texto": "opcion.contabilidad.cierre.irse",
+        "icono": "🚶",
         "tendencia": "100 - jugador.responsabilidad",
         "efectos": [
           "jugador.felicidad += 1",
@@ -263,13 +265,15 @@
     "opciones": [
       {
         "texto": "opcion.contabilidad.cliente.aceptar",
+        "icono": "🤝",
         "efectos": [
           "jugador.felicidad += 4",
           "jugador.marcar('tiene_clientes_propios')"
         ]
       },
       {
-        "texto": "opcion.contabilidad.cliente.rechazar"
+        "texto": "opcion.contabilidad.cliente.rechazar",
+        "icono": "🙅"
       }
     ]
   }

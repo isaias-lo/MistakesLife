@@ -97,6 +97,7 @@
     "opciones": [
       {
         "texto": "opcion.empresa.reestructuracion.adaptarse",
+        "icono": "💪",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desempeno += 4",
@@ -105,6 +106,7 @@
       },
       {
         "texto": "opcion.empresa.reestructuracion.resistir",
+        "icono": "😔",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "jugador.desempeno -= 6",

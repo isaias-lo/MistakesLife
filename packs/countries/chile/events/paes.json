@@ -9,6 +9,7 @@
     "opciones": [
       {
         "texto": "opcion.paes.otra_vez.rendir",
+        "icono": "✏️",
         "tendencia": "60 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.rendir_paes(si(jugador.servicio('servicio.preu') == 'servicio.preu.pagado', 2, 1))",
@@ -18,6 +19,7 @@
       },
       {
         "texto": "opcion.paes.otra_vez.no_ir",
+        "icono": "🚪",
         "tendencia": "(100 - jugador.responsabilidad) / 6",
         "efectos": [
           "jugador.felicidad -= 2",
@@ -62,6 +64,7 @@
       },
       {
         "texto": "opcion.paes.resultados.trabajar",
+        "icono": "💼",
         "tendencia": "20 + (50 - jugador.nivel_hogar) / 3",
         "efectos": [
           "jugador.marcar('buscando_trabajo')",

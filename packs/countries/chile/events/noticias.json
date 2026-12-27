@@ -13,6 +13,7 @@
     "opciones": [
       {
         "texto": "opcion.votar_otra_vez.ir",
+        "icono": "🗳️",
         "tendencia": "40 + jugador.responsabilidad / 2",
         "efectos": [
           "jugador.felicidad += 1",
@@ -23,6 +24,7 @@
       },
       {
         "texto": "opcion.votar_otra_vez.no_ir",
+        "icono": "🛋️",
         "tendencia": "(100 - jugador.responsabilidad) / 4",
         "efectos": [
           "plantar('semilla.multa_no_votar')"

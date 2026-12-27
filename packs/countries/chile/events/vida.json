@@ -902,6 +902,7 @@
     "opciones": [
       {
         "texto": "opcion.entrevista.reconocer",
+        "icono": "🙋",
         "tendencia": "20 + jugador.amabilidad / 2",
         "efectos": [
           "jugador.felicidad += 3"
@@ -909,6 +910,7 @@
       },
       {
         "texto": "opcion.entrevista.negar",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "plantar('semilla.mentira_entrevista')"

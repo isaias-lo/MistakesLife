@@ -8,6 +8,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.neuro.estudiar",
+        "icono": "🧠",
         "efectos": [
           "jugador.inteligencia += 3",
           "jugador.salud -= 1"
@@ -15,6 +16,7 @@
       },
       {
         "texto": "opcion.psicologia.neuro.grupo",
+        "icono": "👥",
         "efectos": [
           "jugador.inteligencia += 2",
           "jugador.marcar('tiene_contacto')"
@@ -22,6 +24,7 @@
       },
       {
         "texto": "opcion.psicologia.neuro.memorizar",
+        "icono": "📝",
         "efectos": [
           "jugador.inteligencia += 1"
         ]
@@ -37,6 +40,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.amigos.escuchar",
+        "icono": "👂",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.felicidad -= 1",
@@ -45,6 +49,7 @@
       },
       {
         "texto": "opcion.psicologia.amigos.limites",
+        "icono": "✋",
         "tendencia": "100 - jugador.amabilidad",
         "efectos": [
           "jugador.felicidad += 1",
@@ -63,6 +68,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.terapia.empezar",
+        "icono": "🛋️",
         "tendencia": "jugador.apertura / 2 + jugador.neuroticismo / 3",
         "efectos": [
           "jugador.felicidad += 3",
@@ -72,6 +78,7 @@
       },
       {
         "texto": "opcion.psicologia.terapia.no",
+        "icono": "⏳",
         "tendencia": "(100 - jugador.apertura) / 2"
       }
     ]

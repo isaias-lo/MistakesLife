@@ -11,6 +11,7 @@
   "evento.paes.otra_vez": "Otra vez el día de la PAES. Un año entero de facsímiles y ensayos en el preu. Esta vez sabes cómo es la fila, el carnet y el silencio de la sala.",
   "opcion.paes.otra_vez.rendir": "La das con todo lo que preparaste.",
   "opcion.paes.otra_vez.no_ir": "No te presentas: sientes que todavía no estás para darla.",
+  "opcion.paes.otra_vez.no_ir.corta": "No presentarte todavía",
   "evento.paes.resultados_otra_vez": "Salen los resultados de tu segunda PAES: {puntajes}. Para postular vale el mejor puntaje de cada prueba entre las dos veces.",
   "opcion.paes.resultados.postular": "Postular con estos puntajes: la universidad (según el corte de cada carrera), un instituto o un CFT.",
   "opcion.paes.resultados.postular.corta": "Postular con estos puntajes",

@@ -506,6 +506,7 @@
     "opciones": [
       {
         "texto": "opcion.nace.presta_tarjeta.prestar",
+        "icono": "💳",
         "condiciones": "jugador.puede_cargar_tarjeta(precio(240000))",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
@@ -516,6 +517,7 @@
       },
       {
         "texto": "opcion.nace.presta_tarjeta.buscar",
+        "icono": "🔎",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.carino += 1",
@@ -524,6 +526,7 @@
       },
       {
         "texto": "opcion.nace.presta_tarjeta.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.amabilidad) / 3",
         "efectos": [
           "persona.carino -= 4"
