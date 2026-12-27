@@ -18,6 +18,7 @@
   "evento.software.primer_trabajo": "Con el título en la mano toca buscar trabajo. Antes de mandar un solo currículum hay que decidir a qué apuntas.",
   "evento.software.entrevista_tecnica": "En la entrevista técnica te piden explicar un código parecido al de aquella tarea que copiaste. Te quedas en blanco.",
   "opcion.software.entrevista.honesto": "Admites que no lo sabes y pides intentarlo de nuevo.",
+  "opcion.software.entrevista.honesto.corta": "Admitir que no lo sabes",
   "opcion.software.entrevista.inventar": "Inventas una respuesta.",
   "evento.software.reclutador": "Una reclutadora encontró la app de las micros que publicaste y te escribe para una entrevista.",
   "diario.software.titulacion": "Hoy me titulé.",

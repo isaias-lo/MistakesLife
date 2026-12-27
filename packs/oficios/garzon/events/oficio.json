@@ -182,6 +182,7 @@
     "opciones": [
       {
         "texto": "opcion.garzon.bandeja.aceptar",
+        "icono": "🤷",
         "tendencia": "jugador.amabilidad / 2 + jugador.neuroticismo / 4",
         "efectos": [
           "jugador.dinero -= precio(12000)",
@@ -190,6 +191,7 @@
       },
       {
         "texto": "opcion.garzon.bandeja.decir",
+        "icono": "🗣️",
         "tendencia": "jugador.responsabilidad / 3 + (100 - jugador.amabilidad) / 4",
         "efectos": [
           "persona.respeto += 1",
@@ -199,6 +201,7 @@
       },
       {
         "texto": "opcion.garzon.bandeja.reponer",
+        "icono": "🍷",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "jugador.dinero -= precio(12000)",
@@ -263,6 +266,7 @@
     "opciones": [
       {
         "texto": "opcion.garzon.fin_de_ano.todo",
+        "icono": "💰",
         "tendencia": "jugador.responsabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "jugador.desempeno += 4",
@@ -272,11 +276,13 @@
       },
       {
         "texto": "opcion.garzon.fin_de_ano.algunos",
+        "icono": "🙂",
         "tendencia": "(100 - jugador.neuroticismo) / 3",
         "efectos": []
       },
       {
         "texto": "opcion.garzon.fin_de_ano.faltar",
+        "icono": "🎄",
         "tendencia": "jugador.amabilidad / 3",
         "efectos": [
           "persona.respeto -= 3",
@@ -296,6 +302,7 @@
     "opciones": [
       {
         "texto": "opcion.garzon.cliente_fijo.conversar",
+        "icono": "🗣️",
         "tendencia": "jugador.extraversion / 2",
         "efectos": [
           "jugador.conocer('colega')",
@@ -305,6 +312,7 @@
       },
       {
         "texto": "opcion.garzon.cliente_fijo.servir",
+        "icono": "🍽️",
         "tendencia": "jugador.responsabilidad / 3",
         "efectos": [
           "jugador.dinero += precio(5000)",

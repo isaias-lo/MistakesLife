@@ -117,6 +117,7 @@
     "opciones": [
       {
         "texto": "opcion.fecha.chile.entrega_notas.mostrar",
+        "icono": "📒",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.confianza += 3",
@@ -125,6 +126,7 @@
       },
       {
         "texto": "opcion.fecha.chile.entrega_notas.firmar",
+        "icono": "✍️",
         "tendencia": "(100 - jugador.responsabilidad) / 3 + jugador.neuroticismo / 5",
         "efectos": [
           "plantar('semilla.libreta_firmada', persona)",
@@ -141,6 +143,7 @@
     "opciones": [
       {
         "texto": "opcion.reunion_apoderados_libreta.contar",
+        "icono": "🗣️",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "semilla('semilla.libreta_firmada').testigo.confianza -= 3",
@@ -149,6 +152,7 @@
       },
       {
         "texto": "opcion.reunion_apoderados_libreta.culpar",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "semilla('semilla.libreta_firmada').testigo.confianza -= 8",

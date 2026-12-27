@@ -15,6 +15,7 @@
   "diario.amigo_se_va": "Despedimos a mi amigo en el aeropuerto. Prometimos escribirnos.",
   "evento.amigo_vuelve_de_visita": "{persona}, que se fue al extranjero, vuelve de visita por dos semanas y quiere verte.",
   "opcion.amigo_vuelve.juntarse": "Se juntan como si no hubiera pasado el tiempo.",
+  "opcion.amigo_vuelve.juntarse.corta": "Juntarse como si nada",
   "opcion.amigo_vuelve.no_hay_tiempo": "Esta vez no alcanzas a verlo.",
   "diario.amigo_vuelve": "Volvió mi amigo de afuera. Hablamos hasta las tres de la mañana.",
   "evento.amigo_hospital": "Te avisan que {persona} está en el hospital. No es grave, pero va a pasar una semana ahí.",

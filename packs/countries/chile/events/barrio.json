@@ -91,6 +91,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.vecino.robo.acompanar",
+        "icono": "🚓",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 4",
         "efectos": [
           "persona.carino += 5",
@@ -100,6 +101,7 @@
       },
       {
         "texto": "opcion.chile.vecino.robo.preguntar",
+        "icono": "🤝",
         "tendencia": "45",
         "efectos": [
           "persona.carino += 2",
@@ -108,6 +110,7 @@
       },
       {
         "texto": "opcion.chile.vecino.robo.no_meterse",
+        "icono": "🔒",
         "tendencia": "jugador.neuroticismo / 3",
         "efectos": [
           "persona.carino -= 1",

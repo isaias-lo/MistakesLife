@@ -56,6 +56,7 @@
     "opciones": [
       {
         "texto": "opcion.perder_trabajo.buscar",
+        "icono": "🔎",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desmarcar('trabajando')",
@@ -69,6 +70,7 @@
       },
       {
         "texto": "opcion.perder_trabajo.descansar",
+        "icono": "🛋️",
         "tendencia": "jugador.neuroticismo",
         "efectos": [
           "jugador.desmarcar('trabajando')",
@@ -91,6 +93,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.bolsa.salvaste.respirar",
+        "icono": "😮‍💨",
         "efectos": [
           "jugador.desmarcar('empeno_recorte')",
           "diario('diario.chile.bolsa.salvaste_recorte')",

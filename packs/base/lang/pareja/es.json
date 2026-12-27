@@ -90,6 +90,7 @@
   "evento.pareja.celos_ex": "{persona}, tu ex, te escribió para saludarte. Tu pareja vio el mensaje y no dice nada, pero se nota.",
   "opcion.pareja.celos_ex.mostrar": "Mostrarle la conversación entera.",
   "opcion.pareja.celos_ex.seguir": "Seguir conversando con {persona}: no tiene nada de malo.",
+  "opcion.pareja.celos_ex.seguir.corta": "Seguir conversando con {persona}",
   "opcion.pareja.celos_ex.cortar": "Dejar de contestarle a {persona}.",
   "diario.pareja.escapada": "Nos escapamos un fin de semana.",
   "diario.pareja.infiel": "Hice algo que no debí.",

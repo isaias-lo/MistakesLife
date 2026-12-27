@@ -12,6 +12,7 @@
     "opciones": [
       {
         "texto": "opcion.proyecto.entrega.repartir",
+        "icono": "➗",
         "tendencia": "jugador.amabilidad / 3 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.entregar(1)",
@@ -20,6 +21,7 @@
       },
       {
         "texto": "opcion.proyecto.entrega.todo",
+        "icono": "💪",
         "tendencia": "jugador.responsabilidad / 2 + jugador.neuroticismo / 5",
         "efectos": [
           "jugador.entregar(2)",
@@ -29,6 +31,7 @@
       },
       {
         "texto": "opcion.proyecto.entrega.ultimo",
+        "icono": "🌙",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.entregar(-1)",
@@ -51,6 +54,7 @@
     "opciones": [
       {
         "texto": "opcion.proyecto.entrega.repartir",
+        "icono": "➗",
         "tendencia": "jugador.amabilidad / 3 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.entregar(1)",
@@ -59,6 +63,7 @@
       },
       {
         "texto": "opcion.proyecto.entrega.todo",
+        "icono": "💪",
         "tendencia": "jugador.responsabilidad / 2 + jugador.neuroticismo / 5",
         "efectos": [
           "jugador.entregar(2)",
@@ -68,6 +73,7 @@
       },
       {
         "texto": "opcion.proyecto.entrega.ultimo",
+        "icono": "🌙",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.entregar(-1)",
@@ -90,6 +96,7 @@
     "opciones": [
       {
         "texto": "opcion.proyecto.entrega.repartir",
+        "icono": "➗",
         "tendencia": "jugador.amabilidad / 3 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.entregar(1)",
@@ -99,6 +106,7 @@
       },
       {
         "texto": "opcion.proyecto.entrega.todo",
+        "icono": "💪",
         "tendencia": "jugador.responsabilidad / 2 + jugador.neuroticismo / 5",
         "efectos": [
           "jugador.entregar(2)",
@@ -109,6 +117,7 @@
       },
       {
         "texto": "opcion.proyecto.entrega.ultimo",
+        "icono": "🌙",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.entregar(-1)",

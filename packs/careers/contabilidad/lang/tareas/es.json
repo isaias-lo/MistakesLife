@@ -1,5 +1,6 @@
 {
   "opcion.contabilidad.tarea.cierre_mes.calma": "Cuadrar cuenta por cuenta, aunque te quedes tarde",
+  "opcion.contabilidad.tarea.cierre_mes.calma.corta": "Cuadrar cuenta por cuenta",
   "opcion.contabilidad.tarea.cierre_mes.rapido": "Cerrar con lo que hay y ajustar después",
   "opcion.contabilidad.tarea.cierre_mes.ayuda": "Repartirse las cuentas con alguien del equipo",
   "opcion.contabilidad.tarea.cierre_mes.dejar": "Pedir que el cierre quede para la otra semana",
@@ -8,6 +9,7 @@
   "opcion.contabilidad.tarea.iva.calma": "Revisar factura por factura antes de declarar",
   "opcion.contabilidad.tarea.iva.rapido": "Declarar con la propuesta que arma el SII",
   "opcion.contabilidad.tarea.iva.ayuda": "Revisar los casos difíciles con alguien del equipo",
+  "opcion.contabilidad.tarea.iva.ayuda.corta": "Ver los casos difíciles en equipo",
   "opcion.contabilidad.tarea.iva.dejar": "Dejar los más complicados para el final",
   "evento.contabilidad.tarea.iva": "El formulario 29 de los clientes vence el 20. {persona} te pasa la lista: hay que revisar las compras y ventas de cada uno y declarar antes de que termine {plazo}.",
   "tarea.contabilidad.iva": "Declarar el IVA (F29)",
@@ -73,6 +75,7 @@
   "evento.contabilidad.tarea.activo_fijo": "En la contabilidad hay computadores que nadie encuentra y muebles que se botaron hace años. {persona} quiere el inventario del activo fijo cuadrado para {plazo}.",
   "tarea.contabilidad.activo_fijo": "Inventario del activo fijo",
   "opcion.contabilidad.tarea.inicio_actividades.calma": "Revisar con el cliente qué régimen le conviene",
+  "opcion.contabilidad.tarea.inicio_actividades.calma.corta": "Ver con el cliente qué régimen le conviene",
   "opcion.contabilidad.tarea.inicio_actividades.rapido": "Hacerlo con el régimen que se elige siempre",
   "opcion.contabilidad.tarea.inicio_actividades.ayuda": "Prepararlo con alguien que ya ha hecho varios",
   "opcion.contabilidad.tarea.inicio_actividades.dejar": "Pedirle al cliente que espere una semana",

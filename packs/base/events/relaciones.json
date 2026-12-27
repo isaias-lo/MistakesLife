@@ -503,6 +503,7 @@
     "opciones": [
       {
         "texto": "opcion.ex_escribe.responder",
+        "icono": "💬",
         "tendencia": "20 + jugador.extraversion / 2",
         "efectos": [
           "persona.carino += 5",
@@ -512,6 +513,7 @@
       },
       {
         "texto": "opcion.ex_escribe.ignorar",
+        "icono": "👀",
         "tendencia": "jugador.responsabilidad / 2",
         "efectos": [
           "persona.rencor += 5"
