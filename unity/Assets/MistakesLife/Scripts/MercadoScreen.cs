@@ -751,7 +751,7 @@ namespace MistakesLife.Unity
             RectTransform bubble = UiFactory.Column(card, "Globo", 20, 0, Theme.MercadoSoft);
             UiFactory.Label(bubble, tip.Quote, TextSize.Body, Theme.MercadoInk);
             UiFactory.Label(card, tip.DirectionLabel, TextSize.Body, tip.Up ? Theme.MercadoUp : Theme.MercadoDown, FontStyles.Bold, Face.Mono);
-            UiFactory.Label(card, (tip.Inside ? "⚠ " : string.Empty) + tip.Warning, TextSize.Note, tip.Inside ? Theme.MercadoDown : Theme.MercadoMuted);
+            UiFactory.Label(card, (tip.Inside ? "▲ " : string.Empty) + tip.Warning, TextSize.Note, tip.Inside ? Theme.MercadoDown : Theme.MercadoMuted);
             if (withLink)
             {
                 string id = tip.InstrumentId;
