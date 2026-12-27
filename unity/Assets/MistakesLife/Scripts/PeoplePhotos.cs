@@ -27,6 +27,9 @@ namespace MistakesLife.Unity
         /// <summary>Cuánto se separa el estudio de cada pantalla, para que una figura nunca salga en la foto de otra.</summary>
         private const float StudioGap = 40f;
 
+        /// <summary>Cuántos lugares distintos hay; después se repiten (cada figura se apaga al sacarle la foto).</summary>
+        private const int Studios = 12;
+
         private static int _studios;
 
         private readonly Transform _owner;
@@ -54,7 +57,9 @@ namespace MistakesLife.Unity
             _width = width;
             _height = height;
             // Cada pantalla con fotos (Tu gente, Estudios, el lugar) tiene su propio estudio.
-            _studio = Studio + new Vector3(StudioGap * _studios, 0f, 0f);
+            // Los lugares se turnan: si se alejaran sin fin, a miles de metros las figuras se deforman
+            // y las caras salen "pixeladas" (los números del 3D pierden decimales lejos del centro).
+            _studio = Studio + new Vector3(StudioGap * (_studios % Studios), 0f, 0f);
             _studios++;
         }
 
