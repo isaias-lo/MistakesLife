@@ -517,7 +517,9 @@ namespace MistakesLife.Unity
         {
             var target = new RenderTexture(width, height, 24);
             RenderTexture? previous = RenderTexture.active;
+            Rect onScreen = _camera.rect;
             _camera.targetTexture = target;
+            _camera.rect = new Rect(0f, 0f, 1f, 1f);
             Fit(width / (float)height, shift);
             _camera.Render();
 
@@ -528,6 +530,7 @@ namespace MistakesLife.Unity
 
             RenderTexture.active = previous;
             _camera.targetTexture = null;
+            _camera.rect = onScreen;
             _camera.ResetProjectionMatrix();
             target.Release();
             DestroyImmediate(target);
@@ -566,9 +569,25 @@ namespace MistakesLife.Unity
 
             var corners = new Vector3[4];
             _focus.GetWorldCorners(corners);
+            // Mientras otra pantalla cambia de tamaño la hoja, el hueco puede quedar aplastado un instante: ahí la
+            // casa se caía al fondo y quedaba puro cielo (lo vio Isaias en su teléfono). Se guarda el último bueno.
+            if (corners[2].y - corners[0].y < viewportHeight * SmallestFocus)
+            {
+                return _lastShift;
+            }
+
             float center = ((corners[0].y + corners[2].y) / 2f) - viewportBottom;
-            return ((center / viewportHeight) * 2f) - 1f;
+            _lastShift = Mathf.Clamp(((center / viewportHeight) * 2f) - 1f, 0f, MaxShift);
+            return _lastShift;
         }
+
+        /// <summary>Lo más chico que puede ser el hueco del 3D para hacerle caso (en parte del alto de la pantalla).</summary>
+        private const float SmallestFocus = 0.12f;
+
+        /// <summary>Lo más que la casa sube.</summary>
+        private const float MaxShift = 0.7f;
+
+        private float _lastShift;
 
         /// <summary>
         /// Ajusta la cámara a la forma de la imagen: el ángulo vertical se abre para que a lo ancho

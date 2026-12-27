@@ -299,13 +299,25 @@ namespace MistakesLife.Unity
             Color color = BarColor(bar);
             Image disc = Place(parent, Disc, size, color);
             RectTransform holder = disc.rectTransform;
-            Layer(holder, "barra." + bar, Color.white);
+            Layer(holder, "barra." + bar, Theme.Ink);
             if (bar == "salud")
             {
                 Layer(holder, "barra.salud.pulso", color);
             }
 
             return holder;
+        }
+
+        /// <summary>El dibujo de una barra sin círculo, del color pedido (la fila de estadísticas de la pantalla principal).</summary>
+        public static RectTransform BarMark(Transform parent, string bar, float size, Color ink, Color back)
+        {
+            Image mark = Place(parent, "barra." + bar, size, ink);
+            if (bar == "salud")
+            {
+                Layer(mark.rectTransform, "barra.salud.pulso", back);
+            }
+
+            return mark.rectTransform;
         }
 
         /// <summary>Un dibujo encima de otro, del mismo tamaño.</summary>

@@ -40,6 +40,7 @@ namespace MistakesLife.Unity
         private const string AskGoBackKey = "ajuste_preguntar_volver";
         private const string WarnDifficultKey = "ajuste_avisar_dificiles";
         private const string HelpLineKey = "ajuste_linea_ayuda";
+        private const string NightModeKey = "ajuste_modo_noche";
         private const string FirstTimeKey = "ajuste_primera_vez";
 
         /// <summary>Cuánto crece la letra en cada tamaño.</summary>
@@ -82,6 +83,13 @@ namespace MistakesLife.Unity
         {
             get => PlayerPrefs.GetInt(PrintedKey, 0) == 1;
             set => Save(PrintedKey, value ? 1 : 0);
+        }
+
+        /// <summary>Modo oscuro: el azul Pacífico en vez del día claro. Viene en claro (elegido por Isaias el 26-12-2026).</summary>
+        public static bool NightMode
+        {
+            get => PlayerPrefs.GetInt(NightModeKey, 0) == 1;
+            set => Save(NightModeKey, value ? 1 : 0);
         }
 
         /// <summary>Alto contraste: textos grises con la tinta principal y bordes más marcados (boceto CF2).</summary>
@@ -252,6 +260,7 @@ namespace MistakesLife.Unity
         /// <summary>Aplica lo guardado a quien lo usa (se llama al abrir el juego y al cambiar algo).</summary>
         public static void Apply()
         {
+            Theme.LightMode = !NightMode;
             Moves.Enabled = !LessMotion;
             Theme.HighContrast = HighContrast;
             ScreenFilter.Set(ColorFilter);

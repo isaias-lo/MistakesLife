@@ -108,7 +108,13 @@ namespace MistakesLife.Unity
 
             Dictionary<string, float> keys = Keys(face, age);
             // El gesto de la foto carnet (D15-5g): cómo está esa persona contigo.
-            if (member.Expression.Length > 0)
+            if (member.Expression == "cansancio")
+            {
+                // Cansado: los párpados caen y la boca baja un poco (son las mismas llaves de la cara).
+                keys["edad"] = Mathf.Min(100f, keys["edad"] + TiredLids);
+                keys["pena"] = TiredMouth;
+            }
+            else if (member.Expression.Length > 0)
             {
                 keys[member.Expression] = ExpressionWeight(member.Expression);
             }
@@ -221,6 +227,10 @@ namespace MistakesLife.Unity
                 ["edad"] = Mathf.Clamp((age - 45) * 2.5f, 0f, 100f),
             };
         }
+
+        /// <summary>Cuánto caen los párpados y la boca de alguien cansado (de 0 a 100).</summary>
+        private const float TiredLids = 45f;
+        private const float TiredMouth = 35f;
 
         /// <summary>
         /// Cuánto se nota cada gesto (de 0 a 100): la sonrisa y el enojo enteros, la pena de quien

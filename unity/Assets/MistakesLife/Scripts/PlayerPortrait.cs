@@ -110,7 +110,7 @@ namespace MistakesLife.Unity
             // La cara cambia con el peinado, la barba, los lentes y las canas: se vuelve a sacar la foto cada año.
             var face = player.Face;
             string look = face == null ? string.Empty : $"{player.AgeInYears}|{face.HairStyle}|{face.Beard}|{face.GlassesChoice}|{face.SkinTone}|{face.Width}|{face.Nose}";
-            string key = $"{player.Id}|{player.Stage}|{player.IsFemale}|{player.AgeInYears >= 80}|{player.Happiness / 25}|{look}";
+            string key = $"{player.Id}|{player.Stage}|{player.IsFemale}|{player.AgeInYears >= 80}|{player.Happiness / 25}|{player.Expression}|{look}";
             if (key == _key && !force)
             {
                 return;

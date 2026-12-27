@@ -493,7 +493,7 @@ namespace MistakesLife.Unity
                 Pieces.Changes(_body, result.Changes.Select(c => (c.Label, c.IsGood)));
                 if (result.TiredNote != null)
                 {
-                    UiFactory.Label(_body, result.TiredNote, TextSize.Note, Theme.Accent);
+                    UiFactory.Label(_body, result.TiredNote, TextSize.Note, Theme.YoursInk);
                 }
             }
 

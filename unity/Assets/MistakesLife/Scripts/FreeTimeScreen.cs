@@ -372,7 +372,7 @@ namespace MistakesLife.Unity
             string now = item.PendingLabel.Length > 0 ? item.PendingLabel
                 : item.CurrentLabel.Length > 0 ? presenter.Text("ui.tiempo_libre.hoy", item.CurrentLabel)
                 : presenter.Text("ui.tiempo_libre.sin_elegir");
-            UiFactory.Label(words, now, TextSize.Note, item.PendingLabel.Length > 0 ? Theme.Accent : Theme.MutedInk);
+            UiFactory.Label(words, now, TextSize.Note, item.PendingLabel.Length > 0 ? Theme.YoursInk : Theme.MutedInk);
 
             foreach (BudgetOptionView option in item.Options)
             {
@@ -381,7 +381,7 @@ namespace MistakesLife.Unity
 
             if (!item.CanChange && item.LockNote.Length > 0)
             {
-                UiFactory.Label(card, item.LockNote, TextSize.Note, Theme.Accent);
+                UiFactory.Label(card, item.LockNote, TextSize.Note, Theme.YoursInk);
             }
 
             void DrawOption(LifePresenter p, FreeTimeOfferView o, BudgetOptionView opt, bool canChange)

@@ -35,54 +35,60 @@ namespace MistakesLife.Unity
         /// <summary>Un grupo sin elegir en la franja de abajo: la misma tinta, más apagada.</summary>
         public static readonly Color BrandFadedInk = new Color(0.957f, 0.933f, 0.886f, 0.6f);
 
-        /// <summary>Tinta cálida: el fondo de toda la interfaz, un negro con algo de café (#13110F).</summary>
-        public static readonly Color Background = UiFactory.Hex(0x13110F);
+        /// <summary>El fondo de toda la interfaz (Isaias, 26-12-2026: adiós al fondo negro): de día un celeste muy claro (#EAF1F2) y de noche el Pacífico de la marca (#0F4C5C), nunca negro.</summary>
+        public static Color Background => LightMode ? UiFactory.Hex(0xEAF1F2) : UiFactory.Hex(0x0F4C5C);
 
-        /// <summary>Tarjetas y botones sobre el fondo, un poco más claros (#1E1B18).</summary>
-        public static readonly Color Card = UiFactory.Hex(0x1E1B18);
+        /// <summary>Tarjetas y botones sobre el fondo: blancas de día, Pacífico más claro de noche.</summary>
+        public static Color Card => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
-        /// <summary>Botones sobre una tarjeta, un poco más claros que ella.</summary>
-        public static readonly Color Option = UiFactory.Hex(0x2C2824);
+        /// <summary>Botones sobre una tarjeta: un poco más oscuros que ella, para que se noten.</summary>
+        public static Color Option => LightMode ? UiFactory.Hex(0xD8E5E8) : UiFactory.Hex(0x0A3945);
 
-        /// <summary>Texto principal sobre el fondo oscuro (#EDEAE4).</summary>
-        public static readonly Color Ink = UiFactory.Hex(0xEDEAE4);
+        /// <summary>Texto principal sobre el fondo: azul muy oscuro de día, crema de noche.</summary>
+        public static Color Ink => LightMode ? UiFactory.Hex(0x0B2E38) : UiFactory.Hex(0xF6F2E8);
 
-        /// <summary>Texto secundario (#C4BEB5); nunca más oscuro, para que se lea bien.</summary>
-        public static Color MutedInk => HighContrast ? UiFactory.Hex(0xEDEAE4) : UiFactory.Hex(0xC4BEB5);
+        /// <summary>Texto secundario; siempre pasa 4,5:1 sobre el fondo y las tarjetas.</summary>
+        public static Color MutedInk => HighContrast ? Ink : LightMode ? UiFactory.Hex(0x41606A) : UiFactory.Hex(0xC5DBE0);
 
         /// <summary>Texto apagado: etiquetas chicas en mayúscula ("LO QUE PASA") y gente que ya no está.</summary>
-        public static Color FadedInk => HighContrast ? UiFactory.Hex(0xC4BEB5) : UiFactory.Hex(0x8F8A83);
+        public static Color FadedInk => HighContrast ? MutedInk : LightMode ? UiFactory.Hex(0x4F6C75) : UiFactory.Hex(0xAFCAD1);
 
         /// <summary>Amarillo destacador (#F2DC3A): solo lo tuyo (tu botón principal, lo que elegiste, lo que debes leer).</summary>
         public static readonly Color Accent = UiFactory.Hex(0xF2DC3A);
 
+        /// <summary>
+        /// Lo tuyo escrito en letra (o en una línea fina) sobre el fondo del juego: el amarillo no se lee sobre
+        /// el fondo claro, así que de día es un ocre hondo y de noche el mismo amarillo.
+        /// </summary>
+        public static Color YoursInk => LightMode ? UiFactory.Hex(0x6B4E00) : Accent;
+
         /// <summary>Texto sobre el amarillo: casi negro, para que se lea.</summary>
-        public static readonly Color AccentText = UiFactory.Hex(0x111111);
+        public static readonly Color AccentText = UiFactory.Hex(0x0B2E38);
 
         /// <summary>Fondo vacío de las barras de 0 a 100.</summary>
-        public static readonly Color BarBack = UiFactory.Hex(0x2A2724);
+        public static Color BarBack => LightMode ? UiFactory.Hex(0xD5E1E3) : UiFactory.Hex(0x0A3945);
 
         /// <summary>El fondo de un aviso que baja (D15-5b, idea 13): oscuro y cálido, encima de la escena.</summary>
-        public static readonly Color NoticeCard = UiFactory.Hex(0x1F1C18);
+        public static Color NoticeCard => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
         /// <summary>La primera hoja que asoma bajo un aviso agrupado (D15-6e, idea 31): un poco más clara que el aviso.</summary>
-        public static readonly Color NoticeSheet = UiFactory.Hex(0x2C2822);
+        public static Color NoticeSheet => LightMode ? UiFactory.Hex(0xDCE8EA) : UiFactory.Hex(0x175566);
 
         /// <summary>La segunda hoja, la de más atrás, bajo un aviso agrupado.</summary>
-        public static readonly Color NoticeSheetBack = UiFactory.Hex(0x37322A);
+        public static Color NoticeSheetBack => LightMode ? UiFactory.Hex(0xC9D8DB) : UiFactory.Hex(0x124F60);
 
         /// <summary>El fondo de una ficha de estado en la pantalla principal (D15-5, idea 11): un poco más clara que la hoja.</summary>
-        public static readonly Color StatusChip = UiFactory.Hex(0x221F1B);
+        public static Color StatusChip => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
         /// <summary>La rayita que marca en una barra dónde estaba al empezar el mes (D15-5, idea 18).</summary>
-        public static readonly Color BarBefore = UiFactory.Hex(0xEDEAE4);
+        public static Color BarBefore => LightMode ? UiFactory.Hex(0x0B2E38) : UiFactory.Hex(0xF6F2E8);
 
-        public static readonly Color Health = UiFactory.Hex(0x4CC38A);
-        public static readonly Color Happiness = UiFactory.Hex(0xE9A23B);
-        public static readonly Color Smarts = UiFactory.Hex(0x9DB4D6);
+        public static Color Health => LightMode ? UiFactory.Hex(0x0F6B3F) : UiFactory.Hex(0x7FE0B0);
+        public static Color Happiness => LightMode ? UiFactory.Hex(0x8A5200) : UiFactory.Hex(0xF0B757);
+        public static Color Smarts => LightMode ? UiFactory.Hex(0x2F5C99) : UiFactory.Hex(0xB9CCE8);
 
-        /// <summary>Papel de diario viejo, beige oscuro (Isaias, 29-11-2026: sobre el fondo negro un papel casi blanco molesta a los ojos; el modo blanco tendrá el suyo): tarjetas de eventos, boletas, hojas y etiquetas de los lugares.</summary>
-        public static readonly Color Paper = UiFactory.Hex(0xBCAB8C);
+        /// <summary>Papel de diario viejo, beige oscuro (Isaias, 29-11-2026: de noche un papel casi blanco molesta a los ojos; de día es crema): tarjetas de eventos, boletas, hojas y etiquetas de los lugares.</summary>
+        public static Color Paper => LightMode ? UiFactory.Hex(0xFAF4E6) : UiFactory.Hex(0xD9CBAE);
 
         /// <summary>El cartón de tu carpeta de papeles (D15-5c): café claro, más oscuro que el papel para que los papeles se vean encima.</summary>
         public static readonly Color Folder = UiFactory.Hex(0x9C7A4C);
@@ -100,12 +106,12 @@ namespace MistakesLife.Unity
         public static Color PaperMutedInk => HighContrast ? UiFactory.Hex(0x121212) : UiFactory.Hex(0x3F3A33);
 
         /// <summary>Botones sobre el papel: el mismo papel, un poco más oscuro.</summary>
-        public static readonly Color PaperOption = UiFactory.Hex(0xB1A081);
+        public static Color PaperOption => LightMode ? UiFactory.Hex(0xEDE3CC) : UiFactory.Hex(0xC9B996);
 
         // ─── Ficha de Nueva vida (P4b, la ficha del Registro Civil) ───
 
         /// <summary>El fondo de la opción elegida en la ficha de Nueva vida: el papel un poco más claro.</summary>
-        public static readonly Color BirthChosen = UiFactory.Hex(0xCDBE9F);
+        public static Color BirthChosen => LightMode ? UiFactory.Hex(0xFFFDF6) : UiFactory.Hex(0xEADFC6);
 
         /// <summary>El relleno del timbre elegido en la ficha de Nueva vida: Pacífico muy suave sobre el papel.</summary>
         public static readonly Color BirthStampFill = new Color(0.059f, 0.298f, 0.361f, 0.10f);
@@ -117,13 +123,13 @@ namespace MistakesLife.Unity
         public static readonly Color BirthStepNext = UiFactory.Hex(0x3E7484);
 
         /// <summary>Líneas finas sobre el papel (separan los semestres de la malla).</summary>
-        public static Color PaperRule => HighContrast ? UiFactory.Hex(0x5E523F) : UiFactory.Hex(0xAA997B);
+        public static Color PaperRule => HighContrast ? UiFactory.Hex(0x5E523F) : LightMode ? UiFactory.Hex(0xDDD1B5) : UiFactory.Hex(0xB9A985);
 
         /// <summary>Lo que ya pasó, sobre el papel (un semestre que no cursaste).</summary>
-        public static Color PaperFaded => HighContrast ? UiFactory.Hex(0x4A4033) : UiFactory.Hex(0x8A7C63);
+        public static Color PaperFaded => HighContrast ? UiFactory.Hex(0x4A4033) : LightMode ? UiFactory.Hex(0x6E6148) : UiFactory.Hex(0x584C36);
 
         /// <summary>Fondo vacío de una barra dibujada sobre el papel.</summary>
-        public static readonly Color PaperBarBack = UiFactory.Hex(0xA9997C);
+        public static Color PaperBarBack => LightMode ? UiFactory.Hex(0xE2D7BD) : UiFactory.Hex(0xBDAD8B);
 
         /// <summary>Las líneas del cuaderno donde estudias (D15-3b): tinta muy suave sobre el papel.</summary>
         public static readonly Color NotebookLine = new Color(0.106f, 0.098f, 0.09f, 0.16f);
@@ -138,20 +144,20 @@ namespace MistakesLife.Unity
         public static readonly Color NotebookGoodNote = UiFactory.Hex(0x0A4026);
 
         /// <summary>"Día clave": rojo de imprenta, como timbre sobre el papel.</summary>
-        public static readonly Color KeyInk = UiFactory.Hex(0xC8211F);
+        public static Color KeyInk => LightMode ? UiFactory.Hex(0xB81C1A) : UiFactory.Hex(0x9A1311);
 
         /// <summary>Cambios buenos (verde billete) y malos (rojo de imprenta) sobre el fondo oscuro, siempre acompañados de palabras.</summary>
-        public static readonly Color Good = UiFactory.Hex(0x4CC38A);
-        public static readonly Color Bad = UiFactory.Hex(0xE5484D);
+        public static Color Good => LightMode ? UiFactory.Hex(0x0F6B3F) : UiFactory.Hex(0x7FE0B0);
+        public static Color Bad => LightMode ? UiFactory.Hex(0xA82722) : UiFactory.Hex(0xFFA79B);
 
         /// <summary>Fondo oscuro y semitransparente detrás de un aviso (tutorial, confirmar).</summary>
-        public static readonly Color Shade = new Color(0f, 0f, 0f, 0.6f);
+        public static Color Shade => new Color(0.031f, 0.133f, 0.165f, 0.66f);
 
         /// <summary>Barra oscura y casi opaca encima de la escena 3D (mapa y lugares).</summary>
-        public static readonly Color OverSceneBar = new Color(0.075f, 0.067f, 0.06f, 0.92f);
+        public static Color OverSceneBar => LightMode ? new Color(1f, 1f, 1f, 0.94f) : new Color(0.059f, 0.298f, 0.361f, 0.94f);
 
         /// <summary>Cartelitos oscuros encima de la escena 3D (pistas del mapa, cosas de un lugar).</summary>
-        public static readonly Color OverSceneHint = new Color(0.075f, 0.067f, 0.06f, 0.88f);
+        public static Color OverSceneHint => LightMode ? new Color(1f, 1f, 1f, 0.92f) : new Color(0.059f, 0.298f, 0.361f, 0.92f);
 
         /// <summary>Pestaña sin elegir sobre una franja de color: blanco muy transparente.</summary>
         public static readonly Color TabIdle = new Color(1f, 1f, 1f, 0.14f);
@@ -162,40 +168,40 @@ namespace MistakesLife.Unity
         // ─── Las piezas comunes (Pieces.cs, D15-1): las mismas en todas las pantallas ───
 
         /// <summary>Línea fina que separa las filas de una lista y encierra la ficha de expediente.</summary>
-        public static Color Rule => HighContrast ? UiFactory.Hex(0x6A645C) : UiFactory.Hex(0x2C2926);
+        public static Color Rule => HighContrast ? StrongRule : LightMode ? UiFactory.Hex(0xC9D8DB) : UiFactory.Hex(0x2F7688);
 
         /// <summary>Línea más marcada: el borde de una opción dentro de un momento.</summary>
-        public static readonly Color StrongRule = UiFactory.Hex(0x3C3C3C);
+        public static Color StrongRule => LightMode ? UiFactory.Hex(0x8FAAB1) : UiFactory.Hex(0x4F93A5);
 
         /// <summary>Texto sobre la franja roja "Última hora": blanco.</summary>
-        public static readonly Color BreakingInk = UiFactory.Hex(0xFFFFFF);
+        public static Color BreakingInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x3A0C08);
 
         /// <summary>Texto sobre la franja verde de una buena noticia: casi negro, con algo de verde.</summary>
-        public static readonly Color GoodBandInk = UiFactory.Hex(0x08140D);
+        public static Color GoodBandInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x08140D);
 
         /// <summary>Lo que hay detrás del timbre: el fondo, un poco transparente, para que el timbre se lea sobre una foto.</summary>
-        public static readonly Color StampBack = new Color(0.075f, 0.067f, 0.06f, 0.75f);
+        public static Color StampBack => LightMode ? new Color(1f, 1f, 1f, 0.88f) : new Color(0.039f, 0.208f, 0.251f, 0.85f);
 
         /// <summary>Los puntitos de la trama de imprenta sobre una foto del pasado.</summary>
         public static readonly Color PastDots = new Color(0f, 0f, 0f, 0.42f);
 
         /// <summary>Lo que se ve de una foto mientras se saca (la cara todavía no está).</summary>
-        public static readonly Color PhotoEmpty = UiFactory.Hex(0x2A2724);
+        public static Color PhotoEmpty => LightMode ? UiFactory.Hex(0xD5E1E3) : UiFactory.Hex(0x0A3945);
 
         // ─── Bueno, regular y malo (barras, notas y respuestas) ───
 
         /// <summary>Barra que va bien: verde.</summary>
-        public static readonly Color LevelGood = UiFactory.Hex(0x4CC38A);
+        public static Color LevelGood => LightMode ? UiFactory.Hex(0x0F7A48) : UiFactory.Hex(0x7FE0B0);
 
         /// <summary>Barra que va más o menos: tinta clara (el amarillo queda solo para lo tuyo).</summary>
-        public static readonly Color LevelMiddle = UiFactory.Hex(0xD9D3C9);
+        public static Color LevelMiddle => LightMode ? UiFactory.Hex(0x5B7880) : UiFactory.Hex(0xC5DBE0);
 
         /// <summary>Barra que va mal: rojo.</summary>
-        public static readonly Color LevelLow = UiFactory.Hex(0xE5484D);
+        public static Color LevelLow => LightMode ? UiFactory.Hex(0xC2352F) : UiFactory.Hex(0xFF9C8F);
 
         /// <summary>Tinta de una barra según cómo va, sobre el papel del mapa (más oscura para leerse).</summary>
-        public static readonly Color LevelGoodInk = UiFactory.Hex(0x1E8A55);
-        public static readonly Color LevelMiddleInk = UiFactory.Hex(0x5E5A53);
+        public static Color LevelGoodInk => LightMode ? UiFactory.Hex(0x12683E) : UiFactory.Hex(0x0D5230);
+        public static Color LevelMiddleInk => LightMode ? UiFactory.Hex(0x5E5A53) : UiFactory.Hex(0x48443D);
 
         /// <summary>Rojo de reprobar: nota roja, semestre que repites, barra de estudio baja.</summary>
         public static readonly Color FailRed = UiFactory.Hex(0xD63B3B);
@@ -204,19 +210,19 @@ namespace MistakesLife.Unity
         public static readonly Color PassGreen = UiFactory.Hex(0x2E9A63);
 
         /// <summary>Fondo de algo bueno sobre el papel (respuesta correcta, lo que ganas).</summary>
-        public static readonly Color GoodTint = UiFactory.Hex(0xA9AC8D);
+        public static Color GoodTint => LightMode ? UiFactory.Hex(0xDCE9D2) : UiFactory.Hex(0xB9C6A0);
 
         /// <summary>Tinta de algo bueno sobre el papel: lo que entra, la respuesta correcta.</summary>
         public static readonly Color GoodPaperInk = UiFactory.Hex(0x0F5A35);
 
         /// <summary>Fondo de algo malo sobre el papel (respuesta errada, lo que te cuesta).</summary>
-        public static readonly Color BadTint = UiFactory.Hex(0xBFA288);
+        public static Color BadTint => LightMode ? UiFactory.Hex(0xF4DACE) : UiFactory.Hex(0xDBB79C);
 
         /// <summary>Tinta de algo malo sobre el papel.</summary>
         public static readonly Color BadPaperInk = UiFactory.Hex(0x8C1210);
 
         /// <summary>El papel más claro de "Lo que hiciste por costumbre" en el capítulo (P4a, boceto A aprobado el 10-12-2026).</summary>
-        public static readonly Color HabitPaper = UiFactory.Hex(0xE8DFCC);
+        public static Color HabitPaper => LightMode ? UiFactory.Hex(0xFFF9EC) : UiFactory.Hex(0xE8DFCC);
 
         /// <summary>El timbre "Como la última vez": azul Pacífico, porque repite lo que elegiste tú.</summary>
         public static readonly Color HabitLastInk = UiFactory.Hex(0x0F4C5C);
@@ -232,22 +238,22 @@ namespace MistakesLife.Unity
         // página del mismo diario. Los nombres quedan para que el cambio de forma (D15) las reemplace.
 
         /// <summary>Franja de Tu gente.</summary>
-        public static readonly Color PeopleBand = UiFactory.Hex(0x1E1B18);
+        public static Color PeopleBand => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
         /// <summary>Franja de Estudios en el colegio.</summary>
-        public static readonly Color SchoolBand = UiFactory.Hex(0x1E1B18);
+        public static Color SchoolBand => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
         /// <summary>Franja de Estudios en la universidad.</summary>
-        public static readonly Color UniversityBand = UiFactory.Hex(0x1E1B18);
+        public static Color UniversityBand => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
         /// <summary>Tu curso (los compañeros).</summary>
-        public static readonly Color ClassBand = UiFactory.Hex(0x1E1B18);
+        public static Color ClassBand => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
         /// <summary>Franja del trabajo.</summary>
-        public static readonly Color WorkBand = UiFactory.Hex(0x1E1B18);
+        public static Color WorkBand => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
         /// <summary>Franja de Salud.</summary>
-        public static readonly Color HealthBand = UiFactory.Hex(0x1E1B18);
+        public static Color HealthBand => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
         /// <summary>Tu dinero: cuero café oscuro de billetera (también la billetera dibujada del menú).</summary>
         public static readonly Color Wallet = UiFactory.Hex(0x3A2A1F);
@@ -287,37 +293,55 @@ namespace MistakesLife.Unity
         };
 
         /// <summary>El cuadro detrás del ícono de un gasto en tu presupuesto.</summary>
-        public static readonly Color BudgetIconTile = UiFactory.Hex(0x2C2824);
+        public static Color BudgetIconTile => LightMode ? UiFactory.Hex(0xD8E5E8) : UiFactory.Hex(0x0A3945);
 
         // ─── Pantalla principal ───
 
         /// <summary>Fondo de las barras y de la barra de grupos (boceto S1Filas).</summary>
-        public static readonly Color Panel = UiFactory.Hex(0x1A1815);
+        public static Color Panel => LightMode ? UiFactory.Hex(0xEAF1F2) : UiFactory.Hex(0x0F4C5C);
 
         /// <summary>Fondo vacío de cada barra y la línea de arriba de la barra de grupos.</summary>
-        public static readonly Color PanelLine = UiFactory.Hex(0x2C2926);
+        public static Color PanelLine => LightMode ? UiFactory.Hex(0xC9D8DB) : UiFactory.Hex(0x2F7688);
 
         /// <summary>La sombra de abajo del botón "Seguir un mes" y su nota.</summary>
-        public static readonly Color MonthButtonInk = UiFactory.Hex(0x111111);
+        public static readonly Color MonthButtonInk = UiFactory.Hex(0x0B2E38);
         public static readonly Color MonthButtonShadow = UiFactory.Hex(0xA8961F);
 
-        /// <summary>El botón "Un año": oscuro, el segundo en importancia, con su sombra.</summary>
-        public static readonly Color YearButton = UiFactory.Hex(0x2C2824);
-        public static readonly Color YearButtonShadow = UiFactory.Hex(0x0B0A09);
+        /// <summary>El relleno y el dibujo de una estadística que va bien (la línea de la pantalla principal).</summary>
+        public static Color StatFill => LightMode ? Brand : UiFactory.Hex(0x7FE0B0);
+
+        /// <summary>El botón dentro de la noticia ("Leer"): Pacífico de día, amarillo de noche.</summary>
+        public static Color SoftButton => LightMode ? Brand : Accent;
+        public static Color SoftButtonInk => LightMode ? UiFactory.Hex(0xFFFFFF) : AccentText;
+
+        /// <summary>Las muestras de los dos modos en Configuración: siempre iguales, se vea el que se vea.</summary>
+        public static readonly Color DaySample = UiFactory.Hex(0xC9DEE3);
+        public static readonly Color NightSampleCard = UiFactory.Hex(0x1D6679);
+
+        /// <summary>La pastilla de tu tiempo libre sobre la escena: el rosa de la tarde con tinta oscura, en los dos modos.</summary>
+        public static readonly Color FreePill = UiFactory.Hex(0xF5A7AC);
+        public static readonly Color FreePillInk = UiFactory.Hex(0x3A1115);
+
+        /// <summary>Lo que se oscurece la pantalla detrás de la ventanita de una estadística: apenas, para seguir viéndola.</summary>
+        public static readonly Color PopupShade = new Color(0.031f, 0.133f, 0.165f, 0.38f);
+
+        /// <summary>El segundo botón para avanzar ("Una semana" o "Un año"), con su sombra.</summary>
+        public static Color YearButton => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
+        public static Color YearButtonShadow => LightMode ? UiFactory.Hex(0xB4C8CD) : UiFactory.Hex(0x0A3540);
 
         /// <summary>El círculo de "Volver al pasado": su borde y el globito con las cargas.</summary>
-        public static readonly Color GoBackRim = UiFactory.Hex(0x8F8A83);
-        public static readonly Color GoBackBadge = UiFactory.Hex(0xC4BEB5);
+        public static Color GoBackRim => LightMode ? UiFactory.Hex(0x5B7880) : UiFactory.Hex(0x8FB4BD);
+        public static Color GoBackBadge => LightMode ? UiFactory.Hex(0x41606A) : UiFactory.Hex(0xC5DBE0);
 
         /// <summary>La línea de color de cada cosa de "Lo que pasa": amarillo lo tuyo, tinta las noticias.</summary>
         public static readonly Color JournalStrip = UiFactory.Hex(0xF2DC3A);
-        public static readonly Color NewsStrip = UiFactory.Hex(0xEDEAE4);
+        public static Color NewsStrip => LightMode ? UiFactory.Hex(0x0B2E38) : UiFactory.Hex(0xF6F2E8);
 
         /// <summary>Verde de billete para el ícono de la plata.</summary>
-        public static readonly Color MoneyGreen = UiFactory.Hex(0x4CC38A);
+        public static Color MoneyGreen => LightMode ? UiFactory.Hex(0x0F6B3F) : UiFactory.Hex(0x7FE0B0);
 
         /// <summary>Dorado de moneda, para la plata de niño (efectivo).</summary>
-        public static readonly Color CoinGold = UiFactory.Hex(0xE2B84A);
+        public static Color CoinGold => LightMode ? UiFactory.Hex(0x8A5E00) : UiFactory.Hex(0xF0C95A);
 
         /// <summary>El círculo de cada barra de la vida: el mismo para todas; el color lo pone el nivel de la barra.</summary>
         public static Color LifeBarIcon(string bar) => bar switch
@@ -347,22 +371,22 @@ namespace MistakesLife.Unity
         // ─── La invalidez (D8-3b) ───
 
         /// <summary>Los tramos de la regla del porcentaje del dictamen: rechazada, parcial y total (cada tramo lleva además su número escrito).</summary>
-        public static readonly Color ScaleRejected = UiFactory.Hex(0x3A3631);
-        public static readonly Color ScalePartial = UiFactory.Hex(0x6B5A2E);
-        public static readonly Color ScaleTotal = UiFactory.Hex(0x0F4C5C);
+        public static Color ScaleRejected => LightMode ? UiFactory.Hex(0x9DB5BB) : UiFactory.Hex(0x3E7484);
+        public static Color ScalePartial => LightMode ? UiFactory.Hex(0xB08A2E) : UiFactory.Hex(0x8F7630);
+        public static Color ScaleTotal => LightMode ? UiFactory.Hex(0x0F4C5C) : UiFactory.Hex(0x0A3540);
 
         /// <summary>La marca de tu porcentaje en la regla: amarilla, porque es lo tuyo.</summary>
         public static readonly Color ScaleMark = UiFactory.Hex(0xF2DC3A);
 
         /// <summary>Los pasos del trámite: listo (verde, con ✓), ahora (amarillo, con ●) y después (apagado, con ○).</summary>
-        public static readonly Color PaperworkStepDone = UiFactory.Hex(0x4CC38A);
-        public static readonly Color PaperworkStepNow = UiFactory.Hex(0xF2DC3A);
-        public static readonly Color PaperworkStepNext = UiFactory.Hex(0x3A3631);
+        public static Color PaperworkStepDone => LightMode ? UiFactory.Hex(0x0F6B3F) : UiFactory.Hex(0x7FE0B0);
+        public static Color PaperworkStepNow => YoursInk;
+        public static Color PaperworkStepNext => LightMode ? UiFactory.Hex(0xB4C8CD) : UiFactory.Hex(0x3E7484);
 
         // ─── Acciones con el tiempo parado ───
 
         /// <summary>Un puntito del contador de tardes ya usado (los que quedan van en amarillo).</summary>
-        public static readonly Color DotUsed = UiFactory.Hex(0x3A3530);
+        public static Color DotUsed => LightMode ? UiFactory.Hex(0xB4C8CD) : UiFactory.Hex(0x3E7484);
 
         // ─── Tiempo libre (12-12-2026: Isaias eligió el reloj de la tarde y el rosa de la tarde, color 3) ───
         // Un solo color en todo el juego para el tiempo libre: el número de la cabecera, el costo de
@@ -386,12 +410,12 @@ namespace MistakesLife.Unity
         // ─── Tu gente ───
 
         /// <summary>Texto y fichas sobre la franja ciruela de Tu gente.</summary>
-        public static readonly Color PeopleBandInk = UiFactory.Hex(0xEDEAE4);
-        public static readonly Color PeopleChip = UiFactory.Hex(0xB1A081);
+        public static Color PeopleBandInk => LightMode ? UiFactory.Hex(0x0B2E38) : UiFactory.Hex(0xF6F2E8);
+        public static Color PeopleChip => LightMode ? UiFactory.Hex(0xEDE3CC) : UiFactory.Hex(0xC9B996);
         public static readonly Color PeopleChipInk = UiFactory.Hex(0x121212);
 
         /// <summary>Las tarjetas de "Gente que podrías conocer" (D4b2): papel más claro con borde dorado.</summary>
-        public static readonly Color InterestingPaper = UiFactory.Hex(0xC1B191);
+        public static Color InterestingPaper => LightMode ? UiFactory.Hex(0xFFF7DD) : UiFactory.Hex(0xDECFA6);
         public static readonly Color InterestingBorder = UiFactory.Hex(0xC9A24A);
         public static readonly Color InterestingInk = UiFactory.Hex(0x5A4A1E);
 
@@ -405,7 +429,7 @@ namespace MistakesLife.Unity
         // ─── Estudios ───
 
         /// <summary>La ficha de cada nota.</summary>
-        public static readonly Color MarkChip = UiFactory.Hex(0xB1A080);
+        public static Color MarkChip => LightMode ? UiFactory.Hex(0xEDE3CC) : UiFactory.Hex(0xC9B996);
 
         /// <summary>Las caras de tus compañeros de curso (tonos apagados, uno por persona según su número).</summary>
         public static readonly Color[] ClassmateFaces =
@@ -415,13 +439,13 @@ namespace MistakesLife.Unity
         };
 
         /// <summary>Estudiar un ramo: la ficha de la prueba que viene y la de la prueba que debes.</summary>
-        public static readonly Color TestChip = UiFactory.Hex(0xB7A788);
+        public static Color TestChip => LightMode ? UiFactory.Hex(0xF1E8D3) : UiFactory.Hex(0xCFC09F);
         public static readonly Color TestInk = UiFactory.Hex(0x121212);
-        public static readonly Color MakeupChip = UiFactory.Hex(0xC1A88F);
+        public static Color MakeupChip => LightMode ? UiFactory.Hex(0xF6DFD0) : UiFactory.Hex(0xDBBFA4);
 
         /// <summary>La hoja del texto que se lee y la línea de cada respuesta.</summary>
-        public static readonly Color Reading = UiFactory.Hex(0xBFAF91);
-        public static readonly Color AnswerLine = UiFactory.Hex(0xA59475);
+        public static Color Reading => LightMode ? UiFactory.Hex(0xFFFDF6) : UiFactory.Hex(0xDFD2B6);
+        public static Color AnswerLine => LightMode ? UiFactory.Hex(0xCDBF9F) : UiFactory.Hex(0xA59475);
 
         // ─── Tu dinero y el banco ───
 
@@ -461,14 +485,14 @@ namespace MistakesLife.Unity
         public static Color BankCardMutedInk(int tier) => tier == 1 || tier == 2 ? UiFactory.Hex(0x3A3428) : UiFactory.Hex(0xDCD6CB);
 
         /// <summary>El borde fino de la tarjeta del banco, para que la negra se vea sobre el fondo oscuro.</summary>
-        public static readonly Color BankCardEdge = UiFactory.Hex(0x4A4540);
+        public static Color BankCardEdge => LightMode ? UiFactory.Hex(0x8FAAB1) : UiFactory.Hex(0x4F93A5);
 
         /// <summary>El chip dorado de la tarjeta del banco.</summary>
         public static readonly Color BankCardChip = UiFactory.Hex(0xD8BC72);
 
         /// <summary>La tarjeta de un banco: el que elegiste y el que no te abre cuenta.</summary>
-        public static readonly Color OfferChosen = UiFactory.Hex(0xBDA65F);
-        public static readonly Color OfferClosed = UiFactory.Hex(0xA99A7E);
+        public static Color OfferChosen => LightMode ? UiFactory.Hex(0xF6E9A8) : UiFactory.Hex(0xD6BE72);
+        public static Color OfferClosed => LightMode ? UiFactory.Hex(0xE3DBC8) : UiFactory.Hex(0xB7A88A);
 
         // ─── Juzgado ───
 
@@ -482,12 +506,12 @@ namespace MistakesLife.Unity
 
         /// <summary>Las etapas de una causa: las que ya pasaron y las que faltan.</summary>
         public static readonly Color StepDone = UiFactory.Hex(0x5E5A53);
-        public static readonly Color StepPending = UiFactory.Hex(0x9B8B6C);
+        public static Color StepPending => LightMode ? UiFactory.Hex(0xA08E66) : UiFactory.Hex(0x8A7A5A);
 
         // ─── Mapa del barrio ───
 
         /// <summary>El lugar que elegiste en el mapa.</summary>
-        public static readonly Color MapChosen = UiFactory.Hex(0xC1AD68);
+        public static Color MapChosen => LightMode ? UiFactory.Hex(0xF6E9A8) : UiFactory.Hex(0xD6C27A);
 
         /// <summary>Las caras de quienes pueden ir contigo.</summary>
         public static readonly Color[] MapFaces =
@@ -519,7 +543,7 @@ namespace MistakesLife.Unity
         public static readonly Color PhoneDownloadFill = new Color(1f, 1f, 1f, 0.95f);
 
         /// <summary>La tinta del timbre "Nueva" sobre una app recién bajada: azul claro, que se lea sobre el timbre oscuro.</summary>
-        public static readonly Color PhoneNewInk = UiFactory.Hex(0x8AB8FF);
+        public static Color PhoneNewInk => LightMode ? UiFactory.Hex(0x1A5FB4) : UiFactory.Hex(0x8AB8FF);
 
         /// <summary>
         /// Íconos en un color (idea 8 de los logos, como el modo "teñido" de los celulares de verdad): todas
@@ -785,10 +809,10 @@ namespace MistakesLife.Unity
         };
 
         /// <summary>El papel de atrás de una pila de recibos (los meses que ya pasaron), un poco más oscuro que el de adelante.</summary>
-        public static readonly Color PaperBehind = UiFactory.Hex(0xA8987A);
+        public static Color PaperBehind => LightMode ? UiFactory.Hex(0xE2D7BD) : UiFactory.Hex(0xBDAD8B);
 
         /// <summary>El segundo papel de atrás de la pila.</summary>
-        public static readonly Color PaperBehindFar = UiFactory.Hex(0x94866B);
+        public static Color PaperBehindFar => LightMode ? UiFactory.Hex(0xCFC2A4) : UiFactory.Hex(0xA8987A);
 
         /// <summary>El fondo del letrero "Así te ven" sobre la foto del aviso (oscuro, la letra blanca pasa 7:1).</summary>
         public static readonly Color PhotoCaption = new Color(0.07f, 0.06f, 0.05f, 0.82f);
@@ -837,10 +861,11 @@ namespace MistakesLife.Unity
         // cobalto y amarillo). El oscuro nunca es negro.
 
         /// <summary>
-        /// Si el juego está en modo claro. Lo enciende el interruptor de Configuración (D14b); hasta
-        /// entonces el juego está en modo oscuro. Las apps que tienen sus dos modos lo leen.
+        /// Si el juego está de día (claro) o de noche (azul Pacífico). Viene de día (aprobado por Isaias el
+        /// 26-12-2026); lo cambia Configuración con <see cref="Settings.NightMode"/>. Las apps que tienen
+        /// sus dos modos también lo leen.
         /// </summary>
-        public static bool LightMode { get; set; }
+        public static bool LightMode { get; set; } = true;
 
         /// <summary>
         /// Alto contraste (Ver mejor, boceto CF2): los textos grises pasan a la tinta principal y las líneas y bordes
@@ -853,10 +878,10 @@ namespace MistakesLife.Unity
         /// del 02-12-2026): sigue el modo, oscuro como la pantalla en modo oscuro (nunca negro puro)
         /// y claro en modo claro, para que el sello no sea un bloque claro sobre fondo oscuro.
         /// </summary>
-        public static Color CarnetSeal => LightMode ? UiFactory.Hex(0xF6F1E8) : Background;
+        public static Color CarnetSeal => LightMode ? UiFactory.Hex(0xFFFFFF) : Background;
 
         /// <summary>El borde del sello de la foto carnet, para que se separe de la foto.</summary>
-        public static Color CarnetSealEdge => LightMode ? UiFactory.Hex(0x2A2724) : UiFactory.Hex(0x4A443C);
+        public static Color CarnetSealEdge => LightMode ? UiFactory.Hex(0x0B2E38) : UiFactory.Hex(0x4F93A5);
 
         /// <summary>El fondo de Instante.</summary>
         public static Color InstanteBack => LightMode ? UiFactory.Hex(0xEEF1F8) : UiFactory.Hex(0x17130F);
@@ -1205,13 +1230,13 @@ namespace MistakesLife.Unity
         // ─── Tu casa (D7b-3a) ───
 
         /// <summary>La parte de tu casa que todavía es del banco, en la barra de Tu casa (lo tuyo va en amarillo, Accent).</summary>
-        public static readonly Color EquityBank = UiFactory.Hex(0x4A4540);
+        public static Color EquityBank => LightMode ? UiFactory.Hex(0x9DB5BB) : UiFactory.Hex(0x3E7484);
 
         /// <summary>
         /// Tu casa con vida (D7b-3c): las piezas de las apps (tira de meses, cajas) dibujadas con los colores
         /// del juego, porque Tu casa no está dentro de una app. Lo tuyo en amarillo.
         /// </summary>
-        public static readonly AppBrand OwnHome = new AppBrand
+        public static AppBrand OwnHome => new AppBrand
         {
             Id = "casa",
             Header = Brand,
@@ -1230,7 +1255,7 @@ namespace MistakesLife.Unity
         // ─── La carta del momento al centro (regla de Isaias del 11-12-2026) ───
 
         /// <summary>El fondo detrás de la carta: la escena oscurecida, que se ve pero no se toca.</summary>
-        public static readonly Color MomentShade = new Color(0.03f, 0.03f, 0.03f, 0.74f);
+        public static Color MomentShade => new Color(0.031f, 0.133f, 0.165f, 0.76f);
 
         /// <summary>
         /// Los seis sellos de lugar de la carta (ronda 2 del hilo de pantallas sin vida, 13-12-2026):
@@ -1256,52 +1281,91 @@ namespace MistakesLife.Unity
                 case "plata": return SealMoney;
                 case "salud": return SealHealth;
                 case "calle": return SealStreet;
-                default: return MomentCard.Screen;
+                default: return Brand;
             }
         }
 
         /// <summary>La carta da vuelta al confirmar (idea 15): su reverso, un poco más claro que el frente.</summary>
-        public static readonly Color MomentBack = UiFactory.Hex(0x2A251F);
+        public static Color MomentBack => LightMode ? UiFactory.Hex(0xF3F8F9) : UiFactory.Hex(0x175566);
 
         /// <summary>Lo que ganas en la carta (✓): fondo verde oscuro, tinta verde clara.</summary>
-        public static readonly Color MomentGain = UiFactory.Hex(0x1E4A33);
-        public static readonly Color MomentGainInk = UiFactory.Hex(0xBFE8CF);
+        public static Color MomentGain => LightMode ? UiFactory.Hex(0xDDF1E5) : UiFactory.Hex(0x0B4A3A);
+        public static Color MomentGainInk => LightMode ? UiFactory.Hex(0x0F5A35) : UiFactory.Hex(0xBFE8CF);
 
         /// <summary>Lo que pierdes en la carta (▲): fondo rojo oscuro, tinta rosada.</summary>
-        public static readonly Color MomentLoss = UiFactory.Hex(0x4A1F1A);
-        public static readonly Color MomentLossInk = UiFactory.Hex(0xF4C4BB);
+        public static Color MomentLoss => LightMode ? UiFactory.Hex(0xFBE3E0) : UiFactory.Hex(0x5A2420);
+        public static Color MomentLossInk => LightMode ? UiFactory.Hex(0x8C1210) : UiFactory.Hex(0xF8D0C8);
 
         /// <summary>
-        /// La carta de un momento sin app (la mayoría): oscura y cálida como el juego, con el amarillo
-        /// de "lo tuyo" para la respuesta elegida y el botón.
+        /// La carta de un momento sin app (la mayoría): blanca de día y Pacífico de noche, como el resto del juego,
+        /// con el amarillo de "lo tuyo" en el botón.
         /// </summary>
-        public static readonly AppBrand MomentCard = new AppBrand
+        public static AppBrand MomentCard => LightMode ? MomentCardDay : MomentCardNight;
+
+        /// <summary>El borde de la respuesta tocada.</summary>
+        public static Color MomentChosen => LightMode ? Brand : Accent;
+
+        /// <summary>La carta de día.</summary>
+        private static readonly AppBrand MomentCardDay = new AppBrand
         {
             Id = "momento",
-            Header = UiFactory.Hex(0x1A1714),
-            HeaderInk = UiFactory.Hex(0xEDEAE4),
-            Screen = UiFactory.Hex(0x161310),
-            Card = UiFactory.Hex(0x211D19),
-            Border = UiFactory.Hex(0x3A332C),
-            Shadow = UiFactory.Hex(0x0B0A09),
-            FadedShadow = UiFactory.Hex(0x3A332C),
-            Ink = UiFactory.Hex(0xEDEAE4),
-            MutedInk = UiFactory.Hex(0xC9BFB2),
-            FadedInk = UiFactory.Hex(0xB3A99C),
+            Header = UiFactory.Hex(0x0F4C5C),
+            HeaderInk = UiFactory.Hex(0xFFFFFF),
+            Screen = UiFactory.Hex(0xF0F5F6),
+            Card = UiFactory.Hex(0xFFFFFF),
+            Border = UiFactory.Hex(0xC3D3D8),
+            Shadow = UiFactory.Hex(0xA9BFC5),
+            FadedShadow = UiFactory.Hex(0xC3D3D8),
+            Ink = UiFactory.Hex(0x0B2E38),
+            MutedInk = UiFactory.Hex(0x41606A),
+            FadedInk = UiFactory.Hex(0x4F6C75),
             Accent = UiFactory.Hex(0xF2DC3A),
-            AccentInk = UiFactory.Hex(0x13110F),
+            AccentInk = UiFactory.Hex(0x0B2E38),
+            SectionInk = UiFactory.Hex(0x6B4E00),
+            Pay = UiFactory.Hex(0xF2DC3A),
+            PayInk = UiFactory.Hex(0x0B2E38),
+            Badge = UiFactory.Hex(0xF2DC3A),
+            BadgeInk = UiFactory.Hex(0x0B2E38),
+            Search = UiFactory.Hex(0xF0F5F6),
+            SearchInk = UiFactory.Hex(0x41606A),
+            Good = UiFactory.Hex(0x0F6B3F),
+            Bad = UiFactory.Hex(0xA82722),
+            Sent = UiFactory.Hex(0xE3EEF0),
+            MarkInk = UiFactory.Hex(0x0B2E38),
+            StampBack = new Color(1.0f, 1.0f, 1.0f, 0.9f),
+            IconTile = false,
+            ProfileCard = false,
+            LogoDot = UiFactory.Hex(0xF2DC3A),
+        };
+
+        /// <summary>La carta de noche.</summary>
+        private static readonly AppBrand MomentCardNight = new AppBrand
+        {
+            Id = "momento",
+            Header = UiFactory.Hex(0x0A3945),
+            HeaderInk = UiFactory.Hex(0xF6F2E8),
+            Screen = UiFactory.Hex(0x0A3945),
+            Card = UiFactory.Hex(0x16586A),
+            Border = UiFactory.Hex(0x3F7F90),
+            Shadow = UiFactory.Hex(0x07303A),
+            FadedShadow = UiFactory.Hex(0x3F7F90),
+            Ink = UiFactory.Hex(0xF6F2E8),
+            MutedInk = UiFactory.Hex(0xC5DBE0),
+            FadedInk = UiFactory.Hex(0xAFCAD1),
+            Accent = UiFactory.Hex(0xF2DC3A),
+            AccentInk = UiFactory.Hex(0x0B2E38),
             SectionInk = UiFactory.Hex(0xF2DC3A),
             Pay = UiFactory.Hex(0xF2DC3A),
-            PayInk = UiFactory.Hex(0x13110F),
+            PayInk = UiFactory.Hex(0x0B2E38),
             Badge = UiFactory.Hex(0xF2DC3A),
-            BadgeInk = UiFactory.Hex(0x13110F),
-            Search = UiFactory.Hex(0x161310),
-            SearchInk = UiFactory.Hex(0xC9BFB2),
-            Good = UiFactory.Hex(0x7FCFA6),
-            Bad = UiFactory.Hex(0xE0634C),
-            Sent = UiFactory.Hex(0x2A2520),
-            MarkInk = UiFactory.Hex(0xEDEAE4),
-            StampBack = new Color(0.13f, 0.11f, 0.1f, 0.9f),
+            BadgeInk = UiFactory.Hex(0x0B2E38),
+            Search = UiFactory.Hex(0x0A3945),
+            SearchInk = UiFactory.Hex(0xC5DBE0),
+            Good = UiFactory.Hex(0x7FE0B0),
+            Bad = UiFactory.Hex(0xFFA79B),
+            Sent = UiFactory.Hex(0x1D6679),
+            MarkInk = UiFactory.Hex(0xF6F2E8),
+            StampBack = new Color(0.09f, 0.35f, 0.42f, 0.9f),
             IconTile = false,
             ProfileCard = false,
             LogoDot = UiFactory.Hex(0xF2DC3A),
@@ -1309,10 +1373,45 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Mensajito como carta al centro (la invitación del grupo, carta A aprobada el 11-12-2026):
-        /// el verde oscuro de la app en modo oscuro (nunca un bloque casi blanco sobre el fondo
-        /// oscurecido), con el verde claro de la app para lo elegido y el botón.
+        /// blanca con el verde de la app de día, y el verde oscuro de la app en modo oscuro.
         /// </summary>
-        public static readonly AppBrand MensajitoCard = new AppBrand
+        public static AppBrand MensajitoCard => LightMode ? MensajitoCardDay : MensajitoCardNight;
+
+        /// <summary>Mensajito de día.</summary>
+        private static readonly AppBrand MensajitoCardDay = new AppBrand
+        {
+            Id = "mensajito",
+            Header = UiFactory.Hex(0x1A7A44),
+            HeaderInk = UiFactory.Hex(0xFFFFFF),
+            Screen = UiFactory.Hex(0xEEF5F0),
+            Card = UiFactory.Hex(0xFFFFFF),
+            Border = UiFactory.Hex(0xBFD5C7),
+            Shadow = UiFactory.Hex(0xA5C1AF),
+            FadedShadow = UiFactory.Hex(0xBFD5C7),
+            Ink = UiFactory.Hex(0x10241A),
+            MutedInk = UiFactory.Hex(0x3A5A47),
+            FadedInk = UiFactory.Hex(0x48675A),
+            Accent = UiFactory.Hex(0x1A7A44),
+            AccentInk = UiFactory.Hex(0xFFFFFF),
+            SectionInk = UiFactory.Hex(0x1A7A44),
+            Pay = UiFactory.Hex(0x1A7A44),
+            PayInk = UiFactory.Hex(0xFFFFFF),
+            Badge = ChatBadge,
+            BadgeInk = UiFactory.Hex(0xFFFFFF),
+            Search = UiFactory.Hex(0xEEF5F0),
+            SearchInk = UiFactory.Hex(0x3A5A47),
+            Good = UiFactory.Hex(0x0F6B3F),
+            Bad = UiFactory.Hex(0xA82722),
+            Sent = UiFactory.Hex(0xD5EADC),
+            MarkInk = UiFactory.Hex(0x10241A),
+            StampBack = new Color(1.0f, 1.0f, 1.0f, 0.9f),
+            IconTile = false,
+            ProfileCard = false,
+            LogoDot = UiFactory.Hex(0x1A7A44),
+        };
+
+        /// <summary>Mensajito de noche.</summary>
+        private static readonly AppBrand MensajitoCardNight = new AppBrand
         {
             Id = "mensajito",
             Header = UiFactory.Hex(0x0C1D14),
@@ -1357,7 +1456,7 @@ namespace MistakesLife.Unity
         /// Tu testamento (idea 18, bocetos A-D): papel notarial beige con el lacre arriba, para que se sienta un
         /// papel serio de notaría y no una lista. Lo tuyo (lo que eliges) en amarillo.
         /// </summary>
-        public static readonly AppBrand Will = new AppBrand
+        public static AppBrand Will => new AppBrand
         {
             Id = "testamento",
             Header = WillSeal,
@@ -1403,10 +1502,10 @@ namespace MistakesLife.Unity
         public static readonly Color SettingsSample = UiFactory.Hex(0xF4EEE2);
 
         /// <summary>El fondo del botón redondo de Pausa sobre la tira de la fecha.</summary>
-        public static readonly Color PauseButton = Option;
+        public static Color PauseButton => Card;
 
         /// <summary>El timbre verde de "GUARDADA" en Pausa (sobre el fondo oscuro, contraste 8:1).</summary>
-        public static readonly Color PauseSaved = Good;
+        public static Color PauseSaved => Good;
 
         /// <summary>El color de cada app en su fila de "Sonido de cada app" (el mismo de sus avisos).</summary>
         public static Color SettingsApp(string appId) => App(appId);
@@ -1414,13 +1513,13 @@ namespace MistakesLife.Unity
         // ─── Tu vida (opción A, bocetos MA2 y MA2b aprobados el 14-12-2026): toda la pantalla, sin franja ───
 
         /// <summary>El fondo de Tu vida y de Tu historia: el negro cálido del juego, a pantalla completa.</summary>
-        public static readonly Color LifeHubBack = Background;
+        public static Color LifeHubBack => Background;
 
         /// <summary>Cada cuadro de grupo y cada fila de módulo: un poco más claro que el fondo.</summary>
-        public static readonly Color LifeHubCard = UiFactory.Hex(0x1E1C1A);
+        public static Color LifeHubCard => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
         /// <summary>Los botones redondos de arriba (buscar y cerrar) y los íconos chicos de los módulos.</summary>
-        public static readonly Color LifeHubChip = UiFactory.Hex(0x2A2723);
+        public static Color LifeHubChip => LightMode ? UiFactory.Hex(0xD8E5E8) : UiFactory.Hex(0x0A3945);
 
         /// <summary>El número rojo de lo que espera (siempre con número y motivo, nunca solo color).</summary>
         public static readonly Color LifeHubBadge = UiFactory.Hex(0xD2302A);
@@ -1429,10 +1528,10 @@ namespace MistakesLife.Unity
         public static readonly Color LifeHubBadgeInk = UiFactory.Hex(0xFFFFFF);
 
         /// <summary>El fondo que oscurece y bloquea todo detrás de la carta de una acción de Tu vida.</summary>
-        public static readonly Color LifeHubShade = new Color(0.03f, 0.03f, 0.03f, 0.8f);
+        public static Color LifeHubShade => new Color(0.031f, 0.133f, 0.165f, 0.76f);
 
         /// <summary>El timbre de las veces del mes ("1 DE 2") y de "Hacerlo": el amarillo de lo tuyo.</summary>
-        public static Color LifeHubStamp => Accent;
+        public static Color LifeHubStamp => YoursInk;
 
         /// <summary>La foto apagada de un lugar donde todavía no puedes hacer nada (con candado).</summary>
         public static readonly Color LifeHubAsleep = new Color(0.45f, 0.45f, 0.45f, 1f);

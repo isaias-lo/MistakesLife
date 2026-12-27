@@ -39,6 +39,23 @@ namespace MistakesLife.Core.Tests
         }
 
         [Theory]
+        [InlineData(80, 80, 80, "sonrisa")]
+        [InlineData(50, 80, 80, "")]
+        [InlineData(20, 80, 80, "pena")]
+        [InlineData(80, 80, 20, "cansancio")]
+        [InlineData(80, 20, 80, "cansancio")]
+        public void TuCara_SegunComoEstas_TieneSuGesto(int happiness, int health, int energy, string expression)
+        {
+            var session = new LifeSession(RepoPacks.Content, 7);
+            Stats stats = session.World.Player.Stats;
+            stats.Happiness = happiness;
+            stats.Health = health;
+            stats.Energy = energy;
+
+            Assert.Equal(expression, new LifePresenter(session).PlayerExpression());
+        }
+
+        [Theory]
         [InlineData(80, 0, LifePresenter.MoodHappy, "sonrisa")]
         [InlineData(45, 0, LifePresenter.MoodCalm, "")]
         [InlineData(20, 0, LifePresenter.MoodDistant, "pena")]

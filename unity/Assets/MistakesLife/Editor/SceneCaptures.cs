@@ -689,6 +689,20 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito.png"), phone: PhoneCapture.Chats);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-chat.png"), phone: PhoneCapture.Chat);
 
+            // La pantalla principal nueva (26-12-2026): de día, de noche y con la ventanita de una estadística.
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-principal.png"));
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-principal-ventanita.png"), stat: "energia");
+            Theme.LightMode = false;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-principal-oscuro.png"));
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-principal-ventanita-oscuro.png"), stat: "energia");
+            }
+            finally
+            {
+                Theme.LightMode = true;
+            }
+
             // Tu dinero (D15-3h): lo que tienes, la línea de tus meses y la boleta del mes con su timbre.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero.png"), money: true);
             if (life.Payslip() != null)
@@ -2865,14 +2879,14 @@ namespace MistakesLife.Unity.Editor
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-web-postulaciones.png"), phone: PhoneCapture.JobApplications);
                 if (name == "vacante")
                 {
-                    Theme.LightMode = true;
+                    Theme.LightMode = false;
                     try
                     {
-                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-web-claro.png"), phone: PhoneCapture.JobPortal);
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-" + name + "-web-oscuro.png"), phone: PhoneCapture.JobPortal);
                     }
                     finally
                     {
-                        Theme.LightMode = false;
+                        Theme.LightMode = true;
                     }
                 }
             }
@@ -2957,14 +2971,14 @@ namespace MistakesLife.Unity.Editor
             MiTuboScreen.ScrollForCapture = "cortos";
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-cortos.png"), phone: PhoneCapture.MiTuboHome);
             MiTuboScreen.ScrollForCapture = string.Empty;
-            Theme.LightMode = true;
+            Theme.LightMode = false;
             try
             {
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-claro.png"), phone: PhoneCapture.MiTuboHome);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mitubo-oscuro.png"), phone: PhoneCapture.MiTuboHome);
             }
             finally
             {
-                Theme.LightMode = false;
+                Theme.LightMode = true;
             }
 
             MistakesLife.Core.Characters.Character creator = people[0];
@@ -3267,14 +3281,14 @@ namespace MistakesLife.Unity.Editor
             try
             {
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina.png"), phone: PhoneCapture.VitrinaForYou);
-                Theme.LightMode = true;
+                Theme.LightMode = false;
                 try
                 {
-                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-claro.png"), phone: PhoneCapture.VitrinaForYou);
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-oscuro.png"), phone: PhoneCapture.VitrinaForYou);
                 }
                 finally
                 {
-                    Theme.LightMode = false;
+                    Theme.LightMode = true;
                 }
 
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-vitrina-todas.png"), phone: PhoneCapture.VitrinaAll);
@@ -3458,15 +3472,15 @@ namespace MistakesLife.Unity.Editor
             player.Money = Math.Max(player.Money, 4000000m);
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado.png"), phone: PhoneCapture.MercadoToday);
-            Theme.LightMode = true;
+            Theme.LightMode = false;
             try
             {
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-claro.png"), phone: PhoneCapture.MercadoToday);
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-ficha-claro.png"), phone: PhoneCapture.MercadoCard);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-oscuro.png"), phone: PhoneCapture.MercadoToday);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-ficha-oscuro.png"), phone: PhoneCapture.MercadoCard);
             }
             finally
             {
-                Theme.LightMode = false;
+                Theme.LightMode = true;
             }
 
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mercado-bolsa.png"), phone: PhoneCapture.MercadoMarket);
@@ -3593,14 +3607,14 @@ namespace MistakesLife.Unity.Editor
             }
 
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-flechazo.png"), phone: PhoneCapture.FlechazoDiscover);
-            Theme.LightMode = true;
+            Theme.LightMode = false;
             try
             {
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-flechazo-claro.png"), phone: PhoneCapture.FlechazoDiscover);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-flechazo-oscuro.png"), phone: PhoneCapture.FlechazoDiscover);
             }
             finally
             {
-                Theme.LightMode = false;
+                Theme.LightMode = true;
             }
 
             for (int week = 0; week < 8 && life.Flechazo() is FlechazoView view && view.Matches.Count == 0; week++)
@@ -5045,7 +5059,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, int childhood = 0, string? family = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, int settings = -1, bool pause = false, bool pauseEnd = false, int firstTime = 0, string? lifeHub = null, bool story = false, int childhood = 0, string? family = null, string? stat = null)
         {
             if (!_keepVitrina)
             {
@@ -5309,6 +5323,11 @@ namespace MistakesLife.Unity.Editor
                     {
                         screen.OpenSettingsForCapture(settings);
                     }
+                }
+
+                if (stat != null)
+                {
+                    screen.OpenStatForCapture(stat);
                 }
 
                 if (pause)

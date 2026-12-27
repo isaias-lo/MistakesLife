@@ -11,11 +11,13 @@ using UnityEngine.UI;
 namespace MistakesLife.Unity
 {
     /// <summary>
+    /// Rediseño aprobado por Isaias el 26-12-2026 ("no juntes tantas cosas, todo se ve del mismo tamaño"): arriba la
+    /// foto 3D del lugar, después la pregunta grande y las respuestas; se fueron la fecha y la línea de lo que tienes.
     /// La carta del momento al centro de la pantalla (regla de Isaias del 11-12-2026: toda decisión
     /// como la carta A de la invitación del grupo, al estilo de BitLife). La escena queda detrás,
     /// oscurecida y bloqueada hasta que respondes. La carta lleva la identidad de su app o lugar
     /// (logo, colores, caras), lo que tienes, cada respuesta corta con su ícono y su precio, y al
-    /// tocarla se abre lo que te cambia (▲ lo malo, ✓ lo bueno); se confirma con "Responder así".
+    /// tocarla se abre lo que te cambia (▲ lo malo, ✓ lo bueno); se confirma con "Hacer esto".
     /// Además: la que te conviene marcada solo con una franja (sin decir "el juego recomienda", Isaias 11-12-2026), el dado, "1 de 4" si vienen varios, tocar el fondo para mirar la
     /// escena y "Responder así las próximas veces" (ideas 58 a 63). Al responder, la carta se va y
     /// bajo el 3D queda "Lo que pasó" (<see cref="DrawWhatHappened"/>). Solo dibuja lo que da
@@ -30,10 +32,17 @@ namespace MistakesLife.Unity
         private const int AppTagSize = 72;
         private const int ChoiceIcon = 60;
         private const int CardMargin = 40;
-        private const int CardTop = 150;
+        private const int CardTop = 90;
 
-        /// <summary>Abajo la carta deja libre la barra de secciones (no la tapa ni su aviso).</summary>
-        private const int CardBottom = 220;
+        /// <summary>Lo que la carta deja libre abajo.</summary>
+        private const int CardBottom = 60;
+
+        /// <summary>La foto del lugar donde pasa, arriba de la carta: su alto y el tamaño con que se dibuja.</summary>
+        private const int PlacePhotoHeight = 420;
+        private const int PlacePhotoWidth = 1000;
+
+        /// <summary>Hasta cuántas letras la pregunta va en la letra más grande; más larga, un tamaño menos.</summary>
+        private const int ShortQuestion = 90;
         private const int DiceIcon = 44;
         private const int SealIcon = 40;
 
@@ -241,7 +250,7 @@ namespace MistakesLife.Unity
                 peekHint.anchoredPosition = new Vector2(0f, -CardTop);
                 peekHint.sizeDelta = new Vector2(-2 * CardMargin, HintHeight);
                 peekHint.gameObject.AddComponent<Image>().color = Theme.MomentShade;
-                MomentHint(peekHint, presenter, Theme.Ink);
+                MomentHint(peekHint, presenter, Theme.BrandInk);
                 return;
             }
 
@@ -276,9 +285,14 @@ namespace MistakesLife.Unity
             scrollRect.viewport = viewport;
             scrollRect.content = body;
 
-            // El sello "Viene de" va en la línea del dado (cabe al lado): una línea menos de alto, para
-            // que la primera respuesta se vea sin bajar.
-            DrawMomentTop(body, presenter, card, brand, pending.Origin);
+            // La foto del lugar va de borde a borde; el margen lo pone lo de adentro.
+            Texture2D? place = invitation == null && !_monthCardMode && card.Photo == null ? MomentPlacePhoto(presenter) : null;
+            if (place != null)
+            {
+                DrawMomentPlace(body, presenter, pending, card, place);
+            }
+
+            DrawMomentTags(body, card, brand, pending.Origin);
 
             if (invitation != null)
             {
@@ -286,7 +300,7 @@ namespace MistakesLife.Unity
             }
             else
             {
-                DrawMomentIdentity(body, presenter, pending, card, brand);
+                DrawMomentIdentity(body, presenter, pending, card, brand, place != null);
             }
 
             // La foto que se decide en la carta (la del carrete, D8-E2d-2): el bar en 3D con tu gente.
@@ -306,7 +320,7 @@ namespace MistakesLife.Unity
             LayoutElement hintSize = hint.gameObject.AddComponent<LayoutElement>();
             hintSize.minHeight = hintSize.preferredHeight = HintHeight;
             hint.gameObject.AddComponent<Image>().color = Theme.MomentShade;
-            MomentHint(hint, presenter, Theme.MutedInk);
+            MomentHint(hint, presenter, Theme.BrandInk);
 
             // El alto: el de la carta. Si no cabe, el marco la achica (nunca bajo MinCardHeight) y
             // se desliza por dentro. Lo resuelve el marco al dibujarse, con el alto real de la pantalla.
@@ -342,50 +356,90 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// Arriba: cuándo (y "Momento clave"), "1 de 4" si vienen varios (idea 61), el dado, y lo que
-        /// tienes ahora (idea 59), para decidir sin cerrar la carta.
+        /// La foto 3D del lugar del momento: la misma escena que quedó detrás, con quien está ahí. Se dibuja una vez
+        /// por carta; null si el momento no dice dónde pasa.
         /// </summary>
-        private void DrawMomentTop(RectTransform body, LifePresenter presenter, MomentCardView card, AppBrand brand, SeedOriginView? origin)
+        private Texture2D? MomentPlacePhoto(LifePresenter presenter)
         {
-            // Cuándo va en su propia línea: al lado del "1 de 4" y del dado no cabía y los tapaba.
-            UiFactory.Label(body, KeepTogether(card.Kicker), TextSize.Note, brand.FadedInk, FontStyles.Normal, Face.Mono);
-            RectTransform row = Pieces.Line(body, "Tanda y dado");
-            HorizontalLayoutGroup rowLayout = row.GetComponent<HorizontalLayoutGroup>();
-            rowLayout.childAlignment = TextAnchor.MiddleLeft;
-            rowLayout.spacing = 16;
-            rowLayout.childForceExpandWidth = false;
-            // "2 de 4" cabe junto al dado; "2 de 4 decisiones del mes" no (la etiqueta no corta
-            // palabras): esa va en su propia línea.
+            if (presenter.MomentScene() == null)
+            {
+                return null;
+            }
+
+            if (_placePhoto == null || _placePhotoKey != _momentKey)
+            {
+                FreePlacePhoto();
+                _placePhoto = _home.RenderToTexture(PlacePhotoWidth, PlacePhotoHeight);
+                _placePhotoKey = _momentKey;
+            }
+
+            return _placePhoto;
+        }
+
+        private Texture2D? _placePhoto;
+        private string? _placePhotoKey;
+
+        private void FreePlacePhoto()
+        {
+            if (_placePhoto != null)
+            {
+                if (Application.isPlaying)
+                {
+                    Destroy(_placePhoto);
+                }
+                else
+                {
+                    DestroyImmediate(_placePhoto);
+                }
+            }
+
+            _placePhoto = null;
+            _placePhotoKey = null;
+        }
+
+        /// <summary>La foto del lugar arriba de la carta, con su sello, dónde es y, si es grave, "Última hora" con la hora.</summary>
+        private void DrawMomentPlace(RectTransform body, LifePresenter presenter, EventView pending, MomentCardView card, Texture2D place)
+        {
+            RawImage photo = Pieces.Photo(body, place, pending.HappenedEarlier, PlacePhotoHeight);
+            RectTransform over = UiFactory.Child(photo.transform, "Dónde");
+            over.anchorMin = Vector2.zero;
+            over.anchorMax = new Vector2(1f, 0f);
+            over.pivot = new Vector2(0.5f, 0f);
+            over.anchoredPosition = new Vector2(0f, 20f);
+            over.sizeDelta = new Vector2(-40f, 72f);
+            Across(over, 14, TextAnchor.LowerLeft);
+            if (pending.IsGrave)
+            {
+                string hour = string.IsNullOrEmpty(pending.Hour) ? string.Empty : " · " + pending.Hour;
+                Pieces.MomentTag(over, presenter.Text("ui.ultima_hora") + hour, Theme.Bad, Theme.BreakingInk);
+            }
+            else if (card.Seal.Length > 0 && card.AppId.Length == 0)
+            {
+                SealTag(over, card);
+            }
+
+            if (pending.Place != null)
+            {
+                Pieces.MomentTag(over, pending.Place, Theme.Card, Theme.Ink);
+            }
+        }
+
+        /// <summary>
+        /// Lo que rodea a la pregunta, solo si hace falta: "2 de 4" si vienen varias (idea 61), el sello "Viene de" y
+        /// cuándo fue, si no pasó recién. La fecha de hoy, tu plata y tu energía ya están en la pantalla principal.
+        /// </summary>
+        private void DrawMomentTags(RectTransform body, MomentCardView card, AppBrand brand, SeedOriginView? origin)
+        {
+            RectTransform row = Pieces.Line(body, "Tanda y origen");
+            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.spacing = 16;
+            layout.childForceExpandWidth = false;
+            // "2 de 4" cabe junto al origen; "2 de 4 decisiones del mes" no (la etiqueta no corta palabras).
             bool longBatch = card.Batch.Length > ShortBatch;
             if (card.Batch.Length > 0 && !longBatch)
             {
-                Pieces.MomentTag(row, card.Batch, brand.Accent, brand.AccentInk);
-            }
-
-            if (card.Choices.Count > 1)
-            {
-                // El dado (de BitLife): elige una al azar y la deja marcada; igual confirmas tú.
-                RectTransform dice = Pieces.MomentTag(row, presenter.Text("ui.carta.dado"), brand.Screen, brand.Ink);
-                Pieces.EmojiIcon(dice, "\U0001F3B2", DiceIcon).transform.SetAsFirstSibling();
-                HorizontalLayoutGroup diceLayout = dice.GetComponent<HorizontalLayoutGroup>();
-                diceLayout.spacing = 10;
-                diceLayout.childAlignment = TextAnchor.MiddleCenter;
-                diceLayout.padding = new RectOffset(20, 24, 14, 14);
-                dice.GetComponent<LayoutElement>().minHeight = DiceHeight;
-                Image diceBack = dice.GetComponent<Image>();
-                diceBack.raycastTarget = true;
-                Button roll = dice.gameObject.AddComponent<Button>();
-                roll.targetGraphic = diceBack;
-                roll.onClick.AddListener(() =>
-                {
-                    int picked = _monthCardMode ? presenter.RollMonthCardDice() : presenter.RollDice();
-                    if (picked >= 0)
-                    {
-                        Sounds.Play(Sound.PencilTap);
-                        _momentPick = picked;
-                        RebuildMomentCard(presenter);
-                    }
-                });
+                Pieces.MomentTag(row, card.Batch, brand.Screen, brand.Ink);
             }
 
             if (origin != null)
@@ -395,24 +449,13 @@ namespace MistakesLife.Unity
 
             if (row.childCount == 0)
             {
-                // Sin tanda ni dado (una sola respuesta): la línea vacía no ocupa lugar.
                 row.gameObject.SetActive(false);
             }
 
             if (longBatch)
             {
-                RectTransform batchRow = Pieces.Line(body, "Cuenta");
-                batchRow.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-                Pieces.MomentTag(batchRow, card.Batch, brand.Accent, brand.AccentInk);
+                Pieces.MomentTag(body, card.Batch, brand.Screen, brand.Ink);
             }
-
-            var have = new List<string> { card.Money, card.Energy };
-            if (card.FreeTime.Length > 0)
-            {
-                have.Add(card.FreeTime);
-            }
-
-            UiFactory.Label(body, presenter.Text("ui.carta.tienes") + " " + KeepTogether(string.Join(" · ", have)), TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono);
         }
 
         /// <summary>
@@ -420,9 +463,13 @@ namespace MistakesLife.Unity
         /// franja "Última hora" con la ficha de cuándo, dónde y con quién. Si es un error que vuelve,
         /// el recorte del día en que empezó.
         /// </summary>
-        private void DrawMomentIdentity(RectTransform body, LifePresenter presenter, EventView pending, MomentCardView card, AppBrand brand)
+        private void DrawMomentIdentity(RectTransform body, LifePresenter presenter, EventView pending, MomentCardView card, AppBrand brand, bool photo)
         {
-            if (pending.IsGrave)
+            if (photo)
+            {
+                // La foto de arriba ya dice dónde es y si es última hora.
+            }
+            else if (pending.IsGrave)
             {
                 // Última hora: la franja roja y la hora grande del paquete ("hora"), en letra normal.
                 RectTransform alert = Pieces.Line(body, "Ultima hora");
@@ -430,7 +477,7 @@ namespace MistakesLife.Unity
                 alertLayout.spacing = 20;
                 alertLayout.childAlignment = TextAnchor.MiddleLeft;
                 alertLayout.childForceExpandWidth = false;
-                Pieces.MomentTag(alert, presenter.Text("ui.ultima_hora").ToUpperInvariant(), Theme.Bad, Theme.BrandInk);
+                Pieces.MomentTag(alert, presenter.Text("ui.ultima_hora").ToUpperInvariant(), Theme.Bad, Theme.BreakingInk);
                 if (!string.IsNullOrEmpty(pending.Hour))
                 {
                     UiFactory.Label(alert, pending.Hour!, TextSize.Title, brand.Bad, FontStyles.Bold, Face.Mono);
@@ -468,9 +515,15 @@ namespace MistakesLife.Unity
             RectTransform words = Pieces.Stack(head, "Titular", 8);
             words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             var where = new List<string>();
-            if (pending.Place != null)
+            if (pending.Place != null && !photo)
             {
                 where.Add(pending.Place);
+            }
+
+            if (pending.HappenedEarlier)
+            {
+                // Una tanda junta lo de varios meses: ahí sí se dice cuándo fue.
+                where.Add(card.Kicker);
             }
 
             if (pending.Person != null)
@@ -480,10 +533,11 @@ namespace MistakesLife.Unity
 
             if (where.Count > 0)
             {
-                UiFactory.Label(words, string.Join(" · ", where), TextSize.Note, brand.Accent, FontStyles.Bold, Face.Mono);
+                UiFactory.Label(words, string.Join(" · ", where), TextSize.Note, brand.MutedInk, FontStyles.Bold);
             }
 
-            UiFactory.Label(words, pending.Text, TextSize.Emphasis, pending.IsGrave ? brand.Bad : brand.Ink, FontStyles.Normal, Face.Title);
+            // La pregunta es lo más grande de la carta.
+            UiFactory.Label(words, pending.Text, pending.Text.Length <= ShortQuestion ? TextSize.Title : TextSize.Subtitle, brand.Ink, FontStyles.Normal, Face.Title);
 
             if (pending.Watching != null)
             {
@@ -577,13 +631,14 @@ namespace MistakesLife.Unity
                 question += " · " + presenter.Text("ui.evento.se_recuerda");
             }
 
-            UiFactory.Label(body, KeepTogether(question), TextSize.Note, brand.FadedInk, FontStyles.UpperCase, Face.Mono);
+            Color chosen = invitation != null ? brand.SectionInk : Theme.MomentChosen;
+            UiFactory.Label(body, KeepTogether(question), TextSize.Body, brand.MutedInk, FontStyles.Bold);
             for (int i = 0; i < card.Choices.Count; i++)
             {
                 int index = i;
                 MomentChoiceView choice = card.Choices[i];
                 bool open = i == _momentPick;
-                RectTransform box = Pieces.MomentBox(body, open ? Color.Lerp(brand.Screen, brand.Accent, 0.16f) : brand.Screen, open ? brand.Accent : brand.Border,
+                RectTransform box = Pieces.MomentBox(body, open ? Color.Lerp(brand.Screen, chosen, 0.12f) : brand.Screen, open ? chosen : brand.Border,
                     choice.Recommended ? brand.Accent : (Color?)null);
                 Button touch = box.gameObject.AddComponent<Button>();
                 touch.transition = Selectable.Transition.None;
@@ -636,7 +691,7 @@ namespace MistakesLife.Unity
 
                 if (tags.Count > 0)
                 {
-                    UiFactory.Label(box, string.Join(" · ", tags), TextSize.Note, choice.Urgent ? brand.Bad : brand.Accent, FontStyles.Bold, Face.Mono);
+                    UiFactory.Label(box, string.Join(" · ", tags), TextSize.Note, choice.Urgent ? brand.Bad : brand.SectionInk, FontStyles.Bold, Face.Mono);
                 }
 
                 if (choice.Risk.Length > 0)
@@ -694,14 +749,33 @@ namespace MistakesLife.Unity
                 alwaysLabel.raycastTarget = false;
             }
 
+            RectTransform act = UiFactory.Child(footer, "Dado y botón");
+            Across(act, 24, TextAnchor.MiddleCenter);
+            if (card.Choices.Count > 1)
+            {
+                // El dado (de BitLife): elige una al azar y la deja marcada; igual confirmas tú.
+                Pieces.DiceSquare(act, brand.Ink, brand.Screen, () =>
+                {
+                    int rolled = _monthCardMode ? presenter.RollMonthCardDice() : presenter.RollDice();
+                    if (rolled >= 0)
+                    {
+                        Sounds.Play(Sound.PencilTap);
+                        _momentPick = rolled;
+                        RebuildMomentCard(presenter);
+                    }
+                });
+            }
+
             if (_momentPick < 0)
             {
-                UiFactory.Label(footer, presenter.Text("ui.carta.elige"), TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono).alignment = TextAlignmentOptions.Center;
+                TextMeshProUGUI hint = UiFactory.Label(act, presenter.Text("ui.carta.elige"), TextSize.Body, brand.MutedInk);
+                hint.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
                 return;
             }
 
             MomentChoiceView picked = card.Choices[_momentPick];
-            Pieces.AppButton(footer, brand, presenter.Text("ui.carta.responder"), true, () => AnswerMoment(presenter, pending, card, picked, invitation, footer, brand));
+            Button confirm = Pieces.AppButton(act, brand, presenter.Text("ui.carta.responder"), true, () => AnswerMoment(presenter, pending, card, picked, invitation, footer, brand));
+            confirm.GetComponent<LayoutElement>().flexibleWidth = 1;
         }
 
         /// <summary>
@@ -760,7 +834,7 @@ namespace MistakesLife.Unity
 
         private void DrawOriginSeal(RectTransform row, SeedOriginView origin, AppBrand brand)
         {
-            RectTransform seal = Pieces.MomentTag(row, origin.Title.ToUpperInvariant(), brand.Accent, brand.AccentInk);
+            RectTransform seal = Pieces.MomentTag(row, origin.Title, brand.Screen, brand.Ink);
             HorizontalLayoutGroup sealLayout = seal.GetComponent<HorizontalLayoutGroup>();
             sealLayout.spacing = 10;
             sealLayout.childAlignment = TextAnchor.MiddleLeft;
@@ -959,6 +1033,18 @@ namespace MistakesLife.Unity
             }
 
             Refresh();
+            OpenWaitingApp();
+        }
+
+        /// <summary>Si la carta era por los permisos de una app que tocaste, la app se abre al responder.</summary>
+        private void OpenWaitingApp()
+        {
+            string? app = _phone.WaitingApp;
+            _phone.WaitingApp = null;
+            if (app != null && !_capturing && _presenter!.Phase == LifePhase.Living)
+            {
+                _phone.ShowApp(_presenter, app, -1);
+            }
         }
 
         /// <summary>
@@ -994,6 +1080,7 @@ namespace MistakesLife.Unity
                 }
 
                 Refresh();
+                OpenWaitingApp();
             }
 
             Button shade = _momentLayer!.GetComponent<Button>();
