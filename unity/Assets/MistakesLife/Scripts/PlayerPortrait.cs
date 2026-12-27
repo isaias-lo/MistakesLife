@@ -94,6 +94,14 @@ namespace MistakesLife.Unity
             _shirt = 0;
             _camera.targetTexture = own;
             _key = string.Empty;
+            // La foto ya está: la figura se apaga, para que no salga en la foto de otra pantalla.
+            foreach (Transform child in _root)
+            {
+                if (child != _camera.transform)
+                {
+                    child.gameObject.SetActive(false);
+                }
+            }
         }
 
         /// <summary>Saca la foto; con <paramref name="force"/>, aunque parezca que nada cambió (el editor de caras).</summary>

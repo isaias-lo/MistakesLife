@@ -49,6 +49,24 @@ namespace MistakesLife.Core.Devices
         /// <summary>Los desconocidos que bloqueaste (con qué se arma su nombre de usuario): no vuelven a comentar.</summary>
         public HashSet<string> Blocked { get; } = new HashSet<string>();
 
+        /// <summary>El directo en curso o su resumen, o null (parte 4). Ver <see cref="MiTuboLiveRules"/>.</summary>
+        public MiTuboLive? Live { get; internal set; }
+
+        /// <summary>Cuántos directos ha hecho.</summary>
+        public int Lives { get; internal set; }
+
+        /// <summary>Lo más que ha tenido mirando a la vez en un directo.</summary>
+        public int BestLive { get; internal set; }
+
+        /// <summary>La idea que ganó la última encuesta (se gasta al publicar ese video), o null.</summary>
+        public string? Asked { get; internal set; }
+
+        /// <summary>Si compró el micrófono: sus videos salen mejor.</summary>
+        public bool HasMicrophone { get; internal set; }
+
+        /// <summary>Si mostró su calle en un directo: llegan más pesados a los siguientes.</summary>
+        public bool ShowedStreet { get; internal set; }
+
         internal void Add(MiTuboOwnVideo video) => _videos.Add(video);
     }
 }
