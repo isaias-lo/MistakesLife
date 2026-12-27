@@ -2272,6 +2272,9 @@ namespace MistakesLife.Unity.Editor
             // mano y se quita al final, para que no cambie las capturas que siguen.
             count += TherapyScreens(content, life, folder);
 
+            // Fertilidad (D8-5c): los caminos después de los exámenes y "Tu embarazo" en el mes 5 y en el 8.
+            count += FertilityScreens(content, life, folder);
+
             // La licencia médica (D8-2b, D8-2c): si la vida tiene trabajo, se accidenta en la pega y la mutual
             // le da 18 días de licencia. Salen la vida con la franja roja, la pieza con el reposo y las muletas,
             // y el expediente con su timbre.
@@ -4426,6 +4429,82 @@ namespace MistakesLife.Unity.Editor
             player.ClearFlag(MistakesLife.Core.Health.TherapyRules.ReferredFlag);
             player.Money = money;
             player.Stats.Happiness = happiness;
+            return count;
+        }
+
+        /// <summary>
+        /// Buscar un hijo con los exámenes hechos (los dos y los caminos) y el embarazo en el mes 5 y el 8. Se arma a mano
+        /// y se deshace al final, para que no cambie las capturas que siguen.
+        /// </summary>
+        private static int FertilityScreens(ContentDatabase content, LifePresenter life, string folder)
+        {
+            MistakesLife.Core.Worlds.World world = life.Session.World;
+            MistakesLife.Core.Characters.Character player = world.Player;
+            if (content.FertilityCare("pais.chile") == null || player.Residence?.CountryId != "pais.chile")
+            {
+                Debug.LogWarning("Capturas: esta vida no es de Chile; no salen pantalla-fertilidad-caminos.png ni pantalla-embarazo-*.png.");
+                return 0;
+            }
+
+            // Con su pareja si es del otro sexo; si no, una de prueba: alguien del otro sexo que ya conoce.
+            int? before = player.PartnerId;
+            MistakesLife.Core.Characters.Pregnancy? pregnancy = player.Pregnancy;
+            MistakesLife.Core.Time.GameDate? trying = player.TryingSince;
+            MistakesLife.Core.Characters.Character? partner = before.HasValue && world.TryGetCharacter(before.Value, out MistakesLife.Core.Characters.Character? current)
+                && current.IsAlive && current.Sex != player.Sex ? current : world.Characters
+                .Where(c => c.IsAlive && c.Id != player.Id && c.Sex != player.Sex && !c.PartnerId.HasValue && c.Id != player.MotherId && c.Id != player.FatherId)
+                // Nunca alguien de su familia: ni hermanos ni hijos.
+                .Where(c => !(c.MotherId.HasValue && c.MotherId == player.MotherId) && !(c.FatherId.HasValue && c.FatherId == player.FatherId))
+                .Where(c => c.MotherId != player.Id && c.FatherId != player.Id)
+                .Where(c => c.AgeInYears(world.Date) >= 25 && c.AgeInYears(world.Date) <= 40)
+                .OrderBy(c => c.Id)
+                .FirstOrDefault();
+            if (partner == null)
+            {
+                Debug.LogWarning("Capturas: nadie puede ser su pareja de prueba; no salen pantalla-fertilidad-caminos.png ni pantalla-embarazo-*.png.");
+                return 0;
+            }
+
+            decimal money = player.Money;
+            int? partnerBefore = partner.PartnerId;
+            player.Money = 4000000;
+            player.Pregnancy = null;
+            player.PartnerId = partner.Id;
+            partner.PartnerId = player.Id;
+            string[] flags = new[] { "buscando_hijo", "fertilidad.examinada", "fertilidad.hallazgo.ovulos" }.Where(f => !player.HasFlag(f)).ToArray();
+            foreach (string flag in flags)
+            {
+                player.SetFlag(flag);
+            }
+
+            player.TryingSince = new MistakesLife.Core.Time.GameDate(Math.Max(0, world.Date.TotalWeeks - 60));
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-fertilidad.png"), health: "fertilidad");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-fertilidad-caminos.png"), health: "fertilidad:ui.fertilidad.caminos");
+
+            int carrier = player.Sex == MistakesLife.Core.Characters.Sex.Female ? player.Id : partner.Id;
+            foreach ((int month, int weeks) in new[] { (5, 19), (8, 32) })
+            {
+                player.Pregnancy = new MistakesLife.Core.Characters.Pregnancy(carrier, carrier == player.Id ? partner.Id : player.Id,
+                    new MistakesLife.Core.Time.GameDate(Math.Max(0, world.Date.TotalWeeks - weeks)), true, null) { Told = true };
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-embarazo-mes-" + month + ".png"), health: "fertilidad");
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-embarazo-pieza-mes-" + month + ".png"), health: "fertilidad:ui.fertilidad.pieza");
+                if (month == 5)
+                {
+                    // La casa sin la interfaz encima: la ecografía en el muro y la caja de la cuna.
+                    count += Photograph(life.Snapshot(), folder, "casa-embarazo");
+                }
+            }
+
+            player.Pregnancy = pregnancy;
+            player.TryingSince = trying;
+            foreach (string flag in flags)
+            {
+                player.ClearFlag(flag);
+            }
+
+            player.PartnerId = before;
+            partner.PartnerId = partnerBefore;
+            player.Money = money;
             return count;
         }
 

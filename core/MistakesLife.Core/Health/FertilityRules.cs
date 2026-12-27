@@ -164,6 +164,22 @@ namespace MistakesLife.Core.Health
         public static int? WeeksPregnant(World world, Character player) =>
             player.Pregnancy == null ? (int?)null : world.Date.WeeksSince(player.Pregnancy.Conceived);
 
+        /// <summary>Los meses que dura un embarazo, como se cuentan en la vida real.</summary>
+        public const int PregnancyMonths = 9;
+
+        /// <summary>En qué mes va el embarazo que ya se sabe, de 1 a 9; 0 si no hay o todavía no llega la noticia.</summary>
+        public static int PregnancyMonth(World world, ContentDatabase content, Character player)
+        {
+            FertilityDefinition? rules = Rules(content);
+            if (player.Pregnancy == null || !player.Pregnancy.Told || rules == null || rules.BirthWeeks <= 0)
+            {
+                return 0;
+            }
+
+            int weeks = Math.Max(0, world.Date.WeeksSince(player.Pregnancy.Conceived));
+            return Math.Min(PregnancyMonths, 1 + (weeks * PregnancyMonths / rules.BirthWeeks));
+        }
+
         /// <summary>El paso del embarazo que toca esta semana (<see cref="NewsStep"/>, <see cref="LossStep"/> o <see cref="BirthStep"/>), o null.</summary>
         public static string? Step(World world, ContentDatabase content, Character player)
         {
