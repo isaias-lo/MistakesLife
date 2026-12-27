@@ -126,11 +126,12 @@ namespace MistakesLife.Unity
             {
                 PlacePersonView teacher = place.Lead;
                 Vector3 feet = anchors["ancla.profe"].localPosition;
-                Named(kit, PersonPrefix + teacher.Id, k => RoomBuilder.Person(k, teacher.Figure, feet, 0));
+                Named(kit, PersonPrefix + teacher.Id, k =>
+                    RoomBuilder.Person(k, teacher.Figure, feet, 0, Quaternion.Euler(0f, FaceClass, 0f), new PersonStance(PersonDoing.Teach)));
             }
 
             bool notebook = place.Things.Any(t => t.Id == PlaceView.Notebook);
-            int next = 0;
+            IReadOnlyDictionary<int, PlacePersonView> seated = SeatPlan(place);
             for (int seat = 1; seat <= Seats; seat++)
             {
                 Transform anchor = anchors[$"ancla.puesto_{seat}"];
@@ -142,29 +143,92 @@ namespace MistakesLife.Unity
                     k.Box("Respaldo", new Vector3(0.82f, 0.68f, 0f), new Vector3(0.05f, 0.5f, 0.42f), chair);
                 });
 
-                // Cada uno de pie detrás de su pupitre, mirando a la pizarra (la cara va hacia la cámara).
-                Vector3 person = anchor.localPosition + new Vector3(0.6f, 0f, 0f);
+                // Cada uno en su silla, mirando a la pizarra (que está a la izquierda) o a quien le conversa.
                 if (seat == PlayerSeat + 1)
                 {
-                    RoomBuilder.Person(kit, place.Player, person, 0, markerSize: 0f);
+                    PersonAtDesk(kit, anchor, place.Player, 0, place.PlayerActivity, LookBack);
                     if (notebook)
                     {
-                        Vector3 top = anchor.localPosition + new Vector3(-0.1f, 0.77f, 0f);
+                        Vector3 top = anchor.localPosition + new Vector3(-0.08f, DeskTop + 0.02f, 0.22f);
                         Named(kit, PlaceView.Notebook, k =>
                             k.Box("Libreta", top, new Vector3(0.3f, 0.04f, 0.22f), new Color(0.17f, 0.29f, 0.48f)));
                     }
-
-                    continue;
                 }
-
-                if (next < place.People.Count)
+                else if (seated.TryGetValue(seat, out PlacePersonView? mate))
                 {
-                    PlacePersonView mate = place.People[next];
-                    int index = next + 1;
-                    Named(kit, PersonPrefix + mate.Id, k => RoomBuilder.Person(k, mate.Figure, person, index));
-                    next++;
+                    // El puesto de más atrás de cada pareja mira hacia la cámara; el de más adelante, hacia el fondo.
+                    float side = seat == FriendSeat || seat == ChatSeats[0] ? LookFront : LookBack;
+                    Named(kit, PersonPrefix + mate.Id, k => PersonAtDesk(k, anchor, mate.Figure, seat, mate.Activity, side));
                 }
             }
+        }
+
+        /// <summary>El puesto al lado del tuyo: ahí se sienta quien te conversa (o quien más quieres).</summary>
+        private const int FriendSeat = 2;
+
+        /// <summary>Los dos puestos, uno al lado del otro, de la otra pareja que conversa.</summary>
+        private static readonly int[] ChatSeats = { 9, 12 };
+
+        private const float ChairSeat = 0.45f;
+        private const float DeskTop = 0.72f;
+
+        /// <summary>El giro de quien hace la clase: hacia el curso, un poco hacia la cámara, con la pizarra a su derecha.</summary>
+        private const float FaceClass = -62f;
+
+        /// <summary>El giro con que se mira a la pizarra desde un puesto.</summary>
+        private const float FaceBoard = 90f;
+
+        /// <summary>Cuántos grados gira quien le conversa a la persona del lado de la cámara, y quien le conversa a la del fondo.</summary>
+        private const float LookFront = -80f;
+        private const float LookBack = 80f;
+
+        /// <summary>Quién se sienta en cada puesto: las parejas que conversan, juntas; el resto, en orden.</summary>
+        private static IReadOnlyDictionary<int, PlacePersonView> SeatPlan(PlaceView place)
+        {
+            var plan = new Dictionary<int, PlacePersonView>();
+            var waiting = place.People.ToList();
+            List<PlacePersonView> talking = waiting.Where(p => p.Activity == PlaceActivity.Talk).ToList();
+            if (place.PlayerActivity == PlaceActivity.Talk && talking.Count > 0)
+            {
+                plan[FriendSeat] = talking[0];
+                talking.RemoveAt(0);
+            }
+
+            for (int i = 0; i < talking.Count && i < ChatSeats.Length; i++)
+            {
+                plan[ChatSeats[i]] = talking[i];
+            }
+
+            waiting.RemoveAll(p => plan.ContainsValue(p));
+            foreach (int seat in Enumerable.Range(1, Seats).OrderByDescending(s => s == FriendSeat))
+            {
+                if (waiting.Count > 0 && seat != PlayerSeat + 1 && !plan.ContainsKey(seat))
+                {
+                    plan[seat] = waiting[0];
+                    waiting.RemoveAt(0);
+                }
+            }
+
+            return plan;
+        }
+
+        /// <summary>Una persona sentada en su pupitre, con su cuaderno si toma apuntes.</summary>
+        private static void PersonAtDesk(ShapeKit kit, Transform anchor, HomeMemberView member, int index, PlaceActivity activity, float side)
+        {
+            PersonDoing doing = activity switch
+            {
+                PlaceActivity.Write => PersonDoing.StudyDesk,
+                PlaceActivity.HandUp => PersonDoing.HandUp,
+                PlaceActivity.Talk => PersonDoing.SitTalk,
+                _ => PersonDoing.Listen,
+            };
+            if (doing == PersonDoing.StudyDesk)
+            {
+                Models.Put(kit, anchor, "gente.cuaderno", new Vector3(0.12f, DeskTop, 0f), FaceBoard);
+            }
+
+            float look = doing == PersonDoing.SitTalk ? side : 0f;
+            RoomBuilder.Person(kit, member, anchor.localPosition + new Vector3(0.53f, 0f, 0f), index, Quaternion.Euler(0f, FaceBoard, 0f), new PersonStance(doing, ChairSeat, DeskTop + 0.02f, look), markerSize: 0f);
         }
     }
 }
