@@ -185,6 +185,7 @@ namespace MistakesLife.Unity
 
         /// <summary>Configuración (P3a): se abre desde la portada y desde Pausa.</summary>
         private SettingsScreen _settings = null!;
+        private StoreScreen _store = null!;
 
         /// <summary>Pausa (opción A del 14-12-2026): guardado, interruptores rápidos, Configuración y salir al menú.</summary>
         private PauseScreen _pause = null!;
@@ -292,6 +293,23 @@ namespace MistakesLife.Unity
                 },
             };
             _menu!.SettingsChosen = () => _settings.Show();
+            _store = new StoreScreen(_safe, content, _portrait)
+            {
+                CurrentLife = () => _presenter,
+                Purchased = () =>
+                {
+                    ApplyPurchases();
+                    Save();
+                },
+                ContinueLife = () =>
+                {
+                    _settings.Close();
+                    _menu!.Close();
+                    Refresh();
+                },
+            };
+            _menu.StoreChosen = () => _store.Show();
+            _settings.StoreChosen = () => _store.ShowPurchases();
             _pause = new PauseScreen(_safe, _portrait)
             {
                 SaveLife = Save,
@@ -305,6 +323,18 @@ namespace MistakesLife.Unity
                 },
             };
         }
+
+        /// <summary>Deja abierto en la vida actual lo que compró la persona que juega (la Tienda del menú).</summary>
+        private void ApplyPurchases()
+        {
+            if (_presenter != null)
+            {
+                PurchaseStore.Book.ApplyTo(_presenter.Session);
+            }
+        }
+
+        /// <summary>Abre una página de la Tienda, para las capturas.</summary>
+        public void OpenStoreForCapture(StoreScreen.Page page, string productId) => _store.ShowForCapture(page, productId);
 
         /// <summary>Abre Configuración en una pestaña (0 a 3), para las capturas.</summary>
         public void OpenSettingsForCapture(int tab) => _settings.Show(tab);
@@ -805,6 +835,7 @@ namespace MistakesLife.Unity
         private void StartLife(LifePresenter life, bool tutorial)
         {
             _presenter = life;
+            ApplyPurchases();
             _journal.Clear();
             _pickingMoment = false;
             _confirmMoment = null;
@@ -843,6 +874,7 @@ namespace MistakesLife.Unity
                 return false;
             }
 
+            ApplyPurchases();
             ReloadJournal();
             Refresh();
             return true;

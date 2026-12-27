@@ -1411,6 +1411,20 @@ namespace MistakesLife.Unity
         /// <summary>El color de cada app en su fila de "Sonido de cada app" (el mismo de sus avisos).</summary>
         public static Color SettingsApp(string appId) => App(appId);
 
+        // ─── Tienda del menú (A "La repisa", elegida el 26-12-2026) ───
+
+        /// <summary>El fondo de la Tienda: el Pacífico oscuro de la marca, como la pared de la repisa.</summary>
+        public static readonly Color StoreBack = UiFactory.Hex(0x0A2129);
+
+        /// <summary>Las cajas de una ficha y las filas de Tus compras: un poco más claras que el fondo.</summary>
+        public static readonly Color StoreCard = UiFactory.Hex(0x17353F);
+
+        /// <summary>La etiqueta de precio colgada de la repisa: papel beige (contraste 12:1 con la tinta).</summary>
+        public static readonly Color StoreTag = UiFactory.Hex(0xD8C69C);
+
+        /// <summary>El timbre de lo que ya es tuyo o espera el pago (dice la palabra; contraste 9:1 sobre el fondo).</summary>
+        public static readonly Color StoreOwned = UiFactory.Hex(0x7BD9A4);
+
         // ─── Tu vida (opción A, bocetos MA2 y MA2b aprobados el 14-12-2026): toda la pantalla, sin franja ───
 
         /// <summary>El fondo de Tu vida y de Tu historia: el negro cálido del juego, a pantalla completa.</summary>
