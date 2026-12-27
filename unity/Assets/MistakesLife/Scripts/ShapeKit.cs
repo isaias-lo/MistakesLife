@@ -15,6 +15,9 @@ namespace MistakesLife.Unity
         private readonly List<Material> _materials = new List<Material>();
         private readonly Dictionary<Color, Material> _byColor = new Dictionary<Color, Material>();
 
+        /// <summary>Los de pisos, muros y calles, con el dibujo de su superficie (null: esa forma va lisa).</summary>
+        private readonly Dictionary<(string, Color), Material?> _bySurface = new Dictionary<(string, Color), Material?>();
+
         public ShapeKit(Transform parent)
         {
             Parent = parent;
@@ -53,7 +56,7 @@ namespace MistakesLife.Unity
 
         /// <summary>Forma de un color suelto. Las formas del mismo color comparten material.</summary>
         public GameObject Shape(PrimitiveType type, string name, Vector3 position, Vector3 scale, Color color) =>
-            Shape(type, name, position, scale, ColorMaterial(color));
+            Shape(type, name, position, scale, Surface(name, color) ?? ColorMaterial(color));
 
         /// <summary>Forma con un material dado, por ejemplo uno de <see cref="Palette"/>.</summary>
         public GameObject Shape(PrimitiveType type, string name, Vector3 position, Vector3 scale, Material material)
@@ -77,6 +80,23 @@ namespace MistakesLife.Unity
         {
             Material template = BaseMaterial ?? new Material(Shader.Find("Standard")!);
             return new Material(template) { color = color };
+        }
+
+        /// <summary>El material con dibujo de los pisos, muros y calles hechos con formas simples (ver <see cref="Surfaces"/>).</summary>
+        private Material? Surface(string name, Color color)
+        {
+            string word = name.Split(' ')[0];
+            if (!_bySurface.TryGetValue((word, color), out Material? material))
+            {
+                material = Surfaces.Make(word, color);
+                _bySurface[(word, color)] = material;
+                if (material != null)
+                {
+                    _materials.Add(material);
+                }
+            }
+
+            return material;
         }
 
         private Material ColorMaterial(Color color)
@@ -113,6 +133,7 @@ namespace MistakesLife.Unity
 
             _materials.Clear();
             _byColor.Clear();
+            _bySurface.Clear();
         }
 
         /// <summary>

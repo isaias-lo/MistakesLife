@@ -204,6 +204,7 @@ namespace MistakesLife.Unity
                 // muebles que cambian con la vida (cama, mesa, sillón...) van en sus anclas.
                 GameObject copy = Object.Instantiate(interior, kit.Parent, false);
                 copy.name = InteriorPrefix + "modelo";
+                Surfaces.Dress(copy);
                 return;
             }
 
