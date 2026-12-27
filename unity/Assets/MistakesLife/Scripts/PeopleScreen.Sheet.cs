@@ -66,6 +66,16 @@ namespace MistakesLife.Unity
                     presenter.Text("ui.gente.ultimo") + " " + sheet.Last.When, sheet.Last.Text);
             }
 
+            if (result == null && _outside?.First is string first && _outside.OnFirst is System.Action begin)
+            {
+                Pieces.SoftButton(body, first, true, () =>
+                {
+                    Sounds.Play(Sound.PencilTap);
+                    CloseSheet();
+                    begin();
+                }, _outside.FreeTime);
+            }
+
             Deeds(body, sheet, all, result != null);
 
             RectTransform doors = Row(body, "Más de esta persona", 20);
@@ -83,6 +93,13 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PageTurn);
                 System.Action back = _page;
                 CloseSheet();
+                if (_outside != null)
+                {
+                    // Desde otra pantalla: la ficha se abre encima y al volver se queda en esa pantalla.
+                    Show(presenter, personId);
+                    return;
+                }
+
                 if (presenter.PersonCard(personId) is PersonCardView card)
                 {
                     _backFromCard = back;
@@ -140,8 +157,10 @@ namespace MistakesLife.Unity
                     Sounds.Play(Sound.PencilTap);
                     if (presenter.Session.Request(eventId, personId))
                     {
+                        System.Action? leave = _outside?.Requested;
                         CloseSheet();
                         Close();
+                        leave?.Invoke();
                         Changed?.Invoke();
                     }
                 });

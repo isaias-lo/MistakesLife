@@ -13,6 +13,9 @@ namespace MistakesLife.Core.Presentation
             Failing = failing;
         }
 
+        /// <summary>El id del ramo, para estudiarlo al tocar su nota; null en la universidad (un ramo se repite con otro número).</summary>
+        public string? SubjectId { get; set; }
+
         /// <summary>El ramo ("Matemática").</summary>
         public string Name { get; }
 

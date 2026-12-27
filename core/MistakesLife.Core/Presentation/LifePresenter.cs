@@ -324,10 +324,15 @@ namespace MistakesLife.Core.Presentation
                     T(a.Key),
                     finals || !record.Marks.TryGetValue(a.Key, out List<double>? marks) ? new List<string>() : marks.Select(MarkText).ToList(),
                     MarkText(a.Value),
-                    a.Value < scale.Pass))
+                    a.Value < scale.Pass) { SubjectId = a.Key })
                 .ToList();
             double? general = Education.GradeRules.General(averages, scale);
             var card = new ReportCardView(subjects, general.HasValue ? MarkText(general.Value) : null, finals, record.RepeatedYears);
+            if (!finals)
+            {
+                YearInCourse(card, player, record, averages, scale);
+            }
+
             if (finals && YearClosing(player) is string closing)
             {
                 bool passed = closing == "diario.notas.paso" || closing == "diario.notas.excelente";

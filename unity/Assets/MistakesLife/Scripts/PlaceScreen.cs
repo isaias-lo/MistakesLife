@@ -24,20 +24,14 @@ namespace MistakesLife.Unity
     /// urgentes en filas con su barra. Al tocar a alguien, su foto carnet y lo que pueden hacer.
     /// </para>
     /// </summary>
-    public sealed class PlaceScreen
+    public sealed partial class PlaceScreen
     {
         /// <summary>Alto de la hoja de abajo sin nadie elegido, y con alguien elegido.</summary>
         private const float IdleSheet = 520f;
         private const float PersonSheet = 1040f;
 
-        /// <summary>Alto de la hoja de Estudios sin nadie elegido: caben la prueba que viene y dos ramos.</summary>
-        private const float StudySheet = 900f;
-
         /// <summary>Alto de la hoja de la pega sin nadie elegido: caben cómo te ve tu jefa, la tarea que viene y las puertas.</summary>
         private const float WorkSheet = 1000f;
-
-        /// <summary>Cuántos ramos se ven en la entrada de Estudios (los más urgentes).</summary>
-        private const int UrgentSubjects = 2;
 
         private readonly Transform _parent;
         private readonly HomeScene _home;
@@ -100,8 +94,12 @@ namespace MistakesLife.Unity
         /// <summary>Si ese grupo tiene un lugar que se toca ahora.</summary>
         public static bool Has(LifePresenter presenter, string group) => presenter.Place(group) != null;
 
+        /// <summary>Alto que se deja libre abajo para la barra de grupos (0: el lugar tapa todo).</summary>
+        private float _barRoom;
+
         /// <summary>Abre el lugar de un grupo ("estudios" o "trabajo").</summary>
-        public void Show(LifePresenter presenter, string group)
+        /// <param name="barRoom">Alto que se deja libre abajo para que se siga viendo la barra de grupos.</param>
+        public void Show(LifePresenter presenter, string group, float barRoom = 0f)
         {
             PlaceView? place = presenter.Place(group);
             if (place == null)
@@ -113,13 +111,17 @@ namespace MistakesLife.Unity
             _presenter = presenter;
             _group = group;
             _selected = null;
+            _subject = null;
+            _partner = 0;
+            _barRoom = barRoom;
+            _layer!.offsetMin = new Vector2(0f, barRoom);
             if (!IsOpen)
             {
                 _previousView = _home.View;
                 _previousFocus = _home.Focus;
             }
 
-            _layer!.gameObject.SetActive(true);
+            _layer.gameObject.SetActive(true);
             _layer.SetAsLastSibling();
             _home.Focus = _hole;
             _home.View = SceneView.Place;
@@ -225,6 +227,16 @@ namespace MistakesLife.Unity
             _home.ShowPlace(place);
             _photos.Trim();
             UiFactory.Clear(_top);
+            if (_group == "estudios" && presenter.StudiesHome(_subject) is StudiesHomeView home)
+            {
+                UiFactory.Clear(_body);
+                _body.anchoredPosition = Vector2.zero;
+                _hint.text = presenter.Text(place.Id == "lugar.sala_u" ? "ui.sala.toca.aula" : "ui.sala.toca.sala");
+                _sheetSize.preferredHeight = home.Focus != null ? StudiesSheet : IdleSheet;
+                DrawStudies(place, home);
+                return;
+            }
+
             Pieces.TopBar(_top, place.Title, () =>
             {
                 Sounds.Play(Sound.WoodKnock);
@@ -239,8 +251,7 @@ namespace MistakesLife.Unity
             if (card == null)
             {
                 _selected = null;
-                _sheetSize.preferredHeight = _group == "estudios" && presenter.StudySubjects().Count > 0 ? StudySheet
-                    : _group == "trabajo" && presenter.Team() != null ? WorkSheet
+                _sheetSize.preferredHeight = _group == "trabajo" && presenter.Team() != null ? WorkSheet
                     : IdleSheet;
                 DrawIdle(place);
             }
@@ -329,6 +340,12 @@ namespace MistakesLife.Unity
 
         private void Select(int personId)
         {
+            if (_group == "estudios")
+            {
+                TouchClassmate(personId);
+                return;
+            }
+
             Sounds.Play(Sound.PhotoClick);
             _selected = personId;
             Draw(_presenter!.Place(_group) ?? _place!, null);
@@ -370,8 +387,8 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// Sin nadie elegido. En Estudios: la próxima prueba en un recorte y tus ramos más urgentes
-        /// en filas con su barra. Después, las puertas a lo demás (libreta, la lista, otras cosas).
+        /// Sin nadie elegido: tu pega (<see cref="DrawWork"/>) y las puertas a lo demás. Estudios tiene su propia
+        /// pantalla (<see cref="DrawStudies"/>).
         /// </summary>
         private void DrawIdle(PlaceView place)
         {
@@ -388,30 +405,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            IReadOnlyList<StudySubjectView> subjects = _group == "estudios" ? presenter.StudySubjects() : (IReadOnlyList<StudySubjectView>)new List<StudySubjectView>();
-            if (subjects.Count > 0)
-            {
-                IReadOnlyList<StudySubjectView> urgent = presenter.UrgentStudySubjects(UrgentSubjects);
-                if (urgent.Count > 0 && urgent[0].Upcoming != null)
-                {
-                    StudySubjectView test = urgent[0];
-                    Pieces.Clipping(_body, test.Upcoming!.ToUpperInvariant(), presenter.Text("ui.lugar.prueba_recorte", test.Name, test.Topic, test.MasteryLabel), () => Door(() => OpenStudy?.Invoke()));
-                }
-
-                Pieces.Section(_body, presenter.Text("ui.lugar.ramos"), presenter.FreeTime()?.Label);
-                foreach (StudySubjectView subject in urgent)
-                {
-                    RowTone tone = subject.Level == LifeBarLevel.Good ? RowTone.Good : subject.Level == LifeBarLevel.Middle ? RowTone.Normal : RowTone.Bad;
-                    Pieces.MeterRow(_body, subject.Name, subject.Average, subject.Topic, subject.MasteryLabel, subject.Mastery / 100f, tone, () => Door(() => OpenStudy?.Invoke()));
-                }
-
-                AddRow(presenter.Text("ui.lugar.ver_ramos_todos", subjects.Count), () => OpenStudy?.Invoke());
-            }
-            else
-            {
-                Pieces.Section(_body, place.Hint, presenter.FreeTime()?.Label);
-            }
-
+            Pieces.Section(_body, place.Hint, presenter.FreeTime()?.Label);
             if (HasThing(place, PlaceView.Notebook))
             {
                 AddRow(presenter.Text("ui.lugar.libreta"), () => OpenNotebook?.Invoke());

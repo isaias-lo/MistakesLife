@@ -671,7 +671,7 @@ namespace MistakesLife.Unity
                 return false;
             }
 
-            _place.Show(presenter, group);
+            _place.Show(presenter, group, group == "estudios" ? GroupBarHeight : 0f);
             if (person && (place.People.Count > 0 || place.Lead != null))
             {
                 _place.SelectForCapture(place.People.Count > 0 ? place.People[0].Id : place.Lead!.Id);
@@ -1117,7 +1117,11 @@ namespace MistakesLife.Unity
             _childhood = new ChildhoodScreen(safe, transform);
             _folder = new FolderScreen(safe);
             _habits = new HabitsScreen(safe, transform);
-            _studies = new StudiesScreen(safe) { OpenCard = id => _people.Show(_presenter!, id) };
+            _studies = new StudiesScreen(safe)
+            {
+                OpenCard = id => _people.Show(_presenter!, id),
+                StartStudy = (subject, partner) => _study.ShowSubject(_presenter!, subject, partner),
+            };
             _study = new StudyScreen(safe) { Changed = ActionDone, Requested = MailRead };
             _team = new TeamScreen(safe)
             {
@@ -1134,13 +1138,17 @@ namespace MistakesLife.Unity
                 OpenFreeTime = () => _freeTimeScreen.Show(_presenter!),
                 OpenMap = () => _map.Show(_presenter!),
                 OpenPlace = (place, activity) => _map.ShowAt(_presenter!, place, activity),
-                Toggled = open => MarkGroup(open ? "gente" : null),
+                Toggled = open => MarkGroup(open ? "gente" : _place != null && _place.IsOpen && _place.KeepsBar ? "estudios" : null),
             };
             _place = new PlaceScreen(safe, _home)
             {
                 Changed = ActionDone,
                 Requested = MailRead,
-                Toggled = open => _page.gameObject.SetActive(!open),
+                Toggled = PlaceToggled,
+                OpenPerson = (id, first, cost, begin) => _people.ShowSheet(_presenter!, id, () => _place.Close(), first, cost, begin),
+                StartStudy = (subject, partner) => _study.ShowSubject(_presenter!, subject, partner),
+                ReadSubject = subject => _study.ShowSubject(_presenter!, subject, null),
+                OpenFreeTime = () => _freeTimeScreen.Show(_presenter!),
                 OpenList = group => GroupScreen(_presenter!, group)?.Invoke(),
                 OpenNotebook = () => _studies.Show(_presenter!, 0),
                 OpenStudy = () => OpenStudy(_presenter!),
@@ -2026,7 +2034,7 @@ namespace MistakesLife.Unity
 
             Group(Icons.People, presenter.Text("ui.grupo.tu_gente"), living, false, () => OpenGroup(presenter, "gente"), Sound.PhotoClick, _openGroup == "gente");
             Group(daily.Kind == DailyButtonView.Work ? Icons.Work : Icons.Studies, daily.Label, living && daily.Enabled,
-                failing && daily.Group == "estudios", () => OpenDaily(presenter, daily), Sound.PageTurn);
+                failing && daily.Group == "estudios", () => OpenDaily(presenter, daily), Sound.PageTurn, _openGroup == "estudios" && (daily.Group == "estudios" || daily.Other != null));
             Group(Icons.Money, presenter.Text("ui.grupo.dinero"), living, money.Debts.Count > 0, () => _money.Show(presenter), Sound.Register);
             Group(Icons.Phone, presenter.Text("ui.grupo.celular"), living && hasPhone, phone.UnreadMail + phone.UnreadChats > 0 || phone.Apps.Any(a => a.IsBank && a.Unread > 0), () => _phone.Show(presenter), Sound.PencilTap);
             // Tu vida (reemplaza a Más, 14-12-2026): los módulos en cinco grupos; el punto rojo si algo te espera.
@@ -2070,6 +2078,21 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>
+        /// Se abrió o se cerró un lugar (tu sala, tu pega): la vida se esconde. En Estudios la barra de grupos se queda
+        /// a la vista, así que se esconde todo lo demás: el hueco sin apagarlo (es el que empuja la barra abajo) y la hoja.
+        /// </summary>
+        private void PlaceToggled(bool open)
+        {
+            bool bar = open && _place.KeepsBar;
+            _page.gameObject.SetActive(!open || bar);
+            CanvasGroup room = _focus.TryGetComponent(out CanvasGroup own) ? own : _focus.gameObject.AddComponent<CanvasGroup>();
+            room.alpha = bar ? 0f : 1f;
+            room.blocksRaycasts = !bar;
+            _sheet.gameObject.SetActive(!bar);
+            MarkGroup(bar ? "estudios" : null);
+        }
+
         /// <summary>El grupo que está abierto con la barra a la vista; null si ninguno.</summary>
         private string? _openGroup;
 
@@ -2106,7 +2129,7 @@ namespace MistakesLife.Unity
             // Cada sección es un lugar que se toca (D5c): tu sala, tu aula o tu pega con su gente.
             if ((group == "estudios" || group == "trabajo") && PlaceScreen.Has(presenter, group))
             {
-                _place.Show(presenter, group);
+                _place.Show(presenter, group, group == "estudios" ? GroupBarHeight : 0f);
                 return;
             }
 

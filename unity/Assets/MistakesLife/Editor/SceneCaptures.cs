@@ -1875,6 +1875,18 @@ namespace MistakesLife.Unity.Editor
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-sala.png"), place: "estudios");
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-sala-persona.png"), place: "estudios", placePerson: true);
 
+                // D16c, parte 2: tu sala y tu libreta de noche, y lo demás de Estudios.
+                Theme.LightMode = false;
+                try
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-sala-noche.png"), place: "estudios");
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-libreta-noche.png"), studies: 0);
+                }
+                finally
+                {
+                    Theme.LightMode = true;
+                }
+
                 // D15-3b: estudiar un ramo en tu cuaderno. Las vacaciones no tienen clases: se
                 // avanza hasta que haya un ramo que estudiar, y cada captura usa una copia de la
                 // vida, para que estudiar no le cambie nada a la que sigue.
@@ -1886,6 +1898,12 @@ namespace MistakesLife.Unity.Editor
                     }
 
                     life.Session.Advance(1);
+                }
+
+                if (Settle(life, content, "carrera.software."))
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-sala-clases.png"), place: "estudios");
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-sala-tocar.png"), place: "estudios", placePerson: true);
                 }
 
                 string[] studyFiles = { "pantalla-estudiar-ramos.png", "pantalla-estudiar-con-quien.png", "pantalla-estudiar-pregunta.png", "pantalla-estudiar-resultado.png" };
