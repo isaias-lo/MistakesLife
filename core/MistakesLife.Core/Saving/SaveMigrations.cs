@@ -764,12 +764,16 @@ namespace MistakesLife.Core.Saving
             // (TimeMachine.Refilled). Las partidas guardadas se leen sin haberlas recibido.
             [131] = save => { },
 
-            // 132 → 133 (los números te cuentan qué pasó): qué movió tus barras y tu plata desde que avanzaste por última
-            // vez (Character.Ledger). Las partidas guardadas se leen sin esa cuenta: empieza al vivir otra semana o mes.
+            // 132 → 133 (D16c, parte 3): para qué mes ya se repartieron las tareas de la pega (Job.TasksWeek). Los
+            // guardados viejos no lo traen: la tarea les toca al avanzar, como antes.
             [132] = save => { },
-            // 133 → 134 (B3): la enfermedad que dejaste pasar (Character.Untreated) y los meses con la salud baja
-            // (Character.WeakMonths). Los guardados viejos parten sin nada pendiente.
+
+            // 133 → 134 (los números te cuentan qué pasó): qué movió tus barras y tu plata desde que avanzaste por última
+            // vez (Character.Ledger). Las partidas guardadas se leen sin esa cuenta: empieza al vivir otra semana o mes.
             [133] = save => { },
+            // 134 → 135 (B3): la enfermedad que dejaste pasar (Character.Untreated) y los meses con la salud baja
+            // (Character.WeakMonths). Los guardados viejos parten sin nada pendiente.
+            [134] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

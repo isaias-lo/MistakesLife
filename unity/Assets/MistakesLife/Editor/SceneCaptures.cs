@@ -1855,6 +1855,18 @@ namespace MistakesLife.Unity.Editor
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-sala.png"), place: "estudios");
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-sala-persona.png"), place: "estudios", placePerson: true);
 
+                // D16c, parte 2: tu sala y tu libreta de noche, y lo demás de Estudios.
+                Theme.LightMode = false;
+                try
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-sala-noche.png"), place: "estudios");
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-libreta-noche.png"), studies: 0);
+                }
+                finally
+                {
+                    Theme.LightMode = true;
+                }
+
                 // D15-3b: estudiar un ramo en tu cuaderno. Las vacaciones no tienen clases: se
                 // avanza hasta que haya un ramo que estudiar, y cada captura usa una copia de la
                 // vida, para que estudiar no le cambie nada a la que sigue.
@@ -1868,6 +1880,12 @@ namespace MistakesLife.Unity.Editor
                     life.Session.Advance(1);
                 }
 
+                if (Settle(life, content, "carrera.software."))
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-sala-clases.png"), place: "estudios");
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-sala-tocar.png"), place: "estudios", placePerson: true);
+                }
+
                 string[] studyFiles = { "pantalla-estudiar-ramos.png", "pantalla-estudiar-con-quien.png", "pantalla-estudiar-pregunta.png", "pantalla-estudiar-resultado.png" };
                 for (int stage = 0; stage < studyFiles.Length && Settle(life, content, "carrera.software."); stage++)
                 {
@@ -1876,7 +1894,15 @@ namespace MistakesLife.Unity.Editor
                 }
             }
 
-            if (LiveUntil(life, content, "carrera.software.", 20) && life.Phase == LifePhase.Living && life.StudyPlan() != null)
+            // No todas las vidas llegan a la universidad: se busca la primera que a los 20 estudie una carrera.
+            bool atUniversity = false;
+            for (ulong seed = 1; seed <= 8 && !atUniversity; seed++)
+            {
+                life = seed == 1 ? life : new LifePresenter(new LifeSession(content, seed, "pais.chile"));
+                atUniversity = LiveUntil(life, content, "carrera.software.", 20) && Settle(life, content, "carrera.software.") && life.StudyPlan() != null;
+            }
+
+            if (atUniversity)
             {
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-libreta-u.png"), studies: 0);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-seccion.png"), studies: 1);
@@ -2890,14 +2916,14 @@ namespace MistakesLife.Unity.Editor
             _keepVitrina = true;
             try
             {
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda-web.png"), team: TeamScreen.TeamPage);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda-web.png"), team: 0);
             }
             finally
             {
                 _keepVitrina = false;
             }
 
-            return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda.png"), team: TeamScreen.TeamPage);
+            return count + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-busqueda.png"), team: 0);
         }
 
         /// <summary>
@@ -4172,15 +4198,27 @@ namespace MistakesLife.Unity.Editor
                     TeamView? team = life.Team();
                     if (team != null && (!withTasks || team.Tasks.Count > 0))
                     {
-                        int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-equipo.png"), team: TeamScreen.TeamPage);
-                        // D15-3c: las otras páginas de tu pega.
-                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-agenda.png"), team: TeamScreen.AgendaPage);
-                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-decisiones.png"), team: TeamScreen.DecisionsPage);
+                        int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-equipo.png"), team: 0);
+                        // D16c, parte 3: la ventanita de tu empresa, y las tres de noche.
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-empresa.png"), team: 1);
+                        Theme.LightMode = false;
+                        try
+                        {
+                            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-equipo-noche.png"), team: 0);
+                            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-empresa-noche.png"), team: 1);
+                            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-pega-noche.png"), place: "trabajo");
+                        }
+                        finally
+                        {
+                            Theme.LightMode = true;
+                        }
+
                         // D5c: tu pega que se toca, sola y tocando a un colega.
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-pega.png"), place: "trabajo");
                         count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-pega-persona.png"), place: "trabajo", placePerson: true);
                         if (withTasks)
                         {
+                            count += PendingTask(content, life, folder);
                             count += TaskCard(content, life, folder);
                         }
 
@@ -4373,6 +4411,37 @@ namespace MistakesLife.Unity.Editor
             }
 
             return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-herencia-historia.png"), folderPaper: paper, folderScroll: life.MoneyStory()!.Title);
+        }
+
+        /// <summary>Tu pega con la tarea del mes todavía por hacer, en su papelito, de día y de noche. Usa una copia de la vida.</summary>
+        private static int PendingTask(ContentDatabase content, LifePresenter life, string folder)
+        {
+            var copy = new LifePresenter(LifeSession.LoadFromBytes(content, life.Session.SaveToBytes()));
+            // Con el tiempo parado y sin un momento encima: responder el de la tarea la dejaría hecha.
+            bool Waiting() => copy.Phase == LifePhase.Living && copy.WorkHome()?.Task != null;
+            for (int week = 0; week < 40 && !Waiting(); week++)
+            {
+                AdvanceSettled(copy, content, 1);
+            }
+
+            if (!Waiting())
+            {
+                Debug.LogWarning("Capturas: no llegó una tarea por hacer; no sale pantalla-lugar-pega-tarea.png.");
+                return 0;
+            }
+
+            int count = CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-lugar-pega-tarea.png"), place: "trabajo");
+            Theme.LightMode = false;
+            try
+            {
+                count += CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-lugar-pega-tarea-noche.png"), place: "trabajo");
+            }
+            finally
+            {
+                Theme.LightMode = true;
+            }
+
+            return count;
         }
 
         /// <summary>

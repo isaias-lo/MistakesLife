@@ -43,5 +43,17 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>La frase que acompaña al timbre ("Pasaste de curso"); vacía si no hay timbre.</summary>
         public string VerdictNote { get; set; } = string.Empty;
+
+        /// <summary>Tu asistencia del año que va, de 0 a 100; null si el año no va en curso o tu país no pide un mínimo.</summary>
+        public int? Attendance { get; set; }
+
+        /// <summary>La asistencia mínima para pasar de curso (85 en Chile): la raya de la barra.</summary>
+        public int MinAttendance { get; set; }
+
+        /// <summary>Los ramos que van bajo la nota para aprobar en el año que va.</summary>
+        public IReadOnlyList<SubjectGradesView> Red { get; set; } = new List<SubjectGradesView>();
+
+        /// <summary>Qué pasa si el año cerrara así, con la regla de tu país; vacío si no hay ramos rojos.</summary>
+        public string RedNote { get; set; } = string.Empty;
     }
 }

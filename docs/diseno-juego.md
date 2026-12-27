@@ -277,6 +277,13 @@ Reemplaza a las "tardes libres" (las fichas se entendían como tardes o noches y
 
 **Una pantalla que resume todo (D16c, regla de Isaias del 27-12-2026, vale para todo rediseño):** cada módulo abre en **una sola pantalla** que lo resume, con lo que puedes hacer a la vista; al tocar una persona, un lugar o una empresa sale una **ventanita** con más interacciones, no otra lista. En Tu gente: las caras arriba como estados (el anillo avisa y la palabra lo dice), una persona que te necesita con dos cosas que alcanzas a hacer ahora, salir con alguien con la foto 3D del lugar, y tu familia. Bocetos: https://claude.ai/artifact/EVqYgxVEEfeN5Q1yr4Eqb1. Reemplaza a la lista de D15-3 y al mapa como entrada: el mapa del barrio queda en "Ver el barrio".
 
+**Estudios y Trabajo con esa regla (D16c, partes 2 y 3, bocetos aprobados el 27-12-2026; reemplazan a las entradas de D15-3b y D15-3c):**
+
+- **Estudios:** tu sala en 3D arriba; abajo, qué conviene estudiar este mes, con quién (se elige la cara) y tus notas. Tocar una nota trae ese ramo a la tarjeta. "Ver todo" abre la libreta de papel, con el timbre "En riesgo", la asistencia con la raya del mínimo y dos botones para repasar el ramo rojo.
+- **Tocar a alguien de tu sala o de tu pega** abre su ventanita, la misma de Tu gente, sin carteles con nombres encima de la escena. Si puede estudiar contigo, "Estudiar" va primero. Es un solo gesto para la gente en todo el juego.
+- **Trabajo:** tu empresa se toca y abre todo lo que puedes hacer ahí (tiempo libre, lo que puedes pedir y lo que todavía no, con su motivo, tu sueldo, la bolsa y otras pegas). La tarea del mes va en un papelito y se puede hacer sin esperar el plazo. Un medidor dice cómo te ve tu jefa. "Ver el mapa" muestra el equipo por jerarquía.
+- La barra de abajo se queda a la vista en las dos.
+
 **El botón de la barra se llama como tu vida:** Colegio, La U (La facu en Argentina) o Trabajo. Si haces las dos cosas, pregunta a cuál entras.
 
 **Cómo se ve (D15-3, aprobado por Isaias el 29-11-2026):** cada persona tiene su **foto carnet**: su busto en 3D, con su misma cara y ropa, sobre un fondo liso y chica. Sirve igual para tu mamá que para alguien que viste una vez, y quien murió sale en blanco y negro. La lista parte con cuántos cercanos tienes, en número grande, y cuatro filas; el resto, los conocidos y la gente que podrías conocer van detrás de un toque. La ficha de una persona va toda en una página: foto carnet, la barra de lo unidos que son, su ficha de expediente (lo que no sabes de ella dice "todavía no lo sabes"), lo que pueden hacer en filas y lo vivido en recortes. Las acciones de todos los grupos van en filas: a la derecha lo que cuestan y abajo lo que traen, verde lo bueno y rojo lo malo.
