@@ -18,6 +18,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>El crédito de consumo y las tarjetas.</summary>
         public const string Credit = "credito";
 
+        /// <summary>Las tarjetas de crédito, directo.</summary>
+        public const string Cards = "tarjetas";
+
         /// <summary>Tus metas de ahorro.</summary>
         public const string Savings = "ahorro";
 

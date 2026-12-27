@@ -24,5 +24,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Los movimientos del mes, del más nuevo al más viejo. La nota de cada uno es su fecha.</summary>
         public IReadOnlyList<MoneyLineView> Lines { get; }
+
+        /// <summary>En qué se fue la plata del mes, del grupo más caro al más barato (opción 3A, 26-12-2026).</summary>
+        public IReadOnlyList<BankMonthGroupView> Groups { get; set; } = new List<BankMonthGroupView>();
     }
 }

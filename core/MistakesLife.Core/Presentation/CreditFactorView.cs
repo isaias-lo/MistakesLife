@@ -30,5 +30,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary><see cref="Up"/>, <see cref="Even"/>, <see cref="Down"/> o <see cref="Fine"/>.</summary>
         public string Trend { get; }
+
+        /// <summary>Cuántos puntos suma ("+6 al mes"); vacío si no tiene un número fijo o ya sumó todo lo que podía.</summary>
+        public string PointsLabel { get; set; } = string.Empty;
     }
 }

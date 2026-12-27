@@ -2432,6 +2432,7 @@ namespace MistakesLife.Core.Presentation
 
             Content.BankDefinition? bank = Economy.BankRules.BankOf(Session.Content, player);
             var months = new List<BankMonthView>();
+            ISet<string> changeable = ChangeableGroups();
             foreach (IGrouping<int, Economy.BankMovement> month in account.Movements
                 .Reverse()
                 .GroupBy(m => (m.Date.Year * 100) + m.Date.Month))
@@ -2443,7 +2444,10 @@ namespace MistakesLife.Core.Presentation
                     Capitalized(T("ui.mes." + first.Date.Month)) + " · " + Text("ui.cabecera.ano", first.Date.Year),
                     income > 0 ? "+" + MoneyLabel(income) : string.Empty,
                     outgoing > 0 ? "-" + MoneyLabel(outgoing) : string.Empty,
-                    month.Select(MovementLine).ToList()));
+                    month.Select(MovementLine).ToList())
+                {
+                    Groups = StatementGroupsOf(month, changeable),
+                });
             }
 
             // Lo que te entró en el año: cada causa con su total, de la más grande a la más chica.
@@ -2483,6 +2487,8 @@ namespace MistakesLife.Core.Presentation
             }
 
             view.Doors = BankDoors(player, months);
+            view.Actions = BankActions(player, account, months);
+            view.Highlight = BankHighlight(player, account);
             return view;
         }
 
@@ -3220,7 +3226,10 @@ namespace MistakesLife.Core.Presentation
                 late > 0 ? Text(late == 1 ? "ui.puntaje.atrasado_uno" : "ui.puntaje.atrasado", late)
                     : account.MonthsOnTime == 0 ? T("ui.puntaje.recien")
                     : Text(account.MonthsOnTime == 1 ? "ui.puntaje.mes_al_dia" : "ui.puntaje.meses_al_dia", account.MonthsOnTime),
-                late > 0 ? CreditFactorView.Down : account.MonthsOnTime > 0 ? CreditFactorView.Up : CreditFactorView.Even));
+                late > 0 ? CreditFactorView.Down : account.MonthsOnTime > 0 ? CreditFactorView.Up : CreditFactorView.Even)
+            {
+                PointsLabel = late == 0 && rules.PerMonthOnTime > 0 && account.MonthsOnTime < rules.MaxMonthsOnTime ? Text("ui.puntaje.por_mes", rules.PerMonthOnTime) : string.Empty,
+            });
 
             double share = Economy.CreditScoreRules.DebtShare(player);
             bool noSalary = player.LastDebtPayment > 0 && (player.Job == null || player.LastPayslip == null || player.LastPayslip.Net <= 0);
@@ -3238,7 +3247,10 @@ namespace MistakesLife.Core.Presentation
                 T("ui.puntaje.tiempo"),
                 years >= 2 ? Text("ui.puntaje.anos", years) : years == 1 ? T("ui.puntaje.un_ano")
                     : months >= 2 ? Text("ui.puntaje.meses", months) : months == 1 ? T("ui.puntaje.un_mes") : T("ui.puntaje.menos_mes"),
-                years > 0 ? CreditFactorView.Up : CreditFactorView.Even));
+                years > 0 ? CreditFactorView.Up : CreditFactorView.Even)
+            {
+                PointsLabel = rules.PerYearWithAccount > 0 && years < rules.MaxYearsWithAccount ? Text("ui.puntaje.por_ano", rules.PerYearWithAccount) : string.Empty,
+            });
 
             factors.Add(new CreditFactorView(
                 T(rules.Registry),
@@ -3268,8 +3280,13 @@ namespace MistakesLife.Core.Presentation
                 registry = Text("ui.puntaje.en_registro", T(rules.Registry), debt, worst.MonthsLate, MoneyLabel(worst.Balance));
             }
 
-            return new CreditScoreView(score, Economy.CreditScoreRules.Max, T(band.Phrase), rules.Bands.IndexOf(band), factors, year, registry)
+            int at = rules.Bands.IndexOf(band);
+            Content.CreditBandDefinition? next = at + 1 < rules.Bands.Count ? rules.Bands[at + 1] : null;
+            return new CreditScoreView(score, Economy.CreditScoreRules.Max, T(band.Phrase), at, factors, year, registry)
             {
+                NextLabel = next == null ? string.Empty : Text(next.From - score == 1 ? "ui.puntaje.falta_uno" : "ui.puntaje.faltan", next.From - score, T(next.Phrase)),
+                LateCostLabel = rules.MaxDropPerMonth > 0 ? Text("ui.puntaje.atrasarte", rules.MaxDropPerMonth) : string.Empty,
+                Opens = ScoreOpens(player, score),
                 BandStarts = rules.Bands.Select(b => b.From).ToList(),
                 BandPhrases = rules.Bands.Select(b => T(b.Phrase)).ToList(),
             };
@@ -3297,7 +3314,7 @@ namespace MistakesLife.Core.Presentation
             // Montos redondos, como los que ofrece un banco: con la inflación, $1.000.000 de los paquetes
             // puede ser $1.440.000 de hoy; se muestra $1.400.000.
             List<decimal> amounts = loan.Amounts
-                .Select(a => RoundAmount(PayrollCalculator.ToToday(a, index)))
+                .Select(a => RoundAmount(PayrollCalculator.ToToday(a, index), up: a == loan.Amounts[0]))
                 .Where(a => a <= max)
                 .Distinct()
                 .ToList();
@@ -3313,7 +3330,7 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>Redondea un monto a sus dos primeras cifras: 1.440.000 → 1.400.000; 430.000 → 430.000.</summary>
-        private static decimal RoundAmount(decimal amount)
+        private static decimal RoundAmount(decimal amount, bool up = false)
         {
             if (amount <= 0)
             {
@@ -3326,7 +3343,9 @@ namespace MistakesLife.Core.Presentation
                 step *= 10;
             }
 
-            return Math.Round(amount / step, MidpointRounding.AwayFromZero) * step;
+            // El monto más chico se redondea hacia arriba: si no, quedaba bajo el mínimo del banco y el
+            // banco rechazaba una opción que él mismo mostraba.
+            return (up ? Math.Ceiling(amount / step) : Math.Round(amount / step, MidpointRounding.AwayFromZero)) * step;
         }
 
         /// <summary>Simulas un crédito de consumo de ese monto (dinero de hoy) en esas cuotas: no cambia nada.</summary>
@@ -5262,6 +5281,7 @@ namespace MistakesLife.Core.Presentation
             {
                 Economy.BankRules.Refusal refusal = Economy.BankRules.Check(Session.World, banks, bank, player);
                 string name = T(bank.Id);
+                double index = Session.World.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
                 offers.Add(new BankOfferView(
                     bank.Id,
                     bank.Kind,
@@ -5271,7 +5291,14 @@ namespace MistakesLife.Core.Presentation
                     T(bank.AccountKind),
                     bank.Lines.Select(T).ToList(),
                     refusal == Economy.BankRules.Refusal.None,
-                    RefusalLabel(banks, bank, player, refusal)));
+                    RefusalLabel(banks, bank, player, refusal))
+                {
+                    FeeLabel = MoneyLabel(PayrollCalculator.ToToday(bank.MonthlyFee, index)),
+                    IsFree = bank.MonthlyFee <= 0,
+                    LendsLabel = bank.LoanMax > 0 ? MoneyLabel(RoundAmount(PayrollCalculator.ToToday(bank.LoanMax, index))) : string.Empty,
+                    CardsLabel = string.Join(", ", bank.Cards.Select(T)),
+                    Requirements = BankRequirements(banks, bank, player),
+                });
             }
 
             return offers;

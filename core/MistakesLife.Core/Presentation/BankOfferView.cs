@@ -47,5 +47,20 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Por qué no ("Pide un sueldo líquido de $600.000; ganas $450.000"); vacío si puedes.</summary>
         public string Reason { get; }
+
+        /// <summary>Lo que cobra al mes por la cuenta ("$0" o "$7.900").</summary>
+        public string FeeLabel { get; set; } = string.Empty;
+
+        /// <summary>Si no cobra mantención.</summary>
+        public bool IsFree { get; set; }
+
+        /// <summary>Lo más que presta ("$15.000.000"); vacío si no presta.</summary>
+        public string LendsLabel { get; set; } = string.Empty;
+
+        /// <summary>Las tarjetas de crédito que da ("Clásica, Gold"); vacío si no da.</summary>
+        public string CardsLabel { get; set; } = string.Empty;
+
+        /// <summary>Lo que pide para abrirte la cuenta, cada cosa con si ya la tienes.</summary>
+        public IReadOnlyList<BankRequirementView> Requirements { get; set; } = new List<BankRequirementView>();
     }
 }
