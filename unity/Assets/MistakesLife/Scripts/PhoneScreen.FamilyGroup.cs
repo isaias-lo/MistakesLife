@@ -57,7 +57,10 @@ namespace MistakesLife.Unity
                 _pinBar!.gameObject.SetActive(true);
             }
 
-            Pieces.GroupMembers(_body, group.Members.Select(m => (Texture?)faces.Of(presenter, m.Id)), group.MembersLabel);
+            Pieces.GroupMembers(_appTools, group.Members.Select(m => (Texture?)faces.Of(presenter, m.Id)).ToList());
+            _appTools.gameObject.SetActive(true);
+            TextMeshProUGUI names = UiFactory.Label(_body, group.MembersLabel, TextSize.Note, Theme.PaperMutedInk);
+            names.alignment = TextAlignmentOptions.Center;
 
             string day = string.Empty;
             foreach (GroupBubbleView message in group.Messages.Skip(group.Messages.Count - GroupMessagesShown))

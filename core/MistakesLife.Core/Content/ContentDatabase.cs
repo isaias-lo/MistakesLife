@@ -3706,6 +3706,7 @@ namespace MistakesLife.Core.Content
             foreach (GroupRequestDefinition request in _groupRequests.Values)
             {
                 yield return new KeyValuePair<string, string>(request.Id, $"grupo_pedir {request.Id}");
+                yield return new KeyValuePair<string, string>(request.ShortKey, $"grupo_pedir {request.Id}, botón");
                 foreach (GroupAnswerDefinition answer in request.Answers)
                 {
                     yield return new KeyValuePair<string, string>(answer.Id, $"grupo_pedir {request.Id}, respuesta");

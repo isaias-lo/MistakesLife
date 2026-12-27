@@ -1605,7 +1605,7 @@ El jugador con Mensajito y al menos dos personas en su familia tiene el grupo "F
 
 Un mensaje con `fijar` necesita también el texto `<id>.cambiado`, que se ve (con el de siempre tachado) mientras rige un cambio de fin de semana.
 
-`grupo_pedir/*.json` son los motivos para pedirle el cambio a quien fijó el horario: `id` (`grupo.pedir.<motivo>`), `condiciones`, `cumple_amigo` (solo si un amigo de verdad cumple años en las próximas 4 semanas; el texto lo nombra con `{amigo}`) y `respuestas`, en orden: contesta la primera que calce con `carino_minimo`, `rencor_maximo` y `semanas_desde_cambio`. `acepta` cambia el fijado. La última es siempre el "no".
+`grupo_pedir/*.json` son los motivos para pedirle el cambio a quien fijó el horario: `id` (`grupo.pedir.<motivo>`), `condiciones`, `cumple_amigo` (solo si un amigo de verdad cumple años en las próximas 4 semanas; el texto lo nombra con `{amigo}`) y `respuestas`, en orden: contesta la primera que calce con `carino_minimo`, `rencor_maximo` y `semanas_desde_cambio`. `acepta` cambia el fijado. La última es siempre el "no". Cada motivo tiene dos textos: `<id>` es lo que escribes en el grupo y `<id>.corta` es el motivo solo, para el botón.
 
 ### Escribir tú primero (escribir/)
 

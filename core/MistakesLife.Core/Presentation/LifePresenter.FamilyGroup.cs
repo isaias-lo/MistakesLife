@@ -72,7 +72,7 @@ namespace MistakesLife.Core.Presentation
             Character? friend = FamilyGroupRules.BirthdayFriend(world, player);
             return new FamilyGroupView(T("ui.grupo.nombre"), Text("ui.grupo.integrantes", string.Join(", ", members.Select(m => m.Name))), members,
                 GroupPin(world, group), bubbles, replies, leave, awaiting?.Poll ?? false,
-                eventFirst ? new List<ChatOpenerView>() : requests.Select(r => new ChatOpenerView(r.Id, T(r.Id).Replace("{amigo}", friend?.FirstName ?? string.Empty))).ToList(),
+                eventFirst ? new List<ChatOpenerView>() : requests.Select(r => new ChatOpenerView(r.Id, T(r.ShortKey).Replace("{amigo}", friend?.FirstName ?? string.Empty))).ToList(),
                 Text("ui.grupo.pedir.nota", GroupName(group.PinnedBy)),
                 eventFirst && (awaiting != null || requests.Count > 0));
         }

@@ -16,27 +16,29 @@ namespace MistakesLife.Unity
     /// </summary>
     public static partial class Pieces
     {
-        private const int GroupFace = 64;
+        private const int GroupFace = 60;
+        private const int GroupFacesShown = 5;
         private const int GroupVoteFace = 48;
         private const int GroupPhotoHeight = 380;
         private const int GroupBar = 16;
 
-        /// <summary>Las caras de los que están en el grupo y sus nombres, arriba de los mensajes.</summary>
-        public static RectTransform GroupMembers(Transform parent, IEnumerable<Texture?> faces, string names)
+        /// <summary>
+        /// Las caras de los que están en el grupo, en la barra de la app: así se ve con quién hablas aunque bajes por los
+        /// mensajes. Los que no caben van como número ("+2").
+        /// </summary>
+        public static void GroupMembers(Transform bar, IReadOnlyList<Texture?> faces)
         {
-            RectTransform strip = Stack(parent, "Integrantes", 6);
-            RectTransform row = Line(strip, "Caras");
-            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 10;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            foreach (Texture? face in faces)
+            int shown = faces.Count > GroupFacesShown ? GroupFacesShown - 1 : faces.Count;
+            for (int i = 0; i < shown; i++)
             {
-                Carnet(row, face, GroupFace);
+                Carnet(bar, faces[i], GroupFace);
             }
 
-            TextMeshProUGUI label = UiFactory.Label(strip, names, TextSize.Note, Theme.PaperMutedInk);
-            label.alignment = TextAlignmentOptions.Center;
-            return strip;
+            if (faces.Count > shown)
+            {
+                TextMeshProUGUI more = UiFactory.Label(bar, "+" + (faces.Count - shown), TextSize.Note, Color.white, FontStyles.Bold, Face.Mono);
+                more.textWrappingMode = TextWrappingModes.NoWrap;
+            }
         }
 
         /// <summary>

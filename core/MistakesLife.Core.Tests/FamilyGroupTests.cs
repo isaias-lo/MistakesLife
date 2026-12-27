@@ -292,6 +292,7 @@ namespace MistakesLife.Core.Tests
 
             var life = new LifePresenter(session);
             Assert.Contains(life.FamilyGroup()!.Requests, r => r.Text.Contains(friend.FirstName, StringComparison.Ordinal));
+            Assert.DoesNotContain(life.FamilyGroup()!.Requests, r => r.Text.Contains("¿Podemos", StringComparison.Ordinal));
             life.AskWeekendSwap("grupo.pedir.cumpleanos");
             Assert.Contains(life.FamilyGroup()!.Messages, m => m.FromPlayer && m.Text.Contains(friend.FirstName, StringComparison.Ordinal));
         }

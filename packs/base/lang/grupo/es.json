@@ -92,6 +92,9 @@
   "grupo.hijo.permiso.resp.no.contesta": "Todos pueden menos yo",
 
   "grupo.pedir.cumpleanos": "¿Podemos cambiar el fin de semana? Es el cumpleaños de {amigo}",
+  "grupo.pedir.cumpleanos.corta": "Es el cumpleaños de {amigo}",
+  "grupo.pedir.carrete.corta": "Tengo un carrete",
+  "grupo.pedir.en_casa.corta": "Quiero quedarme en mi casa",
   "grupo.pedir.carrete": "¿Podemos cambiar el fin de semana? Tengo un carrete",
   "grupo.pedir.en_casa": "¿Podemos cambiar el fin de semana? Quiero quedarme en mi casa",
   "grupo.cambio.si": "Claro. Nos vemos el sábado siguiente. Pásalo bien",

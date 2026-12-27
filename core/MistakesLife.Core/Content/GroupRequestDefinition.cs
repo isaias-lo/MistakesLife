@@ -18,6 +18,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("id", Required = Required.Always)]
         public string Id { get; set; } = string.Empty;
 
+        /// <summary>El motivo solo, para el botón ("Es el cumpleaños de Maite").</summary>
+        [JsonIgnore]
+        public string ShortKey => Id + ".corta";
+
         [JsonProperty("condiciones")]
         public string? Conditions { get; set; }
 
