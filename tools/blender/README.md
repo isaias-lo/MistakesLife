@@ -35,6 +35,10 @@ fotos dentro del juego.
 las salidas: vereda, árboles, techos de dos aguas, ventanas, bancas, faroles, rejas y autos. Así
 todos los lugares se ven del mismo barrio.
 
+Los cuerpos de `gente.py` traen huesos (`HUESOS`): Unity los gira por código (`PersonMotion.cs` y
+`PersonPoses.cs`). Los nombres de los huesos no se cambian. `gente_cosas.py` tiene lo que usan mientras hacen
+algo: celular, libro, cuchara, olla, cuaderno, cubos y la silla.
+
 `calle.py` arma la calle del barrio que se ve detrás de la casa (`NeighborhoodBuilder.cs`): las
 casas por nivel del hogar (`barrio.casa_humilde`, `barrio.casa_media`, `barrio.casa_acomodada`),
 el colegio, el almacén, la plaza, el paradero, el árbol, el auto y los escombros del terremoto.

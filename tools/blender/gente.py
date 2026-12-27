@@ -860,4 +860,115 @@ def cuerpo(tipo):
             o.select_set(True)
             bpy.context.view_layer.objects.active = o
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-    return obj
+    return _esqueleto(P, R, tipo)
+
+
+# ------------------------------------------------------------------ esqueleto
+
+# Los huesos del cuerpo (D16b, "la escena 3D viva"): nombre, desde qué punto, hasta qué punto y su
+# padre. Los puntos son los del cuerpo (P en cuerpo()). Unity los mueve por código para que la gente
+# haga cosas (cocinar, sentarse, mirar el celular): ver PersonMotion.cs. "Izq" es la izquierda de la
+# persona, que mira a la cámara. Los nombres no se cambian: Unity los busca así.
+HUESOS = [
+    ("Caderas", "pelvis", "cintura", None),
+    ("Columna", "cintura", "pecho", "Caderas"),
+    ("Pecho", "pecho", "cuello", "Columna"),
+    ("Cuello", "cuello", "coronilla", "Pecho"),
+    ("BrazoIzq", "homI", "codI", "Pecho"),
+    ("AntebrazoIzq", "codI", "munI", "BrazoIzq"),
+    ("ManoIzq", "munI", "puntaI", "AntebrazoIzq"),
+    ("BrazoDer", "homD", "codD", "Pecho"),
+    ("AntebrazoDer", "codD", "munD", "BrazoDer"),
+    ("ManoDer", "munD", "puntaD", "AntebrazoDer"),
+    ("MusloIzq", "cadI", "rodI", "Caderas"),
+    ("PiernaIzq", "rodI", "tobI", "MusloIzq"),
+    ("PieIzq", "tobI", "pieI", "PiernaIzq"),
+    ("MusloDer", "cadD", "rodD", "Caderas"),
+    ("PiernaDer", "rodD", "tobD", "MusloDer"),
+    ("PieDer", "tobD", "pieD", "PiernaDer"),
+]
+
+
+def _peso_huesos(V, P, R):
+    """Cuánto sigue cada vértice a cada hueso. Gana el hueso cuya superficie queda más cerca (la
+    distancia al eje menos el grosor del cuerpo ahí), y cerca de una articulación se reparte con el
+    hueso vecino (padre o hijo) para que el codo o la rodilla se doblen suave y no como bisagra."""
+    n = len(HUESOS)
+    D = np.empty((len(V), n))
+    for i, (_, a, b, _) in enumerate(HUESOS):
+        A, B = np.array(P[a]), np.array(P[b])
+        ra, rb = R.get(a, R.get("cuello")), R.get(b, R.get(a, R.get("cuello")))
+        AB = B - A
+        t = np.clip(((V - A) @ AB) / max(AB @ AB, 1e-9), 0.0, 1.0)
+        cerca = A + t[:, None] * AB
+        D[:, i] = np.linalg.norm(V - cerca, axis=1) - (ra + (rb - ra) * t)
+    vecinos = []
+    nombres = [h[0] for h in HUESOS]
+    for i, (nombre, _, _, padre) in enumerate(HUESOS):
+        v = {i}
+        if padre:
+            v.add(nombres.index(padre))
+        v.update(j for j, h in enumerate(HUESOS) if h[3] == nombre)
+        vecinos.append(sorted(v))
+    mejor = np.argmin(D, axis=1)
+    W = np.zeros_like(D)
+    SIGMA = 0.025
+    for k in range(len(V)):
+        b = mejor[k]
+        dmin = D[k, b]
+        for j in vecinos[b]:
+            dif = D[k, j] - dmin
+            if dif < 0.08:
+                W[k, j] = math.exp(-dif / SIGMA)
+    W /= W.sum(axis=1, keepdims=True)
+    return W
+
+
+def _esqueleto(P, R, tipo):
+    """Une el cuerpo, las manos y los zapatos en una sola malla y le pone huesos con sus pesos.
+    El cuerpo ya está girado medio vuelta (mira hacia -z de Unity): los puntos se giran igual."""
+    mallas = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in mallas:
+        o.select_set(True)
+    cuerpo_obj = next(o for o in mallas if o.name.startswith("Cuerpo"))
+    bpy.context.view_layer.objects.active = cuerpo_obj
+    bpy.ops.object.join()
+    cuerpo_obj.name = "Cuerpo"
+
+    P = dict(P)
+    for lado in "ID":
+        x, y, _ = P["mano" + lado]
+        P["punta" + lado] = (x, y, 0.74)
+    P["coronilla"] = (0.0, 0.0, 1.62 + 0.25)
+    girado = {k: (-v[0], -v[1], v[2]) for k, v in P.items()}
+
+    arm = bpy.data.armatures.new("Esqueleto")
+    esq = bpy.data.objects.new("Esqueleto", arm)
+    bpy.context.scene.collection.objects.link(esq)
+    bpy.ops.object.select_all(action="DESELECT")
+    esq.select_set(True)
+    bpy.context.view_layer.objects.active = esq
+    bpy.ops.object.mode_set(mode="EDIT")
+    hechos = {}
+    for nombre, a, b, padre in HUESOS:
+        hueso = arm.edit_bones.new(nombre)
+        hueso.head = girado[a]
+        hueso.tail = girado[b]
+        hueso.roll = 0.0
+        if padre:
+            hueso.parent = hechos[padre]
+            hueso.use_connect = False
+        hechos[nombre] = hueso
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    V = np.array([v.co[:] for v in cuerpo_obj.data.vertices])
+    W = _peso_huesos(V, girado, R)
+    for i, (nombre, _, _, _) in enumerate(HUESOS):
+        grupo = cuerpo_obj.vertex_groups.new(name=nombre)
+        for k in np.nonzero(W[:, i] > 0.001)[0]:
+            grupo.add([int(k)], float(W[k, i]), "REPLACE")
+    cuerpo_obj.parent = esq
+    mod = cuerpo_obj.modifiers.new("Esqueleto", "ARMATURE")
+    mod.object = esq
+    return cuerpo_obj

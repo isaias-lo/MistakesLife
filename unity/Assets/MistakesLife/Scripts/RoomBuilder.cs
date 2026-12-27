@@ -271,8 +271,8 @@ namespace MistakesLife.Unity
             });
 
             string? rented = home.HousingTypeId;
-            bool sofa = rented == RentedFlat || rented == RentedHouse || (rented == null && level >= 25);
-            bool tv = rented == RentedFlat || rented == RentedHouse || (rented == null && level >= 40);
+            bool sofa = home.HasSofa;
+            bool tv = home.HasTv;
             bool plant = rented == RentedHouse || (rented == null && level >= 60);
 
             if (sofa)
@@ -297,9 +297,9 @@ namespace MistakesLife.Unity
                 });
             }
 
-            if (rented == RentedFlat || rented == RentedHouse)
+            if (home.HasKitchen)
             {
-                // Lo propio de vivir por tu cuenta: una cocina que tú llenas.
+                // La cocina a gas: la tuya si vives por tu cuenta, o la de tu familia (su casa tenía ahí un hueco).
                 Models.Place(kit, anchors["ancla.cocina"], "mueble.cocina", k =>
                 {
                     k.Box("Mueble de cocina", new Vector3(0f, 0.45f, 0f), new Vector3(0.9f, 0.9f, 0.55f), new Color(0.88f, 0.88f, 0.86f));
@@ -364,7 +364,11 @@ namespace MistakesLife.Unity
         /// <paramref name="markerSize"/> es mayor que 0, con un círculo a sus pies y una bolita
         /// sobre la cabeza.
         /// </summary>
-        public static void Person(ShapeKit kit, HomeMemberView member, Vector3 feet, int index, float markerSize = 0.7f)
+        public static void Person(ShapeKit kit, HomeMemberView member, Vector3 feet, int index, float markerSize = 0.7f) =>
+            Person(kit, member, feet, index, FaceTurn, null, markerSize);
+
+        /// <summary>Igual, pero mirando hacia donde se diga y haciendo algo (<see cref="HomePeople"/>).</summary>
+        public static void Person(ShapeKit kit, HomeMemberView member, Vector3 feet, int index, Quaternion turn, PersonStance? stance, float markerSize = 0.7f)
         {
             float height = member.Stage switch
             {
@@ -383,11 +387,11 @@ namespace MistakesLife.Unity
             Color shirt = shirts[index % shirts.Length];
 
             // Con las piezas de Blender: una persona con su cara, a su estatura (B8).
-            float? crown = PersonBuilder.Build(kit, member, feet, FaceTurn, member.IsPlayer ? Palette.Player.color : shirt);
+            float? crown = PersonBuilder.Build(kit, member, feet, turn, member.IsPlayer ? Palette.Player.color : shirt, stance);
             if (crown.HasValue)
             {
                 float realHeight = (float)member.Height;
-                if (member.AgeInYears >= CaneFromAge)
+                if (member.AgeInYears >= CaneFromAge && (stance == null || stance.OnFoot))
                 {
                     Cane(kit, null, feet, realHeight, realHeight * 0.28f);
                 }
