@@ -27,6 +27,9 @@ namespace MistakesLife.Unity
         /// <summary>Ancho máximo de la pastilla del lugar: deja libre la del tiempo libre.</summary>
         private const float PlaceWidth = 460f;
 
+        /// <summary>Lado del cuadrito rosa con el reloj del tiempo libre.</summary>
+        private const float FreeTimeBadge = 72f;
+
         private const float NewsFace = 104f;
         private const float StatIcon = 60f;
         private const float StatBarHeight = 14f;
@@ -94,7 +97,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// Abajo de la escena: a la izquierda la pastilla rosa de tu tiempo libre; a la derecha, dónde estás. Al
+        /// Abajo de la escena: a la izquierda la pastilla de tu tiempo libre; a la derecha, dónde estás. Al
         /// tocar el lugar (o al pasar el dedo rápido de lado) la escena cambia entre tu casa, tu barrio y tu pega.
         /// </summary>
         private void BuildSceneFoot(RectTransform focus)
@@ -186,7 +189,7 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>La pastilla rosa: "6 tiempos libres". Se toca y abre "Tu tiempo libre". Solo si ya tienes horario.</summary>
+        /// <summary>La pastilla del tiempo libre: el reloj en rosa, el número y "tiempos libres", clara como las demás. Se toca y abre "Tu tiempo libre". Solo si ya tienes horario.</summary>
         private void DrawFreeTime(LifePresenter presenter, LifeSnapshot life)
         {
             UiFactory.Clear(_freeTime);
@@ -197,14 +200,24 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            RectTransform pill = Pill(_freeTime, "Tiempo libre", Theme.FreePill, () =>
+            RectTransform pill = Pill(_freeTime, "Tiempo libre", Theme.OverSceneBar, () =>
             {
                 Sounds.Play(Sound.PageTurn);
                 _freeTimeScreen.Show(presenter);
             });
-            Icons.Place(pill, Icons.FreeTime, 56, Theme.FreePillInk);
-            OneLine(UiFactory.Label(pill, free.Left == 1 ? presenter.Text("ui.tardes.costo_una") : presenter.Text("ui.tardes.costo", free.Left),
-                TextSize.Body, Theme.FreePillInk, FontStyles.Bold));
+            pill.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(14, 30, 8, 8);
+
+            // El rosa de la tarde queda solo en el cuadrito del reloj; el número manda, como en las estadísticas.
+            RectTransform badge = UiFactory.Child(pill, "Reloj");
+            UiFactory.RoundedImage(badge.gameObject, Theme.FreeTime).raycastTarget = false;
+            LayoutElement badgeSize = badge.gameObject.AddComponent<LayoutElement>();
+            badgeSize.minWidth = badgeSize.preferredWidth = FreeTimeBadge;
+            badgeSize.minHeight = badgeSize.preferredHeight = FreeTimeBadge;
+            Across(badge, 0, TextAnchor.MiddleCenter);
+            Icons.Place(badge, Icons.FreeTime, 50, Theme.FreeTimeOnChip);
+            OneLine(UiFactory.Label(pill, free.Left.ToString(), TextSize.Subtitle, Theme.Ink, FontStyles.Bold));
+            OneLine(UiFactory.Label(pill, presenter.Text(free.Left == 1 ? "ui.principal.tiempo_libre" : "ui.principal.tiempos_libres"),
+                TextSize.Note, Theme.MutedInk));
         }
 
         /// <summary>Si es un mes normal: nada que decidir, sin capítulo ni "Lo que pasó" abiertos.</summary>
