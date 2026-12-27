@@ -249,6 +249,9 @@ namespace MistakesLife.Unity
                 }
             }
 
+            // El alto que sobra se lo lleva un espacio vacío: si no, los avisos y la encuesta se estiran.
+            UiFactory.Child(chat, "Sobra").gameObject.AddComponent<LayoutElement>().flexibleHeight = 1000f;
+
             RectTransform actions = Pieces.SideRow(frame.Body, TapHeight, 12);
             actions.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
             foreach (MiTuboChoiceView action in live.Actions)
@@ -377,7 +380,7 @@ namespace MistakesLife.Unity
             for (int i = live.Lines.Count - 1; i >= 0; i--)
             {
                 MiTuboLiveLineView line = live.Lines[i];
-                float room = IsPoll(presenter, line, live) ? 2.1f : line.Kind == MiTuboLiveRules.LineNote ? 0.7f : 1f;
+                float room = IsPoll(presenter, line, live) ? 2f : line.Kind == MiTuboLiveRules.LineNote ? 0.7f : 1f;
                 used += room + (line.Text.Length > LongLine ? 0.4f : 0f);
                 if (used > ChatRoom && shown.Count > 0)
                 {
