@@ -1,6 +1,7 @@
 [
   {
     "id": "accion.chile.fonda.cueca",
+    "tiempo_libre": { "grupo": "salir", "icono": "🎶" },
     "grupo": "gente",
     "icono": "baile",
     "lugar": "lugar.chile.fonda",
@@ -11,6 +12,7 @@
   },
   {
     "id": "accion.chile.fonda.comer",
+    "tiempo_libre": { "grupo": "salir", "icono": "🎉" },
     "grupo": "gente",
     "icono": "comida",
     "lugar": "lugar.chile.fonda",

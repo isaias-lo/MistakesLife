@@ -1,6 +1,7 @@
 [
   {
     "id": "accion.estudiar_prueba",
+    "tiempo_libre": { "grupo": "aprender", "icono": "📝" },
     "grupo": "estudios",
     "edad_minima": 6,
     "edad_maxima": 19,
@@ -10,6 +11,7 @@
   },
   {
     "id": "accion.repasar",
+    "tiempo_libre": { "grupo": "aprender", "icono": "📚" },
     "grupo": "estudios",
     "edad_minima": 6,
     "condiciones": "(jugador.en_clases || jugador.en_la_u) && jugador.ramos_con_preguntas == 0",
@@ -54,6 +56,7 @@
   },
   {
     "id": "accion.deporte",
+    "tiempo_libre": { "grupo": "deporte", "icono": "👟" },
     "grupo": "salud",
     "edad_minima": 6,
     "veces_al_mes": 3,
@@ -61,9 +64,33 @@
   },
   {
     "id": "accion.descansar",
+    "tiempo_libre": { "grupo": "casa", "icono": "😴" },
     "grupo": "salud",
     "edad_minima": 6,
     "veces_al_mes": 2,
     "cambia": { "energia": 6 }
+  },
+  {
+    "id": "accion.casa.tele",
+    "tiempo_libre": { "grupo": "casa", "icono": "📺" },
+    "grupo": "salud",
+    "edad_minima": 6,
+    "veces_al_mes": 2,
+    "cambia": { "felicidad": 2, "energia": 1 }
+  },
+  {
+    "id": "accion.casa.ordenar",
+    "tiempo_libre": { "grupo": "casa", "icono": "🧹" },
+    "grupo": "salud",
+    "edad_minima": 8,
+    "cambia": { "felicidad": 1, "salud": 1, "energia": -2 }
+  },
+  {
+    "id": "accion.casa.leer",
+    "tiempo_libre": { "grupo": "aprender", "icono": "📖" },
+    "grupo": "salud",
+    "edad_minima": 6,
+    "veces_al_mes": 2,
+    "cambia": { "inteligencia": 1, "felicidad": 1 }
   }
 ]

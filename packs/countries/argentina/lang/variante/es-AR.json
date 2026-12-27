@@ -1077,5 +1077,15 @@
   "grupo.cambio.si": "Claro. Nos vemos el sábado siguiente. Pasala bien",
   "grupo.cambio.ya_bueno": "Bueno, dale. Pero el siguiente no me fallás",
   "grupo.cambio.carrete_si": "Dale, pero me avisás cuando llegues a casa",
-  "grupo.cambio.en_casa_si": "Te voy a extrañar. Descansá, nos vemos el siguiente"
+  "grupo.cambio.en_casa_si": "Te voy a extrañar. Descansá, nos vemos el siguiente",
+  "ui.ciudad.pregunta": "¿Qué necesitás?",
+  "ui.salida.titulo": "Qué podés hacer",
+  "ui.salida.otra_pega": "Buscar otro laburo",
+  "ui.salida.otra_pega.linea": "Uno que te canse menos",
+  "ui.ciudad.hora": "Ver tu turno médico",
+  "ui.ciudad.vivir.linea": "Alquiler o compra",
+  "ui.ciudad.arriendo": "Ver tu alquiler",
+  "ui.ciudad.testamento.linea": "Escribanía",
+  "ui.salida.estudiar.linea": "Tus materias y tus notas",
+  "accion.casa.ordenar.resultado": "Ordenaste y limpiaste todo. La casa parece otra, y vos también."
 }

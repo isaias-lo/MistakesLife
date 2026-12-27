@@ -160,6 +160,14 @@ namespace MistakesLife.Core.Content
             "manos", "plata", "pega", "casa", "viaje", "baile", "copa", "adios",
         };
 
+        /// <summary>Si sale en Tiempo libre, en qué grupo y con qué emoji (D16c-B2); null si no sale.</summary>
+        [JsonProperty("tiempo_libre")]
+        public LeisureDefinition? Leisure { get; set; }
+
+        /// <summary>La clave de su nombre corto en Tiempo libre ("Cine").</summary>
+        [JsonIgnore]
+        public string ShortKey => Id + ".corto";
+
         [JsonIgnore]
         public Expression? CompiledLikes { get; set; }
 

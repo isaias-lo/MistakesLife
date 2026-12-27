@@ -27,15 +27,13 @@ namespace MistakesLife.Unity
         /// <summary>Ancho máximo de la pastilla del lugar: deja libre la del tiempo libre.</summary>
         private const float PlaceWidth = 460f;
 
-        /// <summary>Lado del cuadrito rosa con el reloj del tiempo libre.</summary>
-        private const float FreeTimeBadge = 72f;
 
         private const float NewsFace = 104f;
         private const float StatIcon = 60f;
         private const float StatBarHeight = 14f;
 
         /// <summary>Cuántas cosas que mueven una estadística caben en la ventanita; el resto, en la pantalla entera.</summary>
-        private const int PopupCauses = 3;
+        private const int PopupCauses = 2;
 
         /// <summary>La ventanita de una estadística, si está abierta.</summary>
         private RectTransform? _statPopup;
@@ -68,13 +66,6 @@ namespace MistakesLife.Unity
             who.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(10, 36, 10, 10);
             _portrait = new PlayerPortrait(transform);
             _profile = new ProfileScreen(_safe, _portrait);
-            _hub = new LifeHubScreen(_safe, _portrait.Texture, transform)
-            {
-                ModuleChosen = OpenModule,
-                PhotoChosen = OpenStory,
-                PlaceChosen = (place, activity) => _map.ShowAt(_presenter!, place, activity),
-                Changed = ActionDone,
-            };
             _story = new StoryScreen(_safe, _portrait.Texture) { DoorChosen = OpenStoryDoor };
             ProfileScreen.PortraitImage(who, _portrait.Texture, PillHeight - 20f);
             RectTransform names = UiFactory.Column(who, "Nombre y mes", 0, 0);
@@ -97,8 +88,8 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// Abajo de la escena: a la izquierda la pastilla de tu tiempo libre; a la derecha, dónde estás. Al
-        /// tocar el lugar (o al pasar el dedo rápido de lado) la escena cambia entre tu casa, tu barrio y tu pega.
+        /// Abajo de la escena, a la izquierda: dónde estás. En tu casa se toca y abre dónde vives; en las otras vistas
+        /// pasa a la que sigue. Con el dedo de lado la escena cambia entre tu casa, tu barrio y tu pega.
         /// </summary>
         private void BuildSceneFoot(RectTransform focus)
         {
@@ -110,12 +101,7 @@ namespace MistakesLife.Unity
             foot.sizeDelta = new Vector2(-2f * PillInset, PlaceHeight);
             HorizontalLayoutGroup row = Across(foot, 24, TextAnchor.LowerLeft);
             row.childForceExpandHeight = true;
-            _freeTime = UiFactory.Child(foot, "Tu tiempo libre");
-            Across(_freeTime, 0, TextAnchor.MiddleLeft).childForceExpandHeight = true;
-            RectTransform gap = UiFactory.Child(foot, "Espacio");
-            gap.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-
-            _placePill = Pill(foot, "Lugar", Theme.OverSceneHint, () => NextView(1));
+            _placePill = Pill(foot, "Lugar", Theme.OverSceneHint, TapPlace);
             _placeLabel = UiFactory.Label(_placePill, string.Empty, TextSize.Note, Theme.Ink, FontStyles.Bold);
             // Si no cabe en dos líneas, termina en "..." en vez de achicar la letra bajo el mínimo.
             _placeLabel.overflowMode = TextOverflowModes.Ellipsis;
@@ -123,6 +109,8 @@ namespace MistakesLife.Unity
             _placeSize = _placeLabel.gameObject.AddComponent<LayoutElement>();
             _placeSize.minHeight = _placeSize.preferredHeight = PlaceHeight - 16f;
             OneLine(UiFactory.Label(_placePill, "›", TextSize.Title, Theme.MutedInk, FontStyles.Bold));
+            RectTransform gap = UiFactory.Child(foot, "Espacio");
+            gap.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
         }
 
         private LayoutElement _placeSize = null!;
@@ -133,6 +121,22 @@ namespace MistakesLife.Unity
             _placeLabel.text = text;
             _placePill.gameObject.SetActive(text.Length > 0);
             _placeSize.preferredWidth = Mathf.Min(PlaceWidth, Mathf.Ceil(_placeLabel.GetPreferredValues(text, 10000f, 0f).x) + 4f);
+        }
+
+        /// <summary>Si la vista es tu casa y ya tienes algo que ver ahí (tu arriendo, tu casa propia o los avisos).</summary>
+        private bool HomeOpens(LifePresenter presenter) =>
+            _home.View == SceneView.Room && presenter.City().Needs.Any(n => n.Id == "donde_vives");
+
+        private void TapPlace()
+        {
+            if (_presenter != null && _presenter.Phase == LifePhase.Living && HomeOpens(_presenter))
+            {
+                Sounds.Play(Sound.PageTurn);
+                _housing.Show(_presenter);
+                return;
+            }
+
+            NextView(1);
         }
 
         /// <summary>Pasa a la vista que sigue: tu casa, tu barrio y, si trabajas, tu pega.</summary>
@@ -184,37 +188,6 @@ namespace MistakesLife.Unity
                     Jump(_moneyPill, money.Label, money.IsGood, new Vector2(0f, -PillHeight - 40f));
                 }
             }
-        }
-
-        /// <summary>La pastilla del tiempo libre: el reloj en rosa, el número y "tiempos libres", clara como las demás. Se toca y abre "Tu tiempo libre". Solo si ya tienes horario.</summary>
-        private void DrawFreeTime(LifePresenter presenter, LifeSnapshot life)
-        {
-            UiFactory.Clear(_freeTime);
-            FreeTimeView? free = Normal(life) ? presenter.FreeTime() : null;
-            _freeTime.gameObject.SetActive(free != null);
-            if (free == null)
-            {
-                return;
-            }
-
-            RectTransform pill = Pill(_freeTime, "Tiempo libre", Theme.OverSceneBar, () =>
-            {
-                Sounds.Play(Sound.PageTurn);
-                _freeTimeScreen.Show(presenter);
-            });
-            pill.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(14, 30, 8, 8);
-
-            // El rosa de la tarde queda solo en el cuadrito del reloj; el número manda, como en las estadísticas.
-            RectTransform badge = UiFactory.Child(pill, "Reloj");
-            UiFactory.RoundedImage(badge.gameObject, Theme.FreeTime).raycastTarget = false;
-            LayoutElement badgeSize = badge.gameObject.AddComponent<LayoutElement>();
-            badgeSize.minWidth = badgeSize.preferredWidth = FreeTimeBadge;
-            badgeSize.minHeight = badgeSize.preferredHeight = FreeTimeBadge;
-            Across(badge, 0, TextAnchor.MiddleCenter);
-            Icons.Place(badge, Icons.FreeTime, 50, Theme.FreeTimeOnChip);
-            OneLine(UiFactory.Label(pill, free.Left.ToString(), TextSize.Subtitle, Theme.Ink, FontStyles.Bold));
-            OneLine(UiFactory.Label(pill, presenter.Text(free.Left == 1 ? "ui.principal.tiempo_libre" : "ui.principal.tiempos_libres"),
-                TextSize.Note, Theme.MutedInk));
         }
 
         /// <summary>Si es un mes normal: nada que decidir, sin capítulo ni "Lo que pasó" abiertos.</summary>
@@ -578,6 +551,7 @@ namespace MistakesLife.Unity
                 StatCause(box, cause, bar.Id);
             }
 
+            StatExits(box, presenter, bar.Id);
             if (causes.Count > PopupCauses || causes.Any(c => c.SeeDoctor))
             {
                 Pieces.Button(box, presenter.Text("ui.estados.ver_todos", causes.Count), ButtonKind.Secondary, () =>

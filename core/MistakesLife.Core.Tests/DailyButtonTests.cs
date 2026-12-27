@@ -66,6 +66,31 @@ namespace MistakesLife.Core.Tests
         }
 
         [Theory]
+        [InlineData("pais.chile")]
+        [InlineData("pais.argentina")]
+        public void AlTerminarElColegio_YaNoDiceColegio_AunqueGuardesTuLibreta(string country)
+        {
+            var session = new LifeSession(RepoPacks.Content, 1, country);
+            session.TimeMachine.Enabled = false;
+            while (session.PlayerAgeInYears < 24 && !session.IsOver)
+            {
+                if (session.Pending != null)
+                {
+                    session.Choose(session.Pending.AvailableOptions[0]);
+                    continue;
+                }
+
+                session.Advance(4);
+            }
+
+            session.World.Player.Studies = null;
+            session.World.Player.SchoolClass = null;
+
+            Assert.NotNull(new LifePresenter(session).ReportCard());
+            Assert.Equal(DailyButtonView.Work, Button(session).Kind);
+        }
+
+        [Theory]
         [InlineData(JobKind.Freelance)]
         [InlineData(JobKind.Employee)]
         public void SiTrabajas_AunqueSeaPorTuCuenta_DiceTrabajoYSePuedeTocar(JobKind kind)

@@ -1,6 +1,7 @@
 [
   {
     "id": "accion.barrio.plaza.vuelta",
+    "tiempo_libre": { "grupo": "salir", "icono": "🌳" },
     "grupo": "gente",
     "icono": "arbol",
     "lugar": "lugar.barrio.plaza",
@@ -15,6 +16,7 @@
   },
   {
     "id": "accion.barrio.plaza.pelota",
+    "tiempo_libre": { "grupo": "deporte", "icono": "⚽" },
     "grupo": "gente",
     "icono": "pelota",
     "lugar": "lugar.barrio.plaza",
@@ -31,6 +33,7 @@
   },
   {
     "id": "accion.barrio.mall.cine",
+    "tiempo_libre": { "grupo": "salir", "icono": "🎬" },
     "grupo": "gente",
     "icono": "cine",
     "lugar": "lugar.barrio.mall",
@@ -50,6 +53,7 @@
   },
   {
     "id": "accion.barrio.mall.comer",
+    "tiempo_libre": { "grupo": "salir", "icono": "🍽️" },
     "grupo": "gente",
     "icono": "comida",
     "lugar": "lugar.barrio.mall",
@@ -67,6 +71,7 @@
   },
   {
     "id": "accion.barrio.gimnasio.entrenar",
+    "tiempo_libre": { "grupo": "deporte", "icono": "💪" },
     "grupo": "gente",
     "icono": "pesas",
     "lugar": "lugar.barrio.gimnasio",
@@ -88,6 +93,7 @@
   },
   {
     "id": "accion.barrio.parque.trotar",
+    "tiempo_libre": { "grupo": "deporte", "icono": "🏃" },
     "grupo": "gente",
     "icono": "pelota",
     "lugar": "lugar.barrio.parque",
@@ -104,6 +110,7 @@
   },
   {
     "id": "accion.barrio.parque.picnic",
+    "tiempo_libre": { "grupo": "salir", "icono": "🍎" },
     "grupo": "gente",
     "icono": "sol",
     "lugar": "lugar.barrio.parque",
@@ -122,6 +129,7 @@
   },
   {
     "id": "accion.barrio.cafe.conversar",
+    "tiempo_libre": { "grupo": "salir", "icono": "☕" },
     "grupo": "gente",
     "icono": "cafe",
     "lugar": "lugar.barrio.cafe",
@@ -139,6 +147,7 @@
   },
   {
     "id": "accion.barrio.bar.tomar",
+    "tiempo_libre": { "grupo": "salir", "icono": "🍻" },
     "grupo": "gente",
     "icono": "copa",
     "lugar": "lugar.barrio.bar",

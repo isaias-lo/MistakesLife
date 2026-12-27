@@ -1,6 +1,7 @@
 [
   {
     "id": "accion.argentina.cancha.picado",
+    "tiempo_libre": { "grupo": "deporte", "icono": "⚽" },
     "grupo": "gente",
     "icono": "pelota",
     "lugar": "lugar.argentina.cancha_futbol5",
