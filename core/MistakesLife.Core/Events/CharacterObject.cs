@@ -293,6 +293,9 @@ namespace MistakesLife.Core.Events
                 case "embarazo_dos_mamas":
                     // El embarazo en curso es de dos mamás (con donante): el Registro Civil pregunta qué apellido va primero entre ellas.
                     return Value.FromBool(MistakesLife.Core.Health.FertilityRules.OtherParent(((EventScope)scope).World, _character) is Character otherMom && otherMom.Sex == _character.Sex);
+                case "ovulos_congelados":
+                    // D8-5b-2: si tiene óvulos congelados y sigue pagando la mantención.
+                    return Value.FromBool(MistakesLife.Core.Health.FertilityTreatmentRules.FrozenAge(((EventScope)scope).Content, _character).HasValue);
                 case "gestante_elegida":
                     // Con dos mamás: si ya eligieron quién lleva el embarazo.
                     return Value.FromBool(MistakesLife.Core.Health.FertilityRules.ChosenCarrier(((EventScope)scope).World, _character) != null);
@@ -1697,6 +1700,11 @@ namespace MistakesLife.Core.Events
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador.examenes_fertilidad");
                     MistakesLife.Core.Health.FertilityTreatmentRules.Examine(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
+                case "congelar_ovulos":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.congelar_ovulos");
+                    MistakesLife.Core.Health.FertilityTreatmentRules.FreezeEggs(((EventScope)scope).World, ((EventScope)scope).Content, _character);
                     return Value.Null;
                 case "elegir_gestante":
                     // Con dos mamás: jugador.elegir_gestante('yo' | 'pareja'), quién lleva el embarazo con donante.

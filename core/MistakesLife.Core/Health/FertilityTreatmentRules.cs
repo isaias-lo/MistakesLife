@@ -54,13 +54,62 @@ namespace MistakesLife.Core.Health
         public const string FailedJournal = "diario.fertilidad.intento_negativo";
         public const string StopJournal = "diario.fertilidad.dejar_tratamiento";
 
+        /// <summary>La marca de los óvulos congelados, con la edad a la que se congelaron (D8-5b-2): "fertilidad.ovulos_congelados.34".</summary>
+        public const string FrozenFlagPrefix = "fertilidad.ovulos_congelados.";
+
+        public const string FrozenJournal = "diario.fertilidad.ovulos_congelados";
+
+        /// <summary>
+        /// A qué edad congeló sus óvulos, si todavía los tiene: la marca y la cuota de mantención al día (si la canceló,
+        /// la clínica los descarta). Null si no tiene.
+        /// </summary>
+        public static int? FrozenAge(ContentDatabase content, Character person)
+        {
+            string? flag = person.Flags.FirstOrDefault(f => f.StartsWith(FrozenFlagPrefix, StringComparison.Ordinal));
+            if (flag == null || !int.TryParse(flag.Substring(FrozenFlagPrefix.Length), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int age))
+            {
+                return null;
+            }
+
+            string? upkeep = RulesFor(content, person)?.FrozenUpkeep;
+            return upkeep == null || person.Services.Values.Contains(upkeep) ? age : (int?)null;
+        }
+
+        /// <summary>
+        /// Congela sus óvulos en una clínica (boceto F): paga el procedimiento y queda con la cuota de mantención
+        /// mensual. Después, un in vitro con sus óvulos resulta según la edad a la que los congeló.
+        /// </summary>
+        public static void FreezeEggs(World world, ContentDatabase content, Character player)
+        {
+            FertilityCareDefinition rules = RulesFor(content, player) ?? throw new InvalidOperationException("Su país no trae tratamientos de fertilidad.");
+            if (player.Sex != Sex.Female || rules.FreezeEggsPrice <= 0)
+            {
+                throw new InvalidOperationException("Congelar óvulos es para una mujer, en un país que lo ofrece.");
+            }
+
+            double index = world.EconomyOf(player.Residence!.CountryId)?.PriceIndex ?? 1;
+            player.Move(world.Date, PayMovement, -PayrollCalculator.ToToday(rules.FreezeEggsPrice, index), "fertilidad.congelar_ovulos");
+            foreach (string old in player.Flags.Where(f => f.StartsWith(FrozenFlagPrefix, StringComparison.Ordinal)).ToList())
+            {
+                player.ClearFlag(old);
+            }
+
+            player.SetFlag(FrozenFlagPrefix + player.AgeInYears(world.Date).ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (rules.FrozenUpkeep != null)
+            {
+                ServiceRules.Contract(content, player, rules.FrozenUpkeep);
+            }
+
+            world.WriteJournal(player.Id, FrozenJournal);
+        }
+
         public static string FindingFlag(string finding) => "fertilidad.hallazgo." + finding;
 
         public static string FindingJournal(string finding) => "diario.fertilidad.hallazgo." + finding;
 
         /// <summary>Las claves de texto que usa el núcleo.</summary>
         public static IEnumerable<string> TextKeys =>
-            new[] { PayMovement, StartJournal, FailedJournal, StopJournal, FindingJournal(NormalFinding) }.Concat(Findings.Select(FindingJournal));
+            new[] { PayMovement, StartJournal, FailedJournal, StopJournal, FrozenJournal, "fertilidad.congelar_ovulos", FindingJournal(NormalFinding) }.Concat(Findings.Select(FindingJournal));
 
         /// <summary>Los tratamientos del país donde vive, o null.</summary>
         public static FertilityCareDefinition? RulesFor(ContentDatabase content, Character character) =>
@@ -149,7 +198,14 @@ namespace MistakesLife.Core.Health
             }
 
             List<FertilityAgeRate> table = path.Technique == Insemination ? rules.InseminationSuccess : rules.InVitroSuccess;
-            return FertilityDefinition.ForAge(table, carrier.AgeInYears(world.Date));
+            int age = carrier.AgeInYears(world.Date);
+            if (path.Technique == InVitro && FrozenAge(content, carrier) is int frozen && frozen < age)
+            {
+                // In vitro con sus óvulos congelados: cuenta la edad que tenía al congelarlos (no la del útero).
+                age = frozen;
+            }
+
+            return FertilityDefinition.ForAge(table, age);
         }
 
         /// <summary>El camino del tratamiento en curso, o null.</summary>

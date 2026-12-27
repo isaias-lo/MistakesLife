@@ -53,5 +53,24 @@
         "id": "chat.pareja.intento_negativo.resp.callar"
       }
     ]
+  },
+  {
+    "id": "chat.madre.ovulos_congelados",
+    "de": "madre",
+    "al_anotar": [
+      "diario.fertilidad.ovulos_congelados",
+      "diario.presupuesto.criopreservacion"
+    ],
+    "carino_minimo": 20,
+    "respuestas": [
+      {
+        "id": "chat.madre.ovulos_congelados.resp.gracias",
+        "carino": 3
+      },
+      {
+        "id": "chat.madre.ovulos_congelados.resp.no_presiones",
+        "carino": -1
+      }
+    ]
   }
 ]

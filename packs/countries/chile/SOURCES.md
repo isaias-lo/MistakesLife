@@ -1011,6 +1011,17 @@ La biología va en el paquete base porque es igual en todos los países; la ley 
 - Inseminación con donante en una clínica: $1.200.000 por intento (700-1.700 euros en España).
 - Quién de las dos lleva el embarazo lo eligen ellas; la probabilidad por intento es la de la tabla por edad de quien lo lleva.
 
+### Congelar y donar óvulos o semen (D8-5b-3, 26-12-2026)
+
+- Congelar óvulos: entre $2,5 y $4,5 millones (hormonas, evaluación, laboratorio y mantención inicial) y unos $35.000 al mes de mantención; Fonasa no lo cubre y las isapres hasta un 30 % según el plan (El Mostrador, 17-07-2025; Redimin). El juego cobra $3.000.000 y la cuota de $35.000 como servicio del presupuesto.
+- Donar óvulos: en Chile no se pueden comprar, pero sí compensar a quien dona; las clínicas pagan "poco más de un millón" (The Clinic, 07-12-2024). El juego da $1.000.000.
+- Donar semen: no hay ley que lo regule; el primer banco del país (Valparaíso, 2013) recibía donantes altruistas (The Clinic, 2013).
+
+**ESTIMACIONES (por confirmar):**
+- Compensación por donar semen: $150.000 en total (no encontré un monto chileno).
+- Un in vitro con óvulos congelados resulta según la edad a la que se congelaron (la tabla in vitro); la descongelación ($1,5-2 millones según El Mostrador) va incluida en el precio del camino.
+- Cada cuánto la médica habla de congelar (15 % al año a las mujeres de 31 a 38 sin hijos que la ven), cada cuánto se ve el aviso para donar con poca plata (8 % al año) y cada cuánto la mamá pregunta por los nietos (25 % al año): ritmos del juego, sin dato.
+
 ## Contratos a plazo fijo (paso 1b, `economia.contratos`)
 
 | Dato | Fuente | Uso en el juego |

@@ -4776,6 +4776,17 @@ namespace MistakesLife.Core.Content
                     path.CompiledWhen = CompileCondition(pathWhere, path.When!);
                 }
             }
+
+            if (care.FreezeEggsPrice < 0)
+            {
+                _errors.Add(new ContentError(where, "precio_congelar_ovulos no puede ser negativo."));
+            }
+
+            if (care.FrozenUpkeep != null && care.CountryId != null && _countries.TryGetValue(care.CountryId, out CountryDefinition? careCountry)
+                && !(careCountry.Economy?.Services ?? new List<ServiceDefinition>()).SelectMany(s => s.Options).Any(o => o.Id == care.FrozenUpkeep))
+            {
+                _errors.Add(new ContentError(where, $"mantencion_congelados '{care.FrozenUpkeep}' no es una opción de servicio del país."));
+            }
         }
 
         private void ValidateTherapyRules(TherapyRulesDefinition rules)

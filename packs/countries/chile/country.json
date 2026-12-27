@@ -297,6 +297,9 @@
       { "id": "servicio.seguro_banco", "icono": "🏦", "presupuesto": "tu", "condiciones": "jugador.tiene_cuenta", "opciones": [
         { "id": "servicio.seguro_banco.apoyo", "precio": 8300 }
       ] },
+      { "id": "servicio.criopreservacion", "icono": "🧊", "presupuesto": "tu", "condiciones": "jugador.ovulos_congelados", "opciones": [
+        { "id": "servicio.criopreservacion.mantencion", "precio": 35000 }
+      ] },
       { "id": "servicio.celular", "icono": "📱", "presupuesto": "tu", "condiciones": "jugador.tiene_celular || jugador.servicio('servicio.celular') != 'servicio.celular.prepago'", "opciones": [
         { "id": "servicio.celular.prepago", "precio": 5990 },
         { "id": "servicio.celular.plan", "precio": 12990 },
