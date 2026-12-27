@@ -411,13 +411,14 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Solo para las capturas: vuelve a armar la carta del momento con el tamaño final de la pantalla, en su mismo
-        /// lugar entre las capas. Devuelve si había una carta que armar (no la hay si ya se respondió).
+        /// lugar entre las capas. Devuelve si había una carta que armar (no la hay si ya se respondió, ni si está
+        /// escondida detrás de la portada con tu casa: armarla de nuevo la mostraría delante).
         /// </summary>
         public bool RefitMomentCardForCapture()
         {
             LifePresenter? presenter = _presenter;
             EventView? pending = presenter?.Snapshot().PendingEvent;
-            if (presenter == null || pending == null || _momentLayer == null || _monthCardMode || _momentPeek
+            if (presenter == null || pending == null || _momentLayer == null || !_momentLayer.gameObject.activeInHierarchy || _monthCardMode || _momentPeek
                 || _momentKey != MomentKey(presenter, pending) || presenter.MomentCard() == null)
             {
                 return false;

@@ -212,7 +212,8 @@ namespace MistakesLife.Core.Presentation
                 .Where(m => m.Date.TotalWeeks < ledger.Since.TotalWeeks && ledger.Since.WeeksSince(m.Date) <= UsualWeeks)
                 .Select(m => m.Id));
             BankMovement? biggest = ledger.Money.Where(m => m.Amount < 0 && !usual.Contains(m.Id)).OrderBy(m => m.Amount).FirstOrDefault();
-            return biggest == null ? string.Empty : Text("ui.porque.plata.distinto", FirstSentence(MovementLine(biggest).Label));
+            // Con un solo gasto, la línea de arriba ya lo dice.
+            return biggest == null || ledger.Money.Count == 1 ? string.Empty : Text("ui.porque.plata.distinto", FirstSentence(MovementLine(biggest).Label));
         }
     }
 }
