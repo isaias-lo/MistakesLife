@@ -322,10 +322,6 @@ namespace MistakesLife.Unity
         public static readonly Color DaySample = UiFactory.Hex(0xC9DEE3);
         public static readonly Color NightSampleCard = UiFactory.Hex(0x1D6679);
 
-        /// <summary>La pastilla de tu tiempo libre sobre la escena: el rosa de la tarde con tinta oscura, en los dos modos.</summary>
-        public static readonly Color FreePill = UiFactory.Hex(0xF5A7AC);
-        public static readonly Color FreePillInk = UiFactory.Hex(0x3A1115);
-
         /// <summary>Lo que se oscurece la pantalla detrás de la ventanita de una estadística: apenas, para seguir viéndola.</summary>
         public static readonly Color PopupShade = new Color(0.031f, 0.133f, 0.165f, 0.38f);
 

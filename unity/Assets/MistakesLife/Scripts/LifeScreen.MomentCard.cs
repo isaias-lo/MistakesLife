@@ -41,6 +41,9 @@ namespace MistakesLife.Unity
         private const int PlacePhotoHeight = 420;
         private const int PlacePhotoWidth = 1000;
 
+        /// <summary>Lo que puede crecer la carta al tocar otra respuesta: la foto solo va si también cabe eso.</summary>
+        private const float ChoiceGrowth = 140f;
+
         /// <summary>Hasta cuántas letras la pregunta va en la letra más grande; más larga, un tamaño menos.</summary>
         private const int ShortQuestion = 90;
         private const int LongQuestion = 170;
@@ -287,7 +290,9 @@ namespace MistakesLife.Unity
             scrollRect.content = body;
 
             // La foto del lugar va de borde a borde; el margen lo pone lo de adentro.
-            Texture2D? place = invitation == null && !_monthCardMode && card.Photo == null ? MomentPlacePhoto(presenter) : null;
+            // Si la carta es larga va sin foto: lo primero es ver la pregunta y las respuestas (Isaias, 27-12-2026).
+            bool tooLong = _momentKey != null && _noPhotoKey == _momentKey;
+            Texture2D? place = invitation == null && !_monthCardMode && card.Photo == null && !tooLong ? MomentPlacePhoto(presenter) : null;
             if (place != null)
             {
                 DrawMomentPlace(body, presenter, pending, card, place);
@@ -343,6 +348,19 @@ namespace MistakesLife.Unity
             scrollSize.preferredHeight = Mathf.Max(LayoutUtility.GetPreferredHeight(body), MinCardHeight);
             scrollSize.flexibleHeight = 0f;
             LayoutRebuilder.ForceRebuildLayoutImmediate(frame);
+            if (place != null && !keptScroll.HasValue && _momentKey != null
+                && LayoutUtility.GetPreferredHeight(body) + ChoiceGrowth > viewport.rect.height + SpareHeight(frame))
+            {
+                // Con la foto habría que deslizar para ver las respuestas: se arma otra vez sin ella. Se decide
+                // una sola vez por carta, al abrirla, para que la foto no aparezca y desaparezca al tocar.
+                string key = _momentKey;
+                _noPhotoKey = key;
+                CloseMomentCard();
+                _momentKey = key;
+                BuildMomentCard(presenter, pending, card, arriving);
+                return;
+            }
+
             if (keptScroll.HasValue)
             {
                 // Ya en este cuadro, para que la carta no salte arriba y vuelva (nada parpadea).
@@ -385,6 +403,21 @@ namespace MistakesLife.Unity
             }
 
             return _placePhoto;
+        }
+
+        /// <summary>De qué momento es la carta que resultó muy larga para llevar la foto del lugar.</summary>
+        private string? _noPhotoKey;
+
+        /// <summary>El alto del marco que la carta, su pie y el aviso de abajo no ocupan.</summary>
+        private static float SpareHeight(RectTransform frame)
+        {
+            float used = 0f;
+            foreach (RectTransform part in frame)
+            {
+                used += part.rect.height;
+            }
+
+            return Mathf.Max(0f, frame.rect.height - used);
         }
 
         private Texture2D? _placePhoto;
@@ -498,7 +531,8 @@ namespace MistakesLife.Unity
             else if (card.Seal.Length > 0 && card.AppId.Length == 0)
             {
                 // El sello del lugar: con su dibujo y su nombre se sabe de qué se trata sin leer.
-                SealTag(body, card);
+                // Lleva el nombre del lugar, así no se repite al lado de la persona.
+                SealTag(body, card, pending.Place);
             }
             else if (card.AppId.Length > 0 && pending.PersonId.HasValue && CardLogoId(card) is string appLogo)
             {
@@ -527,7 +561,8 @@ namespace MistakesLife.Unity
             RectTransform words = Pieces.Stack(head, "Titular", 8);
             words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             var where = new List<string>();
-            if (pending.Place != null && !photo)
+            bool placeInSeal = !pending.IsGrave && card.Seal.Length > 0 && card.AppId.Length == 0;
+            if (pending.Place != null && !photo && !placeInSeal)
             {
                 where.Add(pending.Place);
             }
