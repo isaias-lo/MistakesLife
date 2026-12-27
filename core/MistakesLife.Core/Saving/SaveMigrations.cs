@@ -743,6 +743,10 @@ namespace MistakesLife.Core.Saving
             // 126 → 127 (paso 1b): el contrato de cada trabajo (Job.ContractSet, ContractEndMonth, ContractRenewals). Los
             // trabajos guardados se leen con el contrato ya decidido e indefinido, como eran todos antes.
             [126] = save => { },
+
+            // 127 → 128 (familias F4c-2, idea 34): el grupo de la familia en Mensajito (ChatInbox.Family). Los guardados
+            // viejos no lo tienen: empieza solo la semana siguiente.
+            [127] = save => { },
         };
 
         /// <summary>Lleva un guardado de cualquier versión anterior a la actual.</summary>

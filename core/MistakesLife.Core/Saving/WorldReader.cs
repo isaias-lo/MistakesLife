@@ -760,6 +760,11 @@ namespace MistakesLife.Core.Saving
                     inbox.Add(chat);
                 }
 
+                if (d.Chats.Family != null)
+                {
+                    inbox.Family = FamilyGroup(d.Chats.Family);
+                }
+
                 character.Chats = inbox;
             }
 
@@ -1450,6 +1455,38 @@ namespace MistakesLife.Core.Saving
             }
 
             return purchase;
+        }
+
+        private static Devices.FamilyGroup FamilyGroup(FamilyGroupData d)
+        {
+            var group = new Devices.FamilyGroup(d.JournalCursor)
+            {
+                Unread = d.Unread,
+                Awaiting = d.Awaiting,
+                AwaitingFrom = d.AwaitingFrom,
+                AwaitingSince = Date(d.AwaitingSinceWeek),
+                AwaitingSeen = d.AwaitingSeen,
+                LastAsked = d.LastAskedWeek.HasValue ? Date(d.LastAskedWeek.Value) : (GameDate?)null,
+                Pinned = d.Pinned,
+                PinnedBy = d.PinnedBy,
+                SwappedOn = d.SwappedWeek.HasValue ? Date(d.SwappedWeek.Value) : (GameDate?)null,
+                AskedSwapOn = d.AskedSwapWeek.HasValue ? Date(d.AskedSwapWeek.Value) : (GameDate?)null,
+            };
+            foreach (GroupMessageData data in d.Messages)
+            {
+                var message = new Devices.GroupMessage(Date(data.Week), data.TextKey, data.AuthorId) { PhotoDue = data.PhotoDue, AboutId = data.AboutId };
+                message.Yes.AddRange(data.Yes ?? new List<int>());
+                message.No.AddRange(data.No ?? new List<int>());
+                message.PhotoIds.AddRange(data.PhotoIds ?? new List<int>());
+                group.Add(message);
+            }
+
+            foreach (GroupSentData sent in d.Sent)
+            {
+                group.SetSent(sent.Id, new Devices.GroupSent(sent.Times, sent.LastWeek));
+            }
+
+            return group;
         }
     }
 }

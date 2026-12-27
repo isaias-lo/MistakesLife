@@ -1585,6 +1585,28 @@ Mensajito es la app de mensajes del celular. **Nadie inventado escribe**: cada m
 
 Sin la app no llega nada, y lo que pasó antes de tenerla no llega después. Las conversaciones son una cuenta (como el correo): si pierde el celular, vuelven al tener la app otra vez. Unity las lee con `LifePresenter.Chats()` y `Chat(id)`, y contesta con `ReplyChat(id, respuesta)`.
 
+### El grupo "Familia" (grupo/ y grupo_pedir/)
+
+El jugador con Mensajito y al menos dos personas en su familia tiene el grupo "Familia" (familias F4c-2, ideas 34, 36, 37, 38 y 40; `Devices.FamilyGroupRules` y `FamilyGroupSystem`). Están con quien vive, su mamá y su papá aunque vivan en otra casa, la pareja que vive con cada uno, sus hermanos y sus hijos, desde los 12 años. **Como mucho un mensaje que pide respuesta cada 5 semanas**, ninguno mientras alguien espera, y el mismo nunca antes de dos años. Los plazos y cortes son decisiones de diseño (estimación).
+
+`grupo/*.json` es una lista:
+
+| Campo | Qué es |
+|---|---|
+| `id` | `grupo.<quien>.<nombre>`, la clave del texto |
+| `de` | `madre`, `padre`, `padrastro` (la pareja que vive con tu mamá o tu papá), `hermano`, `abuelo` (si vive contigo), `pareja` o `hijo` |
+| `al_anotar`, `probabilidad` o `fijar` | Uno de los tres: llega por una línea del diario del jugador, porque se acordaron (probabilidad por semana), o queda fijado arriba mientras se cumplan sus condiciones |
+| `condiciones`, `condiciones_persona`, `veces` | Como en `chats/`; `veces` es el tope en toda la vida |
+| `encuesta` | Votan todos. Va quien es de la casa o hijo de quien invita y no le guarda rencor; su ex no va. Sus respuestas llevan `voto`: `si` o `no` |
+| `foto_despues` | Después llega la foto en 3D con los que votaron que sí (texto `<id>.foto`) |
+| `reenviado` | Se dibuja como cadena reenviada muchas veces |
+| `respuestas` | `id`, lo que siente quien escribió (`carino`, `confianza`, `respeto`, `rencor`), lo que cambia en el jugador (`animo`, `energia`) y `contesta` (quien escribió responde al tiro con `<id>.contesta`). Cada una tiene algo bueno y algo malo (lo revisa una prueba) |
+| `si_no_respondes` | Lo que siente si el jugador lo dejó en visto: con el botón, o si abrió el grupo y pasaron 2 semanas. Si nunca lo abrió, nadie se enoja |
+
+Un mensaje con `fijar` necesita también el texto `<id>.cambiado`, que se ve (con el de siempre tachado) mientras rige un cambio de fin de semana.
+
+`grupo_pedir/*.json` son los motivos para pedirle el cambio a quien fijó el horario: `id` (`grupo.pedir.<motivo>`), `condiciones`, `cumple_amigo` (solo si un amigo de verdad cumple años en las próximas 4 semanas; el texto lo nombra con `{amigo}`) y `respuestas`, en orden: contesta la primera que calce con `carino_minimo`, `rencor_maximo` y `semanas_desde_cambio`. `acepta` cambia el fijado. La última es siempre el "no".
+
 ### Escribir tú primero (escribir/)
 
 El jugador también puede escribirle primero a la gente de su vida ("Nuevo chat"). Lo que puede escribirle a cada uno va en `escribir/*.json` (una lista). **La otra persona contesta según lo que siente por él**, en vivo (con el tiempo parado): al tiro le llega la primera respuesta cuyo cariño y rencor calcen con lo que esa persona siente; si ninguna calza, lo deja en visto. A una misma persona se le escribe primero una vez por semana.
