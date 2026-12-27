@@ -485,11 +485,6 @@ namespace MistakesLife.Unity
 
             UiFactory.Label(words, pending.Text, TextSize.Emphasis, pending.IsGrave ? brand.Bad : brand.Ink, FontStyles.Normal, Face.Title);
 
-            if (pending.Remembered)
-            {
-                UiFactory.Label(body, presenter.Text("ui.evento.se_recuerda"), TextSize.Note, brand.Ink, FontStyles.Bold | FontStyles.UpperCase, Face.Mono);
-            }
-
             if (pending.Watching != null)
             {
                 UiFactory.Label(body, pending.Watching, TextSize.Note, brand.MutedInk, FontStyles.Italic);
@@ -574,7 +569,15 @@ namespace MistakesLife.Unity
         private void DrawMomentChoices(RectTransform body, RectTransform footer, LifePresenter presenter, EventView pending, MomentCardView card, AppBrand brand,
             NightInvitationView? invitation)
         {
-            UiFactory.Label(body, presenter.Text("ui.carta.que_respondes"), TextSize.Note, brand.FadedInk, FontStyles.UpperCase, Face.Mono);
+            // "Esto se recuerda" va pegado a la pregunta: habla de esta decisión. Suelto arriba parecía
+            // el título de algo que no estaba.
+            string question = presenter.Text("ui.carta.que_respondes");
+            if (pending.Remembered)
+            {
+                question += " · " + presenter.Text("ui.evento.se_recuerda");
+            }
+
+            UiFactory.Label(body, KeepTogether(question), TextSize.Note, brand.FadedInk, FontStyles.UpperCase, Face.Mono);
             for (int i = 0; i < card.Choices.Count; i++)
             {
                 int index = i;
