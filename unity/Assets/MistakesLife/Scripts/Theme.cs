@@ -729,7 +729,7 @@ namespace MistakesLife.Unity
         public static readonly Color PhoneWallInk = UiFactory.Hex(0xFFFFFF);
 
         /// <summary>El velo sobre la foto de fondo: Pacífico oscuro transparente, para que lo blanco pase 4,5:1.</summary>
-        public static Color PhoneWallShade => new Color(0.031f, 0.118f, 0.149f, LightMode ? 0.42f : 0.5f);
+        public static Color PhoneWallShade => new Color(0.031f, 0.118f, 0.149f, LightMode ? 0.5f : 0.56f);
 
         /// <summary>El dock y el botón Ordenar sobre la foto: vidrio oscuro (lo blanco encima se lee).</summary>
         public static Color PhoneWallGlass => new Color(0.031f, 0.118f, 0.149f, 0.62f);

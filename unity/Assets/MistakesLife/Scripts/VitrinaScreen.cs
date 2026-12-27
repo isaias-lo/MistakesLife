@@ -230,7 +230,7 @@ namespace MistakesLife.Unity
                 Cover(frame, fromLife[0]);
                 foreach (VitrinaAppView app in fromLife.Skip(1))
                 {
-                    BigSuggestion(frame, app);
+                    LifeRow(frame, app);
                 }
             }
             else
@@ -304,7 +304,7 @@ namespace MistakesLife.Unity
                 RawImage image = picture.gameObject.AddComponent<RawImage>();
                 image.texture = photo;
                 // La foto es casi cuadrada: se toma la franja del medio, donde están las personas.
-                image.uvRect = new Rect(0f, 0.38f, 1f, 0.42f);
+                image.uvRect = new Rect(0f, 0.55f, 1f, 0.42f);
                 image.raycastTarget = false;
             }
 
@@ -352,8 +352,58 @@ namespace MistakesLife.Unity
             {
                 RectTransform action = UiFactory.Column(bottom, "Bajar", 0, 0);
                 LayoutElement actionSize = action.gameObject.AddComponent<LayoutElement>();
-                actionSize.minWidth = actionSize.preferredWidth = 200f;
+                actionSize.minWidth = actionSize.preferredWidth = ActionWidth;
                 Download(frame, action, app);
+                NoWrapButtons(action);
+            }
+        }
+
+        /// <summary>
+        /// Otra app que la vida te pide, bajo la portada: en una fila (logo, por qué y Bajar al lado), para que
+        /// las categorías y tu gente se vean sin deslizar tanto (crítica de las capturas del PR).
+        /// </summary>
+        private static void LifeRow(Frame frame, VitrinaAppView app)
+        {
+            RectTransform card = Card(frame.Body, app.AppId, 18);
+            Button open = card.gameObject.AddComponent<Button>();
+            open.transition = Selectable.Transition.None;
+            open.onClick.AddListener(() => frame.Open(Page.App, app.AppId));
+            RectTransform row = Row(card, "Fila", 16f);
+            HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.childForceExpandWidth = false;
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            Logo(row, app, LockedLogo);
+            RectTransform words = UiFactory.Column(row, "Motivo", 0, 4);
+            LayoutElement wordsSize = words.gameObject.AddComponent<LayoutElement>();
+            wordsSize.flexibleWidth = 1;
+            wordsSize.minWidth = 0;
+            TextMeshProUGUI name = UiFactory.Label(words, app.Name, TextSize.Body, Theme.VitrinaInk, FontStyles.Bold);
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            name.overflowMode = TextOverflowModes.Ellipsis;
+            TextMeshProUGUI reason = Muted(words, app.Reason);
+            reason.maxVisibleLines = 2;
+            reason.overflowMode = TextOverflowModes.Ellipsis;
+            RectTransform action = UiFactory.Column(row, "Bajar", 0, 0);
+            LayoutElement actionSize = action.gameObject.AddComponent<LayoutElement>();
+            actionSize.minWidth = actionSize.preferredWidth = ActionWidth;
+            Download(frame, action, app);
+            NoWrapButtons(action);
+        }
+
+        /// <summary>Ancho del botón Bajar al lado de una app (con su ícono, sin partir la palabra).</summary>
+        private const float ActionWidth = 270f;
+
+        /// <summary>El texto de los botones de una caja chica no se parte en dos líneas ("Baja / r" en las capturas).</summary>
+        private static void NoWrapButtons(RectTransform parent)
+        {
+            foreach (TextMeshProUGUI label in parent.GetComponentsInChildren<TextMeshProUGUI>())
+            {
+                label.textWrappingMode = TextWrappingModes.NoWrap;
+            }
+
+            foreach (HorizontalLayoutGroup layout in parent.GetComponentsInChildren<HorizontalLayoutGroup>())
+            {
+                layout.padding = new RectOffset(16, 16, layout.padding.top, layout.padding.bottom);
             }
         }
 
@@ -596,24 +646,6 @@ namespace MistakesLife.Unity
             Grid(frame, mine);
         }
 
-        /// <summary>Una sugerencia grande de tu vida: el logo, el motivo en negrita, qué es y Bajar.</summary>
-        private static void BigSuggestion(Frame frame, VitrinaAppView app)
-        {
-            RectTransform card = Card(frame.Body, app.AppId, 26);
-            Button open = card.gameObject.AddComponent<Button>();
-            open.transition = Selectable.Transition.None;
-            open.onClick.AddListener(() => frame.Open(Page.App, app.AppId));
-            RectTransform row = Row(card, "Logo y motivo", 22f);
-            row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
-            row.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
-            Logo(row, app, BigLogo);
-            RectTransform words = UiFactory.Column(row, "Motivo", 0, 6);
-            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(words, app.Reason, TextSize.Body, Theme.VitrinaInk, FontStyles.Bold);
-            Muted(words, app.Name + " · " + app.Description);
-            Download(frame, card, app);
-        }
-
         /// <summary>Las 2 o 3 caras en círculo y "Emma y Leonor usan Instante" (pedido de Isaias: solo las caras).</summary>
         private static void PeopleLine(Frame frame, RectTransform parent, VitrinaAppView app, UnityAction? onClick)
         {
@@ -665,7 +697,10 @@ namespace MistakesLife.Unity
         private static void Tile(Frame frame, RectTransform row, VitrinaAppView app)
         {
             RectTransform card = Card(row, app.AppId, 22);
-            card.parent.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1;
+            LayoutElement share = card.parent.gameObject.GetComponent<LayoutElement>();
+            share.flexibleWidth = 1;
+            // Las dos del mismo ancho, aunque un nombre sea más largo (en las capturas se veían disparejas).
+            share.minWidth = share.preferredWidth = 0;
             card.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.UpperCenter;
             card.GetComponent<VerticalLayoutGroup>().childControlWidth = true;
             Button open = card.gameObject.AddComponent<Button>();
@@ -946,11 +981,14 @@ namespace MistakesLife.Unity
             button.onClick.AddListener(onClick);
             LayoutElement size = tap.gameObject.AddComponent<LayoutElement>();
             size.minHeight = TapHeight;
+            // Todas las pastillas de una fila del mismo ancho (en las capturas quedaban disparejas).
+            size.minWidth = size.preferredWidth = 0;
+            size.flexibleWidth = 1;
             VerticalLayoutGroup center = tap.gameObject.AddComponent<VerticalLayoutGroup>();
             center.childAlignment = TextAnchor.MiddleCenter;
             center.childControlWidth = true;
             center.childControlHeight = true;
-            center.childForceExpandWidth = false;
+            center.childForceExpandWidth = true;
             center.childForceExpandHeight = false;
             RectTransform edge = UiFactory.Column(tap, "Borde", Border, 0, on ? Theme.VitrinaAccent : Theme.VitrinaLine);
             edge.GetComponent<Image>().raycastTarget = false;
