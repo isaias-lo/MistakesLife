@@ -166,9 +166,15 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            if (page == "fertilidad")
+            if (page.StartsWith("fertilidad", System.StringComparison.Ordinal))
             {
                 Open(presenter, presenter.Fertility() != null ? Page.Fertility : Page.Home);
+                if (page.IndexOf(':') is int cut && cut > 0)
+                {
+                    // "fertilidad:<clave>": la misma página, bajada hasta ese título.
+                    Pieces.ScrollToText(_body, presenter.Text(page.Substring(cut + 1)));
+                }
+
                 return;
             }
 

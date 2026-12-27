@@ -18,6 +18,23 @@ namespace MistakesLife.Unity
 
         private const float PregnancyIcon = 60f;
 
+        /// <summary>Baja la página hasta la etiqueta con ese texto (para las capturas de lo que queda más abajo).</summary>
+        public static void ScrollToText(RectTransform body, string text)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(body);
+            ScrollRect? scroll = body.GetComponentInParent<ScrollRect>();
+            TMP_Text? label = System.Array.Find(body.GetComponentsInChildren<TMP_Text>(), t => string.Equals(t.text, text, System.StringComparison.OrdinalIgnoreCase));
+            if (scroll == null || scroll.viewport == null || label == null)
+            {
+                return;
+            }
+
+            scroll.StopMovement();
+            float top = -body.InverseTransformPoint(label.rectTransform.position).y - label.rectTransform.rect.height;
+            float room = Mathf.Max(0f, body.rect.height - scroll.viewport.rect.height);
+            body.anchoredPosition = new Vector2(body.anchoredPosition.x, Mathf.Clamp(top - 40f, 0f, room));
+        }
+
         /// <summary>
         /// Los nueve meses del embarazo, de a tres por fila: cada casilla con su dibujo, el mes y lo que toca. Lo
         /// que ya pasó lleva ✓, el mes de hoy ● y borde amarillo, y lo que falta va apagado con ○ (nunca solo color).

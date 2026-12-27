@@ -4478,7 +4478,8 @@ namespace MistakesLife.Unity.Editor
             }
 
             player.TryingSince = new MistakesLife.Core.Time.GameDate(Math.Max(0, world.Date.TotalWeeks - 60));
-            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-fertilidad-caminos.png"), health: "fertilidad");
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-fertilidad.png"), health: "fertilidad");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-fertilidad-caminos.png"), health: "fertilidad:ui.fertilidad.caminos");
 
             int carrier = player.Sex == MistakesLife.Core.Characters.Sex.Female ? player.Id : partner.Id;
             foreach ((int month, int weeks) in new[] { (5, 19), (8, 32) })
@@ -4486,10 +4487,11 @@ namespace MistakesLife.Unity.Editor
                 player.Pregnancy = new MistakesLife.Core.Characters.Pregnancy(carrier, carrier == player.Id ? partner.Id : player.Id,
                     new MistakesLife.Core.Time.GameDate(Math.Max(0, world.Date.TotalWeeks - weeks)), true, null) { Told = true };
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-embarazo-mes-" + month + ".png"), health: "fertilidad");
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-embarazo-pieza-mes-" + month + ".png"), health: "fertilidad:ui.fertilidad.los_dos");
                 if (month == 5)
                 {
-                    // El papel de los dos y la pieza quedan más abajo: la entrada de Salud muestra la fila.
-                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-embarazo-vida.png"));
+                    // La casa sin la interfaz encima: la ecografía en el muro y la caja de la cuna.
+                    count += Photograph(life.Snapshot(), folder, "casa-embarazo");
                 }
             }
 
