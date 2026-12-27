@@ -171,6 +171,7 @@ namespace MistakesLife.Core.Life
         {
             person.CoupleStage = null;
             person.CoupleSince = null;
+            ProposalRules.ForgetCouple(person);
         }
     }
 }

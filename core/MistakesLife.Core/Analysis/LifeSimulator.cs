@@ -446,7 +446,7 @@ namespace MistakesLife.Core.Analysis
                     // Lo que pidió o agendó el jugador (revisar un gasto, pedir vacaciones, su hora
                     // médica, ir a ver una casa) no lo interrumpe: lo empezó él. Se cuenta aparte.
                     EventDefinition asked = _content.GetEvent(pending.EventId);
-                    if (asked.OnRequest != null || asked.OnPlayerDate)
+                    if (asked.OnRequest != null || asked.OnPlayerDate || asked.FollowsAnother)
                     {
                         run.Asked[PaceStage(session.PlayerAgeInYears)]++;
                     }

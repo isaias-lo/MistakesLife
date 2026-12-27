@@ -762,7 +762,29 @@ namespace MistakesLife.Core.Game
             }
 
             ContinueCall();
+            ContinueMoment(pending, optionIndex);
             TakeSnapshots();
+        }
+
+        /// <summary>
+        /// JD2a: si la opción elegida "sigue" con otro momento (el anillo, cómo, dónde, la respuesta), se
+        /// vive ahora mismo, antes que lo que espere del período.
+        /// </summary>
+        private void ContinueMoment(PendingEvent chosen, int optionIndex)
+        {
+            foreach (string next in Content.GetEvent(chosen.EventId).Options[optionIndex].Next)
+            {
+                int waiting = MomentsWaiting;
+                if (Events.StartNow(World, next, beforeOthers: true))
+                {
+                    if (MomentsWaiting > waiting && MomentsInBatch > 0)
+                    {
+                        MomentsInBatch++;
+                    }
+
+                    return;
+                }
+            }
         }
 
         /// <summary>
