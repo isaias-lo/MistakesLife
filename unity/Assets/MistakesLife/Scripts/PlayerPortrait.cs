@@ -26,6 +26,7 @@ namespace MistakesLife.Unity
 
         private readonly Transform _root;
         private readonly Camera _camera;
+        private readonly Light _light;
         private string _key = string.Empty;
         private ShapeKit? _kit;
 
@@ -55,6 +56,17 @@ namespace MistakesLife.Unity
             _camera.fieldOfView = 30f;
             _camera.targetTexture = Texture;
             _camera.enabled = false;
+            // La luz de la foto: suave, de frente y un poco de lado, como en una foto carnet. Solo se prende al sacarla.
+            _light = new GameObject("Luz del retrato").AddComponent<Light>();
+            _light.transform.SetParent(_camera.transform, false);
+            _light.transform.localRotation = Quaternion.Euler(16f, 24f, 0f);
+            _light.type = LightType.Directional;
+            _light.renderMode = LightRenderMode.ForcePixel;
+            _light.shadows = LightShadows.None;
+            _light.color = new Color(1f, 0.97f, 0.93f);
+            _light.intensity = 0.32f;
+            _light.cullingMask = 1 << Layer;
+            _light.enabled = false;
             foreach (Camera other in Camera.allCameras)
             {
                 if (other != _camera)
@@ -162,20 +174,29 @@ namespace MistakesLife.Unity
             Renderer[] shapes = head.GetComponentsInChildren<Renderer>();
             if (head.name == "gente.cabeza" && shapes.Length > 0)
             {
-                Bounds bounds = shapes[0].bounds;
+                // La pieza trae el cuello: el centro de la cabeza es su origen, y el alto sale de la coronilla.
+                // Un moño alto aleja la foto solo un poco, para que la cara no quede chica.
+                float top = center.y;
+                float bald = center.y;
                 foreach (Renderer shape in shapes)
                 {
-                    bounds.Encapsulate(shape.bounds);
+                    top = Mathf.Max(top, shape.bounds.max.y);
+                    if (shape.transform == head || (shape.transform.parent == head && !shape.name.StartsWith("gente.", System.StringComparison.Ordinal)))
+                    {
+                        bald = Mathf.Max(bald, shape.bounds.max.y);
+                    }
                 }
 
-                size = bounds.size.y;
-                center = bounds.center;
+                size = (bald > center.y ? Mathf.Min(top - center.y, (bald - center.y) * 1.25f) : top - center.y) * 2.15f;
             }
 
-            Vector3 target = center + new Vector3(0f, -size * 0.25f, 0f);
-            _camera.transform.position = target + (FaceDirection * size * 4.6f) + new Vector3(0f, size * 0.35f, 0f);
+            Vector3 target = center + new Vector3(0f, -size * 0.17f, 0f);
+            // Un poco de lado: se ven la nariz, el moño y la forma de la cara.
+            _camera.transform.position = target + (Quaternion.Euler(0f, 16f, 0f) * FaceDirection * size * 3.4f) + new Vector3(0f, size * 0.18f, 0f);
             _camera.transform.LookAt(target);
+            _light.enabled = true;
             _camera.Render();
+            _light.enabled = false;
         }
     }
 }
