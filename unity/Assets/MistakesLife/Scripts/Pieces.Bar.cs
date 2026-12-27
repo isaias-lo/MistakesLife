@@ -1,0 +1,171 @@
+#nullable enable
+
+using MistakesLife.Core.Presentation;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
+
+namespace MistakesLife.Unity
+{
+    /// <summary>
+    /// Las piezas de la barra de abajo y sus ventanitas (D16c-B2): el reloj redondo del tiempo libre, los cuadros con
+    /// emoji de Ciudad y de Tiempo libre, los planes con cara y las salidas de una estadística.
+    /// </summary>
+    public static partial class Pieces
+    {
+        /// <summary>Alto de un cuadro de Tiempo libre: el emoji, el nombre y lo que cuesta.</summary>
+        private const float LeisureTileHeight = 236f;
+
+        /// <summary>El número rojo (o el punto, sin número) en la esquina de algo que te espera.</summary>
+        public static void WaitingMark(RectTransform corner, int count)
+        {
+            RectTransform red = UiFactory.Child(corner, "Te espera");
+            red.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            red.anchorMin = red.anchorMax = Vector2.one;
+            float size = count > 0 ? 52f : 26f;
+            red.sizeDelta = new Vector2(size, size);
+            red.anchoredPosition = new Vector2(-2f, -2f);
+            Image back = red.gameObject.AddComponent<Image>();
+            back.sprite = Icons.Get(Icons.Disc);
+            back.color = Theme.Waiting;
+            back.raycastTarget = false;
+            if (count > 0)
+            {
+                TextMeshProUGUI number = UiFactory.Label(red, count.ToString(), TextSize.Note, Theme.WaitingInk, FontStyles.Bold);
+                UiFactory.Stretch(number.rectTransform);
+                number.alignment = TextAlignmentOptions.Center;
+            }
+        }
+
+        /// <summary>El botón redondo del tiempo libre: el reloj y cuántos te quedan, siempre al medio de la barra.</summary>
+        public static RectTransform ClockDisc(Transform parent, int left, float size)
+        {
+            RectTransform disc = UiFactory.Child(parent, "Reloj");
+            Image back = disc.gameObject.AddComponent<Image>();
+            back.sprite = Icons.Get(Icons.Disc);
+            back.color = Theme.FreeTime;
+            back.raycastTarget = false;
+            LayoutElement box = disc.gameObject.AddComponent<LayoutElement>();
+            box.minWidth = box.preferredWidth = box.minHeight = box.preferredHeight = size;
+            box.flexibleWidth = 0f;
+            disc.sizeDelta = new Vector2(size, size);
+
+            RectTransform inside = Line(disc, "Reloj y número");
+            UiFactory.Stretch(inside);
+            HorizontalLayoutGroup row = inside.GetComponent<HorizontalLayoutGroup>();
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.spacing = 6;
+            Icons.Place(inside, Icons.FreeTime, size * 0.36f, Theme.FreeTimeOnChip);
+            KeepWhole(UiFactory.Label(inside, left.ToString(), TextSize.Subtitle, Theme.FreeTimeOnChip, FontStyles.Bold));
+            return disc;
+        }
+
+        /// <summary>Un cuadro de Ciudad: el emoji, lo que haces ("Ver a un médico") y dónde o cómo está.</summary>
+        public static RectTransform NeedTile(Transform parent, CityNeedView need, UnityAction onClick)
+        {
+            RectTransform tile = UiFactory.Column(parent, need.Verb, 0, 8);
+            tile.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(28, 24, 26, 28);
+            Image back = Soft(tile.gameObject, Theme.Option, 40f);
+            LayoutElement size = tile.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = 0f;
+            size.flexibleWidth = 1f;
+            size.minHeight = 250f;
+            RectTransform top = Line(tile, "Dibujo");
+            EmojiIcon(top, need.Icon, 84f);
+            UiFactory.Label(tile, need.Verb, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(tile, need.Line, TextSize.Note, Theme.MutedInk);
+            if (need.Badge > 0)
+            {
+                RectTransform corner = UiFactory.Child(tile, "Esquina");
+                corner.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+                UiFactory.Stretch(corner);
+                corner.offsetMax = new Vector2(-34f, -34f);
+                WaitingMark(corner, need.Badge);
+            }
+
+            Touch(tile, back, onClick);
+            return tile;
+        }
+
+        /// <summary>Un hueco del ancho de un cuadro, para que la última fila no estire los suyos.</summary>
+        public static void EmptyTile(Transform parent)
+        {
+            RectTransform gap = UiFactory.Child(parent, "Hueco");
+            LayoutElement size = gap.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = 0f;
+            size.flexibleWidth = 1f;
+        }
+
+        /// <summary>Una actividad de Tiempo libre: el emoji, su nombre corto y su precio. Si no alcanza, se ve apagada y lo dice al tocarla.</summary>
+        public static RectTransform LeisureTile(Transform parent, LeisureActivityView activity, UnityAction onClick)
+        {
+            RectTransform tile = UiFactory.Column(parent, activity.Label, 0, 4);
+            VerticalLayoutGroup layout = tile.GetComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(6, 6, 20, 14);
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childForceExpandWidth = false;
+            Image back = Soft(tile.gameObject, Theme.Option, 40f);
+            LayoutElement size = tile.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = 0f;
+            size.flexibleWidth = 1f;
+            size.minHeight = LeisureTileHeight;
+            EmojiIcon(tile, activity.Icon, 92f);
+            TextMeshProUGUI name = UiFactory.Label(tile, activity.Label, TextSize.Note, Theme.Ink, FontStyles.Bold);
+            name.alignment = TextAlignmentOptions.Center;
+            name.maxVisibleLines = 2;
+            TextMeshProUGUI price = UiFactory.Label(tile, activity.Price, TextSize.Note, Theme.MutedInk);
+            price.alignment = TextAlignmentOptions.Center;
+            price.maxVisibleLines = 2;
+            if (!activity.CanAfford)
+            {
+                tile.gameObject.AddComponent<CanvasGroup>().alpha = 0.6f;
+            }
+
+            Touch(tile, back, onClick);
+            return tile;
+        }
+
+        /// <summary>Un plan con alguien: su cara, qué es, por qué ahora y lo que cuesta.</summary>
+        public static RectTransform PlanCard(Transform parent, Texture? face, LeisurePlanView plan, UnityAction onClick)
+        {
+            RectTransform card = Line(parent, plan.Title);
+            HorizontalLayoutGroup row = card.GetComponent<HorizontalLayoutGroup>();
+            row.padding = new RectOffset(22, 26, 20, 20);
+            row.spacing = 26;
+            Image back = Soft(card.gameObject, Theme.Option, 40f);
+            FaceShape(card, face, 132f);
+            RectTransform text = UiFactory.Column(card, "Qué y por qué", 0, 4);
+            LayoutElement size = text.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = 0f;
+            size.flexibleWidth = 1f;
+            UiFactory.Label(text, plan.Title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(text, plan.Reason, TextSize.Note, Theme.MutedInk);
+            CostLine(text, plan.Activity.FreeTimeCost, plan.Activity.Price, Theme.FreeTime, Theme.Ink);
+            EmojiIcon(card, plan.Activity.Icon, 84f);
+            Touch(card, back, onClick);
+            return card;
+        }
+
+        /// <summary>Una salida de una estadística: qué haces, qué te da y en qué parte del juego está.</summary>
+        public static RectTransform ExitRow(Transform parent, StatExitView exit, UnityAction onClick)
+        {
+            RectTransform card = Line(parent, exit.Verb);
+            HorizontalLayoutGroup row = card.GetComponent<HorizontalLayoutGroup>();
+            row.padding = new RectOffset(24, 24, 14, 14);
+            row.spacing = 22;
+            card.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight;
+            Image back = Soft(card.gameObject, Theme.Option, 36f);
+            EmojiIcon(card, exit.Icon, 72f);
+            RectTransform text = UiFactory.Column(card, "Qué haces", 0, 2);
+            LayoutElement size = text.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = 0f;
+            size.flexibleWidth = 1f;
+            UiFactory.Label(text, exit.Verb, TextSize.Body, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(text, exit.Line, TextSize.Note, Theme.MutedInk);
+            KeepWhole(UiFactory.Label(card, exit.Where + " ›", TextSize.Note, Theme.Ink, FontStyles.Bold));
+            Touch(card, back, onClick);
+            return card;
+        }
+    }
+}

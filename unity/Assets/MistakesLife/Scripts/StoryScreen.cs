@@ -1,5 +1,7 @@
 #nullable enable
 
+using System.Collections.Generic;
+using System.Linq;
 using System;
 using MistakesLife.Core.Presentation;
 using MistakesLife.Core.Worlds;
@@ -75,6 +77,7 @@ namespace MistakesLife.Unity
             Button sheet = UiFactory.MakeButton(file, presenter.Text("ui.historia.ficha"), Theme.PaperOption, Theme.PaperInk, () => Choose("ficha"));
             sheet.gameObject.name = "Ver tu ficha";
 
+            Wishes(presenter);
             Door(presenter, Icons.History, presenter.Text("ui.historia.linea_vida"), presenter.Text("ui.historia.linea_vida_linea"), "linea");
             Door(presenter, Icons.History, presenter.Text("ui.historia.diario"), presenter.Text("ui.historia.diario_linea"), "diario");
             Door(presenter, Icons.Folder, presenter.Text("ui.carpeta.titulo"), presenter.FolderCount(), "carpeta");
@@ -94,11 +97,29 @@ namespace MistakesLife.Unity
             LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
         }
 
+        /// <summary>Lo que quieres en esta etapa (idea 58): hasta dos deseos en papel, con estrella los que persigues.</summary>
+        private void Wishes(LifePresenter presenter)
+        {
+            List<WishView> wishes = presenter.Wishes().Where(w => w.Open).OrderByDescending(w => w.Highlighted).Take(2).ToList();
+            if (wishes.Count == 0)
+            {
+                return;
+            }
+
+            RectTransform note = UiFactory.Column(_body, "Lo que quieres", 0, 12, Theme.Paper);
+            note.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(44, 44, 26, 30);
+            UiFactory.Label(note, presenter.Text("ui.historia.deseos"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
+            foreach (WishView wish in wishes)
+            {
+                UiFactory.Label(note, wish.Highlighted ? "★  " + wish.Text : wish.Text, TextSize.Body, Theme.PaperInk, wish.Highlighted ? FontStyles.Bold : FontStyles.Normal);
+            }
+        }
+
         /// <summary>Una puerta: ícono, nombre, una línea y la flecha (sin flecha ni toque si es solo un aviso).</summary>
         private void Door(LifePresenter presenter, string icon, string title, string line, string? door)
         {
             RectTransform row = UiFactory.Child(_body, title);
-            Image back = UiFactory.RoundedImage(row.gameObject, Theme.LifeHubCard);
+            Image back = UiFactory.RoundedImage(row.gameObject, Theme.StoryCard);
             HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(28, 16, 26, 26);
             layout.spacing = 28;
@@ -110,11 +131,11 @@ namespace MistakesLife.Unity
             row.gameObject.AddComponent<LayoutElement>().minHeight = UiFactory.MinButtonHeight + 40;
 
             RectTransform chip = UiFactory.Child(row, "Icono");
-            UiFactory.RoundedImage(chip.gameObject, Theme.LifeHubChip);
+            UiFactory.RoundedImage(chip.gameObject, Theme.StoryChip);
             LayoutElement chipSize = chip.gameObject.AddComponent<LayoutElement>();
             chipSize.minWidth = chipSize.preferredWidth = 104;
             chipSize.minHeight = chipSize.preferredHeight = 104;
-            LifeHubScreen.CenterIcon(chip, icon, 60f, Theme.YoursInk);
+            Icons.Center(chip, icon, 60f, Theme.YoursInk);
 
             RectTransform text = UiFactory.Column(row, "Texto", 0, 6);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
@@ -148,7 +169,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            _layer = UiFactory.Overlay(_parent, "Tu historia", Theme.LifeHubBack);
+            _layer = UiFactory.Overlay(_parent, "Tu historia", Theme.StoryBack);
             VerticalLayoutGroup page = _layer.gameObject.AddComponent<VerticalLayoutGroup>();
             page.padding = new RectOffset(36, 36, 36, 0);
             page.spacing = 24;
@@ -175,7 +196,7 @@ namespace MistakesLife.Unity
             RectTransform close = UiFactory.Child(top, "Cerrar");
             Image back = close.gameObject.AddComponent<Image>();
             back.sprite = Icons.Get(Icons.Disc);
-            back.color = Theme.LifeHubChip;
+            back.color = Theme.StoryChip;
             LayoutElement size = close.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = Pieces.ButtonHeight;
             size.minHeight = size.preferredHeight = Pieces.ButtonHeight;

@@ -124,7 +124,6 @@ namespace MistakesLife.Unity
         private PeopleScreen _people = null!;
         private PlaceScreen _place = null!;
         private MapScreen _map = null!;
-        private RectTransform _freeTime = null!;
         private RectTransform _safe = null!;
         private RectTransform _page = null!;
         private float _sheetWidth;
@@ -204,7 +203,6 @@ namespace MistakesLife.Unity
 
         /// <summary>Alto de la barra de grupos: ícono, nombre y márgenes (unos 70 puntos en un celular de 390).</summary>
         private const float GroupBarHeight = 194f;
-        private LifeHubScreen _hub = null!;
         private StoryScreen _story = null!;
         private WillScreen? _will;
         private RectTransform _sheetBody = null!;
@@ -1076,7 +1074,7 @@ namespace MistakesLife.Unity
             BuildGroupBar(page);
             BuildHistory(safe);
             BuildNews(safe);
-            _phone = new PhoneScreen(safe) { Changed = MailRead, CallChanged = CallChanged, OpenBank = presenter => _bank.Show(presenter), OpenRecord = (presenter, record) => _health.ShowRecord(presenter, record),
+            _phone = new PhoneScreen(safe) { Changed = MailRead, CallChanged = CallChanged, OpenBank = OpenBank, OpenRecord = (presenter, record) => _health.ShowRecord(presenter, record),
                 OpenSickLeave = (presenter, leave) => _health.ShowLeave(presenter, leave), OpenDisability = (presenter, ruling) => _health.ShowDisability(presenter, ruling),
                 OpenAid = (presenter, aidId) => _health.ShowAid(presenter, aidId) };
             _bank = new BankScreen(safe) { Changed = BankChanged, OpenBudget = presenter => _budget.Show(presenter) };
@@ -1112,7 +1110,7 @@ namespace MistakesLife.Unity
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _bank.OpenSellHome = presenter => _housing.ShowSell(presenter);
             _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
-            _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = presenter => _bank.Show(presenter), OpenBudget = presenter => _budget.Show(presenter) };
+            _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = OpenBank, OpenBudget = presenter => _budget.Show(presenter) };
             _court = new CourtScreen(safe);
             _lifeLine = new LifeLineScreen(safe, transform) { OpenJournal = () => ShowHistory(true) };
             _childhood = new ChildhoodScreen(safe, transform);
@@ -1275,8 +1273,7 @@ namespace MistakesLife.Unity
         public void OpenProfileForCapture() => _profile.Show(_presenter!);
 
         /// <summary>
-        /// Abajo de todo: la barra de grupos (Tu gente, Estudios, Dinero y Tu vida), con su
-        /// ícono de línea fina y un punto rojo si hay algo nuevo. Se llena en <see cref="DrawGroups"/>.
+        /// Abajo de todo: la barra (D16c-B2), que crece con la edad. Se llena en <see cref="DrawGroups"/>.
         /// </summary>
         private void BuildGroupBar(RectTransform page)
         {
@@ -1597,7 +1594,6 @@ namespace MistakesLife.Unity
             DrawMomentFrame(presenter, life);
             DrawTopBar(presenter, life, header);
             DrawSheet(presenter, life);
-            DrawFreeTime(presenter, life);
             DrawScenePhone(presenter, life);
             DrawBars(presenter, life);
             DrawActions(presenter, life);
@@ -2001,37 +1997,7 @@ namespace MistakesLife.Unity
             Moves.StampHit(stamp, 0.4f + (0.25f * stamped.Count) + 0.2f);
         }
 
-        /// <summary>
-        /// La barra de grupos: Tu gente, lo que haces hoy (Colegio, La U o Trabajo),
-        /// Dinero y Tu vida. El celular va sobre la escena. Un grupo que todavía no tienes (sin estudios ni
-        /// pega) se ve apagado y no abre nada. El punto rojo dice que hay algo nuevo o en problemas.
-        /// </summary>
-        private void DrawGroups(LifePresenter presenter)
-        {
-            UiFactory.Clear(_groups);
-            bool living = presenter.Phase == LifePhase.Living;
-            // Colegio, La U o Trabajo: el botón se llama como lo que haces hoy (D16c, idea 15).
-            DailyButtonView daily = presenter.DailyButton();
-            MoneyView money = presenter.Money();
-
-            bool failing = false;
-            ReportCardView? card = presenter.ReportCard();
-            if (card != null)
-            {
-                foreach (SubjectGradesView subject in card.Subjects)
-                {
-                    failing |= subject.Failing;
-                }
-            }
-
-            Group(Icons.People, presenter.Text("ui.grupo.tu_gente"), living, false, () => OpenGroup(presenter, "gente"), Sound.PhotoClick, _openGroup == "gente");
-            Group(daily.Kind == DailyButtonView.Work ? Icons.Work : Icons.Studies, daily.Label, living && daily.Enabled,
-                failing && daily.Group == "estudios", () => OpenDaily(presenter, daily), Sound.PageTurn);
-            Group(Icons.Money, presenter.Text("ui.grupo.dinero"), living, money.Debts.Count > 0, () => _money.Show(presenter), Sound.Register);
-            // Tu vida (reemplaza a Más, 14-12-2026): los módulos en cinco grupos; el punto rojo si algo te espera.
-            bool waiting = living && presenter.LifePlaces().Badge > 0;
-            Group(Icons.LifeHub, presenter.Text("ui.grupo.tu_vida"), living, waiting, () => _hub.Show(presenter), Sound.PageTurn);
-        }
+        private void OpenBank(LifePresenter presenter) => _bank.Show(presenter);
 
         private RectTransform? _dailySheet;
 
@@ -2176,7 +2142,6 @@ namespace MistakesLife.Unity
             LifePresenter presenter = _presenter!;
             LifeSnapshot life = presenter.Snapshot();
             _home.SetMood(life.Happiness);
-            DrawFreeTime(presenter, life);
             DrawBars(presenter, life);
             MailRead();
         }
@@ -2188,87 +2153,6 @@ namespace MistakesLife.Unity
             if (card)
             {
                 _freeTimeScreen.OfferCardForCapture();
-            }
-        }
-
-        /// <summary>Un botón de la barra de grupos: ícono de línea fina, nombre chico y, si hay algo, el punto rojo.</summary>
-        private void Group(string icon, string label, bool enabled, bool dot, UnityEngine.Events.UnityAction open, Sound sound, bool selected = false)
-        {
-            RectTransform item = UiFactory.Column(_groups, label, 0, 10);
-            // Todos del mismo ancho, repartidos en toda la barra.
-            LayoutElement width = item.gameObject.AddComponent<LayoutElement>();
-            width.minWidth = width.preferredWidth = 0;
-            width.flexibleWidth = 1;
-            VerticalLayoutGroup layout = item.GetComponent<VerticalLayoutGroup>();
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.childControlWidth = false;
-            // Una imagen transparente para que se pueda tocar todo el botón, no solo el dibujo.
-            Image hit = item.gameObject.AddComponent<Image>();
-            hit.color = Color.clear;
-            Button button = item.gameObject.AddComponent<Button>();
-            button.targetGraphic = hit;
-            button.interactable = enabled;
-            button.onClick.AddListener(() =>
-            {
-                Sounds.Play(sound);
-                _people.Close();
-                open();
-            });
-            if (selected)
-            {
-                // El grupo en que estás: relleno Pacífico y letra clara, además de quedar abierto arriba.
-                RectTransform mark = UiFactory.Child(item, "Estás aquí");
-                mark.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-                UiFactory.Stretch(mark);
-                mark.offsetMin = new Vector2(6f, -14f);
-                mark.offsetMax = new Vector2(-6f, 14f);
-                Pieces.Soft(mark.gameObject, Theme.BarSelected, 40f).raycastTarget = false;
-            }
-
-            Color color = selected ? Theme.BarSelectedInk : enabled ? Theme.Ink : Translucent(Theme.MutedInk, 0.5f);
-            Image drawing = Icons.Place(item, icon, 72f, color);
-            if (dot && enabled)
-            {
-                RectTransform red = UiFactory.Child(drawing.rectTransform, "Punto rojo");
-                Image redImage = red.gameObject.AddComponent<Image>();
-                redImage.sprite = Icons.Get(Icons.Disc);
-                redImage.color = Theme.LevelLow;
-                red.anchorMin = red.anchorMax = new Vector2(1f, 1f);
-                red.sizeDelta = new Vector2(25f, 25f);
-                red.anchoredPosition = new Vector2(2f, -2f);
-            }
-
-            TextMeshProUGUI name = UiFactory.Label(item, label, TextSize.Note, color);
-            name.alignment = TextAlignmentOptions.Center;
-            name.textWrappingMode = TextWrappingModes.NoWrap;
-            name.rectTransform.sizeDelta = new Vector2(210f, 44f);
-        }
-
-        /// <summary>
-        /// Abre lo que eligió el jugador en Tu vida (opción A, 14-12-2026). Cada módulo nuevo del juego agrega aquí
-        /// su línea, además de su lugar en <see cref="LifePresenter.LifePlaces"/>.
-        /// </summary>
-        private void OpenModule(string moduleId)
-        {
-            if (_presenter == null)
-            {
-                return;
-            }
-
-            LifePresenter presenter = _presenter;
-            switch (moduleId)
-            {
-                case "salud": _health.Show(presenter); break;
-                case "estados": _status.Show(presenter, null); break;
-                case "donde_vives": _housing.Show(presenter); break;
-                case "trabajo": OpenGroup(presenter, "trabajo"); break;
-                case "tiempo_libre": _freeTimeScreen.Show(presenter); break;
-                case "barrio": _map.Show(presenter); break;
-                case "tramites": _court.Show(presenter); break;
-                case "testamento":
-                    _will ??= new WillScreen(_safe);
-                    _will.Show(presenter, () => _hub.Show(presenter));
-                    break;
             }
         }
 
@@ -2302,16 +2186,6 @@ namespace MistakesLife.Unity
                 case "costumbres": _habits.Show(presenter); break;
                 case "pausa": _pause.Show(presenter); break;
                 case "pasado": PickMoment(true); break;
-            }
-        }
-
-        /// <summary>Abre Tu vida, para las capturas: arriba, o bajando hasta un lugar ("barrio") y con la carta de su primera acción.</summary>
-        public void OpenLifeHubForCapture(string? place, bool card)
-        {
-            _hub.Show(_presenter!);
-            if (place != null)
-            {
-                _hub.PrepareForCapture(place, card);
             }
         }
 

@@ -647,6 +647,15 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Cuántos sugeridos salen al elegir con quién ir (boceto BLugar).</summary>
         public const int MaxSuggested = 3;
 
+        /// <summary>"Hace 5 meses que no salen"; desde un año, en años.</summary>
+        private string ApartReason(int weeks)
+        {
+            int years = weeks / GameDate.WeeksPerYear;
+            return years == 0 ? Text("ui.barrio.motivo.meses", ((weeks * 12) + (GameDate.WeeksPerYear / 2)) / GameDate.WeeksPerYear)
+                : years == 1 ? T("ui.barrio.motivo.un_ano")
+                : Text("ui.barrio.motivo.anos", years);
+        }
+
         /// <summary>Desde cuántas semanas sin salir juntos es motivo para invitarlo ("Hace 2 meses que no salen").</summary>
         public const int LongTimeWeeks = 8;
 
@@ -771,7 +780,7 @@ namespace MistakesLife.Core.Presentation
                     : weeks == null ? (family.Contains(person.Id) ? null : T("ui.barrio.motivo.nunca"))
                     : weeks.Value < 4 ? T("ui.barrio.motivo.reciente")
                     : weeks.Value < LongTimeWeeks ? Text("ui.barrio.motivo.semanas", weeks.Value)
-                    : Text("ui.barrio.motivo.meses", weeks.Value / 4);
+                    : ApartReason(weeks.Value);
                 int score = row.Closeness + (likes ? 15 : 0) + (weeks == null || weeks.Value >= LongTimeWeeks ? 8 : 0);
                 all.Add((Companion(person, row, reason, Tab(player, person, family)), score));
             }

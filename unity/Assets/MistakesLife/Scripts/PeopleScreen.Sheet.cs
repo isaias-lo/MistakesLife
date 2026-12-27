@@ -83,6 +83,12 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PageTurn);
                 System.Action back = _page;
                 CloseSheet();
+                if (!IsOpen)
+                {
+                    Show(presenter, personId);
+                    return;
+                }
+
                 if (presenter.PersonCard(personId) is PersonCardView card)
                 {
                     _backFromCard = back;
@@ -197,6 +203,24 @@ namespace MistakesLife.Unity
         private const float SheetChips = 960f;
 
         // ─── Un lugar ───
+
+        /// <summary>
+        /// Abre la ventanita de un lugar sin pasar por Tu gente (desde Tiempo libre): la misma foto en 3D y los mismos
+        /// invitados, sobre la pantalla principal.
+        /// </summary>
+        public void ShowOuting(LifePresenter presenter, OutingOfferView outing, int? guest)
+        {
+            _presenter = presenter;
+            if (!IsOpen)
+            {
+                _page = () => { };
+            }
+
+            OpenOuting(outing, guest, false);
+        }
+
+        /// <summary>La cara de alguien, para mostrarla fuera de Tu gente (los planes de Tiempo libre).</summary>
+        public Texture? FaceOf(LifePresenter presenter, int personId) => _photos.Of(presenter, personId);
 
         /// <summary>Un lugar: su foto (contigo y con quien elijas), con quién quieres ir y el botón para ir.</summary>
         private void OpenOuting(OutingOfferView outing, int? guest, bool alone)
