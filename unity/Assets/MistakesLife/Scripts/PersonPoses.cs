@@ -153,6 +153,94 @@ namespace MistakesLife.Unity
                     turns[BodyPose.Neck] = new Vector3(telling * 3f * Mathf.Sin(t * 2.6f), (look * 0.5f) + (6f * Mathf.Sin(t * 0.45f)), 4f * Mathf.Sin(t * 0.7f));
                     break;
 
+                case PersonDoing.Type:
+                    Sitting(pose, seat, size);
+                    turns[BodyPose.Spine].x = -4f;
+                    turns[BodyPose.Chest].x -= 3f;
+                    Reach(pose, BodyPose.LeftArm, 0.42f, table + 0.05f, size);
+                    Reach(pose, BodyPose.RightArm, 0.42f, table + 0.05f, size);
+                    // Teclea un rato y para a mirar la pantalla.
+                    turns[BodyPose.LeftForearm].y = 16f + (3f * Mathf.Sin(t * 1.9f));
+                    turns[BodyPose.RightForearm].y = -16f + (3f * Mathf.Sin((t * 1.6f) + 1f));
+                    turns[BodyPose.LeftHand].x = 5f * Tapping(t);
+                    turns[BodyPose.RightHand].x = 5f * Tapping(t + 0.3f);
+                    turns[BodyPose.Neck] = new Vector3(-7f + (3f * Mathf.Sin(t * 0.4f)), 8f * Mathf.Sin(t * 0.29f), 0f);
+                    break;
+
+                case PersonDoing.Attend:
+                    Standing(pose, t);
+                    turns[BodyPose.Spine].x = -4f;
+                    turns[BodyPose.Chest].x -= 4f;
+                    // La izquierda descansa en el mesón; la derecha va y viene.
+                    Reach(pose, BodyPose.LeftArm, 0.34f, table + 0.04f, size);
+                    Reach(pose, BodyPose.RightArm, 0.38f + (0.05f * Mathf.Sin(t * 0.9f)), table + 0.08f + (0.03f * Mathf.Sin(t * 1.8f)), size);
+                    turns[BodyPose.LeftForearm].y = 10f;
+                    turns[BodyPose.RightForearm].y = -8f + (12f * Mathf.Sin(t * 0.6f));
+                    turns[BodyPose.Neck] = new Vector3(-10f + (8f * Mathf.Sin(t * 0.45f)), look + (12f * Mathf.Sin(t * 0.31f)), 0f);
+                    break;
+
+                case PersonDoing.Arrange:
+                    Standing(pose, t);
+                    turns[BodyPose.Spine].x = -6f;
+                    turns[BodyPose.Chest].x -= 6f;
+                    Reach(pose, BodyPose.LeftArm, 0.42f + (0.04f * Mathf.Sin(t * 1.1f)), table + (0.03f * Mathf.Sin(t * 1.4f)), size);
+                    Reach(pose, BodyPose.RightArm, 0.42f + (0.04f * Mathf.Sin((t * 1.1f) + 2f)), table + (0.03f * Mathf.Sin((t * 1.4f) + 2f)), size);
+                    turns[BodyPose.LeftForearm].y = 6f + (12f * Mathf.Sin(t * 0.8f));
+                    turns[BodyPose.RightForearm].y = -6f + (12f * Mathf.Sin(t * 0.8f));
+                    turns[BodyPose.Neck] = new Vector3(-16f + (3f * Mathf.Sin(t * 0.7f)), 12f * Mathf.Sin(t * 0.8f), 0f);
+                    break;
+
+                case PersonDoing.Check:
+                    Standing(pose, t);
+                    turns[BodyPose.Chest].x -= 4f;
+                    // La izquierda sostiene la tabla; la derecha anota y cada tanto baja.
+                    float noting = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((Mathf.Sin(t * 0.5f) * 1.8f) + 0.9f));
+                    turns[BodyPose.LeftArm] = new Vector3(12f, 0f, 1f);
+                    turns[BodyPose.LeftForearm] = new Vector3(90f, 36f, 0f);
+                    turns[BodyPose.RightArm] = new Vector3(6f + (noting * 24f), 0f, -3f);
+                    turns[BodyPose.RightForearm] = new Vector3(20f + (noting * 68f), noting * (-26f + (3f * Mathf.Sin(t * 5.3f))), 0f);
+                    turns[BodyPose.Neck] = new Vector3(-20f + ((1f - noting) * 16f), (1f - noting) * 22f * Mathf.Sin(t * 0.25f), 0f);
+                    break;
+
+                case PersonDoing.Tray:
+                    Standing(pose, t);
+                    // La bandeja sobre la palma derecha, a la altura del pecho, y la otra mano la afirma.
+                    turns[BodyPose.RightArm] = new Vector3(14f + (1.5f * breath), 0f, -8f);
+                    turns[BodyPose.RightForearm] = new Vector3(82f - (1.5f * breath), -4f, 0f);
+                    turns[BodyPose.LeftArm] = new Vector3(8f, 0f, 3f);
+                    turns[BodyPose.LeftForearm] = new Vector3(24f + (4f * Mathf.Sin(t * 0.8f)), 4f, 0f);
+                    break;
+
+                case PersonDoing.Shovel:
+                    // Todo el cuerpo baja y sube con la pala; los brazos casi no cambian, así la pala no se suelta de las manos.
+                    float scoop = 0.5f + (0.5f * Mathf.Sin(t * 1.5f));
+                    pose.Hips = new Vector3(0f, -0.05f - (0.03f * scoop), 0.05f);
+                    turns[BodyPose.LeftThigh].x = 30f;
+                    turns[BodyPose.LeftShin].x = -34f;
+                    turns[BodyPose.LeftFoot].x = 4f;
+                    turns[BodyPose.RightThigh].x = -8f;
+                    turns[BodyPose.RightShin].x = -22f;
+                    turns[BodyPose.RightFoot].x = 26f;
+                    turns[BodyPose.Spine] = new Vector3(-16f - (12f * scoop), 10f - (10f * scoop), 0f);
+                    turns[BodyPose.Chest].x -= 10f;
+                    turns[BodyPose.RightArm] = new Vector3(20f, 0f, -14f);
+                    turns[BodyPose.RightForearm] = new Vector3(78f, -30f, 0f);
+                    turns[BodyPose.LeftArm] = new Vector3(38f, 0f, -4f);
+                    turns[BodyPose.LeftForearm] = new Vector3(14f, 12f, 0f);
+                    turns[BodyPose.Neck].x = -8f + (6f * scoop);
+                    break;
+
+                case PersonDoing.Plaster:
+                    Standing(pose, t);
+                    // La llana sube y baja por el muro.
+                    float stroke = Mathf.Sin(t * 1.2f);
+                    Reach(pose, BodyPose.RightArm, 0.44f, 1.28f + (0.14f * stroke), size);
+                    turns[BodyPose.RightForearm].y = -6f;
+                    turns[BodyPose.LeftArm] = new Vector3(10f, 0f, 3f);
+                    turns[BodyPose.LeftForearm] = new Vector3(46f, 8f, 0f);
+                    turns[BodyPose.Neck] = new Vector3(5f * stroke, -8f, 0f);
+                    break;
+
                 default:
                     Standing(pose, t);
                     break;
