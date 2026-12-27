@@ -31,6 +31,15 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Lo que tendrías en un año: "$1.228.000".</summary>
         public string YearLabel { get; }
 
+        /// <summary>"+$23.457": lo que ganarías en un año.</summary>
+        public string GainLabel { get; set; } = string.Empty;
+
+        /// <summary>"Guardar en depósito a plazo".</summary>
+        public string SaveLabel { get; set; } = string.Empty;
+
+        /// <summary>Esa ganancia frente a la del que más gana, de 0 a 1: el alto de su barra.</summary>
+        public float GainShare { get; set; }
+
         /// <summary>Lo que ganas (en verde).</summary>
         public IReadOnlyList<string> Gains { get; }
 

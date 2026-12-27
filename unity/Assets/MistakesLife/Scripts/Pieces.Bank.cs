@@ -251,6 +251,197 @@ namespace MistakesLife.Unity
             return line;
         }
 
+        /// <summary>Una tarjeta de la pila que asoma por arriba de la tuya: su color de nivel, su nombre, lo que da o pide y su estado escrito.</summary>
+        public static RectTransform CardEdge(Transform pile, int tier, string bankId, string name, string detail, string state)
+        {
+            Color ink = Theme.BankCardInk(tier);
+            RectTransform edge = UiFactory.Column(pile, "Asoma " + name, 3, 0, Theme.BankCardEdge);
+            RectTransform card = UiFactory.Column(edge, "Frente", 28, 4, Theme.BankCardFill(tier, bankId));
+            RectTransform line = Line(card, "Nombre");
+            UiFactory.Label(line, name, TextSize.Subtitle, ink, FontStyles.Normal, Face.Title).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            KeepWhole(UiFactory.Label(line, state, TextSize.Note, ink, FontStyles.Bold, Face.Mono));
+            UiFactory.Label(card, detail, TextSize.Note, Theme.BankCardMutedInk(tier));
+            return edge;
+        }
+
+        /// <summary>Tu tarjeta de crédito abierta: lo que todavía puedes gastar, la barra del cupo y cuánto usaste.</summary>
+        public static RectTransform CardOpen(Transform pile, int tier, string bankId, string name, string state, string caption, string left, float used, string usedText)
+        {
+            Color ink = Theme.BankCardInk(tier);
+            Color muted = Theme.BankCardMutedInk(tier);
+            RectTransform edge = UiFactory.Column(pile, "Tu tarjeta", 3, 0, Theme.BankCardEdge);
+            RectTransform card = UiFactory.Column(edge, "Frente", 36, 12, Theme.BankCardFill(tier, bankId));
+            RectTransform line = Line(card, "Nombre");
+            UiFactory.Label(line, name, TextSize.Title, ink, FontStyles.Normal, Face.Title).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            KeepWhole(UiFactory.Label(line, state, TextSize.Note, ink, FontStyles.Bold, Face.Mono));
+            UiFactory.Label(card, caption, TextSize.Note, muted);
+            FitOneLine(UiFactory.Label(card, left, TextSize.Amount, ink, FontStyles.Bold, Face.Mono), TextSize.Amount);
+            RectTransform track = UiFactory.Child(card, "Barra");
+            track.gameObject.AddComponent<LayoutElement>().preferredHeight = 24;
+            track.gameObject.AddComponent<Image>().color = Theme.BankCardTrack;
+            Zone(track, 0f, Mathf.Clamp01(used), ink);
+            UiFactory.Label(card, usedText, TextSize.Note, muted);
+            return edge;
+        }
+
+        /// <summary>Los gastos que puedes cargarle a la tarjeta, en cajas de a dos: su ícono, su nombre, lo que cuesta y Sí o No escrito.</summary>
+        public static RectTransform CardExpenses(Transform parent, AppBrand brand, IReadOnlyList<CardExpenseView> expenses, UnityAction<CardExpenseView> onTap)
+        {
+            RectTransform column = Stack(parent, "Gastos en la tarjeta", 16);
+            for (int i = 0; i < expenses.Count; i += 2)
+            {
+                RectTransform row = UiFactory.Child(column, "Fila de gastos");
+                HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+                layout.spacing = 16;
+                layout.childControlWidth = true;
+                layout.childControlHeight = true;
+                layout.childForceExpandWidth = true;
+                layout.childForceExpandHeight = true;
+                for (int j = i; j < Mathf.Min(i + 2, expenses.Count); j++)
+                {
+                    CardExpenseView expense = expenses[j];
+                    RectTransform tile = UiFactory.Column(row, expense.Label, 22, 6, expense.OnCard ? brand.Card : brand.Screen);
+                    LayoutElement size = tile.gameObject.AddComponent<LayoutElement>();
+                    size.minHeight = TouchHeight;
+                    EqualWidth(size);
+                    Edge(tile, expense.OnCard ? brand.Accent : brand.Border);
+                    RectTransform top = Line(tile, "Icono y respuesta");
+                    Icons.Place(top, "banco.grupo." + expense.Group, 48f, expense.OnCard ? brand.Accent : brand.MutedInk);
+                    UiFactory.Child(top, "Aire").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+                    KeepWhole(UiFactory.Label(top, (expense.OnCard ? "✓ " : string.Empty) + expense.AnswerLabel, TextSize.Note, expense.OnCard ? brand.Accent : brand.MutedInk, FontStyles.Bold, Face.Mono));
+                    UiFactory.Label(tile, expense.Label, TextSize.Note, brand.Ink, FontStyles.Bold);
+                    UiFactory.Label(tile, expense.AmountLabel, TextSize.Note, brand.MutedInk, FontStyles.Normal, Face.Mono);
+                    TapBox(tile, () => onTap(expense));
+                }
+            }
+
+            return column;
+        }
+
+        /// <summary>Hace que una caja entera se toque.</summary>
+        private static void TapBox(RectTransform box, UnityAction onTap)
+        {
+            Image touch = box.GetComponent<Image>();
+            touch.raycastTarget = true;
+            UnityEngine.UI.Button button = box.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = touch;
+            button.onClick.AddListener(onTap);
+        }
+
+        /// <summary>El objeto en 3D de una meta de ahorro: la casa para el pie, la maleta para el viaje y la alcancía para las demás.</summary>
+        private static void GoalPicture(Transform parent, string goalId, int side)
+        {
+            string picture = goalId == "meta.pie_casa" ? "casa" : goalId == "meta.viaje" ? "maleta" : "alcancia";
+            Texture2D? texture = Resources.Load<Texture2D>("Banco/" + picture);
+            if (texture == null)
+            {
+                return;
+            }
+
+            // Un lugar cuadrado, y adentro el dibujo con su forma (sin estirarse).
+            RectTransform room = UiFactory.Child(parent, "Dibujo");
+            LayoutElement size = room.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = size.minHeight = size.preferredHeight = side;
+            RectTransform holder = UiFactory.Child(room, picture);
+            RawImage image = holder.gameObject.AddComponent<RawImage>();
+            image.texture = texture;
+            image.raycastTarget = false;
+            float scale = side / (float)Mathf.Max(texture.width, texture.height);
+            holder.anchorMin = holder.anchorMax = holder.pivot = new Vector2(0.5f, 0.5f);
+            holder.sizeDelta = new Vector2(texture.width * scale, texture.height * scale);
+            holder.anchoredPosition = Vector2.zero;
+        }
+
+        private const int GoalSide = 200;
+        private const int NewGoalSide = 130;
+
+        /// <summary>Una meta de ahorro: su objeto, cuánto lleva, la barra y de cuánto es. Devuelve la caja, para agregarle sus botones.</summary>
+        public static RectTransform SavingsGoal(Transform parent, AppBrand brand, string goalId, string name, string balance, string target, int percent)
+        {
+            RectTransform card = AppCard(parent, brand);
+            RectTransform line = Line(card, "Meta");
+            GoalPicture(line, goalId, GoalSide);
+            RectTransform words = Stack(line, "Cómo va", 8);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(words, name, TextSize.Emphasis, brand.Ink, FontStyles.Bold);
+            FitOneLine(UiFactory.Label(words, balance, TextSize.Subtitle, brand.Ink, FontStyles.Bold, Face.Mono), TextSize.Subtitle);
+            if (percent >= 0)
+            {
+                BankShare(words, brand, percent / 100f, percent >= 100 ? brand.Good : brand.Accent);
+                UiFactory.Label(words, target, TextSize.Note, brand.MutedInk);
+            }
+
+            return card;
+        }
+
+        /// <summary>Una meta que puedes empezar: más apagada, con su objeto, su monto y cuándo llegarías. Se toca entera.</summary>
+        public static RectTransform SavingsNewGoal(Transform parent, AppBrand brand, string goalId, string name, string target, string detail, UnityAction onTap)
+        {
+            RectTransform card = UiFactory.Column(parent, "Meta nueva", 26, 8, brand.Screen);
+            Edge(card, brand.Border);
+            RectTransform line = Line(card, "Meta");
+            GoalPicture(line, goalId, NewGoalSide);
+            RectTransform words = Stack(line, "Qué es", 6);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(words, name + " ›", TextSize.Emphasis, brand.Ink, FontStyles.Bold);
+            if (target.Length > 0)
+            {
+                UiFactory.Label(words, target, TextSize.Body, brand.Accent, FontStyles.Bold, Face.Mono);
+            }
+
+            UiFactory.Label(words, detail, TextSize.Note, brand.MutedInk);
+            TapBox(card, onTap);
+            return card;
+        }
+
+        /// <summary>La cabecera al elegir dónde guardar una meta: su objeto y la pregunta.</summary>
+        public static RectTransform SavingsHead(Transform parent, AppBrand brand, string goalId, string question, string example)
+        {
+            RectTransform line = Line(parent, "Pregunta");
+            GoalPicture(line, goalId, GoalSide);
+            RectTransform words = Stack(line, "Qué se pregunta", 8);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(words, question, TextSize.Subtitle, brand.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(words, example, TextSize.Note, brand.MutedInk);
+            return line;
+        }
+
+        /// <summary>
+        /// Un producto de ahorro para elegir: a la izquierda una barra con lo que gana frente a los demás, su
+        /// nombre, lo que gana en un año y ✓/▲. El elegido va con borde; el que conviene, con su franja.
+        /// </summary>
+        public static RectTransform SavingsProduct(Transform parent, AppBrand brand, SavingsProductView product, bool picked, bool suggested, UnityAction onTap)
+        {
+            RectTransform box = MomentBox(parent, picked ? brand.Card : brand.Screen, picked ? brand.Accent : brand.Border, suggested ? brand.Accent : (Color?)null);
+            RectTransform line = Line(box, "Producto");
+            RectTransform track = UiFactory.Child(line, "Barra");
+            LayoutElement size = track.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = ProductBar;
+            size.minHeight = size.preferredHeight = ProductBarHeight;
+            track.gameObject.AddComponent<Image>().color = brand.Border;
+            RectTransform fill = UiFactory.Child(track, "Gana");
+            fill.gameObject.AddComponent<Image>().color = picked ? brand.Accent : brand.MutedInk;
+            fill.anchorMin = Vector2.zero;
+            fill.anchorMax = new Vector2(1f, Mathf.Clamp01(product.GainShare));
+            fill.offsetMin = fill.offsetMax = Vector2.zero;
+
+            RectTransform words = Stack(line, "Qué gana", 8);
+            words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            UiFactory.Label(words, (picked ? "✓ " : string.Empty) + product.Name, TextSize.Emphasis, brand.Ink, FontStyles.Bold);
+            UiFactory.Label(words, product.GainLabel, TextSize.Emphasis, brand.Good, FontStyles.Bold, Face.Mono);
+            if (product.Note.Length > 0)
+            {
+                UiFactory.Label(words, product.Note, TextSize.Note, brand.MutedInk);
+            }
+
+            MomentChips(box, product.Gains, product.Losses);
+            TapBox(box, onTap);
+            return box;
+        }
+
+        private const int ProductBar = 90;
+        private const int ProductBarHeight = 170;
+
         /// <summary>Una barra: qué parte de algo se lleva (la cuota de tu sueldo). El dato va siempre escrito al lado.</summary>
         public static RectTransform BankShare(Transform parent, AppBrand brand, float share, Color fill)
         {

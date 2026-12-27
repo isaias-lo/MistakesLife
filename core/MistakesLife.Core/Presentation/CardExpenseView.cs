@@ -20,6 +20,12 @@ namespace MistakesLife.Core.Presentation
         /// <summary>"$18.990" (lo del último mes).</summary>
         public string AmountLabel { get; }
 
+        /// <summary>El grupo del gasto (casa, comida, tu...), para su ícono.</summary>
+        public string Group { get; set; } = "otros";
+
+        /// <summary>"Sí" o "No": si va en la tarjeta (nunca solo el color).</summary>
+        public string AnswerLabel { get; set; } = string.Empty;
+
         /// <summary>Si ya lo pagas con la tarjeta.</summary>
         public bool OnCard { get; }
     }

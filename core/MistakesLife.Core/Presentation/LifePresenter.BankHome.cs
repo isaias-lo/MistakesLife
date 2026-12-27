@@ -31,7 +31,7 @@ namespace MistakesLife.Core.Presentation
         };
 
         /// <summary>A qué grupo va un movimiento que salió de tu cuenta.</summary>
-        private string StatementGroupOf(BankMovement movement, EconomyDefinition? economy)
+        private string StatementGroupOf(BankMovement movement)
         {
             if (SavedMovements.Contains(movement.Id))
             {
@@ -50,12 +50,20 @@ namespace MistakesLife.Core.Presentation
                 return "deudas";
             }
 
-            if (economy?.Groceries?.Baskets.Any(b => b.Id == movement.Id) == true)
+            return ExpenseGroupOf(movement.Id);
+        }
+
+        /// <summary>A qué grupo va un gasto del mes: la comida, o el grupo de su servicio en el presupuesto.</summary>
+        private string ExpenseGroupOf(string id)
+        {
+            Character player = Session.World.Player;
+            EconomyDefinition? economy = player.Residence == null ? null : Session.Content.GetCountry(player.Residence.CountryId).Economy;
+            if (economy?.Groceries?.Baskets.Any(b => b.Id == id) == true)
             {
                 return "comida";
             }
 
-            ServiceDefinition? service = economy?.Services?.FirstOrDefault(s => s.Options.Any(o => o.Id == movement.Id));
+            ServiceDefinition? service = economy?.Services?.FirstOrDefault(s => s.Options.Any(o => o.Id == id));
             return service?.BudgetGroup ?? "otros";
         }
 
@@ -74,7 +82,7 @@ namespace MistakesLife.Core.Presentation
             }
 
             return spent
-                .GroupBy(m => StatementGroupOf(m, economy))
+                .GroupBy(m => StatementGroupOf(m))
                 .Select(g => (Id: g.Key, Amount: -g.Sum(m => m.Amount), Lines: g.OrderBy(m => m.Amount).Select(MovementLine).ToList()))
                 .OrderByDescending(g => g.Amount)
                 .ThenBy(g => Array.IndexOf(StatementGroups, g.Id))

@@ -18,6 +18,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>El id de la meta (meta.emergencia).</summary>
         public string Id { get; }
 
+        /// <summary>"Te alcanza hoy." o "Guardando lo que te quedó en enero, llegas en 4 meses." (o vacío).</summary>
+        public string ReachLabel { get; set; } = string.Empty;
+
         /// <summary>"Por si pasa algo".</summary>
         public string Name { get; }
 

@@ -21,6 +21,10 @@ namespace MistakesLife.Unity
         private RectTransform? _card;
         private int _cardChoice;
 
+        /// <summary>El largo de la carta que se desliza, y dónde estaba al rearmarla por elegir otra opción.</summary>
+        private ScrollRect? _cardScroll;
+        private float _cardKept;
+
         private void DrawLoan(LifePresenter presenter, LoanView loan)
         {
             IReadOnlyList<LoanPrepaymentView> prepayments = presenter.LoanPrepayments();
@@ -153,6 +157,7 @@ namespace MistakesLife.Unity
                 (presenter.Text("ui.credito.interes_ano"), quote.RateLabel, false, null),
             }, (presenter.Text("ui.credito.devuelves"), quote.TotalLabel, false), null);
             Pieces.ReceiptStamp(paper, presenter.Text("ui.credito.aprobado"), false, true);
+            paper.GetComponent<VerticalLayoutGroup>().padding.top = 46; // El timbre no toca el primer monto.
 
             UiFactory.Label(card, presenter.Text("ui.credito.firmas"), TextSize.Title, _brand.Ink, FontStyles.Normal, Face.Title);
             CardOption(card, 0, presenter.Text("ui.credito.firmar"), presenter.Text("ui.credito.gana_plata", quote.AmountLabel),
@@ -173,6 +178,7 @@ namespace MistakesLife.Unity
                     Sounds.Play(Sound.PageTurn);
                 }
             });
+            PlaceCard();
         }
 
         /// <summary>El banco todavía no te presta: cada cosa que mira con su timbre, lo que falta y, si hay, un monto que sí.</summary>
@@ -205,6 +211,7 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PageTurn);
                 CloseCard();
             });
+            PlaceCard();
         }
 
         /// <summary>Pagarlo antes (idea 9): cuánto adelantas, lo que te ahorras y lo que te cuesta hoy.</summary>
@@ -236,11 +243,13 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PageTurn);
                 CloseCard();
             });
+            PlaceCard();
         }
 
         /// <summary>La carta al centro: fondo oscurecido y bloqueado, el logo de tu banco y de qué se trata.</summary>
         private RectTransform OpenCard(string title)
         {
+            _cardKept = _card != null && _cardScroll != null ? _cardScroll.content.anchoredPosition.y : 0f;
             CloseCard();
             _card = UiFactory.Overlay(_layer!, "Carta del banco", Theme.MomentShade);
             VerticalLayoutGroup shade = _card.gameObject.AddComponent<VerticalLayoutGroup>();
@@ -251,6 +260,7 @@ namespace MistakesLife.Unity
             RectTransform scroll = UiFactory.ScrollColumn(_card, "Carta", 48, 22);
             ((RectTransform)scroll.parent!.parent!).GetComponent<Image>().color = Color.clear;
             scroll.GetComponent<VerticalLayoutGroup>().padding.top = 160;
+            _cardScroll = scroll.GetComponentInParent<ScrollRect>();
 
             RectTransform card = Pieces.MomentBox(scroll, _brand.Screen, _brand.Accent);
             card.GetComponent<VerticalLayoutGroup>().spacing = 22;
@@ -268,6 +278,24 @@ namespace MistakesLife.Unity
                 Object.Destroy(_card.gameObject);
                 _card = null;
             }
+        }
+
+        /// <summary>
+        /// Una carta más larga que la pantalla se abre arriba, con su título; si solo elegiste otra opción,
+        /// se queda donde estaba.
+        /// </summary>
+        private void PlaceCard()
+        {
+            if (_card == null || _cardScroll == null)
+            {
+                return;
+            }
+
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_card);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_cardScroll.content);
+            _cardScroll.StopMovement();
+            float longest = Mathf.Max(0f, _cardScroll.content.rect.height - _cardScroll.viewport.rect.height);
+            _cardScroll.content.anchoredPosition = new Vector2(0f, Mathf.Min(_cardKept, longest));
         }
 
         /// <summary>Una opción de la carta: su nombre, ✓ lo que ganas y ▲ lo que pierdes. Al tocarla queda marcada; confirma el botón.</summary>
