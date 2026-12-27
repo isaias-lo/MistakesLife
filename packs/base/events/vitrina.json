@@ -157,6 +157,7 @@
     "opciones": [
       {
         "texto": "opcion.vitrina.desconocido.contar",
+        "icono": "🗣️",
         "tendencia": "25 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.borrar_apps_edad_falsa()",
@@ -166,6 +167,7 @@
       },
       {
         "texto": "opcion.vitrina.desconocido.bloquear",
+        "icono": "🚫",
         "tendencia": "20 + (100 - jugador.extraversion) / 4",
         "efectos": [
           "jugador.felicidad -= 3"
@@ -173,6 +175,7 @@
       },
       {
         "texto": "opcion.vitrina.desconocido.seguir",
+        "icono": "💬",
         "tendencia": "3 + jugador.apertura / 10",
         "efectos": [
           "jugador.felicidad -= 6",

@@ -110,6 +110,7 @@
   "opcion.revisar_colegio_hijos.seguir": "Siguen en el mismo colegio.",
   "opcion.revisar_colegio_hijos.gratuito": "Los cambias a un colegio gratuito.",
   "opcion.revisar_colegio_hijos.copago": "Los cambias a un colegio con mensualidad baja.",
+  "opcion.revisar_colegio_hijos.copago.corta": "Un colegio con mensualidad baja",
   "opcion.revisar_colegio_hijos.particular": "Los cambias a un colegio particular pagado.",
   "lugar.dinero": "Tu dinero",
   "ui.dinero.decides_tu": "Lo que decides tú",
