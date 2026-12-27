@@ -7267,8 +7267,34 @@ namespace MistakesLife.Core.Presentation
 
         private static string WithPerson(string text, Character? person) => WithPerson(text, person?.FirstName);
 
-        private static string WithPerson(string text, string? name) =>
-            name == null ? text : text.Replace(PersonMark, name);
+        /// <summary>Pone a la persona donde va su marca; si empieza la frase, con mayúscula ("Tu jefa Camila quiere...").</summary>
+        internal static string WithPerson(string text, string? name)
+        {
+            if (string.IsNullOrEmpty(name))
+            {
+                return name == null ? text : text.Replace(PersonMark, name);
+            }
+
+            for (int at = text.IndexOf(PersonMark, StringComparison.Ordinal); at >= 0; at = text.IndexOf(PersonMark, at + name.Length, StringComparison.Ordinal))
+            {
+                text = text.Substring(0, at) + (StartsSentence(text, at) ? Capitalized(name) : name) + text.Substring(at + PersonMark.Length);
+            }
+
+            return text;
+        }
+
+        /// <summary>Si en ese lugar del texto empieza una frase: al principio, o después de un punto, "?" o "!" (los puntos suspensivos no cuentan).</summary>
+        private static bool StartsSentence(string text, int at)
+        {
+            string before = text.Substring(0, at).TrimEnd();
+            if (before.Length == 0)
+            {
+                return true;
+            }
+
+            char last = before[before.Length - 1];
+            return before.Length < at && (last == '?' || last == '!' || (last == '.' && !before.EndsWith("..", StringComparison.Ordinal)));
+        }
 
         /// <summary>Los nombres de pila de las personas vivas, en una lista ("Pedro, Ana y Luis"); vacío si no hay.</summary>
         private string Names(IEnumerable<Character?> people)
