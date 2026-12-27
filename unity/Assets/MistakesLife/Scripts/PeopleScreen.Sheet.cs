@@ -24,6 +24,9 @@ namespace MistakesLife.Unity
         /// <summary>Alto de la foto grande de una ventanita.</summary>
         private const float SheetPhoto = 520f;
 
+        /// <summary>La foto al elegir con quién vas: más baja, para que el botón de ir se vea sin deslizar.</summary>
+        private const float OutingPhotoHeight = 430f;
+
         private RectTransform? _sheet;
 
         // ─── Una persona ───
@@ -238,7 +241,7 @@ namespace MistakesLife.Unity
             Pieces.RoundButton(head, "×", "Cerrar", Theme.Option, CloseSheet);
 
             // La foto cambia al elegir: ahí están tú y esa persona.
-            Pieces.WideShot(body, PlacePhotos.Get(presenter.OutingPhoto(outing.ActivityId, chosen?.Id) ?? outing.Photo), SheetPhoto);
+            Pieces.WideShot(body, PlacePhotos.Get(presenter.OutingPhoto(outing.ActivityId, chosen?.Id) ?? outing.Photo), OutingPhotoHeight);
 
             Pieces.SoftSection(body, presenter.Text("ui.gente.salir.con_quien"));
             List<CompanionView> shown = companions.Suggested.Concat(everyone.OrderByDescending(c => c.Closeness)).GroupBy(c => c.Id).Select(g => g.First()).Take(GuestsShown).ToList();
