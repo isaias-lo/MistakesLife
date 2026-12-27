@@ -231,6 +231,13 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            if (presenter.ChildName() != null)
+            {
+                // Una guagua recién nacida sin inscribir (D8-5c-2): el botón abre la hoja del Registro Civil.
+                NewsCard(null, "👶", presenter.Text("ui.nombre_hijo.fila"), presenter.Text("ui.noticia.ver"), () => _childName.Show(presenter), false);
+                return;
+            }
+
             if (_sheetFresh && sheet.Items.Any(i => i.Bad))
             {
                 MonthNews(presenter, sheet, true);

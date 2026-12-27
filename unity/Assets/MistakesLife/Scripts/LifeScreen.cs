@@ -85,6 +85,7 @@ namespace MistakesLife.Unity
         private MoneyScreen _money = null!;
         private BudgetScreen _budget = null!;
         private FreeTimeScreen _freeTimeScreen = null!;
+        private ChildNameScreen _childName = null!;
 
         // El reloj rosa de la cabecera, al lado de tu plata (tiempo libre, 12-12-2026).
         private RectTransform _freeTimeHeader = null!;
@@ -1061,6 +1062,7 @@ namespace MistakesLife.Unity
             };
             _budget = new BudgetScreen(safe);
             _freeTimeScreen = new FreeTimeScreen(safe) { Changed = ActionDone };
+            _childName = new ChildNameScreen(safe, transform) { Changed = Refresh };
             _status = new StatusScreen(safe) { OpenHealth = presenter => _health.Show(presenter) };
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _bank.OpenSellHome = presenter => _housing.ShowSell(presenter);
