@@ -71,7 +71,7 @@ namespace MistakesLife.Core.Presentation
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
-            "ui.dinero.salio", "ui.dinero.mes_en_dias", "ui.dinero.dias", "ui.dinero.un_dia", "ui.dinero.menos_de_un_dia", "ui.dinero.debes", "ui.dinero.atrasada",
+            "ui.dinero.salio", "ui.dinero.mes_en_sueldo", "ui.dinero.porcentaje", "ui.dinero.porcentaje.poco", "ui.dinero.debes", "ui.dinero.atrasada",
             "ui.cosas.tu_gente", "ui.cosas.volver", "ui.vista.girar",
             "ui.boton.vivir_mes", "ui.principal.quien", "ui.noticia.leer", "ui.noticia.ver", "ui.ajustes.titulo", "ui.ajustes.salir", "ui.ajustes.salir_linea", "ui.ajustes.mas",
             "ui.ajustes.mas_linea", "ui.ajustes.terminar_linea", "ui.porque.plata.abrir",
@@ -2403,9 +2403,6 @@ namespace MistakesLife.Core.Presentation
             return -1;
         }
 
-        /// <summary>Días de un mes de sueldo: un gasto se cuenta como parte de 30 días pagados.</summary>
-        public const int PaidDaysPerMonth = 30;
-
         /// <summary>
         /// Tu dinero (docs/diseno-app.md): lo que tienes, la cartola del último mes y lo que debes.
         /// Solo se lee lo que el núcleo ya cobró y pagó (la liquidación, los gastos del mes y las
@@ -2415,7 +2412,6 @@ namespace MistakesLife.Core.Presentation
         {
             Character player = Session.World.Player;
             decimal net = player.Job != null && player.LastPayslip != null ? Math.Max(0, player.LastPayslip.Net) : 0;
-            decimal perDay = net / PaidDaysPerMonth;
             var lines = new List<MoneyLineView>();
             if (net > 0)
             {
@@ -2433,14 +2429,14 @@ namespace MistakesLife.Core.Presentation
             {
                 if (line.Amount > 0)
                 {
-                    lines.Add(Outgoing(line.Id, T(line.Id), line.Amount, perDay));
+                    lines.Add(Outgoing(line.Id, T(line.Id), line.Amount, net));
                     spent += line.Amount;
                 }
             }
 
             if (player.LastDebtPayment > 0)
             {
-                lines.Add(Outgoing("ui.dinero.cuotas", T("ui.dinero.cuotas"), player.LastDebtPayment, perDay));
+                lines.Add(Outgoing("ui.dinero.cuotas", T("ui.dinero.cuotas"), player.LastDebtPayment, net));
                 spent += player.LastDebtPayment;
             }
 
@@ -2453,7 +2449,7 @@ namespace MistakesLife.Core.Presentation
                 MoneyLabel(player.Money),
                 lines,
                 spent > 0 ? "-" + MoneyLabel(spent) : string.Empty,
-                spent > 0 && perDay > 0 ? Text("ui.dinero.mes_en_dias", DaysOf(spent, perDay)) : string.Empty,
+                MonthInSalary(spent, net),
                 debts);
             DressMoney(view, player, net, spent);
             PlanMoney(view, player, spent);
@@ -2628,7 +2624,6 @@ namespace MistakesLife.Core.Presentation
             var groups = BudgetGroups.ToDictionary(g => g, g => new List<BudgetItemView>());
             var spentBy = BudgetGroups.ToDictionary(g => g, g => 0m);
             decimal income = player.Job != null && player.LastPayslip != null ? player.LastPayslip.Net : 0;
-            decimal perDay = income / PaidDaysPerMonth;
             decimal total = 0;
 
             decimal rent = ExpenseSystem.RentShare(world, Session.Content, player, index);
@@ -2662,7 +2657,7 @@ namespace MistakesLife.Core.Presentation
             {
                 var prices = groceries.Baskets.ToDictionary(b => b.Id, b => ExpenseSystem.GroceryShare(world, Session.Content, player, b.Id, index));
                 string? chosen = player.GroceryBasketId != null && prices.ContainsKey(player.GroceryBasketId) ? player.GroceryBasketId : null;
-                groups["comida"].Add(BudgetItem(GroceryItemId, T("ui.presupuesto.super"), groceries.Baskets.Select(b => b.Id).ToList(), prices, chosen, perDay, groceries.Icon));
+                groups["comida"].Add(BudgetItem(GroceryItemId, T("ui.presupuesto.super"), groceries.Baskets.Select(b => b.Id).ToList(), prices, chosen, income, groceries.Icon));
                 total += chosen == null ? 0 : prices[chosen];
                 spentBy["comida"] += chosen == null ? 0 : prices[chosen];
             }
@@ -2679,7 +2674,7 @@ namespace MistakesLife.Core.Presentation
                 decimal fee = chosen == null ? 0 : prices[chosen];
                 if (service.BudgetGroup != null)
                 {
-                    groups[service.BudgetGroup].Add(BudgetItem(service.Id, T(service.Id), service.Options.Select(o => o.Id).ToList(), prices, chosen, perDay, service.Icon));
+                    groups[service.BudgetGroup].Add(BudgetItem(service.Id, T(service.Id), service.Options.Select(o => o.Id).ToList(), prices, chosen, income, service.Icon));
                 }
                 else if (fee > 0)
                 {
@@ -2710,6 +2705,7 @@ namespace MistakesLife.Core.Presentation
                 BudgetGroups.Where(g => groups[g].Count > 0)
                     .Select(g => new BudgetGroupView(T("ui.presupuesto.grupo." + g), groups[g]) { Id = g, AmountLabel = spentBy[g] > 0 ? MoneyLabel(spentBy[g]) : string.Empty })
                     .ToList());
+            view.Spent = total + aside;
             DressBudget(view, spentBy, income, left);
             return view;
         }
@@ -5648,24 +5644,31 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Un saldo: sin "+", porque es lo que tienes y no algo que entró; con "-" si debes.</summary>
         private string BalanceOf(decimal amount) => amount < 0 ? "-" + MoneyLabel(-amount) : MoneyLabel(amount);
 
-        private MoneyLineView Outgoing(string id, string label, decimal amount, decimal perDay) =>
-            new MoneyLineView(id, label, "-" + MoneyLabel(amount), false, perDay > 0 ? DaysLabel(amount, perDay) : string.Empty);
-
-        /// <summary>"menos de un día de sueldo", "1 día de sueldo", "6 días de sueldo".</summary>
-        private string DaysLabel(decimal amount, decimal perDay)
-        {
-            int days = DaysOf(amount, perDay);
-            return days == 0 ? T("ui.dinero.menos_de_un_dia") : days == 1 ? T("ui.dinero.un_dia") : Text("ui.dinero.dias", days);
-        }
+        private MoneyLineView Outgoing(string id, string label, decimal amount, decimal salary) =>
+            new MoneyLineView(id, label, "-" + MoneyLabel(amount), false, ShareLabel(amount, salary));
 
         /// <summary>
-        /// Cuántos días de sueldo es un monto. Con un sueldo diminuto (una pensión de
-        /// centavos) el cociente no cabe en un int: se topa en <see cref="MaxDays"/>.
+        /// "el 20 % de tu sueldo", "menos del 1 % de tu sueldo". Vacío sin sueldo, o con uno tan chico (un mes casi
+        /// entero con licencia) que el porcentaje ya no dice nada. Antes se contaba en días: regla de tiempo del 05-12-2026.
         /// </summary>
-        internal static int DaysOf(decimal amount, decimal perDay) =>
-            (int)Math.Min(MaxDays, Math.Round(amount / perDay, 0, MidpointRounding.AwayFromZero));
+        private string ShareLabel(decimal amount, decimal salary)
+        {
+            if (salary <= 0 || amount > salary * MaxSalaryTimes)
+            {
+                return string.Empty;
+            }
 
-        private const decimal MaxDays = 99999m;
+            int percent = PercentOf(amount, salary);
+            return percent == 0 ? T("ui.dinero.porcentaje.poco") : Text("ui.dinero.porcentaje", percent);
+        }
+
+        private string MonthInSalary(decimal spent, decimal salary)
+        {
+            string share = spent > 0 ? ShareLabel(spent, salary) : string.Empty;
+            return share.Length == 0 ? string.Empty : Text("ui.dinero.mes_en_sueldo", share);
+        }
+
+        private const decimal MaxSalaryTimes = 10m;
 
         /// <summary>
         /// La bandeja de correo del jugador, del más nuevo al más viejo, como mucho

@@ -79,7 +79,7 @@ namespace MistakesLife.Core.Presentation
         }
 
         /// <summary>Un gasto con sus opciones: cada una con su precio, lo que ganas y lo que pierdes.</summary>
-        private BudgetItemView BudgetItem(string id, string label, IReadOnlyList<string> optionIds, IReadOnlyDictionary<string, decimal> prices, string? chosen, decimal perDay, string? icon)
+        private BudgetItemView BudgetItem(string id, string label, IReadOnlyList<string> optionIds, IReadOnlyDictionary<string, decimal> prices, string? chosen, decimal income, string? icon)
         {
             World world = Session.World;
             Character player = world.Player;
@@ -135,7 +135,7 @@ namespace MistakesLife.Core.Presentation
                 item.CurrentLabel = T(chosen + ".corto");
                 item.Gains = HasText(chosen + ".ganas") ? new[] { T(chosen + ".ganas") } : Array.Empty<string>();
                 item.Losses = HasText(chosen + ".pierdes") ? new[] { T(chosen + ".pierdes") } : Array.Empty<string>();
-                item.DaysLabel = perDay > 0 && prices[chosen] > 0 ? DaysLabel(prices[chosen], perDay) : string.Empty;
+                item.ShareLabel = prices[chosen] > 0 ? ShareLabel(prices[chosen], income) : string.Empty;
                 item.SinceLabel = player.BudgetSince.TryGetValue(id, out int since) ? SinceLabel(world.Date.TotalWeeks - since) : string.Empty;
             }
 

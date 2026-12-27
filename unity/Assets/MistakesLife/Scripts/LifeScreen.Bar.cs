@@ -53,7 +53,7 @@ namespace MistakesLife.Unity
                         Group(Icons.FreeTime, button, () => OpenLeisure(), Sound.PencilTap);
                         break;
                     case BarButtonView.Money:
-                        Group(Icons.Money, button, () => _money.Show(presenter), Sound.Register);
+                        Group(Icons.Money, button, () => _money.Show(presenter, barRoom: GroupBarHeight), Sound.Register, _openGroup == "dinero");
                         break;
                     case BarButtonView.City:
                         Group(Icons.City, button, OpenCity, Sound.PageTurn);
@@ -82,6 +82,7 @@ namespace MistakesLife.Unity
             {
                 Sounds.Play(sound);
                 _people.Close();
+                _money.Close();
                 open();
             });
             if (selected)

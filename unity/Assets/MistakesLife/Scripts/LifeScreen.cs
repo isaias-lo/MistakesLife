@@ -720,9 +720,14 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Abre Tu dinero encima de la vida, para las capturas.</summary>
-        public void OpenMoneyForCapture(bool payslip = false, bool end = false)
+        public void OpenMoneyForCapture(bool payslip = false, bool end = false, string? sheet = null)
         {
-            _money.Show(_presenter!, payslip);
+            _money.Show(_presenter!, payslip, payslip ? 0f : GroupBarHeight);
+            if (sheet != null)
+            {
+                _money.OpenSheetForCapture(sheet);
+            }
+
             if (end)
             {
                 _money.ScrollToEnd();
@@ -1112,7 +1117,17 @@ namespace MistakesLife.Unity
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _bank.OpenSellHome = presenter => _housing.ShowSell(presenter);
             _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
-            _money = new MoneyScreen(safe) { Changed = MailRead, OpenBank = OpenBank, OpenBudget = presenter => _budget.Show(presenter) };
+            _money = new MoneyScreen(safe, transform)
+            {
+                Changed = MailRead,
+                OpenBank = OpenBank,
+                OpenBankAt = (presenter, target) => _bank.ShowAt(presenter, target),
+                OpenBudget = presenter => _budget.Show(presenter),
+                OpenJobs = presenter => _phone.ShowJobPortal(presenter, 0),
+                Toggled = open => MarkGroup(open ? "dinero" : _place != null && _place.IsOpen && _place.KeepsBar ? _place.Group : null),
+            };
+            _bank.Closed = _money.Refresh;
+            _budget.Closed = _money.Refresh;
             _court = new CourtScreen(safe);
             _lifeLine = new LifeLineScreen(safe, transform) { OpenJournal = () => ShowHistory(true) };
             _childhood = new ChildhoodScreen(safe, transform);
@@ -1251,7 +1266,7 @@ namespace MistakesLife.Unity
             }
             else if (MoneyThings.Contains(id))
             {
-                _money.Show(presenter);
+                _money.Show(presenter, barRoom: GroupBarHeight);
             }
             else if (id == "escena.casa.carta_tribunal" || id == "escena.casa.sello_embargo")
             {

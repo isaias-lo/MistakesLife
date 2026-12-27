@@ -396,6 +396,12 @@ namespace MistakesLife.Unity
         /// <summary>El fondo de las fotos de los lugares (Tu gente, Estudios, Trabajo): lo que se ve fuera de sus muros.</summary>
         public static Color PlacePhotoBack => LightMode ? UiFactory.Hex(0xD5E1E3) : UiFactory.Hex(0x0A3945);
 
+        /// <summary>El borde de la mesa de Tu dinero: lo que se ve si la foto pasa de la madera.</summary>
+        public static Color TableEdge => LightMode ? UiFactory.Hex(0x8A5F3C) : UiFactory.Hex(0x3B2A1F);
+
+        /// <summary>La lámpara de la mesa: de día clara; de noche, tibia y más baja.</summary>
+        public static Color TableLamp => LightMode ? UiFactory.Hex(0xFFF3DF) : UiFactory.Hex(0xFFD9A3);
+
         /// <summary>Lo que se oscurece la pantalla detrás de la ventanita de una estadística: apenas, para seguir viéndola.</summary>
         public static readonly Color PopupShade = new Color(0.031f, 0.133f, 0.165f, 0.38f);
 

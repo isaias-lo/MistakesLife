@@ -2042,8 +2042,55 @@ namespace MistakesLife.Unity.Editor
 
             var life = new LifePresenter(session);
             int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-plan.png"), money: true);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-deudas.png"), money: true, moneyEnd: true);
-            return count;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-final.png"), money: true, moneyEnd: true);
+
+            // Una meta con algo guardado: el chanchito crece y la foto toma color.
+            SavingsGoalKindView? kind = life.Savings()?.NewGoals.FirstOrDefault(g => g.Id == "meta.viaje") ?? life.Savings()?.NewGoals.FirstOrDefault();
+            if (kind != null)
+            {
+                life.OpenSavingsGoal(kind.Id, kind.ProductId);
+                SavingsGoalView? goal = life.Savings()!.Goals.FirstOrDefault();
+                if (goal?.Deposits.LastOrDefault() is SavingsAmountView deposit)
+                {
+                    life.SaveInGoal(goal.Id, deposit.Amount);
+                }
+            }
+
+            // Las ventanitas de cada cosa de la mesa y la carta de gastar menos.
+            foreach (string sheet in new[] { MoneyThingView.Salary, MoneyThingView.Bills, MoneyThingView.Piggy, MoneyThingView.Card, MoneyDoorView.Spend })
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-" + sheet + ".png"), money: true, moneySheet: sheet);
+            }
+
+            Theme.LightMode = false;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-oscuro.png"), money: true);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-chanchito-oscuro.png"), money: true, moneySheet: MoneyThingView.Piggy);
+            }
+            finally
+            {
+                Theme.LightMode = true;
+            }
+
+            // Atrasado: las cuentas tapan la mesa.
+            player.UnpaidBills = MistakesLife.Core.Economy.PayrollCalculator.ToToday(160000m, index);
+            loan.MonthsLate = 2;
+            player.Money = 0m;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-atrasado.png"), money: true);
+            return count + MoneyAt18(content, folder);
+        }
+
+        /// <summary>Tu mesa a los 18: sin sueldo ni cuenta, solo el chanchito y lo que puedes hacer.</summary>
+        private static int MoneyAt18(ContentDatabase content, string folder)
+        {
+            var session = new LifeSession(content, 5, "pais.chile");
+            session.TimeMachine.Enabled = false;
+            var world = session.World;
+            new MistakesLife.Core.Simulation.WeekCycle().AdvanceWeeks(world, (18 * MistakesLife.Core.Time.GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
+            world.Player.Account = null;
+            world.Player.Money = MistakesLife.Core.Economy.PayrollCalculator.ToToday(45000m, world.EconomyOf("pais.chile")!.PriceIndex);
+            return CaptureScreen(content, new LifePresenter(session), false, Path.Combine(folder, "pantalla-dinero-18.png"), money: true);
         }
 
         /// <summary>
@@ -5422,7 +5469,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, SettingsScreen.Window? settings = null, bool pause = false, bool pauseEnd = false, int firstTime = 0, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, string? peoplePage = null, bool daily = false, bool emptyMenu = false, string? bar = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, SettingsScreen.Window? settings = null, bool pause = false, bool pauseEnd = false, int firstTime = 0, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, string? peoplePage = null, bool daily = false, bool emptyMenu = false, string? bar = null, string? moneySheet = null)
         {
             if (!_keepVitrina)
             {
@@ -5538,7 +5585,7 @@ namespace MistakesLife.Unity.Editor
 
                 if (money)
                 {
-                    screen.OpenMoneyForCapture(payslip, moneyEnd);
+                    screen.OpenMoneyForCapture(payslip, moneyEnd, moneySheet);
                 }
 
                 if (health != null)

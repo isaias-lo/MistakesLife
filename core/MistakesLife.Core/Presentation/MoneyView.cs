@@ -9,12 +9,12 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class MoneyView
     {
-        public MoneyView(string balanceLabel, IReadOnlyList<MoneyLineView> lines, string spentLabel, string daysLabel, IReadOnlyList<MoneyLineView> debts)
+        public MoneyView(string balanceLabel, IReadOnlyList<MoneyLineView> lines, string spentLabel, string shareLabel, IReadOnlyList<MoneyLineView> debts)
         {
             BalanceLabel = balanceLabel;
             Lines = lines;
             SpentLabel = spentLabel;
-            DaysLabel = daysLabel;
+            ShareLabel = shareLabel;
             Debts = debts;
         }
 
@@ -27,8 +27,8 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Cuánto salió en total el último mes ("-$480.000"); vacío si nada salió.</summary>
         public string SpentLabel { get; }
 
-        /// <summary>"El mes te costó 22 días de sueldo"; vacío si no tienes sueldo.</summary>
-        public string DaysLabel { get; }
+        /// <summary>"El mes te costó el 72 % de tu sueldo"; vacío si no tienes sueldo.</summary>
+        public string ShareLabel { get; }
 
         /// <summary>Lo que debes: una línea por deuda, con el saldo pendiente.</summary>
         public IReadOnlyList<MoneyLineView> Debts { get; }
