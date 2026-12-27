@@ -277,6 +277,9 @@ namespace MistakesLife.Core.Events
                     return TextOrNull(MistakesLife.Core.Health.FertilityRules.Step(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "embarazo":
                     return Value.FromBool(_character.Pregnancy != null);
+                case "mes_embarazo":
+                    // D8-5c: en qué mes va el embarazo que ya se sabe (1 a 9), o 0.
+                    return Value.FromNumber(MistakesLife.Core.Health.FertilityRules.PregnancyMonth(((EventScope)scope).World, ((EventScope)scope).Content, _character));
                 case "embarazo_buscado":
                     return Value.FromBool(_character.Pregnancy != null && _character.Pregnancy.Planned);
                 case "lleva_embarazo":
@@ -501,6 +504,17 @@ namespace MistakesLife.Core.Events
                 case "separado":
                     // Unido ante la ley con alguien que ya no es su pareja (separado de hecho).
                     return Value.FromBool(LivingSpouse(scope) != null && _character.PartnerId != _character.SpouseId);
+                case "puede_unirse_por_ley":
+                    // Si la ley de su país tiene matrimonio o unión civil (uniones_civiles) y no está unido con nadie (JD2a).
+                    return Value.FromBool(LivingSpouse(scope) == null && _character.Residence != null
+                        && ((EventScope)scope).Content.GetCountry(_character.Residence.CountryId).CivilUnions.Count > 0);
+                case "semanas_para_matrimonio":
+                    // Semanas que faltan para su hora en el Registro Civil (0 o menos: ya es el día), o nada si no tiene hora.
+                    return _character.WeddingDate.HasValue
+                        ? Value.FromNumber(_character.WeddingDate.Value.TotalWeeks - ((EventScope)scope).World.Date.TotalWeeks)
+                        : Value.Null;
+                case "regimen_bienes":
+                    return TextOrNull(_character.PropertyRegime);
                 case "etapa_pareja":
                     return TextOrNull(CoupleStageKey(CoupleRules.Stage(_character)));
                 case "semanas_en_etapa":
@@ -1074,6 +1088,8 @@ namespace MistakesLife.Core.Events
             _character.UnionTypeId = unionId;
             partner.SpouseId = _character.Id;
             partner.UnionTypeId = unionId;
+            _character.WeddingDate = null;
+            _character.ClearFlag(ProposalRules.EngagedFlag);
 
             // Al casarse (o unirse) se van a vivir juntos, si todavía no.
             if (CoupleRules.Stage(_character) != CoupleStage.LivingTogether)
@@ -1093,6 +1109,7 @@ namespace MistakesLife.Core.Events
 
             _character.SpouseId = null;
             _character.UnionTypeId = null;
+            PropertyRegimeRules.Clear(_character);
         }
 
         /// <summary>Con quién está unido ante la ley, si sigue vivo (si murió, ya no hay unión: quedó viudo).</summary>
@@ -1635,6 +1652,65 @@ namespace MistakesLife.Core.Events
                         BirthFamilyRules.RaiseBy(_character, key);
                         return Value.Null;
                     }
+                case "pedir_matrimonio":
+                    // Se lo pide a su pareja: la respuesta queda en las marcas pareja.respuesta.* y pareja.razon.* (ver ProposalRules).
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.pedir_matrimonio");
+                    if (!_character.PartnerId.HasValue)
+                    {
+                        throw new ScriptException("jugador.pedir_matrimonio(): no tiene pareja (revisa jugador.pareja != nada).");
+                    }
+
+                    ProposalRules.Ask(((EventScope)scope).World, _character);
+                    return Value.Null;
+                case "cerrar_pedida":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.cerrar_pedida");
+                    ProposalRules.Close(_character);
+                    return Value.Null;
+                case "pedir_hora_matrimonio":
+                    // jugador.pedir_hora_matrimonio(8): le dan hora en el Registro Civil para esa cantidad de semanas más.
+                    ((EventScope)scope).RequireWritable("jugador.pedir_hora_matrimonio");
+                    double weeksAhead = args.Length == 1 ? args[0].AsNumber("jugador.pedir_hora_matrimonio") : 0;
+                    if (weeksAhead < 1)
+                    {
+                        throw new ScriptException("jugador.pedir_hora_matrimonio(semanas) necesita cuántas semanas faltan (1 o más).");
+                    }
+
+                    _character.WeddingDate = ((EventScope)scope).World.Date.AddWeeks((int)weeksAhead);
+                    return Value.Null;
+                case "cancelar_matrimonio":
+                    // Suspenden la hora: ya no están comprometidos.
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.cancelar_matrimonio");
+                    _character.WeddingDate = null;
+                    _character.ClearFlag(ProposalRules.EngagedFlag);
+                    ProposalRules.ClosePlans(_character);
+                    return Value.Null;
+                case "elegir_bienes":
+                    // jugador.elegir_bienes('separacion'): el régimen de bienes, desde hoy (justo después de unirse).
+                    // Sin nada, el que anotaron en el formulario (marcas pareja.bienes.*).
+                    string regime = args.Length == 0 ? PropertyRegimeRules.Chosen(_character) : EventScope.SingleText("jugador." + method, args);
+                    ((EventScope)scope).RequireWritable("jugador.elegir_bienes");
+                    if (Array.IndexOf(PropertyRegimeRules.All, regime) < 0)
+                    {
+                        throw new ScriptException($"jugador.elegir_bienes('{regime}'): debe ser uno de {string.Join(", ", PropertyRegimeRules.All)}.");
+                    }
+
+                    PropertyRegimeRules.Start(((EventScope)scope).World, _character, regime);
+                    ProposalRules.ClosePlans(_character);
+                    return Value.Null;
+                case "repartir_bienes":
+                    // Reparte lo que juntaron según el régimen de bienes; antes de terminar_union().
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador.repartir_bienes");
+                    Character? dividing = LivingSpouse(scope);
+                    if (dividing != null)
+                    {
+                        PropertyRegimeRules.Settle(((EventScope)scope).World, _character, dividing);
+                    }
+
+                    return Value.Null;
                 case "terminar_union":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador.terminar_union");

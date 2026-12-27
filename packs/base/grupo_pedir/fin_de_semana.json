@@ -1,0 +1,18 @@
+[
+  { "id": "grupo.pedir.cumpleanos", "cumple_amigo": true,
+    "respuestas": [
+      { "id": "grupo.cambio.si", "acepta": true, "carino_minimo": 65, "rencor_maximo": 25, "semanas_desde_cambio": 12, "carino": -1, "animo": 3 },
+      { "id": "grupo.cambio.ya_bueno", "acepta": true, "carino_minimo": 45, "rencor_maximo": 40, "semanas_desde_cambio": 12, "carino": -2, "rencor": 1, "animo": 2 },
+      { "id": "grupo.cambio.no", "animo": -3 }
+    ] },
+  { "id": "grupo.pedir.carrete", "condiciones": "jugador.edad >= 15",
+    "respuestas": [
+      { "id": "grupo.cambio.carrete_si", "acepta": true, "carino_minimo": 70, "rencor_maximo": 20, "semanas_desde_cambio": 12, "carino": -2, "animo": 4, "energia": -4 },
+      { "id": "grupo.cambio.no", "animo": -3 }
+    ] },
+  { "id": "grupo.pedir.en_casa",
+    "respuestas": [
+      { "id": "grupo.cambio.en_casa_si", "acepta": true, "carino_minimo": 55, "rencor_maximo": 30, "semanas_desde_cambio": 12, "carino": -3, "energia": 4 },
+      { "id": "grupo.cambio.no", "animo": -2 }
+    ] }
+]

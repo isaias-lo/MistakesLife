@@ -385,6 +385,7 @@
     "opciones": [
       {
         "texto": "opcion.vendedor.desafio.subgerente.preparar",
+        "icono": "📊",
         "tendencia": "jugador.responsabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "jugador.desempeno += 5",
@@ -395,6 +396,7 @@
       },
       {
         "texto": "opcion.vendedor.desafio.subgerente.asi_no_mas",
+        "icono": "🤝",
         "tendencia": "jugador.amabilidad / 3",
         "efectos": [
           "jugador.desafio('desafio_vendedor_subgerente')",
@@ -403,6 +405,7 @@
       },
       {
         "texto": "opcion.vendedor.desafio.subgerente.no",
+        "icono": "⏳",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "persona.respeto -= 2"
@@ -422,6 +425,7 @@
     "opciones": [
       {
         "texto": "opcion.vendedor.desafio.jefe_tienda.preparar",
+        "icono": "🛍️",
         "tendencia": "jugador.responsabilidad / 2 + jugador.extraversion / 4",
         "efectos": [
           "jugador.desempeno += 5",
@@ -432,6 +436,7 @@
       },
       {
         "texto": "opcion.vendedor.desafio.jefe_tienda.asi_no_mas",
+        "icono": "🎲",
         "tendencia": "jugador.apertura / 3",
         "efectos": [
           "jugador.desafio('desafio_vendedor_jefe_tienda')",
@@ -440,6 +445,7 @@
       },
       {
         "texto": "opcion.vendedor.desafio.jefe_tienda.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "persona.respeto -= 2"

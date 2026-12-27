@@ -19,6 +19,8 @@ namespace MistakesLife.Unity
         /// <summary>Capa propia: solo la ven la cámara y la luz de estas fotos (27 fotos del año, 28 tu pieza, 29 viviendas).</summary>
         private const int Layer = 26;
 
+        private const string LightName = "Luz de las fotos de tu familia";
+
         /// <summary>Lejos de todo y de los otros estudios de fotos.</summary>
         private static readonly Vector3 Studio = new Vector3(0f, -1800f, 0f);
 
@@ -64,7 +66,7 @@ namespace MistakesLife.Unity
             _camera.transform.LookAt(_root.TransformPoint(LookAt));
 
             // Luz propia: la foto se ve igual de día o de noche en el juego.
-            Light sun = new GameObject("Luz de las fotos de tu familia").AddComponent<Light>();
+            Light sun = new GameObject(LightName).AddComponent<Light>();
             sun.transform.SetParent(_root, false);
             sun.type = LightType.Directional;
             sun.intensity = 0.9f;
@@ -124,6 +126,15 @@ namespace MistakesLife.Unity
             foreach (Transform part in holder.GetComponentsInChildren<Transform>(true))
             {
                 part.gameObject.layer = Layer;
+            }
+
+            // El sol de la casa también alumbraba el estudio y la foto salía quemada: aquí solo vale la luz propia.
+            foreach (Light other in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (other.name != LightName)
+                {
+                    other.cullingMask &= ~(1 << Layer);
+                }
             }
 
             _camera.targetTexture = done;

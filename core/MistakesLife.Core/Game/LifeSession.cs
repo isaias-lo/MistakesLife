@@ -133,6 +133,7 @@ namespace MistakesLife.Core.Game
                 .Register(new BirthdaySystem())
                 .Register(new MailSystem(content))
                 .Register(new ChatSystem(content))
+                .Register(new FamilyGroupSystem(content))
                 .Register(new InstanteSystem(content))
                 .Register(new MiTuboSystem(content))
                 .Register(new FlechazoSystem(content))
@@ -343,6 +344,18 @@ namespace MistakesLife.Core.Game
             }
 
             MistakesLife.Core.Health.FertilityRules.NameChild(World, World.Player, child, firstName);
+        }
+
+        /// <summary>Inscriben a la guagua recién nacida (D8-5c-2): queda el nombre y cómo lo eligieron con su pareja.</summary>
+        public string RegisterChildName(int childId, string firstName)
+        {
+            RequireNoPending();
+            if (!World.TryGetCharacter(childId, out Character? child))
+            {
+                throw new System.ArgumentException($"No existe la persona {childId}.", nameof(childId));
+            }
+
+            return Health.ChildNameRules.Register(World, Content, World.Player, child, firstName);
         }
 
         /// <summary>Apaga (o vuelve a encender) una parte de la vida en "Qué te detiene el tiempo" ("trabajo", "estudios"…).</summary>
@@ -713,6 +726,7 @@ namespace MistakesLife.Core.Game
             World.WriteJournal(heir.Id, deceased.Gender == Gender.Female ? "diario.muerte_madre" : "diario.muerte_padre");
             World.WriteJournal(heir.Id, "diario.legado");
             TimeMachine.StartNewGeneration();
+            RefillTimeMachine();
             TakeSnapshots();
         }
 
@@ -760,7 +774,29 @@ namespace MistakesLife.Core.Game
             }
 
             ContinueCall();
+            ContinueMoment(pending, optionIndex);
             TakeSnapshots();
+        }
+
+        /// <summary>
+        /// JD2a: si la opción elegida "sigue" con otro momento (el anillo, cómo, dónde, la respuesta), se
+        /// vive ahora mismo, antes que lo que espere del período.
+        /// </summary>
+        private void ContinueMoment(PendingEvent chosen, int optionIndex)
+        {
+            foreach (string next in Content.GetEvent(chosen.EventId).Options[optionIndex].Next)
+            {
+                int waiting = MomentsWaiting;
+                if (Events.StartNow(World, next, beforeOthers: true))
+                {
+                    if (MomentsWaiting > waiting && MomentsInBatch > 0)
+                    {
+                        MomentsInBatch++;
+                    }
+
+                    return;
+                }
+            }
         }
 
         /// <summary>
@@ -995,6 +1031,40 @@ namespace MistakesLife.Core.Game
         {
             RequireNoPending();
             Health.DisabilityAidRules.Apply(World, Content, World.Player, aidId);
+        }
+
+        /// <summary>Piden hora para los exámenes de fertilidad desde Salud (D8-5c), después de un año buscando.</summary>
+        public void AskFertilityExams()
+        {
+            RequireNoPending();
+            Health.FertilityTreatmentRules.AskExams(World, Content, World.Player);
+        }
+
+        /// <summary>Empiezan un camino de tratamiento desde Salud (D8-5c): pagan el primer intento al decidirlo.</summary>
+        public void StartFertilityTreatment(string pathId)
+        {
+            RequireNoPending();
+            FertilityPathDefinition path = Health.FertilityTreatmentRules.AllPaths(World, Content, World.Player).FirstOrDefault(p => p.Id == pathId)
+                ?? throw new InvalidOperationException($"El camino {pathId} no es para esta pareja.");
+            if (!Health.FertilityTreatmentRules.CanChoosePath(World, World.Player))
+            {
+                throw new InvalidOperationException("Todavía no pueden elegir un camino: primero van los exámenes, y no puede haber otro en curso.");
+            }
+
+            if (World.Player.Money < Health.FertilityTreatmentRules.AttemptCost(World, World.Player, path))
+            {
+                throw new InvalidOperationException($"No le alcanza para un intento de {pathId}.");
+            }
+
+            Health.FertilityTreatmentRules.Start(World, Content, World.Player, pathId);
+        }
+
+        /// <summary>Dejan el tratamiento en curso desde Salud; pueden seguir buscando por su cuenta.</summary>
+        public void StopFertilityTreatment()
+        {
+            RequireNoPending();
+            World.Player.SetFlag(Health.FertilityTreatmentRules.NoTreatmentFlag);
+            Health.FertilityTreatmentRules.Stop(World, World.Player);
         }
 
         /// <summary>El jugador empieza su terapia desde Salud (D8-4b), si su médica lo derivó y no eligió en el momento.</summary>
@@ -1540,6 +1610,42 @@ namespace MistakesLife.Core.Game
             ChatSystem.Reply(World, Content, World.Player, otherId, replyIndex);
         }
 
+        /// <summary>El jugador abre el grupo de su familia en Mensajito: ya leyó todo.</summary>
+        public void ReadFamilyGroup()
+        {
+            FamilyGroup group = World.Player.Chats?.Family ?? throw new InvalidOperationException("El jugador no tiene el grupo de su familia.");
+            FamilyGroupRules.Read(group, World.Date);
+        }
+
+        /// <summary>El jugador contesta en el grupo de su familia (o vota en la encuesta) con la respuesta <paramref name="replyIndex"/>.</summary>
+        public void ReplyFamilyGroup(int replyIndex)
+        {
+            EnsureNoPending();
+            FamilyGroupRules.Reply(World, Content, World.Player, replyIndex);
+        }
+
+        /// <summary>El jugador deja en visto lo que le escribieron en el grupo: quien escribió lo nota.</summary>
+        public void LeaveFamilyGroupOnRead()
+        {
+            EnsureNoPending();
+            FamilyGroupRules.LeaveOnRead(World, Content, World.Player);
+        }
+
+        /// <summary>El jugador pide en el grupo cambiar el fin de semana con su otro papá. Devuelve si aceptó.</summary>
+        public bool AskWeekendSwap(string requestId)
+        {
+            EnsureNoPending();
+            return FamilyGroupRules.AskSwap(World, Content, World.Player, requestId);
+        }
+
+        private void EnsureNoPending()
+        {
+            if (Pending != null)
+            {
+                throw new InvalidOperationException("Hay un evento pendiente: primero se elige su opción.");
+            }
+        }
+
         /// <summary>
         /// El jugador sube a Instante una de sus fotos por subir (ver <see cref="Presentation.InstanteView.Offers"/>),
         /// con uno de sus textos (o -1, sin texto), para "Todos" o solo para su gente. No cambia
@@ -1554,6 +1660,27 @@ namespace MistakesLife.Core.Game
         /// todas sus vidas y no se guardan en la partida: los pone la tienda del juego al cargarla.
         /// </summary>
         public ISet<string> OwnedPacks { get; } = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>Deja abiertas en esta vida las compras de la persona que juega (ver <see cref="Store.PurchaseBook.ApplyTo"/>).</summary>
+        internal void SetOwnedPacks(IEnumerable<string> productIds)
+        {
+            OwnedPacks.Clear();
+            foreach (string id in productIds)
+            {
+                OwnedPacks.Add(id);
+            }
+
+            RefillTimeMachine();
+        }
+
+        /// <summary>Con Volver al pasado comprado, cada generación parte con sus cargas.</summary>
+        private void RefillTimeMachine()
+        {
+            if (OwnedPacks.Contains(Store.StoreCatalog.TimeMachine))
+            {
+                TimeMachine.RefillForGeneration();
+            }
+        }
 
         /// <summary>Si compró el paquete Creador de contenido.</summary>
         public bool OwnsCreatorPack => OwnedPacks.Contains(MiTuboStudioRules.CreatorPack);

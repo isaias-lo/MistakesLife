@@ -331,5 +331,22 @@
         "carino": 2
       }
     ]
+  },
+  {
+    "id": "chat.pareja.paga_cuota",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.remate.pareja_paga"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.paga_cuota.resp.gracias",
+        "carino": 3
+      },
+      {
+        "id": "chat.pareja.paga_cuota.resp.cuentas",
+        "carino": 2
+      }
+    ]
   }
 ]

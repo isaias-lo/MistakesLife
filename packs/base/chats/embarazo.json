@@ -144,5 +144,64 @@
         "carino": 2
       }
     ]
+  },
+  {
+    "id": "chat.pareja.nombre_acuerdo",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.nombre_hijo.acuerdo"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.nombre_acuerdo.resp.si",
+        "carino": 2
+      }
+    ]
+  },
+  {
+    "id": "chat.pareja.nombre_cediste",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.nombre_hijo.cediste"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.nombre_cediste.resp.feliz",
+        "carino": 2
+      },
+      {
+        "id": "chat.pareja.nombre_cediste.resp.proximo"
+      }
+    ]
+  },
+  {
+    "id": "chat.pareja.nombre_insististe",
+    "de": "pareja",
+    "al_anotar": [
+      "diario.nombre_hijo.insististe"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.pareja.nombre_insististe.resp.perdon",
+        "carino": 3
+      },
+      {
+        "id": "chat.pareja.nombre_insististe.resp.lindo",
+        "carino": -2
+      }
+    ]
+  },
+  {
+    "id": "chat.madre.nombre_solo",
+    "de": "madre",
+    "al_anotar": [
+      "diario.nombre_hijo.a_solas"
+    ],
+    "respuestas": [
+      {
+        "id": "chat.madre.nombre_solo.resp.gracias",
+        "carino": 3
+      }
+    ]
   }
 ]

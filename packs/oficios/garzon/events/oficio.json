@@ -376,6 +376,7 @@
     "opciones": [
       {
         "texto": "opcion.garzon.desafio.maitre.preparar",
+        "icono": "📖",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.desempeno += 5",
@@ -386,6 +387,7 @@
       },
       {
         "texto": "opcion.garzon.desafio.maitre.asi_no_mas",
+        "icono": "🎲",
         "tendencia": "jugador.apertura / 3",
         "efectos": [
           "jugador.desafio('desafio_garzon_maitre')",
@@ -394,6 +396,7 @@
       },
       {
         "texto": "opcion.garzon.desafio.maitre.no",
+        "icono": "⏳",
         "tendencia": "(100 - jugador.extraversion) / 2",
         "efectos": [
           "persona.respeto -= 2"
@@ -413,6 +416,7 @@
     "opciones": [
       {
         "texto": "opcion.garzon.desafio.administrador.preparar",
+        "icono": "📊",
         "tendencia": "jugador.responsabilidad / 2 + jugador.inteligencia / 4",
         "efectos": [
           "jugador.desempeno += 5",
@@ -423,6 +427,7 @@
       },
       {
         "texto": "opcion.garzon.desafio.administrador.asi_no_mas",
+        "icono": "🍽️",
         "tendencia": "jugador.extraversion / 3",
         "efectos": [
           "jugador.desafio('desafio_garzon_administrador')",
@@ -431,6 +436,7 @@
       },
       {
         "texto": "opcion.garzon.desafio.administrador.no",
+        "icono": "🙅",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "persona.respeto -= 2"

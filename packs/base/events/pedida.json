@@ -1,0 +1,510 @@
+[
+  {
+    "id": "evento.pareja.hablar_futuro",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "a_pedido": {
+      "texto": "accion.pareja.hablar_futuro",
+      "por_ano": "si(jugador.edad >= 23, 0.5, 0.1)"
+    },
+    "condiciones": "jugador.etapa_pareja != 'saliendo' && jugador.puede_unirse_por_ley && jugador.edad >= 18 && persona.edad >= 18 && !jugador.tiene('pareja.comprometidos') && !jugador.tiene('pareja.hablaron_futuro')",
+    "enfriamiento_semanas": 13,
+    "opciones": [
+      {
+        "texto": "opcion.pareja.hablar_futuro.casarnos",
+        "icono": "💍",
+        "tendencia": "45",
+        "efectos": [
+          "jugador.marcar('pareja.hablaron_futuro')",
+          "persona.confianza += 4",
+          "persona.carino += 2",
+          "jugador.energia -= 2",
+          "diario('diario.pareja.hablaron_futuro')"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.hablar_futuro.sin_apuro",
+        "icono": "🌱",
+        "tendencia": "30 + jugador.apertura / 5",
+        "efectos": [
+          "persona.confianza += 3",
+          "persona.carino -= 1",
+          "jugador.felicidad += 1"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.hablar_futuro.cambiar_tema",
+        "icono": "🫣",
+        "tendencia": "5 + jugador.neuroticismo / 6",
+        "efectos": [
+          "persona.confianza -= 3",
+          "persona.carino -= 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pareja.pedir_matrimonio",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "a_pedido": {
+      "texto": "accion.pareja.pedir_matrimonio",
+      "por_ano": "si(jugador.edad < 23, 0.02, si(jugador.tiene('pareja.hablaron_futuro'), 0.3, 0.03))"
+    },
+    "condiciones": "jugador.etapa_pareja != 'saliendo' && jugador.puede_unirse_por_ley && jugador.edad >= 18 && persona.edad >= 18 && !jugador.tiene('pareja.comprometidos') && (jugador.vive_con_pareja || jugador.semanas_en_etapa >= 52)",
+    "enfriamiento_semanas": 26,
+    "opciones": [
+      {
+        "texto": "opcion.pareja.pedida.casa",
+        "icono": "🏠",
+        "tendencia": "40",
+        "efectos": [
+          "jugador.marcar('pareja.pedida.casa')"
+        ],
+        "sigue": [
+          "evento.pareja.pedida_anillo"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.pedida.parque",
+        "icono": "🌳",
+        "condiciones": "jugador.dinero >= precio(18000)",
+        "tendencia": "40",
+        "efectos": [
+          "jugador.marcar('pareja.pedida.parque')"
+        ],
+        "sigue": [
+          "evento.pareja.pedida_anillo"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.pedida.restaurante",
+        "icono": "🍷",
+        "condiciones": "jugador.dinero >= precio(60000)",
+        "tendencia": "25",
+        "efectos": [
+          "jugador.marcar('pareja.pedida.restaurante')"
+        ],
+        "sigue": [
+          "evento.pareja.pedida_anillo"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pareja.pedida_anillo",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "condiciones": "jugador.pareja != nada",
+    "opciones": [
+      {
+        "texto": "opcion.pareja.anillo.sin",
+        "icono": "🤲",
+        "tendencia": "15",
+        "efectos": [
+          "jugador.marcar('pareja.pedida.anillo.sin')"
+        ],
+        "sigue": [
+          "evento.pareja.pedida_como"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.anillo.plata",
+        "icono": "💍",
+        "condiciones": "jugador.dinero >= precio(45000) + si(jugador.tiene('pareja.pedida.parque'), precio(18000), si(jugador.tiene('pareja.pedida.restaurante'), precio(60000), 0))",
+        "tendencia": "50",
+        "efectos": [
+          "jugador.marcar('pareja.pedida.anillo.plata')"
+        ],
+        "sigue": [
+          "evento.pareja.pedida_como"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.anillo.oro",
+        "icono": "💎",
+        "condiciones": "jugador.dinero >= precio(420000) + si(jugador.tiene('pareja.pedida.parque'), precio(18000), si(jugador.tiene('pareja.pedida.restaurante'), precio(60000), 0))",
+        "tendencia": "20",
+        "efectos": [
+          "jugador.marcar('pareja.pedida.anillo.oro')"
+        ],
+        "sigue": [
+          "evento.pareja.pedida_como"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pareja.pedida_como",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "condiciones": "jugador.pareja != nada",
+    "opciones": [
+      {
+        "texto": "opcion.pareja.como.solos",
+        "icono": "🤫",
+        "tendencia": "60",
+        "efectos": [
+          "jugador.dinero -= si(jugador.tiene('pareja.pedida.parque'), precio(18000), si(jugador.tiene('pareja.pedida.restaurante'), precio(60000), 0)) + si(jugador.tiene('pareja.pedida.anillo.plata'), precio(45000), si(jugador.tiene('pareja.pedida.anillo.oro'), precio(420000), 0))",
+          "jugador.pedir_matrimonio()"
+        ],
+        "sigue": [
+          "evento.pareja.pedida_si.casa",
+          "evento.pareja.pedida_si.parque",
+          "evento.pareja.pedida_si.restaurante",
+          "evento.pareja.pedida_todavia_no.casa",
+          "evento.pareja.pedida_todavia_no.parque",
+          "evento.pareja.pedida_todavia_no.restaurante",
+          "evento.pareja.pedida_no.casa",
+          "evento.pareja.pedida_no.parque",
+          "evento.pareja.pedida_no.restaurante"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.como.familia",
+        "icono": "👪",
+        "tendencia": "15 + jugador.extraversion / 5",
+        "efectos": [
+          "jugador.marcar('pareja.pedida.con_familia')",
+          "jugador.dinero -= si(jugador.tiene('pareja.pedida.parque'), precio(18000), si(jugador.tiene('pareja.pedida.restaurante'), precio(60000), 0)) + si(jugador.tiene('pareja.pedida.anillo.plata'), precio(45000), si(jugador.tiene('pareja.pedida.anillo.oro'), precio(420000), 0))",
+          "jugador.pedir_matrimonio()"
+        ],
+        "sigue": [
+          "evento.pareja.pedida_si.casa",
+          "evento.pareja.pedida_si.parque",
+          "evento.pareja.pedida_si.restaurante",
+          "evento.pareja.pedida_todavia_no.casa",
+          "evento.pareja.pedida_todavia_no.parque",
+          "evento.pareja.pedida_todavia_no.restaurante",
+          "evento.pareja.pedida_no.casa",
+          "evento.pareja.pedida_no.parque",
+          "evento.pareja.pedida_no.restaurante"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.como.otro_dia",
+        "icono": "⏳",
+        "tendencia": "5",
+        "efectos": [
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pareja.pedida_si.casa",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "dia_clave": true,
+    "tono": "buena",
+    "condiciones": "jugador.pareja != nada && jugador.tiene('pareja.respuesta.si') && jugador.tiene('pareja.pedida.casa')",
+    "opciones": [
+      {
+        "texto": "opcion.pareja.pedida_si.contar",
+        "icono": "📣",
+        "tendencia": "65",
+        "efectos": [
+          "jugador.marcar('pareja.comprometidos')",
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad += 10",
+          "persona.carino += 8",
+          "jugador.energia -= 4",
+          "diario('diario.pareja.comprometidos')"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.pedida_si.callado",
+        "icono": "🤐",
+        "tendencia": "(100 - jugador.extraversion) / 3",
+        "efectos": [
+          "jugador.marcar('pareja.comprometidos')",
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad += 8",
+          "persona.carino += 5",
+          "persona.confianza += 4",
+          "diario('diario.pareja.comprometidos_callado')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pareja.pedida_si.parque",
+    "lugar": "lugar.parque",
+    "con": "pareja",
+    "dia_clave": true,
+    "tono": "buena",
+    "condiciones": "jugador.pareja != nada && jugador.tiene('pareja.respuesta.si') && jugador.tiene('pareja.pedida.parque')",
+    "opciones": [
+      {
+        "texto": "opcion.pareja.pedida_si.contar",
+        "icono": "📣",
+        "tendencia": "65",
+        "efectos": [
+          "jugador.marcar('pareja.comprometidos')",
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad += 10",
+          "persona.carino += 8",
+          "jugador.energia -= 4",
+          "diario('diario.pareja.comprometidos')"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.pedida_si.callado",
+        "icono": "🤐",
+        "tendencia": "(100 - jugador.extraversion) / 3",
+        "efectos": [
+          "jugador.marcar('pareja.comprometidos')",
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad += 8",
+          "persona.carino += 5",
+          "persona.confianza += 4",
+          "diario('diario.pareja.comprometidos_callado')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pareja.pedida_si.restaurante",
+    "lugar": "lugar.restaurante",
+    "con": "pareja",
+    "dia_clave": true,
+    "tono": "buena",
+    "condiciones": "jugador.pareja != nada && jugador.tiene('pareja.respuesta.si') && jugador.tiene('pareja.pedida.restaurante')",
+    "opciones": [
+      {
+        "texto": "opcion.pareja.pedida_si.contar",
+        "icono": "📣",
+        "tendencia": "65",
+        "efectos": [
+          "jugador.marcar('pareja.comprometidos')",
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad += 10",
+          "persona.carino += 8",
+          "jugador.energia -= 4",
+          "diario('diario.pareja.comprometidos')"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.pedida_si.callado",
+        "icono": "🤐",
+        "tendencia": "(100 - jugador.extraversion) / 3",
+        "efectos": [
+          "jugador.marcar('pareja.comprometidos')",
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad += 8",
+          "persona.carino += 5",
+          "persona.confianza += 4",
+          "diario('diario.pareja.comprometidos_callado')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pareja.pedida_todavia_no.casa",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "dia_clave": true,
+    "condiciones": "jugador.pareja != nada && jugador.tiene('pareja.respuesta.todavia_no') && jugador.tiene('pareja.pedida.casa')",
+    "opciones": [
+      {
+        "texto": "opcion.pareja.pedida_todavia_no.esperar",
+        "icono": "🫂",
+        "tendencia": "30 + jugador.amabilidad / 3",
+        "efectos": [
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad -= 4",
+          "persona.confianza += 4",
+          "persona.carino += 2",
+          "diario('diario.pareja.todavia_no')"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.pedida_todavia_no.dolido",
+        "icono": "💔",
+        "tendencia": "10 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad -= 6",
+          "jugador.energia -= 2",
+          "persona.confianza -= 3",
+          "persona.rencor += 3",
+          "diario('diario.pareja.todavia_no')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pareja.pedida_todavia_no.parque",
+    "lugar": "lugar.parque",
+    "con": "pareja",
+    "dia_clave": true,
+    "condiciones": "jugador.pareja != nada && jugador.tiene('pareja.respuesta.todavia_no') && jugador.tiene('pareja.pedida.parque')",
+    "opciones": [
+      {
+        "texto": "opcion.pareja.pedida_todavia_no.esperar",
+        "icono": "🫂",
+        "tendencia": "30 + jugador.amabilidad / 3",
+        "efectos": [
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad -= 4",
+          "persona.confianza += 4",
+          "persona.carino += 2",
+          "diario('diario.pareja.todavia_no')"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.pedida_todavia_no.dolido",
+        "icono": "💔",
+        "tendencia": "10 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad -= 6",
+          "jugador.energia -= 2",
+          "persona.confianza -= 3",
+          "persona.rencor += 3",
+          "diario('diario.pareja.todavia_no')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pareja.pedida_todavia_no.restaurante",
+    "lugar": "lugar.restaurante",
+    "con": "pareja",
+    "dia_clave": true,
+    "condiciones": "jugador.pareja != nada && jugador.tiene('pareja.respuesta.todavia_no') && jugador.tiene('pareja.pedida.restaurante')",
+    "opciones": [
+      {
+        "texto": "opcion.pareja.pedida_todavia_no.esperar",
+        "icono": "🫂",
+        "tendencia": "30 + jugador.amabilidad / 3",
+        "efectos": [
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad -= 4",
+          "persona.confianza += 4",
+          "persona.carino += 2",
+          "diario('diario.pareja.todavia_no')"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.pedida_todavia_no.dolido",
+        "icono": "💔",
+        "tendencia": "10 + jugador.neuroticismo / 3",
+        "efectos": [
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad -= 6",
+          "jugador.energia -= 2",
+          "persona.confianza -= 3",
+          "persona.rencor += 3",
+          "diario('diario.pareja.todavia_no')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pareja.pedida_no.casa",
+    "lugar": "lugar.casa",
+    "con": "pareja",
+    "dia_clave": true,
+    "tono": "grave",
+    "condiciones": "jugador.pareja != nada && jugador.tiene('pareja.respuesta.no') && jugador.tiene('pareja.pedida.casa')",
+    "opciones": [
+      {
+        "texto": "opcion.pareja.pedida_no.seguir",
+        "icono": "🌧️",
+        "tendencia": "40",
+        "efectos": [
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad -= 9",
+          "persona.confianza += 2",
+          "diario('diario.pareja.dijo_no')"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.pedida_no.terminar",
+        "icono": "🚪",
+        "tendencia": "20 + jugador.neuroticismo / 4",
+        "efectos": [
+          "jugador.felicidad -= 12",
+          "persona.rencor += 5",
+          "jugador.terminar_pareja()",
+          "jugador.dejar_de_buscar_hijo()",
+          "jugador.desmarcar('buscando_adopcion')",
+          "jugador.desmarcar('no_quiere_hijos')",
+          "diario('diario.pareja.dijo_no_terminamos')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pareja.pedida_no.parque",
+    "lugar": "lugar.parque",
+    "con": "pareja",
+    "dia_clave": true,
+    "tono": "grave",
+    "condiciones": "jugador.pareja != nada && jugador.tiene('pareja.respuesta.no') && jugador.tiene('pareja.pedida.parque')",
+    "opciones": [
+      {
+        "texto": "opcion.pareja.pedida_no.seguir",
+        "icono": "🌧️",
+        "tendencia": "40",
+        "efectos": [
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad -= 9",
+          "persona.confianza += 2",
+          "diario('diario.pareja.dijo_no')"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.pedida_no.terminar",
+        "icono": "🚪",
+        "tendencia": "20 + jugador.neuroticismo / 4",
+        "efectos": [
+          "jugador.felicidad -= 12",
+          "persona.rencor += 5",
+          "jugador.terminar_pareja()",
+          "jugador.dejar_de_buscar_hijo()",
+          "jugador.desmarcar('buscando_adopcion')",
+          "jugador.desmarcar('no_quiere_hijos')",
+          "diario('diario.pareja.dijo_no_terminamos')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.pareja.pedida_no.restaurante",
+    "lugar": "lugar.restaurante",
+    "con": "pareja",
+    "dia_clave": true,
+    "tono": "grave",
+    "condiciones": "jugador.pareja != nada && jugador.tiene('pareja.respuesta.no') && jugador.tiene('pareja.pedida.restaurante')",
+    "opciones": [
+      {
+        "texto": "opcion.pareja.pedida_no.seguir",
+        "icono": "🌧️",
+        "tendencia": "40",
+        "efectos": [
+          "jugador.cerrar_pedida()",
+          "jugador.felicidad -= 9",
+          "persona.confianza += 2",
+          "diario('diario.pareja.dijo_no')"
+        ]
+      },
+      {
+        "texto": "opcion.pareja.pedida_no.terminar",
+        "icono": "🚪",
+        "tendencia": "20 + jugador.neuroticismo / 4",
+        "efectos": [
+          "jugador.felicidad -= 12",
+          "persona.rencor += 5",
+          "jugador.terminar_pareja()",
+          "jugador.dejar_de_buscar_hijo()",
+          "jugador.desmarcar('buscando_adopcion')",
+          "jugador.desmarcar('no_quiere_hijos')",
+          "diario('diario.pareja.dijo_no_terminamos')"
+        ]
+      }
+    ]
+  }
+]

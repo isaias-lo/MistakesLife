@@ -9,6 +9,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.crisis_madrugada.responder",
+        "icono": "🚑",
         "tendencia": "jugador.responsabilidad + jugador.amabilidad / 3",
         "efectos": [
           "jugador.desempeno += 5",
@@ -17,6 +18,7 @@
       },
       {
         "texto": "opcion.psicologia.crisis_madrugada.protocolo",
+        "icono": "📞",
         "tendencia": "50",
         "efectos": [
           "jugador.desempeno += 2",
@@ -34,6 +36,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.atender_conocido.derivar",
+        "icono": "👥",
         "tendencia": "jugador.responsabilidad / 2 + 20",
         "efectos": [
           "jugador.desempeno += 2"
@@ -41,6 +44,7 @@
       },
       {
         "texto": "opcion.psicologia.atender_conocido.atender",
+        "icono": "🛋️",
         "tendencia": "10 + jugador.amabilidad / 3 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.felicidad += 1",
@@ -72,6 +76,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.apoderados_diagnostico.explicar",
+        "icono": "🗣️",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.desempeno += 4",
@@ -80,6 +85,7 @@
       },
       {
         "texto": "opcion.psicologia.apoderados_diagnostico.ceder",
+        "icono": "✏️",
         "tendencia": "jugador.neuroticismo / 2",
         "efectos": [
           "jugador.desempeno -= 3"
@@ -97,6 +103,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.sospecha_maltrato.denunciar",
+        "icono": "⚖️",
         "tendencia": "jugador.amabilidad / 2 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.desempeno -= 3",
@@ -106,6 +113,7 @@
       },
       {
         "texto": "opcion.psicologia.sospecha_maltrato.callar",
+        "icono": "🤐",
         "tendencia": "10 + jugador.neuroticismo / 3",
         "efectos": [
           "jugador.felicidad -= 3",
@@ -138,6 +146,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.mediar_equipo.escuchar",
+        "icono": "👂",
         "tendencia": "jugador.amabilidad",
         "efectos": [
           "jugador.desempeno += 5",
@@ -146,6 +155,7 @@
       },
       {
         "texto": "opcion.psicologia.mediar_equipo.jefe",
+        "icono": "👔",
         "tendencia": "(100 - jugador.amabilidad) / 2",
         "efectos": [
           "jugador.desempeno += 2",
@@ -204,6 +214,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.peritaje_familia.riguroso",
+        "icono": "🔍",
         "tendencia": "jugador.responsabilidad",
         "efectos": [
           "jugador.desempeno += 5",
@@ -212,6 +223,7 @@
       },
       {
         "texto": "opcion.psicologia.peritaje_familia.rapido",
+        "icono": "⏩",
         "tendencia": "(100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.desempeno -= 3",
@@ -229,6 +241,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.presion_abogado.rechazar",
+        "icono": "🙅",
         "tendencia": "jugador.responsabilidad / 2 + jugador.amabilidad / 4",
         "efectos": [
           "jugador.desempeno += 1"
@@ -236,6 +249,7 @@
       },
       {
         "texto": "opcion.psicologia.presion_abogado.aceptar",
+        "icono": "💵",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 2",
         "efectos": [
           "jugador.dinero += precio(300000)",
@@ -272,6 +286,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.especializarse.enfoque",
+        "icono": "🛋️",
         "condiciones": "!jugador.tiene('formacion_enfoque')",
         "tendencia": "jugador.amabilidad / 2",
         "efectos": [
@@ -282,6 +297,7 @@
       },
       {
         "texto": "opcion.psicologia.especializarse.forense",
+        "icono": "⚖️",
         "condiciones": "!jugador.tiene('especialidad_forense')",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
@@ -292,6 +308,7 @@
       },
       {
         "texto": "opcion.psicologia.especializarse.no",
+        "icono": "⏳",
         "tendencia": "30",
         "efectos": [
           "jugador.felicidad += 1"
@@ -308,6 +325,7 @@
     "opciones": [
       {
         "texto": "opcion.psicologia.cambiar_area.clinica",
+        "icono": "🛋️",
         "condiciones": "jugador.area != 'carrera.psicologia.area.clinica' && jugador.puede_trabajar_en('carrera.psicologia.area.clinica')",
         "tendencia": "30 + jugador.apertura / 2",
         "efectos": [
@@ -317,6 +335,7 @@
       },
       {
         "texto": "opcion.psicologia.cambiar_area.educacional",
+        "icono": "🏫",
         "condiciones": "jugador.area != 'carrera.psicologia.area.educacional' && jugador.puede_trabajar_en('carrera.psicologia.area.educacional')",
         "tendencia": "30 + jugador.apertura / 2",
         "efectos": [
@@ -326,6 +345,7 @@
       },
       {
         "texto": "opcion.psicologia.cambiar_area.organizacional",
+        "icono": "🏢",
         "condiciones": "jugador.area != 'carrera.psicologia.area.organizacional' && jugador.puede_trabajar_en('carrera.psicologia.area.organizacional')",
         "tendencia": "30 + jugador.apertura / 2",
         "efectos": [
@@ -335,6 +355,7 @@
       },
       {
         "texto": "opcion.psicologia.cambiar_area.forense",
+        "icono": "⚖️",
         "condiciones": "jugador.area != 'carrera.psicologia.area.forense' && jugador.puede_trabajar_en('carrera.psicologia.area.forense')",
         "tendencia": "30 + jugador.apertura / 2",
         "efectos": [
@@ -344,6 +365,7 @@
       },
       {
         "texto": "opcion.psicologia.cambiar_area.quedarse",
+        "icono": "📌",
         "tendencia": "40 + jugador.responsabilidad / 3",
         "efectos": []
       }

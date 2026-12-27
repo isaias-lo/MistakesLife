@@ -1,6 +1,8 @@
 {
   "opcion.psicologia.crisis_madrugada.responder": "Le respondes y lo ayudas a llegar a urgencias.",
+  "opcion.psicologia.crisis_madrugada.responder.corta": "Ayudarlo a llegar a urgencias",
   "opcion.psicologia.crisis_madrugada.protocolo": "Le das el número de ayuda y quedan de hablar en la mañana.",
+  "opcion.psicologia.crisis_madrugada.protocolo.corta": "Darle el número de ayuda",
   "evento.psicologia.crisis_madrugada": "Un paciente te escribe en crisis a las tres de la mañana.",
   "opcion.psicologia.atender_conocido.derivar": "La derivas a un colega.",
   "opcion.psicologia.atender_conocido.atender": "La atiendes igual.",
@@ -21,6 +23,7 @@
   "evento.psicologia.lista_despidos": "Te piden armar la lista de despidos usando las fichas confidenciales de los test psicológicos.",
   "evento.psicologia.uso_fichas_sale_a_la_luz": "Un trabajador despedido demandó: usaron sus test confidenciales para echarlo, y la lista la hiciste tú.",
   "opcion.psicologia.peritaje_familia.riguroso": "Haces un informe riguroso, aunque tome semanas.",
+  "opcion.psicologia.peritaje_familia.riguroso.corta": "Hacer un informe riguroso",
   "opcion.psicologia.peritaje_familia.rapido": "Lo haces rápido con lo que hay.",
   "evento.psicologia.peritaje_familia": "Te toca un peritaje para un juicio de tuición de dos niños.",
   "opcion.psicologia.presion_abogado.rechazar": "Lo rechazas.",

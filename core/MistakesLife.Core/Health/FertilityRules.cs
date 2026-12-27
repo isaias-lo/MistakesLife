@@ -164,6 +164,22 @@ namespace MistakesLife.Core.Health
         public static int? WeeksPregnant(World world, Character player) =>
             player.Pregnancy == null ? (int?)null : world.Date.WeeksSince(player.Pregnancy.Conceived);
 
+        /// <summary>Los meses que dura un embarazo, como se cuentan en la vida real.</summary>
+        public const int PregnancyMonths = 9;
+
+        /// <summary>En qué mes va el embarazo que ya se sabe, de 1 a 9; 0 si no hay o todavía no llega la noticia.</summary>
+        public static int PregnancyMonth(World world, ContentDatabase content, Character player)
+        {
+            FertilityDefinition? rules = Rules(content);
+            if (player.Pregnancy == null || !player.Pregnancy.Told || rules == null || rules.BirthWeeks <= 0)
+            {
+                return 0;
+            }
+
+            int weeks = Math.Max(0, world.Date.WeeksSince(player.Pregnancy.Conceived));
+            return Math.Min(PregnancyMonths, 1 + (weeks * PregnancyMonths / rules.BirthWeeks));
+        }
+
         /// <summary>El paso del embarazo que toca esta semana (<see cref="NewsStep"/>, <see cref="LossStep"/> o <see cref="BirthStep"/>), o null.</summary>
         public static string? Step(World world, ContentDatabase content, Character player)
         {
@@ -353,7 +369,7 @@ namespace MistakesLife.Core.Health
         /// </summary>
         public static void NameChild(World world, Character player, Character child, string firstName)
         {
-            if (child.MotherId != player.Id && child.FatherId != player.Id)
+            if (!child.IsChildOf(player.Id))
             {
                 throw new InvalidOperationException("Solo el papá o la mamá le ponen nombre a su guagua.");
             }
@@ -364,13 +380,17 @@ namespace MistakesLife.Core.Health
             }
 
             string trimmed = (firstName ?? string.Empty).Trim();
-            if (trimmed.Length == 0 || trimmed.Length > 30)
+            if (!IsValidName(trimmed))
             {
-                throw new ArgumentException("El nombre debe tener entre 1 y 30 letras.", nameof(firstName));
+                throw new ArgumentException("El nombre debe tener entre 1 y 30 letras (también espacios, guion o apóstrofo).", nameof(firstName));
             }
 
             child.ChangeFirstName(trimmed);
         }
+
+        /// <summary>Si es un nombre que se puede inscribir: de 1 a 30 letras, con espacios, guion o apóstrofo entre medio.</summary>
+        public static bool IsValidName(string name) =>
+            name.Length > 0 && name.Length <= 30 && char.IsLetter(name[0]) && name.All(c => char.IsLetter(c) || c == ' ' || c == '-' || c == '\'');
 
         /// <summary>Empiezan a buscar un hijo: la primera vez se decide, con el azar de la partida, si la pareja tiene dificultad.</summary>
         public static void StartTrying(World world, ContentDatabase content, Character player)
