@@ -113,7 +113,7 @@ namespace MistakesLife.Unity
         private RectTransform? _monthSheet;
         private LifeLineScreen _lifeLine = null!;
 
-        /// <summary>"Tu infancia en un minuto" (Desde los 18, P4d).</summary>
+        /// <summary>"Tus 17 años" (Desde los 18).</summary>
         private ChildhoodScreen _childhood = null!;
         private FolderScreen _folder = null!;
         private HabitsScreen _habits = null!;
@@ -427,13 +427,13 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Abre "Tu infancia en un minuto" de la vida actual (arriba, o al final con lo que traes), para las capturas.</summary>
-        public void OpenChildhoodForCapture(bool end)
+        /// <summary>Abre "Tus 17 años" en un momento de ese tipo ("fin" es el carnet), para las capturas.</summary>
+        public void OpenChildhoodForCapture(string kind)
         {
             ShowChildhood(_presenter!);
-            if (end)
+            if (!_childhood.GoForCapture(kind == "fin" ? null : kind))
             {
-                _childhood.ScrollToEndForCapture();
+                Debug.LogWarning($"Capturas: esta infancia no tiene un momento '{kind}'.");
             }
         }
 
@@ -855,7 +855,7 @@ namespace MistakesLife.Unity
         /// <summary>Empieza la vida que el jugador eligió entre los nacimientos posibles.</summary>
         /// <summary>
         /// Desde los 18 (P4d): mientras el simulador vive la infancia se ve "Tu infancia se está viviendo"; después,
-        /// la vida empieza en el último año del colegio con "Tu infancia en un minuto" encima.
+        /// la vida empieza en el último año del colegio con "Tus 17 años" encima.
         /// </summary>
         private void StartLifeFromEighteen(LifePresenter life)
         {
@@ -879,7 +879,7 @@ namespace MistakesLife.Unity
             ShowChildhood(life);
         }
 
-        /// <summary>Muestra "Tu infancia en un minuto" y, al empezar, el tutorial de la primera vez.</summary>
+        /// <summary>Muestra "Tus 17 años" y, al empezar, el tutorial de la primera vez.</summary>
         private void ShowChildhood(LifePresenter life)
         {
             ChildhoodView? childhood = life.Childhood();

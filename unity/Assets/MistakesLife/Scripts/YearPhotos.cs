@@ -36,28 +36,40 @@ namespace MistakesLife.Unity
         /// <summary>Cuántas fotos se guardan antes de botarlas todas y empezar de nuevo.</summary>
         private const int MaxKept = 40;
 
+        private readonly int _width;
+        private readonly int _height;
         private readonly Transform _root;
         private readonly Camera _camera;
+        private readonly Light _sun;
         private readonly Dictionary<string, RenderTexture> _done = new Dictionary<string, RenderTexture>();
 
         /// <param name="owner">Dueño de las figuras y la cámara: al destruirlo se va todo.</param>
         public YearPhotos(Transform owner)
+            : this(owner, 800, 520, Background, 0f)
         {
+        }
+
+        /// <summary>Fotos de otra forma, como las de pantalla completa de Tus 17 años.</summary>
+        /// <param name="lower">Cuánto más abajo mira la cámara: deja a las personas en la parte de arriba de la foto.</param>
+        public YearPhotos(Transform owner, int width, int height, Color background, float lower)
+        {
+            _width = width;
+            _height = height;
             _root = new GameObject("Fotos de cada año").transform;
             _root.SetParent(owner, false);
             _root.position = Studio;
             _camera = new GameObject("Camara de las fotos del año").AddComponent<Camera>();
             _camera.transform.SetParent(_root, false);
             _camera.clearFlags = CameraClearFlags.SolidColor;
-            _camera.backgroundColor = Background;
+            _camera.backgroundColor = background;
             _camera.cullingMask = 1 << Layer;
             _camera.fieldOfView = 32f;
             _camera.enabled = false;
             _camera.transform.localPosition = LookAt + (LookFrom * Distance);
-            _camera.transform.LookAt(_root.TransformPoint(LookAt));
+            _camera.transform.LookAt(_root.TransformPoint(LookAt + new Vector3(0f, -lower, 0f)));
 
             // Luz propia, que solo alumbra esta capa: la foto se ve igual de día o de noche en el juego.
-            Light sun = new GameObject("Luz de las fotos del año").AddComponent<Light>();
+            Light sun = _sun = new GameObject("Luz de las fotos del año").AddComponent<Light>();
             sun.transform.SetParent(_root, false);
             sun.type = LightType.Directional;
             sun.intensity = 0.85f;
@@ -73,6 +85,9 @@ namespace MistakesLife.Unity
             }
         }
 
+        /// <summary>Si el jugador lleva la bolita amarilla sobre la cabeza.</summary>
+        public bool ShowMark { get; set; } = true;
+
         /// <summary>La foto de ese año (se saca una sola vez por lugar, personas y edades).</summary>
         public Texture Get(YearPhotoView year)
         {
@@ -86,17 +101,100 @@ namespace MistakesLife.Unity
                 Clear();
             }
 
-            photo = new RenderTexture(800, 520, 16) { antiAliasing = 4, name = "Foto del año " + year.Key };
+            photo = new RenderTexture(_width, _height, 16) { antiAliasing = 4, name = "Foto del año " + year.Key };
             _done[year.Key] = photo;
 
             var holder = new GameObject("Momento del año").transform;
             holder.SetParent(_root, false);
             var kit = new ShapeKit(holder);
             OutingBuilder.Build(kit, year.Scene);
+            Shoot(photo, holder, kit);
+            return photo;
+        }
 
+        /// <summary>
+        /// Una foto tuya de cuerpo entero a la edad que tenías, con un objeto al lado si lo hay (tus juguetes, tu
+        /// mochila): para los momentos que no tienen un lugar que mostrar.
+        /// </summary>
+        public Texture GetFigure(HomeMemberView person, string? objectId)
+        {
+            string key = "persona|" + person.Id + "|" + person.AgeInYears + "|" + person.Expression + "|" + objectId;
+            if (_done.TryGetValue(key, out RenderTexture? photo))
+            {
+                return photo;
+            }
+
+            photo = new RenderTexture(_width, _height, 16) { antiAliasing = 4, name = "Foto de " + key };
+            _done[key] = photo;
+            var holder = new GameObject("Persona de la foto").transform;
+            holder.SetParent(_root, false);
+            var kit = new ShapeKit(holder);
+            float height = (float)person.Height;
+            kit.Shape(PrimitiveType.Cylinder, "Piso", new Vector3(0f, -0.02f, 0f), new Vector3(height * 1.7f, 0.02f, height * 1.7f), Theme.ChildhoodFloor);
+            bool alone = objectId == null || Models.Find(objectId) == null;
+            RoomBuilder.Person(kit, person, new Vector3(alone ? 0f : -0.2f * height, 0f, 0f), 0, 0f);
+            if (!alone)
+            {
+                GameObject thing = Models.Place(kit, holder, objectId!, _ => { });
+                // Nunca más grande que casi la mitad de la persona: varios juguetes juntos no se salen de la foto.
+                Bounds size = BoundsOf(thing);
+                float widest = Mathf.Max(size.size.x, size.size.z);
+                if (widest > height * 0.45f)
+                {
+                    thing.transform.localScale = Vector3.one * (height * 0.45f / widest);
+                    size = BoundsOf(thing);
+                }
+
+                Vector3 at = holder.InverseTransformPoint(size.center);
+                // Los modelos vienen medidos desde su rincón de la pieza: se llevan al lado de la persona, en el piso.
+                thing.transform.localPosition = new Vector3((0.26f * height) - at.x, size.extents.y - at.y, (0.08f * height) - at.z);
+            }
+
+            Vector3 from = _camera.transform.localPosition;
+            Quaternion look = _camera.transform.localRotation;
+            // Mira bajo: así la persona entera y su objeto quedan por encima del bloque de texto.
+            var target = new Vector3(0f, height * 0.36f, 0f);
+            _camera.transform.localPosition = target + (FigureLook * height * 3.2f);
+            _camera.transform.LookAt(_root.TransformPoint(target));
+            Shoot(photo, holder, kit);
+            _camera.transform.localPosition = from;
+            _camera.transform.localRotation = look;
+            return photo;
+        }
+
+        /// <summary>Desde dónde se mira a una persona sola: de frente y un poco desde arriba.</summary>
+        private static readonly Vector3 FigureLook = new Vector3(0.3f, 0.2f, -1f).normalized;
+
+        private static Bounds BoundsOf(GameObject thing)
+        {
+            Renderer[] parts = thing.GetComponentsInChildren<Renderer>();
+            Bounds bounds = parts.Length == 0 ? new Bounds(thing.transform.position, Vector3.zero) : parts[0].bounds;
+            foreach (Renderer part in parts)
+            {
+                bounds.Encapsulate(part.bounds);
+            }
+
+            return bounds;
+        }
+
+        private void Shoot(RenderTexture photo, Transform holder, ShapeKit kit)
+        {
             foreach (Transform part in holder.GetComponentsInChildren<Transform>(true))
             {
                 part.gameObject.layer = Layer;
+                if (!ShowMark && part.name == "Marca sobre la cabeza")
+                {
+                    part.gameObject.SetActive(false);
+                }
+            }
+
+            // Solo alumbra la luz propia: con el sol de la casa encima, la foto salía quemada.
+            foreach (Light other in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (other != _sun)
+                {
+                    other.cullingMask &= ~(1 << Layer);
+                }
             }
 
             _camera.targetTexture = photo;
@@ -106,7 +204,6 @@ namespace MistakesLife.Unity
             holder.gameObject.SetActive(false);
             kit.ReleaseMaterials();
             Object.Destroy(holder.gameObject);
-            return photo;
         }
 
         /// <summary>Bota todas las fotos (al cerrar la línea de tu vida o si se juntan muchas).</summary>

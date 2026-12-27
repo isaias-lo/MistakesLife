@@ -190,6 +190,48 @@ namespace MistakesLife.Unity
 
         // ─── Bueno, regular y malo (barras, notas y respuestas) ───
 
+        // ─── Tus 17 años: cada momento con su color (el timbre siempre dice qué es) ───
+
+        /// <summary>El bloque de un momento: Pacífico al nacer, amarillo lo que se guardó, verde y rojo lo que volvió, y claro u oscuro los años que marcaron.</summary>
+        public static Color ChildhoodBlock(string kind, bool dark) => kind switch
+        {
+            "nacer" => Brand,
+            "guardado" => Accent,
+            "bueno" => UiFactory.Hex(0x0F6B3F),
+            "error" => UiFactory.Hex(0xA82722),
+            "vuelve" => Brand,
+            _ => dark ? UiFactory.Hex(0x16323B) : Card,
+        };
+
+        /// <summary>La letra sobre ese bloque.</summary>
+        public static Color ChildhoodInk(string kind, bool dark) => kind switch
+        {
+            "guardado" => AccentText,
+            "hito" when !dark => Ink,
+            _ => UiFactory.Hex(0xFFFFFF),
+        };
+
+        /// <summary>El número de la edad sobre ese bloque.</summary>
+        public static Color ChildhoodNumber(string kind, bool dark) => kind switch
+        {
+            "nacer" => Accent,
+            "bueno" => Accent,
+            "hito" when !dark => LightMode ? Brand : Accent,
+            _ => ChildhoodInk(kind, dark),
+        };
+
+        /// <summary>El fondo de las fotos de la infancia, detrás del lugar o de la cara.</summary>
+        public static Color ChildhoodPhotoBack => LightMode ? UiFactory.Hex(0xC9DEE3) : UiFactory.Hex(0x1D6679);
+
+        /// <summary>El piso redondo bajo tus pies en esas fotos.</summary>
+        public static Color ChildhoodFloor => LightMode ? UiFactory.Hex(0xA9C6CD) : UiFactory.Hex(0x2B7A8F);
+
+        /// <summary>Lo que falta de la barrita de momentos, sobre la foto.</summary>
+        public static readonly Color ChildhoodBarNext = new Color(1f, 1f, 1f, 0.45f);
+
+        /// <summary>El borde de la barrita de momentos, para que se vea sobre cualquier foto.</summary>
+        public static readonly Color ChildhoodBarEdge = new Color(0.043f, 0.18f, 0.22f, 0.7f);
+
         /// <summary>Barra que va bien: verde.</summary>
         public static Color LevelGood => LightMode ? UiFactory.Hex(0x0F7A48) : UiFactory.Hex(0x7FE0B0);
 

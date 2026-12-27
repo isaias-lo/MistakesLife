@@ -1,0 +1,6 @@
+[
+  {"de": "diario.economia.inflacion.hiper", "titulo": "infancia.economia.inflacion.hiper.titulo", "linea": "infancia.economia.inflacion.hiper.linea", "en_casa": true},
+  {"de": "diario.argentina.quitan_ceros", "titulo": "infancia.argentina.quitan_ceros.titulo", "linea": "infancia.argentina.quitan_ceros.linea", "en_casa": true},
+  {"de": "diario.etapa.argentina.primaria", "titulo": "infancia.etapa.argentina.primaria.titulo", "objeto": "escena.casa.mochila_escolar"},
+  {"de": "diario.etapa.argentina.secundaria", "titulo": "infancia.etapa.argentina.secundaria.titulo", "objeto": "escena.casa.mochila_escolar"}
+]

@@ -242,9 +242,9 @@ namespace MistakesLife.Core.Presentation
         public const string WorkPhotoShape = "sala_reuniones";
 
         /// <summary>Una figura con la edad que tenía hace unos años (en la foto de ese año).</summary>
-        private HomeMemberView MemberYearsAgo(Character character, bool isPlayer, int yearsAgo)
+        private HomeMemberView MemberYearsAgo(Character character, bool isPlayer, int yearsAgo, string relation = "")
         {
-            HomeMemberView now = Member(character, string.Empty, isPlayer);
+            HomeMemberView now = Member(character, relation, isPlayer);
             int age = Math.Max(0, now.AgeInYears - yearsAgo);
             return new HomeMemberView(now.Id, now.Name, now.Relation, age, StageOf(age), now.IsFemale, isPlayer, now.Happiness) { Face = now.Face };
         }

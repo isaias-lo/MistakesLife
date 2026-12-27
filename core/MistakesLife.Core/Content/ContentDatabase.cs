@@ -24,6 +24,7 @@ namespace MistakesLife.Core.Content
         private readonly SortedDictionary<string, NewsDefinition> _news = new SortedDictionary<string, NewsDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, CourtCaseDefinition> _courtCases = new SortedDictionary<string, CourtCaseDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, ChapterTitleDefinition> _chapterTitles = new SortedDictionary<string, ChapterTitleDefinition>(StringComparer.Ordinal);
+        private readonly SortedDictionary<string, ChildhoodMemoryDefinition> _childhoodMemories = new SortedDictionary<string, ChildhoodMemoryDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, SceneObjectDefinition> _sceneObjects = new SortedDictionary<string, SceneObjectDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, ActivityDefinition> _activities = new SortedDictionary<string, ActivityDefinition>(StringComparer.Ordinal);
         private readonly SortedDictionary<string, ActionDefinition> _actions = new SortedDictionary<string, ActionDefinition>(StringComparer.Ordinal);
@@ -93,6 +94,13 @@ namespace MistakesLife.Core.Content
         /// <summary>El título que puede dar al año esa línea del diario, o null si no da ninguno.</summary>
         public ChapterTitleDefinition? ChapterTitleFor(string journalKey) =>
             _chapterTitles.TryGetValue(journalKey, out ChapterTitleDefinition? definition) ? definition : null;
+
+        /// <summary>Cómo se cuentan en "Tus 17 años" las cosas que pasaron en la infancia (infancia/).</summary>
+        public IEnumerable<ChildhoodMemoryDefinition> ChildhoodMemories => _childhoodMemories.Values;
+
+        /// <summary>Cómo se cuenta esa línea del diario o esa semilla en "Tus 17 años", o null si no tiene texto propio.</summary>
+        public ChildhoodMemoryDefinition? ChildhoodMemoryFor(string source) =>
+            _childhoodMemories.TryGetValue(source, out ChildhoodMemoryDefinition? definition) ? definition : null;
 
         /// <summary>Las noticias del mundo, ordenadas por id.</summary>
         public IEnumerable<NewsDefinition> News => _news.Values;
@@ -485,6 +493,36 @@ namespace MistakesLife.Core.Content
                 }
 
                 _chapterTitles.Add(definition.JournalKey, definition);
+            }
+        }
+
+        /// <summary>Agrega cómo se cuentan los recuerdos de la infancia de un archivo JSON de infancia/ (una lista).</summary>
+        public void AddChildhoodJson(string packId, string sourceName, string json)
+        {
+            foreach (ChildhoodMemoryDefinition definition in Deserialize<ChildhoodMemoryDefinition>(sourceName, json))
+            {
+                definition.PackId = packId;
+                string where = $"{sourceName} [{definition.Source}]";
+                if (_childhoodMemories.ContainsKey(definition.Source))
+                {
+                    _errors.Add(new ContentError(where, "ese recuerdo de la infancia ya tiene texto."));
+                    continue;
+                }
+
+                foreach (string? with in new[] { definition.With, definition.BackWith })
+                {
+                    if (with != null && !ChildhoodMemoryDefinition.PeopleKinds.Contains(with))
+                    {
+                        _errors.Add(new ContentError(where, $"'{with}' no es una persona que se conozca (madre, padre, padres o hermano)."));
+                    }
+                }
+
+                if (definition.IsSeed != (definition.BackTitleKey != null))
+                {
+                    _errors.Add(new ContentError(where, "una semilla necesita 'vuelve', y una línea del diario no lo lleva."));
+                }
+
+                _childhoodMemories.Add(definition.Source, definition);
             }
         }
 
@@ -3491,6 +3529,23 @@ namespace MistakesLife.Core.Content
                 // La línea del diario también tiene que existir: si no, el título nunca saldría.
                 yield return new KeyValuePair<string, string>(chapter.TitleKey, $"capítulo {chapter.JournalKey}");
                 yield return new KeyValuePair<string, string>(chapter.JournalKey, $"capítulo {chapter.JournalKey}");
+            }
+
+            foreach (ChildhoodMemoryDefinition memory in _childhoodMemories.Values)
+            {
+                string where = $"infancia {memory.Source}";
+                if (!memory.IsSeed)
+                {
+                    yield return new KeyValuePair<string, string>(memory.Source, where);
+                }
+
+                foreach (string? key in new[] { memory.TitleKey, memory.LineKey, memory.BackTitleKey, memory.BackLineKey })
+                {
+                    if (key != null)
+                    {
+                        yield return new KeyValuePair<string, string>(key, where);
+                    }
+                }
             }
 
             foreach (MailDefinition mail in _mails.Values)
