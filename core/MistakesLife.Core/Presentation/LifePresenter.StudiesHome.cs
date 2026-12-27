@@ -32,7 +32,9 @@ namespace MistakesLife.Core.Presentation
             ReportCardView? report = ReportCard();
             List<SubjectGradesView> grades = (report?.Subjects ?? new List<SubjectGradesView>())
                 .Where(g => g.Average.Length > 0).OrderByDescending(g => g.Failing).Take(MaxGrades).ToList();
-            return new StudiesHomeView(cls.Name, subject == null ? null : Focus(subject), grades, report != null, subjects.Count);
+            // En la U, solo el semestre: con la sección y la carrera el título no cabe.
+            string title = cls.Section ? Text("ui.sala.semestre", Session.World.Player.SchoolClass!.Level) : cls.Name;
+            return new StudiesHomeView(title, subject == null ? null : Focus(subject), grades, report != null, subjects.Count);
         }
 
         private StudyFocusView Focus(StudySubjectView subject)

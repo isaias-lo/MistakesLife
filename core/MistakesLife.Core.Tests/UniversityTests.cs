@@ -243,6 +243,8 @@ namespace MistakesLife.Core.Tests
             Assert.Contains(card.Subjects, s => s.Name == "Cálculo I");
             Assert.Contains("semestre", presenter.SchoolClass()!.Name);
             Assert.Contains("Desarrollo de software", presenter.SchoolClass()!.Name);
+            // Arriba de la pantalla de Estudios va corto, para que no salga cortado.
+            Assert.Equal("1° semestre", presenter.StudiesHome()!.Title);
 
             University().AdvanceWeeks(world, CareerStudies.WeeksPerSemester, out _);
 

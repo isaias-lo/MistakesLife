@@ -132,7 +132,8 @@ namespace MistakesLife.Unity
             size.minWidth = 0f;
             size.flexibleWidth = 1f;
             UiFactory.Label(words, name, TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
-            UiFactory.Label(words, text, TextSize.Body, Theme.Ink);
+            // El texto es del juego (no lo escribe el jugador) y marca en negrita el botón que hay que tocar.
+            UiFactory.Label(words, text, TextSize.Body, Theme.Ink).richText = true;
             return bubble;
         }
 
