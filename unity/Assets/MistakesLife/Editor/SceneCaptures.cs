@@ -4555,8 +4555,15 @@ namespace MistakesLife.Unity.Editor
 
             // La barra que crece con la edad (D16c-B2), en la misma vida a los 30 con su causa abierta: la pantalla
             // principal, Tiempo libre, una actividad en la casa, Ciudad con su aviso y las salidas de una estadística.
+            // Sin una carta esperando, que taparía la barra y dejaría Tiempo libre sin nada que hacer.
+            if (!Settle(life, content, null))
+            {
+                Debug.LogWarning("Capturas: esa vida terminó antes de tiempo; no salen las de la barra.");
+                return count;
+            }
+
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-barra-30.png"));
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre.png"), bar: "tiempo:salir");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-salir.png"), bar: "tiempo:salir");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-casa.png"), bar: "tiempo:casa");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-hacerlo.png"), bar: "hacer:accion.descansar");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-plan.png"), bar: "plan");
@@ -4570,7 +4577,7 @@ namespace MistakesLife.Unity.Editor
 
             // A los 10 la barra tiene tres botones: tu gente, tu tiempo libre y el colegio.
             var child = new LifePresenter(new LifeSession(content, 5, "pais.chile"));
-            if (LiveUntil(child, content, null, 10))
+            if (LiveUntil(child, content, null, 10) && Settle(child, content, null))
             {
                 count += CaptureScreen(content, child, false, Path.Combine(folder, "pantalla-barra-10.png"));
                 count += CaptureScreen(content, child, false, Path.Combine(folder, "pantalla-tiempo-libre-nino.png"), bar: "tiempo");

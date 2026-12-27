@@ -97,7 +97,7 @@ namespace MistakesLife.Unity
             Color color = selected ? Theme.BarSelectedInk : Theme.Ink;
             if (view.Count is int left)
             {
-                Pieces.BarClock(item, left);
+                Pieces.BarClock(item, left, _openGroup != null);
             }
             else
             {

@@ -451,6 +451,9 @@ namespace MistakesLife.Unity
         /// <summary>Un puntito del contador de tardes ya usado (los que quedan van en amarillo).</summary>
         public static Color DotUsed => LightMode ? UiFactory.Hex(0xB4C8CD) : UiFactory.Hex(0x3E7484);
 
+        /// <summary>El cuadro detrás de un emoji oscuro de noche, para que se distinga del fondo.</summary>
+        public static Color EmojiPlate => LightMode ? UiFactory.Hex(0xD8E5E8) : UiFactory.Hex(0x8FB3BC);
+
         // ─── Tiempo libre (12-12-2026: Isaias eligió el reloj de la tarde y el rosa de la tarde, color 3) ───
         // Un solo color en todo el juego para el tiempo libre: el número de la cabecera, el costo de
         // cada acción y de cada respuesta de las cartas. Siempre va con el reloj: el color nunca solo.
