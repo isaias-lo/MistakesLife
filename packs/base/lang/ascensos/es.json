@@ -3,6 +3,7 @@
   "opcion.oferta_ascenso.rechazar": "Lo rechazas: estás bien así.",
   "evento.oferta_ascenso": "En una reunión a solas, {persona} te ofrece un ascenso: más sueldo y más responsabilidad.",
   "opcion.mala_racha_trabajo.esforzarse": "Te pones las pilas, aunque termines sin energía.",
+  "opcion.mala_racha_trabajo.esforzarse.corta": "Ponerte las pilas",
   "opcion.mala_racha_trabajo.pedir_ayuda": "Le pides ayuda a un colega.",
   "opcion.mala_racha_trabajo.seguir": "Sigues igual. Ya pasará.",
   "evento.mala_racha_trabajo": "Llevas semanas rindiendo poco en el trabajo y ya se nota.",

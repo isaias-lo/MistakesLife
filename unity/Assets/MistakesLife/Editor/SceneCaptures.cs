@@ -1495,9 +1495,10 @@ namespace MistakesLife.Unity.Editor
                         PhoneScreen.OpenMailForCapture = null;
                     }
 
-                    // El abogado pide plata ("jugador.dinero >= precio(450000)"): con los gastos de las
-                    // semanas de espera la vida de la captura puede quedar corta, y entonces no sale
-                    // la opción "Con abogado". Se deja con plata de sobra antes de la audiencia.
+                    // El abogado pide plata ("jugador.dinero >= precio(450000)"). La vida de la captura puede traer
+                    // cuentas atrasadas de antes, que al empezar el mes se llevan todo lo que tenga: se borran y se
+                    // deja con plata de sobra, para que en la audiencia salga la opción "Con abogado".
+                    accused.UnpaidBills = 0;
                     if (accused.Money < 3000000)
                     {
                         accused.Move(court.Session.World.Date, "movimiento.prueba", 3000000 - accused.Money);

@@ -44,6 +44,7 @@
     "opciones": [
       {
         "texto": "opcion.pareja.infidelidad_se_sabe.verdad",
+        "icono": "🙏",
         "tendencia": "jugador.responsabilidad / 2 + 10",
         "efectos": [
           "jugador.pareja.rencor += 25",
@@ -54,6 +55,7 @@
       },
       {
         "texto": "opcion.pareja.infidelidad_se_sabe.negar",
+        "icono": "🤥",
         "tendencia": "(100 - jugador.responsabilidad) / 3",
         "efectos": [
           "jugador.pareja.rencor += 15",

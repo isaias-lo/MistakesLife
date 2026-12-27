@@ -49,6 +49,7 @@
     "opciones": [
       {
         "texto": "opcion.invalidez.comision.verdad",
+        "icono": "🗣️",
         "tendencia": "50 + jugador.responsabilidad / 3",
         "efectos": [
           "jugador.declarar_invalidez('verdad')"
@@ -56,6 +57,7 @@
       },
       {
         "texto": "opcion.invalidez.comision.fuerte",
+        "icono": "💪",
         "tendencia": "25",
         "efectos": [
           "jugador.declarar_invalidez('fuerte')"
@@ -63,6 +65,7 @@
       },
       {
         "texto": "opcion.invalidez.comision.exagerar",
+        "icono": "🎭",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 5",
         "efectos": [
           "jugador.declarar_invalidez('exagera')"
@@ -80,6 +83,7 @@
     "opciones": [
       {
         "texto": "opcion.invalidez.rechazo.examen",
+        "icono": "🩺",
         "condiciones": "jugador.tardes_libres >= 2",
         "tendencia": "20 + jugador.responsabilidad / 2",
         "efectos": [
@@ -88,6 +92,7 @@
       },
       {
         "texto": "opcion.invalidez.rechazo.reclamar",
+        "icono": "📄",
         "condiciones": "jugador.tardes_libres >= 1",
         "tendencia": "30 + jugador.responsabilidad / 3",
         "efectos": [
@@ -96,6 +101,7 @@
       },
       {
         "texto": "opcion.invalidez.rechazo.no_reclamar",
+        "icono": "🙅",
         "tendencia": "15 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.no_reclamar_invalidez()",
@@ -113,6 +119,7 @@
     "opciones": [
       {
         "texto": "opcion.invalidez.pega.media_jornada",
+        "icono": "🌗",
         "tendencia": "50",
         "efectos": [
           "jugador.media_jornada_invalidez()",
@@ -121,6 +128,7 @@
       },
       {
         "texto": "opcion.invalidez.pega.seguir",
+        "icono": "💼",
         "tendencia": "20",
         "efectos": [
           "jugador.seguir_pega_invalidez()",
@@ -129,6 +137,7 @@
       },
       {
         "texto": "opcion.invalidez.pega.dejar",
+        "icono": "🚪",
         "tendencia": "25",
         "efectos": [
           "jugador.dejar_pega_invalidez()",
@@ -146,6 +155,7 @@
     "opciones": [
       {
         "texto": "opcion.invalidez.pega.dejar",
+        "icono": "🚪",
         "tendencia": "60",
         "efectos": [
           "jugador.dejar_pega_invalidez()",
@@ -154,6 +164,7 @@
       },
       {
         "texto": "opcion.invalidez.pega.media_jornada",
+        "icono": "🌗",
         "tendencia": "30",
         "efectos": [
           "jugador.media_jornada_invalidez()",

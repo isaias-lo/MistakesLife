@@ -116,6 +116,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.divorcio.presentar_acuerdo",
+        "icono": "📄",
         "condiciones": "jugador.tiene('divorcio_mutuo_acuerdo')",
         "tendencia": "70",
         "efectos": [
@@ -124,6 +125,7 @@
       },
       {
         "texto": "opcion.chile.divorcio.ir_a_juicio",
+        "icono": "⚖️",
         "condiciones": "!jugador.tiene('divorcio_mutuo_acuerdo')",
         "tendencia": "60",
         "efectos": [
@@ -133,6 +135,7 @@
       },
       {
         "texto": "opcion.chile.divorcio.desistirse",
+        "icono": "↩️",
         "tendencia": "8 + jugador.neuroticismo / 10",
         "efectos": [
           "causa('causa.chile.divorcio').cerrar('desistida')",
@@ -300,7 +303,7 @@
     ],
     "opciones": [
       {
-        "texto": "opcion.chile.cobro.repactar_ultimo", "urgente": true,
+        "texto": "opcion.chile.cobro.repactar_ultimo", "icono": "🏦", "urgente": true,
         "condiciones": "jugador.puede_repactar",
         "tendencia": "40 + jugador.responsabilidad / 2",
         "efectos": [
@@ -312,6 +315,7 @@
       },
       {
         "texto": "opcion.chile.cobro.dejar_remate",
+        "icono": "🤷",
         "tendencia": "30",
         "efectos": [
           "causa('causa.chile.cobro_deuda').avanzar()"

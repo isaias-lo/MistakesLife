@@ -530,6 +530,7 @@
     "opciones": [
       {
         "texto": "opcion.chile.noche.fraude_sentencia.ganada",
+        "icono": "✅",
         "condiciones": "jugador.tiene('fraude_con_abogado') && jugador.fraude_tenia_cuidado",
         "efectos": [
           "jugador.ganar_juicio_fraude()",
@@ -541,6 +542,7 @@
       },
       {
         "texto": "opcion.chile.noche.fraude_sentencia.perdida",
+        "icono": "❌",
         "condiciones": "!(jugador.tiene('fraude_con_abogado') && jugador.fraude_tenia_cuidado)",
         "efectos": [
           "jugador.perder_juicio_fraude()",
