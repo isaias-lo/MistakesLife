@@ -43,6 +43,9 @@ namespace MistakesLife.Unity
         /// <summary>El número gigante del puntaje del banco.</summary>
         public const int Score = 110;
 
+        /// <summary>La edad de un momento de Tus 17 años: lo primero que se lee en la pantalla.</summary>
+        public const int Age = 250;
+
         /// <summary>La letra a mano del cuaderno donde estudias (lo que se anota encima: marcas y explicaciones).</summary>
         public const int Handwriting = 46;
 

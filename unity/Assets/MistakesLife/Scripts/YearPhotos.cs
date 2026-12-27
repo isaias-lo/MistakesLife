@@ -36,25 +36,36 @@ namespace MistakesLife.Unity
         /// <summary>Cuántas fotos se guardan antes de botarlas todas y empezar de nuevo.</summary>
         private const int MaxKept = 40;
 
+        private readonly int _width;
+        private readonly int _height;
         private readonly Transform _root;
         private readonly Camera _camera;
         private readonly Dictionary<string, RenderTexture> _done = new Dictionary<string, RenderTexture>();
 
         /// <param name="owner">Dueño de las figuras y la cámara: al destruirlo se va todo.</param>
         public YearPhotos(Transform owner)
+            : this(owner, 800, 520, Background, 0f)
         {
+        }
+
+        /// <summary>Fotos de otra forma, como las de pantalla completa de Tus 17 años.</summary>
+        /// <param name="lower">Cuánto más abajo mira la cámara: deja a las personas en la parte de arriba de la foto.</param>
+        public YearPhotos(Transform owner, int width, int height, Color background, float lower)
+        {
+            _width = width;
+            _height = height;
             _root = new GameObject("Fotos de cada año").transform;
             _root.SetParent(owner, false);
             _root.position = Studio;
             _camera = new GameObject("Camara de las fotos del año").AddComponent<Camera>();
             _camera.transform.SetParent(_root, false);
             _camera.clearFlags = CameraClearFlags.SolidColor;
-            _camera.backgroundColor = Background;
+            _camera.backgroundColor = background;
             _camera.cullingMask = 1 << Layer;
             _camera.fieldOfView = 32f;
             _camera.enabled = false;
             _camera.transform.localPosition = LookAt + (LookFrom * Distance);
-            _camera.transform.LookAt(_root.TransformPoint(LookAt));
+            _camera.transform.LookAt(_root.TransformPoint(LookAt + new Vector3(0f, -lower, 0f)));
 
             // Luz propia, que solo alumbra esta capa: la foto se ve igual de día o de noche en el juego.
             Light sun = new GameObject("Luz de las fotos del año").AddComponent<Light>();
@@ -86,7 +97,7 @@ namespace MistakesLife.Unity
                 Clear();
             }
 
-            photo = new RenderTexture(800, 520, 16) { antiAliasing = 4, name = "Foto del año " + year.Key };
+            photo = new RenderTexture(_width, _height, 16) { antiAliasing = 4, name = "Foto del año " + year.Key };
             _done[year.Key] = photo;
 
             var holder = new GameObject("Momento del año").transform;

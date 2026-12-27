@@ -53,8 +53,11 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Una frase más, o vacío si el título lo dice todo.</summary>
         public string Line { get; }
 
-        /// <summary>El timbre ("Esto se guardó", "Volvió un error · 11 años después"), o vacío.</summary>
+        /// <summary>El timbre ("Esto se guardó", "Volvió un error"), o vacío.</summary>
         public string Stamp { get; }
+
+        /// <summary>Cuánto tardó en volver ("11 años después"), o vacío.</summary>
+        public string Later { get; internal set; } = string.Empty;
 
         /// <summary>Tú con la edad de ese momento: la foto cuando el lugar no tiene un modelo.</summary>
         public HomeMemberView You { get; }

@@ -162,7 +162,7 @@ namespace MistakesLife.Core.Presentation
                 PhotoAt(seed.Origin!.PlaceKey, told?.AtHome ?? false, people, seed.PlantedDate));
         }
 
-        /// <summary>"El niño del autito te reconoció", con su timbre "Volvió algo bueno · 11 años después".</summary>
+        /// <summary>"El niño del autito te reconoció", con su timbre "Volvió algo bueno" y "11 años después".</summary>
         private ChildhoodStepView BackStep(World world, Character player, Seed seed, EventRecord back)
         {
             string kind = seed.Polarity == SeedPolarity.Negative ? ChildhoodStepView.Error
@@ -176,13 +176,10 @@ namespace MistakesLife.Core.Presentation
             string line = told?.BackTitleKey == null ? moment : told.BackLineKey == null ? string.Empty : T(told.BackLineKey);
 
             int years = Math.Max(0, player.AgeInYears(back.Date) - player.AgeInYears(seed.PlantedDate));
-            string stamp = T("ui.infancia.volvio." + kind);
-            if (years > 0)
-            {
-                stamp += " · " + (years == 1 ? T("ui.infancia.un_ano_despues") : Text("ui.infancia.anos_despues", years));
-            }
-
-            return Step(world, kind, back.Date, title, line, stamp, people, PhotoAt(definition?.Place, told?.AtHome ?? false, people, back.Date));
+            ChildhoodStepView step = Step(world, kind, back.Date, title, line, T("ui.infancia.volvio." + kind), people,
+                PhotoAt(definition?.Place, told?.AtHome ?? false, people, back.Date));
+            step.Later = years == 0 ? string.Empty : years == 1 ? T("ui.infancia.un_ano_despues") : Text("ui.infancia.anos_despues", years);
+            return step;
         }
 
         /// <summary>

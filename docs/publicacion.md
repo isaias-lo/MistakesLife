@@ -272,7 +272,7 @@ Una ficha de papel beige con timbres sobre el azul Pacífico, **una pregunta por
    - **CREAR TU VIDA:** para quien ya probó el azar y quiere ver el juego desde otra perspectiva (ver 6.4).
 2. **¿Desde cuándo la vives?**
    - **DESDE QUE NACE:** vives tu infancia.
-   - **DESDE LOS 18:** el simulador vive tu infancia con las mismas reglas reales y te la muestra en **"Tu infancia en un minuto"**: un capítulo por año, en fotos, que se puede saltar. Empiezas en un momento real del país: en Chile, el último año de enseñanza media con la PAES por delante; en Argentina, el fin del secundario (la universidad pública tiene ingreso irrestricto). Llegas con tu libreta de notas y lo que viviste.
+   - **DESDE LOS 18:** el simulador vive tu infancia con las mismas reglas reales y te la muestra en **"Tus 17 años"** (rediseño del 27-12-2026): a lo más seis momentos, de a uno y a pantalla completa, con lo que se guardó y lo que volvió, y al final tu carnet. Avanza solo cuando tocas y se puede saltar. Empiezas en un momento real del país: en Chile, el último año de enseñanza media con la PAES por delante; en Argentina, el fin del secundario (la universidad pública tiene ingreso irrestricto). Llegas con tu libreta de notas y lo que viviste.
 3. **¿Cómo la vives?** **VIDA INTENSA** (tú decides casi todo) o **VIDA ÁGIL** (solo lo importante te detiene).
 
 ### 6.4 Crear tu vida
