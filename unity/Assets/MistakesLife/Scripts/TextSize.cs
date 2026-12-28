@@ -28,6 +28,12 @@ namespace MistakesLife.Unity
         /// <summary>Títulos de una tarjeta o de una parte de la pantalla.</summary>
         public const int Title = 52;
 
+        /// <summary>El nombre de una fila que se toca o se cambia, y los timbres grandes (18 puntos en los bocetos).</summary>
+        public const int Row = 50;
+
+        /// <summary>La frase que acompaña a un título grande (20 puntos en los bocetos).</summary>
+        public const int Lead = 55;
+
         /// <summary>Títulos grandes: el nombre de una persona en su ficha, tu plata en la cabecera.</summary>
         public const int BigTitle = 58;
 

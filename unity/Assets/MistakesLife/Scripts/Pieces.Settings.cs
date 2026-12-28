@@ -42,6 +42,12 @@ namespace MistakesLife.Unity
             RectTransform row = Line(parent, title);
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
             layout.spacing = 33;
+            if (line != null)
+            {
+                // Con letra más grande o varias líneas, el texto no toca las rayas.
+                layout.padding = new RectOffset(0, 0, 22, 22);
+            }
+
             row.gameObject.AddComponent<LayoutElement>().minHeight = height > 0 ? height : line == null ? 161 : 183;
             if (icon != null)
             {
@@ -50,7 +56,7 @@ namespace MistakesLife.Unity
 
             RectTransform words = UiFactory.Column(row, "Palabras", 0, 2);
             words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(words, title, TextSize.Subtitle, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(words, title, TextSize.Row, Theme.Ink, FontStyles.Bold);
             if (!string.IsNullOrEmpty(line))
             {
                 UiFactory.Label(words, line!, TextSize.Emphasis, Theme.MutedInk);
@@ -88,7 +94,7 @@ namespace MistakesLife.Unity
             row.GetComponent<HorizontalLayoutGroup>().spacing = 33;
             row.gameObject.AddComponent<LayoutElement>().minHeight = 139;
             Image mark = Icons.Place(row, level > 0 ? icon : iconOff, 72f, Theme.Ink);
-            TextMeshProUGUI name = UiFactory.Label(row, title, TextSize.Subtitle, Theme.Ink, FontStyles.Bold);
+            TextMeshProUGUI name = UiFactory.Label(row, title, TextSize.Row, Theme.Ink, FontStyles.Bold);
             LayoutElement nameSize = name.gameObject.AddComponent<LayoutElement>();
             nameSize.minWidth = nameSize.preferredWidth = Settings.Scaled(VolumeName);
 
@@ -146,7 +152,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>El ancho del nombre delante de una barra de volumen, para que todas empiecen en el mismo lugar.</summary>
-        private const int VolumeName = 200;
+        private const int VolumeName = 216;
 
         private const float VolumeKnob = 88f;
 

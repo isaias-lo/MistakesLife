@@ -87,7 +87,7 @@ namespace MistakesLife.Unity
         /// <summary>El botón chico de arriba a la derecha, sobre la foto: "Saltar".</summary>
         public static UnityEngine.UI.Button ChildhoodSkip(Transform parent, string text, UnityAction onClick)
         {
-            UnityEngine.UI.Button button = UiFactory.MakeButton(parent, text, Theme.Card, Theme.Ink, onClick, TextSize.Emphasis, ButtonHeight, 47);
+            UnityEngine.UI.Button button = UiFactory.MakeButton(parent, text, Theme.CoverRound, Theme.AccentText, onClick, TextSize.Subtitle, ButtonHeight, 47);
             button.GetComponent<Image>().pixelsPerUnitMultiplier = DrawnCorner / (ButtonHeight / 2f);
             var rect = (RectTransform)button.transform;
             LayoutElement size = rect.TryGetComponent(out LayoutElement own) ? own : rect.gameObject.AddComponent<LayoutElement>();
@@ -121,7 +121,7 @@ namespace MistakesLife.Unity
             back.color = fill;
             back.Slant = ChildhoodSlant;
             back.raycastTarget = false;
-            block.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(ChildhoodSide, ChildhoodSide, 17, 72);
+            block.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(ChildhoodSide, ChildhoodSide, 37, 72);
             block.gameObject.AddComponent<ShareOfHeight>().Share = ChildhoodBlockShare;
             block.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
@@ -132,7 +132,7 @@ namespace MistakesLife.Unity
             TextMeshProUGUI number = UiFactory.Label(ageLine, step.Age.ToString(CultureInfo.InvariantCulture), TextSize.Age,
                 numberInk, FontStyles.Normal, Face.Title);
             number.lineSpacing = 0f;
-            number.margin = new Vector4(0f, -46f, 0f, -58f);
+            number.margin = new Vector4(0f, -46f, 0f, -128f);
             KeepWhole(number);
             if (step.Age > ageBefore)
             {
@@ -144,12 +144,12 @@ namespace MistakesLife.Unity
             ageWord.margin = new Vector4(0f, 0f, 0f, 14f);
             ageWord.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
 
-            RectTransform words = Stack(block, "Qué pasó", 14);
+            RectTransform words = Stack(block, "Qué pasó", 33);
             UiFactory.Label(words, step.Title, TextSize.Cover, ink, FontStyles.Normal, Face.Title);
             string line = step.Later.Length == 0 ? step.Line : char.ToUpper(step.Later[0], CultureInfo.InvariantCulture) + step.Later.Substring(1) + ". " + step.Line;
             if (line.Length > 0)
             {
-                UiFactory.Label(words, line, TextSize.Title, ink);
+                UiFactory.Label(words, line, TextSize.Lead, ink);
             }
 
             if (step.People.Count > 0 || step.Stamp.Length > 0)
@@ -167,7 +167,7 @@ namespace MistakesLife.Unity
                     string arrow = step.Kind == ChildhoodStepView.Good ? "▲ " : step.Kind == ChildhoodStepView.Error ? "▼ " : string.Empty;
                     bool beside = step.People.Count == 0 || (step.People.Count == 1 && step.Stamp.Length <= ChildhoodStampBeside && Settings.Letter == LetterSize.Normal);
                     RectTransform place = beside ? row : Line(block, "Lugar del timbre");
-                    Moves.StampHit(ChildhoodStamp(place, arrow + step.Stamp, ink, fill), 0.55f);
+                    Moves.StampHit(ChildhoodStamp(place, arrow + step.Stamp, ink, fill, beside && step.People.Count > 0 ? TextSize.Emphasis : TextSize.Row), 0.55f);
                 }
             }
 
@@ -190,13 +190,13 @@ namespace MistakesLife.Unity
             button.onClick.AddListener(onClick);
         }
 
-        /// <summary>El timbre de un momento: redondeado, con la letra de los títulos y un poco girado.</summary>
-        private static RectTransform ChildhoodStamp(Transform parent, string text, Color ink, Color fill)
+        /// <summary>El timbre de un momento: redondeado, con la letra de los títulos y un poco girado. Al lado de una cara va un poco más chico.</summary>
+        private static RectTransform ChildhoodStamp(Transform parent, string text, Color ink, Color fill, int size)
         {
             RectTransform stamp = Line(parent, "Timbre");
-            stamp.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(32, 32, 16, 16);
+            stamp.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(36, 36, 18, 18);
             Framed(stamp, ink, fill, 17f, 8f).raycastTarget = false;
-            KeepWhole(UiFactory.Label(stamp, text, TextSize.Emphasis, ink, FontStyles.UpperCase, Face.Title));
+            KeepWhole(UiFactory.Label(stamp, text, size, ink, FontStyles.UpperCase, Face.Title));
             stamp.gameObject.AddComponent<LayoutElement>().flexibleWidth = 0;
             stamp.localEulerAngles = new Vector3(0f, 0f, 4f);
             return stamp;
@@ -279,7 +279,7 @@ namespace MistakesLife.Unity
 
             UiFactory.Label(home, carnet.Home, TextSize.Subtitle, Theme.Ink).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
 
-            RectTransform stats = Stack(card, "Cómo estás", 30);
+            RectTransform stats = Stack(card, "Cómo estás", 40);
             for (int i = 0; i < carnet.Stats.Count; i++)
             {
                 ChildhoodStat(stats, carnet.Stats[i], 0.15f * i);
