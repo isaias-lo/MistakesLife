@@ -261,6 +261,12 @@ namespace MistakesLife.Unity
             CheckNewMonth(presenter, sheet);
 
             string read = presenter.Text("ui.noticia.leer");
+            if (_guide != null)
+            {
+                NewsCard(_guide.PersonId, "📓", _guide.News, null, null, false);
+                return;
+            }
+
             SickLeaveView? leave = presenter.SickLeave();
             if (leave != null && leave.Band.Length > 0)
             {

@@ -201,7 +201,7 @@ namespace MistakesLife.Unity
         private RectTransform _groups = null!;
 
         /// <summary>Alto de la barra de grupos: ícono, nombre y márgenes (unos 70 puntos en un celular de 390).</summary>
-        private const float GroupBarHeight = 194f;
+        private const float GroupBarHeight = Pieces.BarHeight;
         private StoryScreen _story = null!;
         private WillScreen? _will;
         private RectTransform _sheetBody = null!;
@@ -1620,6 +1620,7 @@ namespace MistakesLife.Unity
             DrawActions(presenter, life);
             DrawGroups(presenter);
             FitSheet();
+            DrawGuide(presenter, life);
             if (_history.gameObject.activeSelf)
             {
                 DrawHistory(presenter, life);
@@ -1889,6 +1890,7 @@ namespace MistakesLife.Unity
         /// <summary>Si cambia el ancho de la pantalla (girar, primer cuadro), la hoja se vuelve a medir.</summary>
         private void LateUpdate()
         {
+            KeepSpentOnTop();
             if (_presenter != null && _sheetBody != null && Mathf.Abs(_sheetBody.rect.width - _sheetWidth) > 0.5f)
             {
                 FitSheet();
@@ -2187,6 +2189,7 @@ namespace MistakesLife.Unity
             _home.SetMood(life.Happiness);
             DrawBars(presenter, life);
             MailRead();
+            CountSpent(presenter);
         }
 
         /// <summary>Abre "Tu tiempo libre" encima de la vida, para las capturas: en una pestaña, o con la carta de activar abierta.</summary>

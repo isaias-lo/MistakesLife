@@ -64,6 +64,48 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(new[] { BarButtonView.People }, Ids(new LifePresenter(new LifeSession(RepoPacks.Content, 3))));
         }
 
+        [Theory]
+        [InlineData("pais.chile")]
+        [InlineData("pais.argentina")]
+        public void ALosCatorce_UnaAmistadTeMuestraTiempoLibre_UnaSolaVez(string country)
+        {
+            var presenter = new LifePresenter(First(14, s => new LifePresenter(s).Guide(_ => false) != null, country));
+
+            GuideView guide = presenter.Guide(_ => false)!;
+
+            Assert.Equal(BarButtonView.FreeTime, guide.BarId);
+            Assert.True(guide.Plan!.Activity.CanAfford);
+            Assert.Equal(guide.PersonId, guide.Plan.PersonId);
+            Assert.StartsWith(guide.Name, guide.News);
+            int before = presenter.FreeTime()!.Left;
+            presenter.DoAction(guide.Plan.Activity.Id, guide.PersonId);
+            Assert.Equal(before - guide.Plan.Activity.FreeTimeCost, presenter.FreeTime()!.Left);
+            Assert.Null(presenter.Guide(id => id == BarButtonView.FreeTime));
+        }
+
+        [Fact]
+        public void AntesDeLosCatorce_NadieInterrumpe()
+        {
+            Assert.Null(new LifePresenter(Played(2, 10)).Guide(_ => false));
+        }
+
+        [Theory]
+        [InlineData("pais.chile")]
+        [InlineData("pais.argentina")]
+        public void ALosDieciocho_TuMamaOTuPapaTeMandaALaCiudad_YAhiSePuedeAbrirLaCuenta(string country)
+        {
+            LifeSession life = First(18, s => s.World.Player.Account == null && (new LifePresenter(s).BankOffers().Any(o => o.CanOpen)), country);
+            var presenter = new LifePresenter(life);
+
+            GuideView guide = presenter.Guide(id => id == BarButtonView.FreeTime)!;
+
+            Assert.Equal(BarButtonView.City, guide.BarId);
+            Assert.Contains(presenter.BottomBar(), b => b.Id == guide.BarId);
+            Assert.Contains("18", guide.Text);
+            Assert.Contains(presenter.City().Needs, n => n.Id == "banco");
+            Assert.Null(presenter.Guide(_ => true));
+        }
+
         [Fact]
         public void ADiezAnios_LaBarraEsGenteTiempoLibreYColegio()
         {

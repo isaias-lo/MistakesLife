@@ -93,6 +93,11 @@ namespace MistakesLife.Core.Presentation
             {
                 needs.Add(new CityNeedView("banco", "🏦", T("ui.ciudad.banco"), T("ui.ciudad.banco.linea")));
             }
+            else if (IsAdult(player) && CanOpenAccount(player))
+            {
+                // Sin cuenta, el mismo lugar muestra los bancos para elegir uno.
+                needs.Add(new CityNeedView("banco", "🏦", T("ui.ciudad.abrir_cuenta"), T("ui.ciudad.abrir_cuenta.linea")));
+            }
 
             if (OwnedHome() != null)
             {
