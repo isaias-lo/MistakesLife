@@ -222,8 +222,8 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            RectTransform body = NewBarSheet("En qué se fue tu plata");
-            SheetHead(body, why.Title, why.Subtitle);
+            CloseBarSheet();
+            _barSheet = Pieces.CenterSheet(_safe, "En qué se fue tu plata", why.Title, why.Subtitle, CloseBarSheet, out RectTransform body);
             foreach (WhyLineView line in why.Lines)
             {
                 Pieces.WhyRow(body, line);
@@ -234,10 +234,10 @@ namespace MistakesLife.Unity
                 RectTransform note = UiFactory.Column(body, "Lo distinto", 0, 0);
                 note.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 32, 26, 26);
                 Pieces.Soft(note.gameObject, Theme.Option, 36f).raycastTarget = false;
-                UiFactory.Label(note, why.Note, TextSize.Body, Theme.Ink, FontStyles.Bold);
+                UiFactory.Label(note, why.Note, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
             }
 
-            Pieces.Button(body, presenter.Text("ui.porque.plata.abrir"), ButtonKind.Primary, () =>
+            Pieces.SoftButton(body, presenter.Text("ui.porque.plata.abrir"), true, () =>
             {
                 CloseBarSheet();
                 _money.Show(presenter, barRoom: GroupBarHeight);
@@ -278,7 +278,7 @@ namespace MistakesLife.Unity
             if (sick != null)
             {
                 // Dejaste pasar una enfermedad (B3): el aviso queda puesto hasta que vayas o se te pase.
-                NewsCard(null, "🤒", sick.Text, presenter.Text("ui.enfermo.ir"), () => _health.Show(presenter), true);
+                NewsCard(null, "🤒", "<b>" + presenter.Text("ui.enfermo.titulo") + "</b> " + sick.Symptom, presenter.Text("ui.enfermo.ir"), () => _health.AskWhere(presenter), true, true);
                 return;
             }
 
@@ -378,15 +378,15 @@ namespace MistakesLife.Unity
             return null;
         }
 
-        /// <summary>La tarjeta de la noticia: cara (o dibujo), el texto corto y un botón. Lo malo lleva una franja roja al lado.</summary>
-        private void NewsCard(int? personId, string emoji, string text, string? action, System.Action? open, bool bad)
+        /// <summary>La tarjeta de la noticia: cara (o dibujo), el texto corto y un botón. Lo malo lleva una franja roja al lado; con <paramref name="framed"/>, el borde rojo entero (estar enfermo).</summary>
+        private void NewsCard(int? personId, string emoji, string text, string? action, System.Action? open, bool bad, bool framed = false)
         {
             RectTransform card = UiFactory.Child(_sheetBody, "Noticia");
-            Image back = UiFactory.RoundedImage(card.gameObject, Theme.Card);
+            Image back = framed ? Pieces.Framed(card, Theme.LevelLow, Theme.Card, 40f, 7f) : UiFactory.RoundedImage(card.gameObject, Theme.Card);
             HorizontalLayoutGroup row = Across(card, 26, TextAnchor.MiddleLeft);
-            row.padding = new RectOffset(bad ? 40 : 28, 28, 24, 24);
+            row.padding = new RectOffset(bad && !framed ? 40 : 28, 28, 24, 24);
             card.gameObject.AddComponent<LayoutElement>().minHeight = NewsFace + 48f;
-            if (bad)
+            if (bad && !framed)
             {
                 RectTransform stripe = UiFactory.Child(card, "Franja");
                 stripe.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -410,7 +410,8 @@ namespace MistakesLife.Unity
 
             // El texto toma lo que sobra al lado del botón y su alto sale solo de cuántas líneas ocupa: con un alto
             // fijado a mano, una noticia corta no se dibujaba.
-            TextMeshProUGUI words = UiFactory.Label(card, Shorten(text), TextSize.Body, Theme.Ink);
+            TextMeshProUGUI words = UiFactory.Label(card, framed ? text : Shorten(text), framed ? TextSize.Emphasis : TextSize.Body, Theme.Ink);
+            words.richText = framed;
             LayoutElement wordsSize = words.gameObject.AddComponent<LayoutElement>();
             wordsSize.minWidth = wordsSize.preferredWidth = 0;
             wordsSize.flexibleWidth = 1;
@@ -617,7 +618,7 @@ namespace MistakesLife.Unity
 
             if (bar.ChangeLabel.Length > 0)
             {
-                UiFactory.Label(box, (bar.Change > 0 ? "▲ " : "▼ ") + bar.ChangeLabel, TextSize.Body, bar.Change > 0 ? Theme.Good : Theme.Bad, FontStyles.Bold);
+                UiFactory.Label(box, (bar.Change > 0 ? "▲ " : "▼ ") + bar.ChangeLabel, TextSize.Emphasis, bar.Change > 0 ? Theme.Good : Theme.Bad, FontStyles.Bold);
             }
 
             // Primero lo que de verdad pasó; si no cambió nada, lo que hoy te mueve esa barra.

@@ -1775,7 +1775,7 @@ namespace MistakesLife.Unity
         /// <summary>Cada cuadro de grupo y cada fila de módulo: un poco más claro que el fondo.</summary>
         public static Color StoryCard => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
-        /// <summary>Los botones redondos de arriba (buscar y cerrar) y los íconos chicos de los módulos.</summary>
-        public static Color StoryChip => LightMode ? UiFactory.Hex(0xD8E5E8) : UiFactory.Hex(0x0A3945);
+        /// <summary>El aro y el dibujo de la tuerca, para que se note que ahí están los ajustes.</summary>
+        public static Color StoryRing => LightMode ? Brand : UiFactory.Hex(0xD8E5E8);
     }
 }

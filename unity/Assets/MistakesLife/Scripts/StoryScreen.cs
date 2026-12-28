@@ -13,8 +13,8 @@ namespace MistakesLife.Unity
 {
     /// <summary>
     /// "Tu historia" (idea 53, boceto MA3 aprobado por Isaias el 14-12-2026): se abre al tocar tu foto, en la
-    /// pantalla principal o en Tu vida. Es tu expediente de vida a pantalla completa, sin franja: tu ficha y,
-    /// debajo, tu línea de vida, tu diario, tu carpeta, tus costumbres y tus sellos. Antes estas cosas estaban
+    /// pantalla principal o en Tu vida. A pantalla completa y sin franja (boceto 3A del 27-12-2026): tu línea de vida,
+    /// tu diario, tu carpeta, tus costumbres, tu ficha y tus sellos. Antes estas cosas estaban
     /// mezcladas en "Más" con los módulos y el menú del juego. Solo junta las puertas: cada pantalla sigue siendo
     /// la de siempre.
     /// </summary>
@@ -63,35 +63,26 @@ namespace MistakesLife.Unity
             _body.anchoredPosition = Vector2.zero;
             LifeSnapshot life = presenter.Snapshot();
             _title.text = presenter.Text("ui.historia.titulo");
-            _subtitle.text = presenter.Text("ui.historia.linea");
+            _subtitle.text = presenter.Text("ui.historia.linea", life.PlayerName.Split(' ')[0], life.AgeInYears, life.Place.Split(',')[0]);
             bool agile = presenter.Session.Pace == LifePace.Agile;
 
-            // El expediente: papel beige con tu nombre, de dónde eres y cómo vives, y la puerta a tu ficha.
-            RectTransform file = UiFactory.Column(_body, "Expediente", 0, 10, Theme.Paper);
-            file.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(44, 44, 36, 36);
-            TextMeshProUGUI kicker = UiFactory.Label(file, presenter.Text("ui.historia.expediente"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold, Face.Mono);
-            kicker.characterSpacing = 2f;
-            UiFactory.Label(file, life.PlayerName, TextSize.Title, Theme.PaperInk, FontStyles.Normal, Face.Title);
-            string pace = presenter.Text(agile ? "ui.nacer.agil" : "ui.nacer.intensa");
-            UiFactory.Label(file, presenter.Text("ui.historia.datos", life.AgeInYears, life.Place) + " · " + pace, TextSize.Body, Theme.PaperInk);
-            Button sheet = UiFactory.MakeButton(file, presenter.Text("ui.historia.ficha"), Theme.PaperOption, Theme.PaperInk, () => Choose("ficha"));
-            sheet.gameObject.name = "Ver tu ficha";
-
-            Wishes(presenter);
-            Door(presenter, Icons.History, presenter.Text("ui.historia.linea_vida"), presenter.Text("ui.historia.linea_vida_linea"), "linea");
-            Door(presenter, Icons.History, presenter.Text("ui.historia.diario"), presenter.Text("ui.historia.diario_linea"), "diario");
-            Door(presenter, Icons.Folder, presenter.Text("ui.carpeta.titulo"), presenter.FolderCount(), "carpeta");
+            Door("🌅", presenter.Text("ui.historia.linea_vida"), presenter.Text("ui.historia.linea_vida_linea"), "linea");
+            Door("📖", presenter.Text("ui.historia.diario"), presenter.Text("ui.historia.diario_linea"), "diario");
+            Door("🗂", presenter.Text("ui.carpeta.titulo"), presenter.FolderCount(), "carpeta");
             if (agile || presenter.YourHabits().Count > 0)
             {
-                Door(presenter, Icons.Settings, presenter.Text("ui.costumbre.lista.titulo"), presenter.Text("ui.historia.costumbres_linea"), "costumbres");
+                Door("👥", presenter.Text("ui.costumbre.lista.titulo"), presenter.Text("ui.historia.costumbres_linea"), "costumbres");
+            }
+
+            Door("🪪", presenter.Text("ui.historia.ficha"), presenter.Text("ui.historia.ficha_linea", presenter.Text(agile ? "ui.nacer.agil" : "ui.nacer.intensa")), "ficha");
+            if (life.Phase == LifePhase.Living)
+            {
+                Door("⏳", presenter.Text("ui.boton.volver_pasado"), presenter.Text("ui.historia.pasado"), "pasado");
             }
 
             // Los sellos se ponen al cerrar la vida (en Tu familia): aquí solo se dice dónde, sin puerta.
-            Door(presenter, Icons.Ring, presenter.Text("ui.historia.sellos"), presenter.Text("ui.historia.sellos_linea"), null);
-            if (life.Phase == LifePhase.Living)
-            {
-                Door(presenter, Icons.History, presenter.Text("ui.boton.volver_pasado"), presenter.Text("ui.historia.pasado"), "pasado");
-            }
+            Door("⭐", presenter.Text("ui.historia.sellos"), presenter.Text("ui.historia.sellos_linea"), null);
+            Wishes(presenter);
 
             LayoutRebuilder.ForceRebuildLayoutImmediate(_body);
         }
@@ -114,11 +105,11 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Una puerta: ícono, nombre, una línea y la flecha (sin flecha ni toque si es solo un aviso).</summary>
-        private void Door(LifePresenter presenter, string icon, string title, string line, string? door)
+        /// <summary>Una puerta: su dibujo, el nombre, una línea y la flecha (sin flecha ni toque si es solo un aviso).</summary>
+        private void Door(string emoji, string title, string line, string? door)
         {
             RectTransform row = UiFactory.Child(_body, title);
-            Image back = UiFactory.RoundedImage(row.gameObject, Theme.StoryCard);
+            Image back = Pieces.Soft(row.gameObject, Theme.StoryCard, 40f);
             HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(28, 16, 26, 26);
             layout.spacing = 28;
@@ -129,17 +120,11 @@ namespace MistakesLife.Unity
             layout.childForceExpandHeight = false;
             row.gameObject.AddComponent<LayoutElement>().minHeight = UiFactory.MinButtonHeight + 40;
 
-            RectTransform chip = UiFactory.Child(row, "Icono");
-            UiFactory.RoundedImage(chip.gameObject, Theme.StoryChip);
-            LayoutElement chipSize = chip.gameObject.AddComponent<LayoutElement>();
-            chipSize.minWidth = chipSize.preferredWidth = 104;
-            chipSize.minHeight = chipSize.preferredHeight = 104;
-            Icons.Center(chip, icon, 60f, Theme.YoursInk);
-
+            Pieces.EmojiIcon(row, emoji, 94f);
             RectTransform text = UiFactory.Column(row, "Texto", 0, 6);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(text, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
-            UiFactory.Label(text, line, TextSize.Body, Theme.MutedInk);
+            UiFactory.Label(text, title, TextSize.Subtitle, Theme.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(text, line, TextSize.Emphasis, Theme.MutedInk);
             if (door == null)
             {
                 return;
@@ -186,21 +171,29 @@ namespace MistakesLife.Unity
             row.childControlHeight = true;
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = false;
-            ProfileScreen.PortraitImage(top, _portrait, 120);
+            Pieces.FaceShape(top, _portrait, 140f, Theme.Accent);
             RectTransform names = UiFactory.Column(top, "Nombre", 0, 2);
             names.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            _title = UiFactory.Label(names, string.Empty, TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
-            _subtitle = UiFactory.Label(names, string.Empty, TextSize.Note, Theme.MutedInk);
+            _title = UiFactory.Label(names, string.Empty, TextSize.BigTitle, Theme.Ink, FontStyles.Normal, Face.Title);
+            _subtitle = UiFactory.Label(names, string.Empty, TextSize.Emphasis, Theme.MutedInk);
 
             // La tuerca (boceto 3A): los ajustes de esta vida se abren encima, sin salir de tu historia.
             RectTransform gear = UiFactory.Child(top, "Ajustes");
             Image gearBack = gear.gameObject.AddComponent<Image>();
             gearBack.sprite = Icons.Get(Icons.Disc);
-            gearBack.color = Theme.StoryChip;
+            gearBack.color = Theme.StoryRing;
             LayoutElement gearSize = gear.gameObject.AddComponent<LayoutElement>();
             gearSize.minWidth = gearSize.preferredWidth = Pieces.ButtonHeight;
             gearSize.minHeight = gearSize.preferredHeight = Pieces.ButtonHeight;
-            Icons.Center(gear, Icons.Gear, 72f, Theme.Ink);
+            RectTransform hollow = UiFactory.Child(gear, "Fondo");
+            UiFactory.Stretch(hollow);
+            hollow.offsetMin = new Vector2(8f, 8f);
+            hollow.offsetMax = new Vector2(-8f, -8f);
+            Image inside = hollow.gameObject.AddComponent<Image>();
+            inside.sprite = Icons.Get(Icons.Disc);
+            inside.color = Theme.StoryCard;
+            inside.raycastTarget = false;
+            Icons.Center(gear, Icons.Gear, 76f, Theme.StoryRing);
             Button gearButton = gear.gameObject.AddComponent<Button>();
             gearButton.targetGraphic = gearBack;
             gearButton.onClick.AddListener(() =>
@@ -212,7 +205,7 @@ namespace MistakesLife.Unity
             RectTransform close = UiFactory.Child(top, "Cerrar");
             Image back = close.gameObject.AddComponent<Image>();
             back.sprite = Icons.Get(Icons.Disc);
-            back.color = Theme.StoryChip;
+            back.color = Theme.StoryCard;
             LayoutElement size = close.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = Pieces.ButtonHeight;
             size.minHeight = size.preferredHeight = Pieces.ButtonHeight;

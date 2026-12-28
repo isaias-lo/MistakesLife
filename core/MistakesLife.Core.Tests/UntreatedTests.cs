@@ -3,6 +3,7 @@ using MistakesLife.Core.Characters;
 using MistakesLife.Core.Game;
 using MistakesLife.Core.Health;
 using MistakesLife.Core.Life;
+using MistakesLife.Core.Presentation;
 using MistakesLife.Core.Simulation;
 using MistakesLife.Core.Time;
 using MistakesLife.Core.Worlds;
@@ -113,6 +114,23 @@ namespace MistakesLife.Core.Tests
             session.Choose(session.Pending!.AvailableOptions[0]);
             Assert.Null(player.Untreated);
             Assert.Contains(player.MedicalRecord, e => e.DiagnosisId == "diagnostico.sifilis");
+        }
+
+        [Fact]
+        public void Enfermo_ElAvisoDiceElSintoma_NoElNombre_YLaSemanaEsEnCama()
+        {
+            var session = new LifeSession(RepoPacks.Content, 8, "pais.chile");
+            new WeekCycle().AdvanceWeeks(session.World, (30 * GameDate.WeeksPerYear) + 2);
+            session.World.Player.Untreated = new UntreatedIllness("diagnostico.influenza", session.World.Date) { Months = 1 };
+            var life = new LifePresenter(session);
+
+            Assert.Equal("Tos y fiebre que no se pasan.", life.Sick()!.Symptom);
+            Assert.DoesNotContain("nfluenza", life.Sick()!.Symptom + life.Sick()!.Text);
+            Assert.Equal("Esta semana: en cama", life.Snapshot().DailyPlaceLabel);
+
+            UntreatedRules.Treat(session.World, RepoPacks.Content, session.World.Player, null, null);
+            Assert.Null(life.Sick());
+            Assert.True(life.LastConsult()!.Today);
         }
 
         [Fact]
