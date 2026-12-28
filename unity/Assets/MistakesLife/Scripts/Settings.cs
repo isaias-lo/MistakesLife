@@ -223,6 +223,13 @@ namespace MistakesLife.Unity
             set => Save(FirstTimeKey, value ? 1 : 0);
         }
 
+        /// <summary>Las guías que tu gente ya te mostró en este teléfono ("tiempo_libre", "ciudad"...): cada una sale una sola vez.</summary>
+        private const string GuidePrefix = "guia_vista_";
+
+        public static bool GuideSeen(string id) => PlayerPrefs.GetInt(GuidePrefix + id, 0) == 1;
+
+        public static void SetGuideSeen(string id) => Save(GuidePrefix + id, 1);
+
         /// <summary>Si suena el aviso de esa app ("app.mensajito"). Todas suenan hasta que el jugador las calla.</summary>
         public static bool AppSounds(string appId) => !MutedApps().Contains(appId);
 

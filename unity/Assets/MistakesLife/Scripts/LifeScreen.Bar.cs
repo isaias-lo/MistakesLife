@@ -78,9 +78,16 @@ namespace MistakesLife.Unity
             hit.color = Color.clear;
             Button button = item.gameObject.AddComponent<Button>();
             button.targetGraphic = hit;
+            if (_guide?.BarId == view.Id && !view.Count.HasValue)
+            {
+                Pieces.GuideFrame(item);
+            }
+
             button.onClick.AddListener(() =>
             {
                 Sounds.Play(sound);
+                // Tocar cualquier botón cierra el globo; solo el que te mostraron lo da por visto.
+                CloseGuideLayer(ref _guideLayer);
                 _people.Close();
                 _money.Close();
                 open();
@@ -132,6 +139,8 @@ namespace MistakesLife.Unity
             }
 
             bool fresh = _barSheet == null;
+            // Si alguien te mostró este botón, su plan va primero.
+            LeisurePlanView? invited = _guide?.BarId == BarButtonView.FreeTime ? GuideDone()?.Plan : null;
             RectTransform body = NewBarSheet("Tiempo libre");
             RectTransform head = SheetHead(body, presenter.Text("ui.ocio.titulo"), view.FreeTime.Label);
             Button clock = Pieces.ClockDisc(head, view.FreeTime.Left, 116f).gameObject.AddComponent<Button>();
@@ -145,7 +154,7 @@ namespace MistakesLife.Unity
             });
             Pieces.RoundButton(head, "×", "Cerrar", Theme.Option, CloseBarSheet);
 
-            foreach (LeisurePlanView plan in view.Plans)
+            foreach (LeisurePlanView plan in invited == null ? view.Plans : new[] { invited })
             {
                 LeisurePlanView chosen = plan;
                 Pieces.PlanCard(body, _people.FaceOf(presenter, plan.PersonId), plan, () => GoTo(chosen.Activity, chosen.PersonId));
@@ -240,6 +249,11 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = _presenter!;
             CityView city = presenter.City();
+            if (_guide?.BarId == BarButtonView.City)
+            {
+                GuideDone();
+            }
+
             RectTransform body = NewBarSheet("Ciudad");
             string where = presenter.Text("ui.ciudad.titulo");
             RectTransform head = SheetHead(body, presenter.Text("ui.ciudad.pregunta"), city.Commune.Length == 0 ? where : where + " · " + city.Commune);
