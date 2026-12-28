@@ -54,8 +54,8 @@ namespace MistakesLife.Unity
         private Vector3? _sickbed;
 
         /// <summary>Adónde se mira al estar en cama (el pecho y el velador) y desde dónde.</summary>
-        private static readonly Vector3 SickbedCenter = new Vector3(0.5f, 0.6f, 0.2f);
-        private static readonly Vector3 SickbedEye = new Vector3(-1.05f, 1.95f, -2.25f);
+        private static readonly Vector3 SickbedCenter = new Vector3(0.5f, 0.6f, 0.3f);
+        private static readonly Vector3 SickbedEye = new Vector3(-0.92f, 1.65f, -1.98f);
         private float _roomZoom = 1f;
         private Vector3 _visitShift;
         private float _visitZoom = 1f;
