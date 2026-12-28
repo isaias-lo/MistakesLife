@@ -202,20 +202,6 @@ namespace MistakesLife.Unity
             return stamp;
         }
 
-        /// <summary>Un fondo redondeado con borde de otro color. Devuelve el borde.</summary>
-        private static Image Framed(RectTransform rect, Color edge, Color fill, float corner, float thick)
-        {
-            Image border = Soft(rect.gameObject, edge, corner);
-            RectTransform inside = UiFactory.Child(rect, "Relleno");
-            inside.SetAsFirstSibling();
-            inside.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UiFactory.Stretch(inside);
-            inside.offsetMin = new Vector2(thick, thick);
-            inside.offsetMax = new Vector2(-thick, -thick);
-            Soft(inside.gameObject, fill, corner - thick).raycastTarget = false;
-            return border;
-        }
-
         /// <summary>Con quién fue: su cara con la edad que tenía, en un círculo de borde blanco, y su nombre.</summary>
         private static void ChildhoodPerson(Transform parent, Texture face, string name, Color ink)
         {
