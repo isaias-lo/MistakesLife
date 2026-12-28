@@ -2071,6 +2071,7 @@ namespace MistakesLife.Unity.Editor
             {
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-oscuro.png"), money: true);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-chanchito-oscuro.png"), money: true, moneySheet: MoneyThingView.Piggy);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-gastar-oscuro.png"), money: true, moneySheet: MoneyDoorView.Spend);
             }
             finally
             {
@@ -2081,11 +2082,11 @@ namespace MistakesLife.Unity.Editor
             player.UnpaidBills = MistakesLife.Core.Economy.PayrollCalculator.ToToday(160000m, index);
             loan.MonthsLate = 2;
             player.Money = 0m;
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-atrasado.png"), money: true);
+            count += MoneyDayAndNight(content, life, folder, "pantalla-dinero-atrasado");
             return count + MoneyAt18(content, folder);
         }
 
-        /// <summary>Tu mesa a los 18: sin sueldo ni cuenta, solo el chanchito y lo que puedes hacer.</summary>
+        /// <summary>Tu mesa a los 18: sin sueldo ni cuenta, solo tu efectivo, el chanchito vacío y lo que puedes hacer.</summary>
         private static int MoneyAt18(ContentDatabase content, string folder)
         {
             var session = new LifeSession(content, 5, "pais.chile");
@@ -2094,7 +2095,22 @@ namespace MistakesLife.Unity.Editor
             new MistakesLife.Core.Simulation.WeekCycle().AdvanceWeeks(world, (18 * MistakesLife.Core.Time.GameDate.WeeksPerYear) - world.Player.AgeInWeeks(world.Date), out _);
             world.Player.Account = null;
             world.Player.Money = MistakesLife.Core.Economy.PayrollCalculator.ToToday(45000m, world.EconomyOf("pais.chile")!.PriceIndex);
-            return CaptureScreen(content, new LifePresenter(session), false, Path.Combine(folder, "pantalla-dinero-18.png"), money: true);
+            return MoneyDayAndNight(content, new LifePresenter(session), folder, "pantalla-dinero-18");
+        }
+
+        /// <summary>La mesa de día y de noche, para ponerlas al lado del boceto.</summary>
+        private static int MoneyDayAndNight(ContentDatabase content, LifePresenter life, string folder, string name)
+        {
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, name + ".png"), money: true);
+            Theme.LightMode = false;
+            try
+            {
+                return count + CaptureScreen(content, life, false, Path.Combine(folder, name + "-oscuro.png"), money: true);
+            }
+            finally
+            {
+                Theme.LightMode = true;
+            }
         }
 
         /// <summary>
