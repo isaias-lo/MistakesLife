@@ -874,27 +874,27 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-diario.png"), news: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-capitulo.png"), chapter: true);
             // La portada: tu casa de día y de noche, y las dos vidas partidas cuando no hay una vida.
-            count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-menu.png"));
+            count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-menu.png"), height: SketchHeight);
             Theme.LightMode = false;
             try
             {
-                count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-menu-noche.png"));
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-menu-sin-vida-noche.png"), emptyMenu: true);
+                count += CaptureScreen(content, life, true, Path.Combine(folder, "pantalla-menu-noche.png"), height: SketchHeight);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-menu-sin-vida-noche.png"), emptyMenu: true, height: SketchHeight);
             }
             finally
             {
                 Theme.LightMode = true;
             }
 
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-menu-sin-vida.png"), emptyMenu: true);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-menu-sin-vida.png"), emptyMenu: true, height: SketchHeight);
             count += MenuStore(content, folder, life);
             count += SettingsSheet(content, folder, life);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ajustes-vida.png"), pause: true);
             // Terminar esta vida (21-12-2026): la pregunta antes de terminar, con lo que pasa después.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ajustes-vida-terminar.png"), pauseEnd: true);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez.png"), firstTime: 1);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez-edad.png"), firstTime: 2);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez-leer.png"), firstTime: 3);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez.png"), firstTime: 1, height: SketchHeight);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez-edad.png"), firstTime: 2, height: SketchHeight);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez-leer.png"), firstTime: 3, height: SketchHeight);
             // Nueva vida (P4b): la ficha del Registro Civil en sus tres pasos.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-1.png"), birthStep: 1);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-nueva-vida-2.png"), birthStep: 2);
@@ -5511,6 +5511,9 @@ namespace MistakesLife.Unity.Editor
 
         /// <summary>Saca una captura de la pantalla de la vida (con el menú o el celular encima si se pide) y la borra.</summary>
         /// <summary>Le da al jugador una licencia de la mutual por un accidente en la pega (D8-2c), con un contrato si no tenía pega; false si su país no tiene licencias.</summary>
+        /// <summary>El alto de las capturas que se ponen al lado de su boceto (390 x 844, la forma de los celulares de hoy).</summary>
+        private const int SketchHeight = 2337;
+
         /// <summary>
         /// Le pone a la vida de las capturas una invalidez por cáncer con fatiga crónica: recién pedida
         /// (el trámite va en la comisión) o ya aprobada como total, pagada por su AFP con el seguro.
@@ -5568,7 +5571,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, SettingsScreen.Window? settings = null, bool pause = false, bool pauseEnd = false, int firstTime = 0, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, string? peoplePage = null, bool daily = false, bool emptyMenu = false, string? bar = null, string? guide = null, string? moneySheet = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, SettingsScreen.Window? settings = null, bool pause = false, bool pauseEnd = false, int firstTime = 0, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, string? peoplePage = null, bool daily = false, bool emptyMenu = false, string? bar = null, string? guide = null, string? moneySheet = null, int height = 1920)
         {
             if (!_keepVitrina)
             {
@@ -5936,7 +5939,7 @@ namespace MistakesLife.Unity.Editor
                     Debug.LogWarning($"Capturas: la vida no tiene mapa del barrio (o '{mapPlace}'); {Path.GetFileName(file)} sale sin él.");
                 }
 
-                File.WriteAllBytes(file, RenderInterface(1080, 1920));
+                File.WriteAllBytes(file, RenderInterface(1080, height));
                 return 1;
             }
             finally

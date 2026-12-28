@@ -77,8 +77,11 @@ namespace MistakesLife.Unity
         /// <summary>Tu familia: un árbol de tres personas (portada del menú).</summary>
         public const string Family = "familia";
 
-        /// <summary>Tienda: el reloj de arena de Volver al pasado.</summary>
+        /// <summary>Tienda: un local con su toldo.</summary>
         public const string Store = "tienda";
+
+        /// <summary>El idioma: un globo del mundo.</summary>
+        public const string World = "mundo";
 
         /// <summary>
         /// Tiempo libre (12-12-2026, Isaias eligió la opción B): el reloj de la tarde, un reloj
@@ -222,7 +225,9 @@ namespace MistakesLife.Unity
                     return new VectorIcon().StrokeCircle(12f, 5f, 2.5f).StrokeCircle(6f, 17f, 2.5f).StrokeCircle(18f, 17f, 2.5f)
                         .Stroke("M12 7.5v4").Stroke("M12 11.5H6v3").Stroke("M12 11.5h6v3");
                 case Store:
-                    return new VectorIcon().Stroke("M7 3h10").Stroke("M7 21h10").Stroke("M8 3c0 5 8 5 8 9s-8 4-8 9").Stroke("M16 3c0 5-8 5-8 9s8 4 8 9");
+                    return new VectorIcon().Stroke("M4 9l1.5-5h13L20 9").Stroke("M4 9v11h16V9").Stroke("M4 9c0 3 4 3 4 0c0 3 4 3 4 0c0 3 4 3 4 0c0 3 4 3 4 0").Stroke("M10 20v-5h4v5");
+                case World:
+                    return new VectorIcon().StrokeCircle(12f, 12f, 9f).Stroke("M3 12h18").Stroke("M12 3c3 3 3 15 0 18").Stroke("M12 3c-3 3-3 15 0 18");
                 case Settings:
                     return new VectorIcon().Stroke("M4 7h10").Stroke("M18 7h2").Stroke("M4 17h4").Stroke("M12 17h8").StrokeCircle(16f, 7f, 2f).StrokeCircle(10f, 17f, 2f);
                 case City:
