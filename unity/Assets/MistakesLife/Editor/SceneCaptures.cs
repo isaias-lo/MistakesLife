@@ -712,7 +712,25 @@ namespace MistakesLife.Unity.Editor
                 Debug.LogWarning("Capturas: a los 22 la vida no tiene celular; pantalla-celular.png sale sin apps.");
             }
 
+            // Apps del celular, PR 1 (27-12-2026): en el primer celular sale una vez la carta de Vitrina; después,
+            // el inicio con la foto de tu vida y los avisos, de día y de noche.
+            if (life.PhoneHome()?.WelcomeVitrina == true)
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-vitrina-primera.png"), phone: PhoneCapture.Home);
+                life.OpenedApp(MistakesLife.Core.Devices.AppStoreRules.AppId);
+            }
+
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular.png"), phone: PhoneCapture.Home);
+            Theme.LightMode = false;
+            try
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-oscuro.png"), phone: PhoneCapture.Home);
+            }
+            finally
+            {
+                Theme.LightMode = true;
+            }
+
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-entrada.png"), phone: PhoneCapture.Entrance);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-celular-ordenar.png"), phone: PhoneCapture.Arrange);
             // Íconos en un color (idea 8 de los logos): el mismo celular con todas las apps de un tono.

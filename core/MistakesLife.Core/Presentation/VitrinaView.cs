@@ -25,5 +25,11 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Todas las apps de la tienda: primero las que puedes bajar, luego las tuyas y al final las que te faltan.</summary>
         public IReadOnlyList<VitrinaAppView> All { get; }
 
+        /// <summary>
+        /// Las categorías de la tienda que tienen alguna app (apps del celular, PR 1): las pastillas de
+        /// Categorías, en el orden en que aparecen sus apps.
+        /// </summary>
+        public IReadOnlyList<VitrinaCategoryView> Categories { get; set; } = System.Array.Empty<VitrinaCategoryView>();
+
     }
 }

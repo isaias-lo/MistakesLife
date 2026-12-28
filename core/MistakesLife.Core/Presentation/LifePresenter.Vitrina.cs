@@ -42,10 +42,16 @@ namespace MistakesLife.Core.Presentation
                 all.Insert(real < 0 ? 0 : real + 1, FakeVitrinaApp(fake));
             }
 
+            // Las pastillas de Categorías (apps del celular, PR 1): solo las que tienen alguna app.
+            var categories = all.Where(a => a.Category.Length > 0).Select(a => a.Category).Distinct()
+                .Select(c => new VitrinaCategoryView(c, T(CategoryKey(c)))).ToList();
             return new VitrinaView(
                 player.AgeInYears(world.Date),
                 forYou,
-                all);
+                all)
+            {
+                Categories = categories,
+            };
         }
 
         /// <summary>
@@ -62,6 +68,9 @@ namespace MistakesLife.Core.Presentation
                 T("vitrina.estado.bajar"), string.Empty, requirements, new List<HomeMemberView>(), false, false)
             {
                 Imitates = fake.Imitates,
+                // Se esconde entre las de su categoría, como la de verdad (idea 15 del 27-12: casi igual).
+                Category = Session.Content.App(fake.Imitates)?.Category ?? string.Empty,
+                CategoryLabel = Session.Content.App(fake.Imitates)?.Category is string category && category.Length > 0 ? T(CategoryKey(category)) : string.Empty,
             };
         }
 
@@ -158,8 +167,14 @@ namespace MistakesLife.Core.Presentation
                 UninstallNote = app.Disconnects ? T("ui.vitrina.borrar_red") : T("ui.vitrina.borrar_otra"),
                 Reviews = Reviews(app),
                 PermissionsNote = PermissionsNote(app),
+                MinAge = app.MinAge,
+                Category = app.Category,
+                CategoryLabel = app.Category.Length > 0 ? T(CategoryKey(app.Category)) : string.Empty,
             };
         }
+
+        /// <summary>La clave del nombre de una categoría de Vitrina ("vitrina.categoria.plata").</summary>
+        public static string CategoryKey(string category) => "vitrina.categoria." + category;
 
         /// <summary>Qué permisos le diste a la app (idea 5), para su ficha; vacío si no pide o no has respondido.</summary>
         private string PermissionsNote(AppDefinition app)
