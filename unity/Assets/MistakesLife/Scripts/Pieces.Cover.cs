@@ -18,10 +18,13 @@ namespace MistakesLife.Unity
         private const long CoverStillFrame = 179;
 
         /// <summary>Dónde se cortan las dos vidas, contando desde abajo (1 es el borde de arriba).</summary>
-        public const float CoverCut = 0.46f;
+        public const float CoverCut = 0.49f;
+
+        /// <summary>El corte del menú, donde la tarjeta tiene un botón y los tres íconos.</summary>
+        public const float CoverCutMenu = 0.53f;
 
         /// <summary>El corte más arriba, para cuando la tarjeta de abajo es alta.</summary>
-        public const float CoverCutHigh = 0.61f;
+        public const float CoverCutHigh = 0.65f;
 
         private const float CoverSlant = 210f;
         private const float LogoTurn = 11f;
@@ -59,7 +62,7 @@ namespace MistakesLife.Unity
             RectTransform below = LoopingScene(window, "Menu/abajo", "Menu/abajo_video", 0.28f, string.Empty, true, CoverStillFrame);
             UiFactory.Stretch(below);
 
-            RectTransform logo = Logo(scene, first, second, TextSize.Logo);
+            RectTransform logo = Logo(scene, first, second, cut >= CoverCutHigh ? TextSize.LogoSmall : TextSize.Logo);
             logo.anchorMin = logo.anchorMax = new Vector2(0.5f, cut);
             logo.pivot = new Vector2(0.5f, 0.5f);
             logo.anchoredPosition = Vector2.zero;
@@ -101,7 +104,7 @@ namespace MistakesLife.Unity
             ContentSizeFitter fit = plate.gameObject.AddComponent<ContentSizeFitter>();
             fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-            foreach ((string word, Color ink) in new[] { (first, Theme.BrandInk), (second, Theme.Accent) })
+            foreach ((string word, Color ink) in new[] { (first, Color.white), (second, Theme.Accent) })
             {
                 TextMeshProUGUI label = UiFactory.Label(plate, word, size, ink, FontStyles.Normal, Face.Title);
                 label.textWrappingMode = TextWrappingModes.NoWrap;
@@ -183,7 +186,7 @@ namespace MistakesLife.Unity
             return (sheet, hole);
         }
 
-        private const float CoverFace = 270f;
+        private const float CoverFace = 288f;
 
         /// <summary>Cuánto se asoma tu cara por encima de la hoja.</summary>
         private const float CoverFaceOut = 110f;
@@ -209,12 +212,13 @@ namespace MistakesLife.Unity
         public static void CoverPill(RectTransform layer, string text, UnityAction onClick)
         {
             RectTransform pill = UiFactory.Child(layer, text);
-            RoundedCard(pill, Theme.OverSceneBar);
+            RoundedCard(pill, Theme.CoverRound);
             pill.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             pill.anchorMin = pill.anchorMax = pill.pivot = new Vector2(0f, 1f);
             pill.anchoredPosition = new Vector2(40f, -40f);
             HorizontalLayoutGroup row = pill.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(44, 44, 0, 0);
+            row.padding = new RectOffset(36, 40, 0, 0);
+            row.spacing = 22;
             row.childAlignment = TextAnchor.MiddleCenter;
             row.childControlWidth = true;
             row.childControlHeight = true;
@@ -225,7 +229,8 @@ namespace MistakesLife.Unity
             Button button = pill.gameObject.AddComponent<Button>();
             button.targetGraphic = pill.GetComponent<Image>();
             button.onClick.AddListener(onClick);
-            UiFactory.Label(pill, text, TextSize.Emphasis, Theme.Ink, FontStyles.Bold).textWrappingMode = TextWrappingModes.NoWrap;
+            Icons.Place(pill, Icons.World, 64f, Theme.AccentText);
+            UiFactory.Label(pill, text, TextSize.Subtitle, Theme.AccentText, FontStyles.Bold).textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         /// <summary>El botón redondo de la música, arriba a la derecha: al tocarlo se apaga o vuelve (las notas salen tachadas).</summary>
@@ -234,12 +239,12 @@ namespace MistakesLife.Unity
             RectTransform round = UiFactory.Child(layer, "Música");
             Image back = round.gameObject.AddComponent<Image>();
             back.sprite = Icons.Get(Icons.Disc);
-            back.color = Theme.OverSceneBar;
+            back.color = Theme.CoverRound;
             round.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             round.anchorMin = round.anchorMax = round.pivot = Vector2.one;
             round.anchoredPosition = new Vector2(-40f, -40f);
             round.sizeDelta = new Vector2(ButtonHeight, ButtonHeight);
-            Image note = Icons.Place(round, Settings.Music > 0 ? Icons.Music : Icons.MusicOff, 72f, Theme.Ink);
+            Image note = Icons.Place(round, Settings.Music > 0 ? Icons.Music : Icons.MusicOff, 72f, Theme.AccentText);
             var at = (RectTransform)note.transform;
             at.anchorMin = at.anchorMax = at.pivot = new Vector2(0.5f, 0.5f);
             at.sizeDelta = new Vector2(72f, 72f);
@@ -270,7 +275,15 @@ namespace MistakesLife.Unity
                 int index = i;
                 bool on = i == chosen;
                 RectTransform cell = UiFactory.Column(row, names[i], 12, 4);
-                RoundedCard(cell, on ? Theme.LetterChosen : Theme.Option);
+                if (on)
+                {
+                    Soft(cell.gameObject, Theme.LetterChosen, CoverCorner);
+                }
+                else
+                {
+                    Outlined(cell);
+                }
+
                 LayoutElement size = cell.gameObject.AddComponent<LayoutElement>();
                 size.minHeight = 216;
                 size.preferredWidth = 1;
@@ -284,9 +297,53 @@ namespace MistakesLife.Unity
                 sample.fontSize = samples[i];
                 sample.gameObject.name = UiFactory.FixedLabel;
                 sample.alignment = TextAlignmentOptions.Center;
-                TextMeshProUGUI name = UiFactory.Label(cell, on ? "✓ " + names[i] : names[i], TextSize.Note, ink, on ? FontStyles.Bold : FontStyles.Normal);
+                TextMeshProUGUI name = UiFactory.Label(cell, on ? "✓ " + names[i] : names[i], TextSize.Note, ink);
                 name.alignment = TextAlignmentOptions.Center;
             }
+        }
+
+        /// <summary>Las esquinas de los botones de la entrada.</summary>
+        private const float CoverCorner = 39f;
+
+        /// <summary>
+        /// El botón de la entrada, como en el boceto: esquinas redondas; el principal en amarillo con la letra de los
+        /// títulos, el otro del color de la tarjeta con un borde fino. <paramref name="big"/>: el que manda en el menú.
+        /// </summary>
+        public static UnityEngine.UI.Button CoverButton(Transform parent, string text, bool main, UnityAction onClick, bool big = false)
+        {
+            RectTransform rect = UiFactory.Column(parent, text, 0, 0);
+            VerticalLayoutGroup inside = rect.GetComponent<VerticalLayoutGroup>();
+            inside.padding = new RectOffset(28, 28, 20, 20);
+            inside.childAlignment = TextAnchor.MiddleCenter;
+            Image back = main ? Soft(rect.gameObject, Theme.Accent, CoverCorner) : Outlined(rect);
+            rect.gameObject.AddComponent<LayoutElement>().minHeight = big ? 183f : main ? 166f : 155f;
+            TextMeshProUGUI label = UiFactory.Label(rect, text, main ? (big ? TextSize.ScreenTitle : TextSize.Title) : TextSize.Subtitle, main ? Theme.AccentText : Theme.Ink, main ? FontStyles.Normal : FontStyles.Bold, main ? Face.Title : Face.Body);
+            label.alignment = TextAlignmentOptions.Center;
+            Button button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = back;
+            button.onClick.AddListener(() =>
+            {
+                if (main)
+                {
+                    Sounds.Play(Sound.WoodKnock);
+                }
+
+                onClick();
+            });
+            return button;
+        }
+
+        /// <summary>Un fondo del color de la tarjeta con un borde fino, las dos cosas con las mismas esquinas.</summary>
+        private static Image Outlined(RectTransform rect)
+        {
+            Image edge = Soft(rect.gameObject, Theme.PanelLine, CoverCorner);
+            RectTransform fill = UiFactory.Child(rect, "Relleno");
+            fill.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(fill);
+            fill.offsetMin = new Vector2(4f, 4f);
+            fill.offsetMax = new Vector2(-4f, -4f);
+            Soft(fill.gameObject, Theme.Card, CoverCorner - 4f).raycastTarget = false;
+            return edge;
         }
 
         private static void RoundedCard(RectTransform rect, Color color) =>

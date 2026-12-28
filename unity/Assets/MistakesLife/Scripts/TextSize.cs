@@ -47,7 +47,10 @@ namespace MistakesLife.Unity
         public const int Age = 250;
 
         /// <summary>El nombre del juego en la portada.</summary>
-        public const int Logo = 150;
+        public const int Logo = 160;
+
+        /// <summary>El mismo nombre cuando la tarjeta de abajo es alta y le deja menos lugar.</summary>
+        public const int LogoSmall = 128;
 
         /// <summary>La letra a mano del cuaderno donde estudias (lo que se anota encima: marcas y explicaciones).</summary>
         public const int Handwriting = 46;

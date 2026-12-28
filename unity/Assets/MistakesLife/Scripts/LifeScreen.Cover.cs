@@ -61,6 +61,7 @@ namespace MistakesLife.Unity
             }
 
             _home.Focus = hole;
+            _home.CloseUp = true;
         }
 
         private void HideHomeOnCover()
@@ -75,6 +76,7 @@ namespace MistakesLife.Unity
 
             _behindCover.Clear();
             _home.Focus = _focus;
+            _home.CloseUp = false;
         }
     }
 }

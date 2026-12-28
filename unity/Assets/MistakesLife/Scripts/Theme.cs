@@ -223,6 +223,9 @@ namespace MistakesLife.Unity
             _ => ChildhoodInk(kind, dark),
         };
 
+        /// <summary>Los botones blancos que flotan sobre el 3D de la portada (idioma y música): iguales de día y de noche.</summary>
+        public static readonly Color CoverRound = UiFactory.Hex(0xFFFFFF);
+
         /// <summary>La casa de la portada cuando en el celular ya es de noche (idea 73): un velo azul encima del 3D.</summary>
         public static Color CoverNight => new Color(0.035f, 0.157f, 0.243f, 0.46f);
 
