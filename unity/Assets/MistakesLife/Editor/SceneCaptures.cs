@@ -2026,6 +2026,21 @@ namespace MistakesLife.Unity.Editor
                 new MistakesLife.Core.Economy.PayslipLine("compra.basica", food),
             };
 
+            // Un mes que alcanza, con todo pagado y, si el banco la da, una tarjeta sin deuda: el primer boceto de Tu mesa.
+            decimal good = net * 2.6m;
+            MistakesLife.Core.Economy.Job job = player.Job;
+            MistakesLife.Core.Economy.Payslip payslip = player.LastPayslip;
+            player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, good, 1);
+            player.LastPayslip = new MistakesLife.Core.Economy.Payslip(world.Date, MistakesLife.Core.Economy.JobKind.Employee, good, new List<MistakesLife.Core.Economy.PayslipLine>(), good);
+            player.Account = new MistakesLife.Core.Economy.BankAccount("banco.chile.nacional", world.Date);
+            player.Money = MistakesLife.Core.Economy.PayrollCalculator.ToToday(12000000m, index);
+            var easy = new LifePresenter(session);
+            easy.RequestCard("tarjeta.chile.clasica");
+            int before = MoneyDayAndNight(content, easy, folder, "pantalla-dinero-alcanza");
+            before += CaptureScreen(content, easy, false, Path.Combine(folder, "pantalla-dinero-gastar-micro.png"), money: true, moneySheet: MoneyDoorView.Spend + ":servicio.transporte", height: PhoneHeight);
+            player.Job = job;
+            player.LastPayslip = payslip;
+
             // Cuatro meses de cuenta: sueldo, arriendo, micro y súper; el último mes, más gastos personales.
             MistakesLife.Core.Time.GameDate today = world.Date;
             MistakesLife.Core.Time.GameDate Back(int months) => today.AddWeeks(-(months * MistakesLife.Core.Time.GameDate.WeeksPerYear / 12) - 1);
@@ -2045,7 +2060,7 @@ namespace MistakesLife.Unity.Editor
             player.AddDebt(new MistakesLife.Core.Economy.Debt("deuda.chile.tarjeta", MistakesLife.Core.Economy.PayrollCalculator.ToToday(240000m, index), 1, index));
 
             var life = new LifePresenter(session);
-            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-plan.png"), money: true);
+            int count = before + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-plan.png"), money: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-final.png"), money: true, moneyEnd: true);
 
             // Una meta con algo guardado: el chanchito crece y la foto toma color.
@@ -2071,7 +2086,7 @@ namespace MistakesLife.Unity.Editor
             {
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-oscuro.png"), money: true);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-chanchito-oscuro.png"), money: true, moneySheet: MoneyThingView.Piggy);
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-gastar-oscuro.png"), money: true, moneySheet: MoneyDoorView.Spend);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-gastar-oscuro.png"), money: true, moneySheet: MoneyDoorView.Spend, height: PhoneHeight);
             }
             finally
             {
@@ -2098,14 +2113,17 @@ namespace MistakesLife.Unity.Editor
             return MoneyDayAndNight(content, new LifePresenter(session), folder, "pantalla-dinero-18");
         }
 
+        /// <summary>El alto de un celular de hoy (y del boceto) para un ancho de 1080; las demás capturas usan uno más corto.</summary>
+        private const int PhoneHeight = 2340;
+
         /// <summary>La mesa de día y de noche, para ponerlas al lado del boceto.</summary>
         private static int MoneyDayAndNight(ContentDatabase content, LifePresenter life, string folder, string name)
         {
-            int count = CaptureScreen(content, life, false, Path.Combine(folder, name + ".png"), money: true);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, name + ".png"), money: true, height: PhoneHeight);
             Theme.LightMode = false;
             try
             {
-                return count + CaptureScreen(content, life, false, Path.Combine(folder, name + "-oscuro.png"), money: true);
+                return count + CaptureScreen(content, life, false, Path.Combine(folder, name + "-oscuro.png"), money: true, height: PhoneHeight);
             }
             finally
             {
@@ -5508,7 +5526,7 @@ namespace MistakesLife.Unity.Editor
             return life.SickLeave() != null;
         }
 
-        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, SettingsScreen.Window? settings = null, bool pause = false, bool pauseEnd = false, int firstTime = 0, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, string? peoplePage = null, bool daily = false, bool emptyMenu = false, string? bar = null, string? guide = null, string? moneySheet = null)
+        private static int CaptureScreen(ContentDatabase content, LifePresenter life, bool menu, string file, PhoneCapture phone = PhoneCapture.None, bool money = false, bool payslip = false, bool court = false, int studies = -1, int team = -1, string? actions = null, int people = -1, string? place = null, bool placePerson = false, bool map = false, string? mapPlace = null, bool mapChoose = false, bool mapGo = false, int monthWeeks = 0, bool profile = false, BankCapture bank = BankCapture.None, string? faceTab = null, string? housing = null, string housingCommune = "", bool news = false, bool stamp = false, bool chapter = false, int study = -1, string? health = null, string? statuses = null, int folderPaper = -2, int lifeLineYear = -2, bool monthSheet = false, bool goBackAsk = false, bool moneyEnd = false, bool yearSheet = false, int birthStep = 0, bool cards = false, string? night = null, bool habitYear = false, int person = -1, int answer = -1, bool habits = false, int batch = 0, int freeTime = -1, int will = 0, bool chapterEnd = false, bool flip = false, string? folderScroll = null, SettingsScreen.Window? settings = null, bool pause = false, bool pauseEnd = false, int firstTime = 0, bool story = false, string? childhood = null, string? family = null, StoreScreen.Page? store = null, string storeProduct = "", int childName = 0, string? stat = null, bool homePerson = false, string? peoplePage = null, bool daily = false, bool emptyMenu = false, string? bar = null, string? guide = null, string? moneySheet = null, int height = 1920)
         {
             if (!_keepVitrina)
             {
@@ -5876,7 +5894,7 @@ namespace MistakesLife.Unity.Editor
                     Debug.LogWarning($"Capturas: la vida no tiene mapa del barrio (o '{mapPlace}'); {Path.GetFileName(file)} sale sin él.");
                 }
 
-                File.WriteAllBytes(file, RenderInterface(1080, 1920));
+                File.WriteAllBytes(file, RenderInterface(1080, height));
                 return 1;
             }
             finally

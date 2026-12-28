@@ -28,7 +28,14 @@ namespace MistakesLife.Unity
             Image back = Soft(tag.gameObject, Theme.Card, 34f);
             OneLine(UiFactory.Label(tag, thing.Label, TextSize.Body, Theme.MutedInk));
             Color ink = thing.Bad ? Theme.Bad : thing.Id == MoneyThingView.Bills ? Theme.Good : Theme.Ink;
-            OneLine(UiFactory.Label(tag, thing.Value, TextSize.Emphasis, ink, FontStyles.Normal, Face.Title));
+            RectTransform value = Line(tag, thing.Value);
+            value.GetComponent<HorizontalLayoutGroup>().spacing = 12;
+            OneLine(UiFactory.Label(value, thing.Value, TextSize.Emphasis, ink, FontStyles.Normal, Face.Title));
+            if (thing.Id == MoneyThingView.Bills && !thing.Bad)
+            {
+                Icons.Place(value, "mitubo.listo", 44f, ink);
+            }
+
             ContentSizeFitter fit = tag.gameObject.AddComponent<ContentSizeFitter>();
             fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -51,7 +58,7 @@ namespace MistakesLife.Unity
             Image shape = Soft(pill.gameObject, Theme.Card, 70f);
             if (back)
             {
-                KeepWhole(UiFactory.Label(pill, "‹", TextSize.BigTitle, ink, FontStyles.Bold));
+                Icons.Place(pill, "mesa.volver", 58f, ink);
             }
 
             TextMeshProUGUI label = UiFactory.Label(pill, text, size, ink, FontStyles.Normal, Face.Title);
@@ -259,7 +266,7 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Una opción de un gasto: su dibujo, su nombre, su precio y, en etiquetas, lo que ganas (✓ en verde) y lo que pierdes
-        /// (▲ en rojo). La de hoy lo dice con una ficha; la elegida lleva el borde grueso y su marca.
+        /// (▲ en rojo). La de hoy lo dice con una ficha; la elegida lleva el borde grueso y el fondo claro.
         /// </summary>
         public static RectTransform SpendOption(Transform parent, string emoji, BudgetOptionView option, string? tag, bool chosen, UnityAction? onClick)
         {
@@ -267,12 +274,16 @@ namespace MistakesLife.Unity
             Image back = Framed(card, chosen ? Theme.BarSelected : Theme.Rule, chosen ? Theme.Background : Theme.Card, 40f, chosen ? 9f : 4f);
             RectTransform head = Line(card, "Nombre y precio");
             head.GetComponent<HorizontalLayoutGroup>().spacing = 18;
-            if (emoji.Length > 0)
+            if (option.Id.StartsWith("servicio.transporte.", System.StringComparison.Ordinal))
+            {
+                Icons.Place(head, option.Id, 66f, Theme.TableIcon);
+            }
+            else if (emoji.Length > 0)
             {
                 EmojiIcon(head, emoji, 60f);
             }
 
-            TextMeshProUGUI name = UiFactory.Label(head, (chosen ? "✓ " : string.Empty) + option.Label, TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
+            TextMeshProUGUI name = UiFactory.Label(head, option.Label, TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
             LayoutElement size = name.gameObject.AddComponent<LayoutElement>();
             size.minWidth = 0f;
             size.flexibleWidth = 1f;
@@ -291,26 +302,34 @@ namespace MistakesLife.Unity
             chips.GetComponent<VerticalLayoutGroup>().childForceExpandWidth = false;
             foreach (string gain in option.Gains)
             {
-                SignChip(chips, "✓", gain, Theme.MomentGain, Theme.MomentGainInk);
+                SignChip(chips, true, gain, Theme.MomentGain, Theme.MomentGainInk);
             }
 
             foreach (string loss in option.Losses)
             {
-                SignChip(chips, "▲", loss, Theme.MomentLoss, Theme.MomentLossInk);
+                SignChip(chips, false, loss, Theme.MomentLoss, Theme.MomentLossInk);
             }
 
             Touch(card, back, onClick);
             return card;
         }
 
-        private static void SignChip(Transform parent, string sign, string text, Color back, Color ink)
+        private static void SignChip(Transform parent, bool gain, string text, Color back, Color ink)
         {
             RectTransform chip = Line(parent, text);
             HorizontalLayoutGroup layout = chip.GetComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(22, 24, 8, 10);
             layout.spacing = 12;
             Soft(chip.gameObject, back, 26f).raycastTarget = false;
-            KeepWhole(UiFactory.Label(chip, sign, TextSize.Body, ink, FontStyles.Bold));
+            if (gain)
+            {
+                Icons.Place(chip, "mitubo.listo", 42f, ink);
+            }
+            else
+            {
+                KeepWhole(UiFactory.Label(chip, "▲", TextSize.Body, ink, FontStyles.Bold));
+            }
+
             UiFactory.Label(chip, text, TextSize.Body, ink, FontStyles.Bold);
         }
 

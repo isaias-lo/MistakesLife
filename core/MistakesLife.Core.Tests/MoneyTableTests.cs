@@ -54,7 +54,7 @@ namespace MistakesLife.Core.Tests
             MoneyTableView table = Life(net: 1200000m, money: 500000m).MoneyTable();
 
             Assert.Equal(new[] { MoneyThingView.Salary, MoneyThingView.Bills, MoneyThingView.Piggy }, table.Things.Select(t => t.Id));
-            Assert.Equal("Pagadas ✓", Thing(table, MoneyThingView.Bills).Value);
+            Assert.Equal("Pagadas", Thing(table, MoneyThingView.Bills).Value);
             Assert.Equal("Vacío", Thing(table, MoneyThingView.Piggy).Value);
             Assert.StartsWith("Al mes te quedan $", table.Month.Title);
             Assert.InRange(table.Month.GoneShare, 0.01, 0.99);

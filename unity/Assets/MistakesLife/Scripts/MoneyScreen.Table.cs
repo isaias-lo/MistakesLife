@@ -14,14 +14,15 @@ namespace MistakesLife.Unity
         // Lo que ocupan los cuadros de abajo; la mesa se queda con el resto, como en el boceto.
         private const float BelowTable = 770f;
         private const float BelowTableTall = 940f;
+        private const float BelowTableRows = 980f;
         private const float TallScreen = 1900f;
         private const float SmallestTable = 880f;
         private const float BiggestTable = 1290f;
 
-        private float TableHeight()
+        private float TableHeight(bool rows)
         {
             float screen = ((RectTransform)_parent).rect.height - _layer!.offsetMin.y;
-            return Mathf.Clamp(screen - (screen < TallScreen ? BelowTable : BelowTableTall), SmallestTable, BiggestTable);
+            return Mathf.Clamp(screen - (screen < TallScreen ? BelowTable : rows ? BelowTableRows : BelowTableTall), SmallestTable, BiggestTable);
         }
 
         // El último pago que ya cayó a la mesa: el sobre cae una sola vez por cada uno.
@@ -35,7 +36,7 @@ namespace MistakesLife.Unity
             // La mesa en 3D, de lado a lado; cada cosa lleva su etiqueta y se toca entera.
             RectTransform frame = UiFactory.Child(_top, "Mesa");
             LayoutElement size = frame.gameObject.AddComponent<LayoutElement>();
-            float height = TableHeight();
+            float height = TableHeight(table.Month.Short || table.Month.GoneShare < 0);
             size.minHeight = size.preferredHeight = height;
             size.flexibleWidth = 1f;
             _table ??= new MoneyTablePhoto(_scene);
