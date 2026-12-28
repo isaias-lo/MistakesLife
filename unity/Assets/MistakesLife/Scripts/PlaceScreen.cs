@@ -22,7 +22,7 @@ namespace MistakesLife.Unity
 
         /// <summary>Alto mínimo del lugar en 3D: en Trabajo, menos, porque arriba va tu empresa.</summary>
         private const float StudiesHole = 600f;
-        private const float WorkHole = 470f;
+        private const float WorkHole = 420f;
 
         private readonly Transform _parent;
         private readonly HomeScene _home;
