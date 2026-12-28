@@ -632,6 +632,12 @@ namespace MistakesLife.Core.Events
                     return Value.FromNumber((double)_character.LastExpenses.Where(l => l.Amount > 0).Sum(l => l.Amount));
                 case "meses_en_rojo":
                     return Value.FromNumber(_character.MonthsInRed);
+                case "meses_salud_baja":
+                    return Value.FromNumber(_character.WeakMonths);
+                case "meses_sin_tratar":
+                    return Value.FromNumber(_character.Untreated?.Months ?? 0);
+                case "sin_tratar_grave":
+                    return Value.FromBool(_character.Untreated?.Serious ?? false);
                 case "meses_triste":
                     return Value.FromNumber(_character.SadMonths);
                 case "vivienda":
@@ -2351,6 +2357,17 @@ namespace MistakesLife.Core.Events
                     }
 
                     MistakesLife.Core.Health.HealthPlaceRules.Attend(((EventScope)scope).World, ((EventScope)scope).Content, _character);
+                    return Value.Null;
+                case "dejar_pasar":
+                    // Aguanta en vez de ir al médico (B3): el aviso queda puesto y cada mes puede pasarse o empeorar.
+                    string ignored = EventScope.SingleText("jugador." + method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    MistakesLife.Core.Health.UntreatedRules.Ignore(((EventScope)scope).World, ((EventScope)scope).Content, _character, ignored);
+                    return Value.Null;
+                case "tratar_pendiente":
+                    NoArguments(method, args);
+                    ((EventScope)scope).RequireWritable("jugador." + method);
+                    MistakesLife.Core.Health.UntreatedRules.Treat(((EventScope)scope).World, ((EventScope)scope).Content, _character, null, null);
                     return Value.Null;
                 case "riesgo_enfermedad":
                     // Enfermedades comunes (parte 1): por cuánto multiplican hoy su riesgo las causas que tiene.

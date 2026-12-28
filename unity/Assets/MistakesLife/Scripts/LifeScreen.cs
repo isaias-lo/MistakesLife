@@ -1624,7 +1624,7 @@ namespace MistakesLife.Unity
             LifeSnapshot life = presenter.Snapshot();
             HeaderView header = presenter.Header();
             _home.Show(life.Home, life.DailyPlace, life.Workplace);
-            _home.SetMood(life.Happiness);
+            _home.SetMood(life.Happiness, presenter.Sick() != null);
             _home.SetPast(life.Phase == LifePhase.Choosing && life.PendingEvent != null && life.PendingEvent.HappenedEarlier);
             _orbitHintLabel.text = presenter.Text("ui.vista.girar");
 
@@ -2212,7 +2212,7 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = _presenter!;
             LifeSnapshot life = presenter.Snapshot();
-            _home.SetMood(life.Happiness);
+            _home.SetMood(life.Happiness, presenter.Sick() != null);
             DrawBars(presenter, life);
             MailRead();
             CountSpent(presenter);

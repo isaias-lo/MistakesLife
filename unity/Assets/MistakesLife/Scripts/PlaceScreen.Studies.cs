@@ -107,7 +107,7 @@ namespace MistakesLife.Unity
 
             StudyPartnerView with = focus.Partners[_partner];
             Pieces.SoftButton(card, with.PersonId.HasValue || with.Teacher ? presenter.Text("ui.sala.estudiar_con", ShortName(with)) : presenter.Text("ui.sala.estudiar"), true,
-                () => Door(() => StartStudy?.Invoke(focus.SubjectId, with)), focus.FreeTimeCost);
+                () => Door(() => StartStudy?.Invoke(focus.SubjectId, with)), focus.FreeTimeCost, icon: Icons.Action("libro"));
         }
 
         /// <summary>El nombre que cabe bajo la cara; quien te hace clases va con el nombre de la sala ("Profe Carolina").</summary>
@@ -153,12 +153,12 @@ namespace MistakesLife.Unity
             _moreSheet = Pieces.HalfSheet(_parent, "Más de Estudios", CloseMore, out RectTransform body);
             if (presenter.StudySubjects().Count > 0)
             {
-                Pieces.SoftButton(body, presenter.Text("ui.sala.otro_ramo"), true, () => Leave(() => OpenStudy?.Invoke()));
+                Pieces.SoftButton(body, presenter.Text("ui.sala.otro_ramo"), true, () => Leave(() => OpenStudy?.Invoke()), icon: Icons.Action("libro"));
             }
 
             if (presenter.FreeTime() != null && presenter.Actions("estudios").Count > 0)
             {
-                Pieces.SoftButton(body, presenter.Text("ui.lugar.mas_acciones"), false, () => Leave(() => OpenOthers?.Invoke("estudios")));
+                Pieces.SoftButton(body, presenter.Text("ui.lugar.mas_acciones"), false, () => Leave(() => OpenOthers?.Invoke("estudios")), icon: Icons.FreeTime);
             }
 
             IReadOnlyList<ActionView> decisions = presenter.StudyActions();
@@ -175,7 +175,7 @@ namespace MistakesLife.Unity
                             Close();
                             Requested?.Invoke();
                         }
-                    }));
+                    }), icon: Icons.Action(action.Icon ?? string.Empty));
                 }
             }
 

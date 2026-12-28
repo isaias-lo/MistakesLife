@@ -45,9 +45,10 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>
         /// Lo que hace cada persona este mes, en el orden de <paramref name="people"/>. Solo se usa lo que la
-        /// casa tiene: sin tele nadie ve tele, y nadie se sienta donde ya no cabe.
+        /// casa tiene: sin tele nadie ve tele, y nadie se sienta donde ya no cabe. Con
+        /// <paramref name="playerRests"/> el jugador está en cama y no hace nada de su horario.
         /// </summary>
-        public static IReadOnlyList<HomeActivity> For(World world, IReadOnlyList<Character> people, bool hasTv, bool hasSofa, bool hasKitchen)
+        public static IReadOnlyList<HomeActivity> For(World world, IReadOnlyList<Character> people, bool hasTv, bool hasSofa, bool hasKitchen, bool playerRests = false)
         {
             if (world == null)
             {
@@ -60,7 +61,7 @@ namespace MistakesLife.Core.Presentation
             }
 
             int month = (world.Date.Year * 12) + world.Date.Month;
-            var wanted = people.Select(p => Wishes(world, p, month)).ToList();
+            var wanted = people.Select(p => playerRests && p.Id == world.PlayerId ? new List<HomeActivity> { HomeActivity.Rest } : Wishes(world, p, month)).ToList();
 
             // Alguien cocina: les toca por turnos a los adultos de la casa, uno cada mes. El jugador no
             // entra al turno (lo suyo lo dice su horario), salvo que viva solo y no tenga nada en él.

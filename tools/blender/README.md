@@ -119,3 +119,11 @@ las fotos en `unity/Assets/MistakesLife/Resources/Ecografias/mes_2.jpg` a `mes_9
 ```bash
 python tools/blender/ecografias.py
 ```
+
+## Texturas de las superficies
+
+El dibujo fino de cada cosa (veta, trama, estuco, poros) no va dentro de cada modelo: lo pone el juego según el nombre del material, con una imagen que se repite y que comparten todos los modelos.
+
+- Al crear un material, empieza su nombre con de qué es (`madera_clara`, `tela_cortina`, `fierro_negro`). La lista de palabras está en `unity/Assets/MistakesLife/Resources/Superficies/nombres.txt`; si falta una, agrégala ahí.
+- Un material que no está en la lista queda como "pintado" (una variación apenas visible). Los de la línea `liso` (vidrio, pantallas, papeles, fotos, gente) no llevan dibujo.
+- `python tools/blender/superficies.py` vuelve a hacer las imágenes.

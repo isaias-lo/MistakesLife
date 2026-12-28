@@ -41,7 +41,7 @@ namespace MistakesLife.Unity
                 Pieces.CoverMusic(_layer!);
                 RectTransform foot = Pieces.CoverCard(_layer!);
                 foot.GetComponent<Image>().color = Color.clear;
-                Pieces.Button(foot, Text("ui.primera.tocar"), ButtonKind.Primary, () => Show(2));
+                Pieces.CoverButton(foot, Text("ui.primera.tocar"), true, () => Show(2));
             }
             else if (step == 2)
             {
@@ -75,7 +75,7 @@ namespace MistakesLife.Unity
             UiFactory.Label(card, title, TextSize.Amount, Theme.Ink, FontStyles.Normal, Face.Title);
             if (line != null)
             {
-                UiFactory.Label(card, line, TextSize.Emphasis, Theme.MutedInk);
+                UiFactory.Label(card, line, TextSize.Subtitle, Theme.MutedInk);
             }
 
             return card;
@@ -86,7 +86,7 @@ namespace MistakesLife.Unity
         {
             Open(Pieces.CoverCut);
             RectTransform card = Card(Text("ui.config.idioma"), Text("ui.config.idioma_linea_pronto"));
-            Pieces.Button(card, "✓ " + Text("ui.config.idioma_espanol"), ButtonKind.Primary, () => Show(1));
+            Pieces.CoverButton(card, "✓ " + Text("ui.config.idioma_espanol"), true, () => Show(1));
         }
 
         /// <summary>La edad: el juego es para mayores de 18. Si no, se dice claro y se puede salir o corregir.</summary>
@@ -95,16 +95,16 @@ namespace MistakesLife.Unity
             Open(Pieces.CoverCut);
             RectTransform card = Card(Text("ui.primera.edad"), Text("ui.primera.edad_linea"));
             RectTransform row = Pair(card);
-            Pieces.Button(row, Text("ui.primera.edad_no"), ButtonKind.Secondary, () =>
+            Pieces.CoverButton(row, Text("ui.primera.edad_no"), false, () =>
             {
                 Open(Pieces.CoverCut);
                 RectTransform later = Card(Text("ui.primera.menor"), Text("ui.primera.menor_linea"));
                 RectTransform choices = Pair(later);
-                Pieces.Button(choices, Text("ui.primera.me_equivoque"), ButtonKind.Secondary, () => Show(2));
-                Pieces.Button(choices, Text("ui.primera.salir"), ButtonKind.Primary, Application.Quit);
+                Pieces.CoverButton(choices, Text("ui.primera.me_equivoque"), false, () => Show(2));
+                Pieces.CoverButton(choices, Text("ui.primera.salir"), true, Application.Quit);
                 Pieces.SameWidth(choices);
             });
-            Pieces.Button(row, Text("ui.primera.edad_si"), ButtonKind.Primary, () => Show(3));
+            Pieces.CoverButton(row, Text("ui.primera.edad_si"), true, () => Show(3));
             Pieces.SameWidth(row);
         }
 
@@ -113,8 +113,9 @@ namespace MistakesLife.Unity
         {
             Open(Pieces.CoverCutHigh);
             RectTransform card = Card(Text("ui.primera.leer"), null);
-            RectTransform sample = UiFactory.Column(card, "Muestra", 36, 0, Theme.Option);
-            UiFactory.Label(sample, Text("ui.inicio.lema"), TextSize.Title, Theme.Ink);
+            RectTransform sample = UiFactory.Column(card, "Muestra", 40, 0);
+            Pieces.Soft(sample.gameObject, Theme.Background, 39f).raycastTarget = false;
+            UiFactory.Label(sample, Text("ui.inicio.lema"), TextSize.BigTitle, Theme.Ink);
             string[] sizes = { Text("ui.config.tamano_0"), Text("ui.config.tamano_1"), Text("ui.config.tamano_2") };
             Pieces.LetterSizes(card, sizes, (int)Settings.Letter, size =>
             {
@@ -124,7 +125,7 @@ namespace MistakesLife.Unity
                 UiFactory.RescaleLetters(_parent.root, before, Settings.LetterScale);
                 Show(3);
             });
-            Pieces.Button(card, Text("ui.primera.listo"), ButtonKind.Primary, () =>
+            Pieces.CoverButton(card, Text("ui.primera.listo"), true, () =>
             {
                 Settings.FirstTimeDone = true;
                 Settings.Apply();

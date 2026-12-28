@@ -57,8 +57,8 @@ namespace MistakesLife.Unity
         // La entrada de una app (ideas 2 y 3 de los logos): el tamaño del logo al centro y los tiempos.
         private const float EntranceLogo = 240f;
         private const float EntranceGrow = 0.3f;
-        private const float EntranceHold = 0.25f;
-        private const float EntranceFade = 0.3f;
+        private const float EntranceHold = 0.15f;
+        private const float EntranceFade = 0.25f;
 
         /// <summary>La entrada de la app que se está abriendo, mientras se ve.</summary>
         private RectTransform? _entrance;
@@ -493,77 +493,6 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// La pantalla de inicio: la fecha grande sobre el fondo, las apps en filas de cuatro
-        /// y las primeras cuatro en el dock, cada una con su globo rojo si tiene algo nuevo.
-        /// </summary>
-        private void DrawHome()
-        {
-            LifePresenter presenter = _presenter!;
-            PhoneView phone = presenter.Phone();
-            Prepare(home: true, title: string.Empty, back: null);
-
-            TextMeshProUGUI date = UiFactory.Label(_body, presenter.Snapshot().DateLabel, TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
-            date.alignment = TextAlignmentOptions.Center;
-            if (phone.HasPhone && phone.Apps.Count > 1)
-            {
-                ArrangeBar(phone);
-            }
-            else
-            {
-                _arranging = false;
-                _picked = null;
-            }
-
-            Space(_body, 40f);
-
-            if (!phone.HasPhone)
-            {
-                TextMeshProUGUI note = UiFactory.Label(_body, presenter.Text(phone.HasMail ? "ui.celular.solo_correo" : "ui.celular.sin_nada"), TextSize.Body, Theme.Ink);
-                note.alignment = TextAlignmentOptions.Center;
-                if (phone.HasMail)
-                {
-                    string? mailLogo = AppLogos.ForApp(AppView.MailAppId);
-                    Icon(_dock, AppView.MailAppId, presenter.Text(AppView.MailAppId), phone.UnreadMail, DrawInbox, logoId: mailLogo,
-                        opening: (icon, go) => OpenWithEntrance(icon, mailLogo, go));
-                    FillRow(_dock, 1);
-                }
-                else
-                {
-                    _dock.gameObject.SetActive(false);
-                }
-
-                return;
-            }
-
-            // Las primeras cuatro van al dock; las demás, en filas sobre el fondo.
-            RectTransform? line = null;
-            int inGrid = 0;
-            for (int i = AppsPerRow; i < phone.Apps.Count; i++)
-            {
-                if (inGrid % AppsPerRow == 0)
-                {
-                    line = AppRow(_body);
-                }
-
-                AddApp(line!, phone.Apps[i]);
-                inGrid++;
-            }
-
-            if (line != null)
-            {
-                FillRow(line, inGrid);
-            }
-
-            int inDock = Math.Min(AppsPerRow, phone.Apps.Count);
-            for (int i = 0; i < inDock; i++)
-            {
-                AddApp(_dock, phone.Apps[i]);
-            }
-
-            FillRow(_dock, inDock);
-        }
-
-        /// <summary>
         /// Abre una app como si la tocaras en el celular (D15-5b: al tocar un aviso que bajó). Con un
         /// chat de Mensajito, abre esa conversación.
         /// </summary>
@@ -661,7 +590,7 @@ namespace MistakesLife.Unity
                 : () => DrawEmptyApp(app);
         }
 
-        private void AddApp(RectTransform row, AppView app)
+        private RectTransform AppIcon(RectTransform row, AppView app)
         {
             Action open = _arranging ? () => Pick(app.AppId) : OpenAction(app);
             bool lifted = _arranging && _picked == app.AppId;
@@ -673,9 +602,8 @@ namespace MistakesLife.Unity
             string? logoId = AppLogos.ForApp(app.AppId, app.Brand);
             if (logoId != null)
             {
-                Icon(row, app.AppId, app.Name, app.Unread, open, logoId: logoId, late: stamp, fresh: fresh,
-                    opening: _arranging ? null : (icon, go) => OpenWithEntrance(icon, logoId, go), lifted: lifted, download: download);
-                return;
+                return Icon(row, app.AppId, app.Name, app.Unread, open, logoId: logoId, late: stamp, fresh: fresh,
+                    opening: _arranging ? null : (icon, go) => OpenWithEntrance(icon, logoId, go), lifted: lifted, download: download, labelColor: Theme.PhoneWallInk);
             }
 
             JobPortalView? portal = _presenter?.JobPortal();
@@ -683,8 +611,7 @@ namespace MistakesLife.Unity
             {
                 // El ícono del portal lleva el color de su marca en el país (naranjo Vacante, celeste Laburo).
                 AppBrand brand = Theme.JobPortalBrand(portal.Brand);
-                Icon(row, app.AppId, app.Name, app.Unread, open, brand.Header, brand.HeaderInk, late: stamp, fresh: fresh, lifted: lifted, download: download);
-                return;
+                return Icon(row, app.AppId, app.Name, app.Unread, open, brand.Header, brand.HeaderInk, late: stamp, fresh: fresh, lifted: lifted, download: download, labelColor: Theme.PhoneWallInk);
             }
 
             HomeMarketView? homeMarket = _presenter?.HomeMarket();
@@ -692,18 +619,16 @@ namespace MistakesLife.Unity
             {
                 // El ícono de la app de casas lleva el color de su marca en el país (terracota Mi Techo, celeste Mudate).
                 AppBrand home = Theme.HomeMarketBrand(homeMarket.Brand);
-                Icon(row, app.AppId, app.Name, app.Unread, open, home.Accent, home.AccentInk, late: stamp, fresh: fresh, lifted: lifted, download: download);
-                return;
+                return Icon(row, app.AppId, app.Name, app.Unread, open, home.Accent, home.AccentInk, late: stamp, fresh: fresh, lifted: lifted, download: download, labelColor: Theme.PhoneWallInk);
             }
 
             if (app.AppId == MistakesLife.Core.Economy.JobCallRules.AppId)
             {
                 // Llamadas: el verde de Contestar, con la letra oscura (o blanca en modo claro) para que se lea.
-                Icon(row, app.AppId, app.Name, app.Unread, open, Theme.CallAnswer, Theme.CallAnswerInk, late: stamp, fresh: fresh, lifted: lifted, download: download);
-                return;
+                return Icon(row, app.AppId, app.Name, app.Unread, open, Theme.CallAnswer, Theme.CallAnswerInk, late: stamp, fresh: fresh, lifted: lifted, download: download, labelColor: Theme.PhoneWallInk);
             }
 
-            Icon(row, app.AppId, app.Name, app.Unread, open, late: stamp, fresh: fresh, lifted: lifted, download: download);
+            return Icon(row, app.AppId, app.Name, app.Unread, open, late: stamp, fresh: fresh, lifted: lifted, download: download, labelColor: Theme.PhoneWallInk);
         }
 
         /// <summary>
@@ -746,29 +671,31 @@ namespace MistakesLife.Unity
             column.childForceExpandWidth = false;
             column.childForceExpandHeight = false;
             Button toggle = UiFactory.MakeButton(bar, presenter.Text(_arranging ? "ui.celular.ordenar_listo" : "ui.celular.ordenar"),
-                Theme.PhoneDock, Theme.Ink, () =>
+                Theme.PhoneWallGlass, Theme.PhoneWallInk, () =>
                 {
                     _arranging = !_arranging;
                     _picked = null;
                     DrawHome();
                 }, TextSize.Note, 0, 12);
+            Pieces.WithIcon(toggle, _arranging ? "mitubo.listo" : "vitrina.categorias");
             LayoutElement toggleSize = toggle.GetComponent<LayoutElement>();
-            toggleSize.minWidth = toggleSize.preferredWidth = 240;
+            toggleSize.minWidth = toggleSize.preferredWidth = 300;
             if (_arranging)
             {
                 // Íconos en un color (idea 8 de los logos): se elige aquí, como en los celulares de verdad,
                 // y queda guardado en este teléfono para todas las vidas.
                 Button tint = UiFactory.MakeButton(bar, presenter.Text(OneColorIcons ? "ui.celular.iconos_color" : "ui.celular.iconos_un_color"),
-                    Theme.PhoneDock, Theme.Ink, () =>
+                    Theme.PhoneWallGlass, Theme.PhoneWallInk, () =>
                     {
                         OneColorIcons = !OneColorIcons;
                         DrawHome();
                     }, TextSize.Note, 0, 12);
+                Pieces.WithIcon(tint, Icons.Eye);
                 LayoutElement tintSize = tint.GetComponent<LayoutElement>();
-                tintSize.minWidth = tintSize.preferredWidth = 420;
+                tintSize.minWidth = tintSize.preferredWidth = 500;
                 AppView? picked = _picked == null ? null : phone.Apps.FirstOrDefault(a => a.AppId == _picked);
                 TextMeshProUGUI help = UiFactory.Label(bar, picked != null ? presenter.Text("ui.celular.ordenar_elegida", picked.Name)
-                    : presenter.Text("ui.celular.ordenar_ayuda"), TextSize.Note, Theme.Ink);
+                    : presenter.Text("ui.celular.ordenar_ayuda"), TextSize.Note, Theme.PhoneWallInk, FontStyles.Bold);
                 help.alignment = TextAlignmentOptions.Center;
             }
         }
@@ -1476,6 +1403,7 @@ namespace MistakesLife.Unity
             photos.Trim();
             VitrinaScreen.Draw(new VitrinaScreen.Frame(
                 _body,
+                _appNav,
                 _presenter!,
                 (title, back) =>
                 {
@@ -1521,7 +1449,8 @@ namespace MistakesLife.Unity
                         CallChanged?.Invoke();
                     }
                 },
-                figure => photos.Of(figure)), page, appId);
+                figure => photos.Of(figure),
+                VitrinaCover), page, appId);
         }
 
         /// <summary>Abre Vitrina en una de sus páginas (para las capturas).</summary>
@@ -2196,6 +2125,7 @@ namespace MistakesLife.Unity
             _back.gameObject.SetActive(back != null);
 
             _dock.gameObject.SetActive(home);
+            ClearHomeLayers();
             UiFactory.Clear(_dock);
             UiFactory.Clear(_appTools);
             _appTools.gameObject.SetActive(false);
@@ -2241,7 +2171,7 @@ namespace MistakesLife.Unity
         /// El ícono de una app: un cuadrado redondeado de su color con su logo (o su inicial, si
         /// todavía no tiene), el nombre debajo y, si tiene algo nuevo, el globo rojo con cuántos.
         /// </summary>
-        private static void Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null, string? logoId = null, string? late = null, Action<RectTransform, Action>? opening = null, bool lifted = false, bool download = false, string? fresh = null)
+        private static RectTransform Icon(RectTransform parent, string appId, string name, int unread, Action open, Color? color = null, Color? letterColor = null, string? logoId = null, string? late = null, Action<RectTransform, Action>? opening = null, bool lifted = false, bool download = false, string? fresh = null, Color? labelColor = null)
         {
             RectTransform cell = UiFactory.Child(parent, "App");
             LayoutElement share = cell.gameObject.AddComponent<LayoutElement>();
@@ -2295,7 +2225,7 @@ namespace MistakesLife.Unity
                 Letter(icon, name, 72, OneColorIcons ? Theme.PhoneOneInk : letterColor);
             }
 
-            TextMeshProUGUI label = UiFactory.Label(cell, name, TextSize.Note, Theme.Ink);
+            TextMeshProUGUI label = UiFactory.Label(cell, name, TextSize.Note, labelColor ?? Theme.Ink, labelColor.HasValue ? FontStyles.Bold : FontStyles.Normal);
             label.alignment = TextAlignmentOptions.Center;
             NoWrap(label);
 
@@ -2321,12 +2251,18 @@ namespace MistakesLife.Unity
             {
                 RectTransform badge = Corner(icon, "Globo de avisos", 56f, new Vector2(16f, 16f));
                 Circle(badge.gameObject, Theme.PhoneNotice, 56f);
-                TextMeshProUGUI count = UiFactory.Label(badge, unread > 99 ? "99+" : unread.ToString(), TextSize.Note, Color.white, FontStyles.Bold);
+                // Idea 22 (27-12-2026): el globo llega hasta "9+"; más que eso ya no dice nada nuevo y asusta.
+                TextMeshProUGUI count = UiFactory.Label(badge, unread > MaxBadge ? MaxBadge + "+" : unread.ToString(), TextSize.Note, Color.white, FontStyles.Bold);
                 count.alignment = TextAlignmentOptions.Center;
                 UiFactory.Stretch(count.rectTransform);
                 NoWrap(count);
             }
+
+            return icon;
         }
+
+        /// <summary>El número más alto que muestra el globo de una app (idea 22: "9+").</summary>
+        private const int MaxBadge = 9;
 
         /// <summary>
         /// Abre una app con su entrada (ideas 2 y 3 de los logos, aprobadas por Isaias el 07-12-2026):

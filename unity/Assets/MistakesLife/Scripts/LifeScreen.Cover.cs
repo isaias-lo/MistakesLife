@@ -45,7 +45,11 @@ namespace MistakesLife.Unity
                 DestroyImmediate(_settingsPhoto);
             }
 
-            _settingsPhoto = _home.RenderToTexture(920, 640);
+            // De cerca, con tu gente llenando la foto, como en la portada.
+            bool close = _home.CloseUp;
+            _home.CloseUp = true;
+            _settingsPhoto = _home.RenderToTexture(920, 654);
+            _home.CloseUp = close;
             return _settingsPhoto;
         }
 
@@ -61,6 +65,7 @@ namespace MistakesLife.Unity
             }
 
             _home.Focus = hole;
+            _home.CloseUp = true;
         }
 
         private void HideHomeOnCover()
@@ -75,6 +80,7 @@ namespace MistakesLife.Unity
 
             _behindCover.Clear();
             _home.Focus = _focus;
+            _home.CloseUp = false;
         }
     }
 }

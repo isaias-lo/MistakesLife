@@ -80,8 +80,8 @@ namespace MistakesLife.Unity
         /// <summary>El fondo de una ficha de estado en la pantalla principal (D15-5, idea 11): un poco más clara que la hoja.</summary>
         public static Color StatusChip => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
-        /// <summary>La rayita que marca en una barra dónde estaba al empezar el mes (D15-5, idea 18).</summary>
-        public static Color BarBefore => LightMode ? UiFactory.Hex(0x0B2E38) : UiFactory.Hex(0xF6F2E8);
+        /// <summary>La nota de cada año del colegio en el carnet; los años que cuentan en el promedio van en verde.</summary>
+        public static Color BarBefore => LightMode ? Brand : BrandInk;
 
         public static Color Health => LightMode ? UiFactory.Hex(0x0F6B3F) : UiFactory.Hex(0x7FE0B0);
         public static Color Happiness => LightMode ? UiFactory.Hex(0x8A5200) : UiFactory.Hex(0xF0B757);
@@ -223,8 +223,14 @@ namespace MistakesLife.Unity
             _ => ChildhoodInk(kind, dark),
         };
 
+        /// <summary>Los botones blancos que flotan sobre el 3D de la portada (idioma y música): iguales de día y de noche.</summary>
+        public static readonly Color CoverRound = UiFactory.Hex(0xFFFFFF);
+
         /// <summary>La casa de la portada cuando en el celular ya es de noche (idea 73): un velo azul encima del 3D.</summary>
         public static Color CoverNight => new Color(0.035f, 0.157f, 0.243f, 0.46f);
+
+        /// <summary>El centro de la perilla de una barra que se arrastra: blanco de día y de noche.</summary>
+        public static readonly Color KnobCenter = UiFactory.Hex(0xFFFFFF);
 
         /// <summary>El tamaño de letra elegido (relleno) y su letra.</summary>
         public static Color LetterChosen => LightMode ? Brand : Accent;
@@ -734,6 +740,44 @@ namespace MistakesLife.Unity
         public static Color PhoneOneTile => LightMode ? UiFactory.Hex(0xEDE4D3) : UiFactory.Hex(0x2B2620);
         public static Color PhoneOneInk => LightMode ? UiFactory.Hex(0x6B4A12) : UiFactory.Hex(0xE8C47A);
 
+        // ─── El inicio del celular con la foto de tu vida (apps del celular, PR 1, opción A del 27-12-2026) ───
+        // La foto en 3D va de fondo en los dos modos, con un velo oscuro para que la letra blanca se lea encima.
+
+        /// <summary>La letra sobre la foto de fondo (el mes, los nombres de las apps): blanca en los dos modos.</summary>
+        public static readonly Color PhoneWallInk = UiFactory.Hex(0xFFFFFF);
+
+        /// <summary>El velo sobre la foto de fondo: Pacífico oscuro transparente, para que lo blanco pase 4,5:1.</summary>
+        public static Color PhoneWallShade => new Color(0.031f, 0.118f, 0.149f, LightMode ? 0.5f : 0.56f);
+
+        /// <summary>El dock y el botón Ordenar sobre la foto: vidrio oscuro (lo blanco encima se lee).</summary>
+        public static Color PhoneWallGlass => new Color(0.031f, 0.118f, 0.149f, 0.62f);
+
+        /// <summary>El fondo del estudio de la foto del celular, mientras no hay foto.</summary>
+        public static Color PhoneWallPhotoBack => PhoneWallpaper;
+
+        /// <summary>Los avisos de arriba (Mensajito, correo): blancos de día, Pacífico de noche.</summary>
+        public static Color PhoneWidget => LightMode ? new Color(1f, 1f, 1f, 0.95f) : new Color(0.071f, 0.204f, 0.247f, 0.96f);
+
+        /// <summary>El aviso del correo, un poco más cálido (papel), para no confundirlo con el de Mensajito.</summary>
+        public static Color PhoneWidgetWarm => LightMode ? new Color(1f, 0.973f, 0.902f, 0.96f) : new Color(0.173f, 0.145f, 0.09f, 0.96f);
+
+        /// <summary>La letra de los avisos.</summary>
+        public static Color PhoneWidgetInk => LightMode ? UiFactory.Hex(0x14232A) : UiFactory.Hex(0xF1F5F6);
+
+        /// <summary>La letra secundaria de los avisos (pasa 4,5:1 sobre su fondo).</summary>
+        public static Color PhoneWidgetMuted => LightMode ? UiFactory.Hex(0x4C5A63) : UiFactory.Hex(0xB7C7CC);
+
+        /// <summary>El rótulo de Mensajito en su aviso: el verde de la app.</summary>
+        public static Color PhoneWidgetChat => LightMode ? UiFactory.Hex(0x1F7A4A) : UiFactory.Hex(0x8FD6A0);
+
+        /// <summary>El botón de un aviso (Leer, Responder): tinta llena, con la letra del fondo.</summary>
+        public static Color PhoneWidgetButton => PhoneWidgetInk;
+        public static Color PhoneWidgetButtonInk => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x14232A);
+
+        /// <summary>La flecha de bajar sobre el ícono de Vitrina (idea 7 del 27-12): amarillo con la flecha oscura.</summary>
+        public static readonly Color PhoneStoreArrow = UiFactory.Hex(0xF2C94C);
+        public static readonly Color PhoneStoreArrowInk = UiFactory.Hex(0x14232A);
+
         /// <summary>El globo rojo de avisos sobre una app.</summary>
         public static readonly Color PhoneNotice = UiFactory.Hex(0xE5483D);
 
@@ -1220,6 +1264,16 @@ namespace MistakesLife.Unity
 
         /// <summary>Lo que te falta (siempre con su candado, nunca solo el color).</summary>
         public static Color VitrinaLocked => LightMode ? UiFactory.Hex(0x9A3324) : UiFactory.Hex(0xF0A08F);
+
+        /// <summary>El velo sobre la foto de la portada "La vida te la pide" (apps del celular, PR 1): la letra blanca se lee encima.</summary>
+        public static readonly Color VitrinaCoverShade = new Color(0.078f, 0.047f, 0f, 0.66f);
+
+        /// <summary>La letra sobre la portada, blanca en los dos modos.</summary>
+        public static readonly Color VitrinaCoverInk = UiFactory.Hex(0xFFFFFF);
+
+        /// <summary>La etiqueta "LA VIDA TE LA PIDE" sobre la portada: amarilla con letra oscura (la palabra lo dice, no solo el color).</summary>
+        public static readonly Color VitrinaFlag = UiFactory.Hex(0xF2C94C);
+        public static readonly Color VitrinaFlagInk = UiFactory.Hex(0x14232A);
 
         // ─── El portal de empleo en la web (sin la app; boceto aprobado por Isaias el 14-12-2026) ───
         // Una página sencilla en el navegador: barra gris, fondo liso, enlaces azules subrayados.
@@ -1721,7 +1775,7 @@ namespace MistakesLife.Unity
         /// <summary>Cada cuadro de grupo y cada fila de módulo: un poco más claro que el fondo.</summary>
         public static Color StoryCard => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
-        /// <summary>Los botones redondos de arriba (buscar y cerrar) y los íconos chicos de los módulos.</summary>
-        public static Color StoryChip => LightMode ? UiFactory.Hex(0xD8E5E8) : UiFactory.Hex(0x0A3945);
+        /// <summary>El aro y el dibujo de la tuerca, para que se note que ahí están los ajustes.</summary>
+        public static Color StoryRing => LightMode ? Brand : UiFactory.Hex(0xD8E5E8);
     }
 }

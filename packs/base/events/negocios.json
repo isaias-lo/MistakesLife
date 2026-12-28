@@ -5,6 +5,7 @@
     "con": "amigo",
     "a_pedido": {
       "texto": "accion.persona.socios",
+      "icono": "manos",
       "por_ano": "0.015 + jugador.apertura / 4000"
     },
     "condiciones": "!jugador.tiene_negocio && jugador.edad >= 20 && persona.edad >= 20 && persona.edad <= 65 && jugador.dinero >= precio(sueldo_minimo())",
@@ -44,6 +45,7 @@
     "con": "colega",
     "a_pedido": {
       "texto": "accion.persona.socios",
+      "icono": "manos",
       "por_ano": "0.01 + jugador.apertura / 5000"
     },
     "condiciones": "!jugador.tiene_negocio && jugador.edad >= 20 && persona.edad >= 20 && persona.edad <= 65 && jugador.dinero >= precio(sueldo_minimo())",
@@ -195,6 +197,7 @@
     "lugar": "lugar.negocio",
     "a_pedido": {
       "texto": "accion.persona.cerrar_negocio",
+      "icono": "puerta",
       "por_ano": "si(jugador.ganancia_negocio < precio(sueldo_minimo()) * 0.5, 0.3, 0.03)"
     },
     "condiciones": "jugador.tiene_negocio",

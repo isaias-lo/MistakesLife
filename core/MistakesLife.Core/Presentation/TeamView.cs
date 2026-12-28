@@ -55,6 +55,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>La frase que explica la barra ("Confía en ti para lo difícil"); null sin cargo.</summary>
         public string? BossPhrase { get; }
 
+        /// <summary>Qué falta para que te asciendan ("Al llegar a 100 te puede ascender."); null sin cargo o si ya te vas.</summary>
+        public string? NextStep { get; set; }
+
         /// <summary>Las tareas de este mes, por plazo (D5b); vacía si tu pega no trae tareas.</summary>
         public IReadOnlyList<WorkTaskView> Tasks { get; }
     }

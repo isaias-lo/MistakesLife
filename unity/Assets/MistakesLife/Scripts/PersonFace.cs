@@ -141,6 +141,9 @@ namespace MistakesLife.Unity
                 case PersonDoing.Shovel:
                 case PersonDoing.Plaster:
                     return new Vector2(side * 30f, 40f + (down * 30f));
+                case PersonDoing.Rest:
+                    // Mira el techo con los ojos a medio cerrar.
+                    return new Vector2(side * 8f, 30f + (down * 20f));
                 case PersonDoing.WatchTv:
                 case PersonDoing.Listen:
                 case PersonDoing.HandUp:

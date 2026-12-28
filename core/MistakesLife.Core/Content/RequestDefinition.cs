@@ -15,6 +15,13 @@ namespace MistakesLife.Core.Content
         public string TextKey { get; set; } = string.Empty;
 
         /// <summary>
+        /// Su dibujo en el botón ("subir", "puerta"): el nombre de un "accion.*" de Icons.cs en Unity. Toda acción va con
+        /// ícono (regla de Isaias del 27-12-2026); la prueba <c>TodoLoQueElJugadorPuedePedir_TraeUnDibujoQueExiste</c> lo revisa.
+        /// </summary>
+        [JsonProperty("icono")]
+        public string? Icon { get; set; }
+
+        /// <summary>
         /// Cuántas veces al año lo pediría alguien con esta personalidad, para el simulador de
         /// vidas (que no tiene a nadie apretando botones). Una expresión: "0.3 + jugador.extraversion / 200".
         /// </summary>

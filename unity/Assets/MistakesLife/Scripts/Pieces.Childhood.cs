@@ -16,15 +16,19 @@ namespace MistakesLife.Unity
     /// </summary>
     public static partial class Pieces
     {
-        /// <summary>Alto mínimo del bloque de un momento: siempre queda a la vista la foto de arriba.</summary>
-        private const int ChildhoodBlockHeight = 1060;
+        /// <summary>Qué parte de la pantalla ocupa el bloque de un momento (en el boceto, 452 de 844).</summary>
+        private const float ChildhoodBlockShare = 0.535f;
 
         /// <summary>Cuánto baja el borde diagonal del bloque hacia la izquierda.</summary>
-        private const int ChildhoodSlant = 160;
+        private const int ChildhoodSlant = 166;
 
         private const int ChildhoodSide = 60;
-        private const int ChildhoodFaceWidth = 118;
-        private const int ChildhoodYearsHeight = 150;
+        private const int ChildhoodFace = 150;
+        private const int ChildhoodCorner = 39;
+
+        /// <summary>Con más letras que estas, el timbre va en su propia línea y no al lado de la cara.</summary>
+        private const int ChildhoodStampBeside = 19;
+        private const int ChildhoodYearsHeight = 255;
 
         /// <summary>Arriba, una barrita por momento: llenas las que ya viste. Va encima de la foto.</summary>
         public static RectTransform ChildhoodProgress(Transform parent, int step, int total)
@@ -34,24 +38,22 @@ namespace MistakesLife.Unity
             line.anchorMin = new Vector2(0f, 1f);
             line.anchorMax = new Vector2(1f, 1f);
             line.pivot = new Vector2(0.5f, 1f);
-            line.offsetMin = new Vector2(36f, -56f);
-            line.offsetMax = new Vector2(-36f, -36f);
+            line.offsetMin = new Vector2(39f, -61f);
+            line.offsetMax = new Vector2(-39f, -44f);
             HorizontalLayoutGroup layout = line.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 12;
+            layout.spacing = 14;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = true;
             for (int i = 0; i < total; i++)
             {
                 RectTransform edge = UiFactory.Child(line, "Borde");
-                Image back = edge.gameObject.AddComponent<Image>();
-                back.color = Theme.ChildhoodBarEdge;
+                Image back = Soft(edge.gameObject, Theme.ChildhoodBarEdge, 8f);
                 back.raycastTarget = false;
                 RectTransform fill = UiFactory.Child(edge, "Momento");
                 UiFactory.Stretch(fill);
                 fill.offsetMin = new Vector2(3f, 3f);
                 fill.offsetMax = new Vector2(-3f, -3f);
-                Image color = fill.gameObject.AddComponent<Image>();
-                color.color = i <= step ? Color.white : Theme.ChildhoodBarNext;
+                Image color = Soft(fill.gameObject, i <= step ? Color.white : Theme.ChildhoodBarNext, 5f);
                 color.raycastTarget = false;
             }
 
@@ -85,12 +87,13 @@ namespace MistakesLife.Unity
         /// <summary>El botón chico de arriba a la derecha, sobre la foto: "Saltar".</summary>
         public static UnityEngine.UI.Button ChildhoodSkip(Transform parent, string text, UnityAction onClick)
         {
-            UnityEngine.UI.Button button = UiFactory.MakeButton(parent, text, Theme.Card, Theme.Ink, onClick, TextSize.Body, ButtonHeight, 44);
+            UnityEngine.UI.Button button = UiFactory.MakeButton(parent, text, Theme.CoverRound, Theme.AccentText, onClick, TextSize.Subtitle, ButtonHeight, 47);
+            button.GetComponent<Image>().pixelsPerUnitMultiplier = DrawnCorner / (ButtonHeight / 2f);
             var rect = (RectTransform)button.transform;
             LayoutElement size = rect.TryGetComponent(out LayoutElement own) ? own : rect.gameObject.AddComponent<LayoutElement>();
             size.ignoreLayout = true;
             rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
-            rect.anchoredPosition = new Vector2(-36f, -84f);
+            rect.anchoredPosition = new Vector2(-39f, -94f);
             ContentSizeFitter fit = rect.gameObject.AddComponent<ContentSizeFitter>();
             fit.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
             fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
@@ -102,13 +105,14 @@ namespace MistakesLife.Unity
         /// volvió, su timbre (el color nunca va solo). Crece hacia arriba si la letra es más grande.
         /// </summary>
         /// <param name="ageBefore">La edad del momento anterior: el número sube contando desde ahí.</param>
+        /// <param name="names">Cómo se nombra a cada persona al lado de su cara.</param>
         /// <param name="dark">Alterna el fondo de los años que marcaron, para que dos seguidos no se vean iguales.</param>
-        public static RectTransform ChildhoodBlock(Transform parent, ChildhoodStepView step, int ageBefore, bool dark, IReadOnlyList<Texture> faces, string next, UnityAction onNext)
+        public static RectTransform ChildhoodBlock(Transform parent, ChildhoodStepView step, int ageBefore, bool dark, IReadOnlyList<Texture> faces, IReadOnlyList<string> names, string next, UnityAction onNext)
         {
             Color ink = Theme.ChildhoodInk(step.Kind, dark);
             Color fill = Theme.ChildhoodBlock(step.Kind, dark);
 
-            RectTransform block = Stack(parent, "Momento", 26);
+            RectTransform block = Stack(parent, "Momento", 33);
             block.anchorMin = new Vector2(0f, 0f);
             block.anchorMax = new Vector2(1f, 0f);
             block.pivot = new Vector2(0.5f, 0f);
@@ -117,81 +121,107 @@ namespace MistakesLife.Unity
             back.color = fill;
             back.Slant = ChildhoodSlant;
             back.raycastTarget = false;
-            block.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(ChildhoodSide, ChildhoodSide, ChildhoodSlant + 30, 44);
-            block.gameObject.AddComponent<LayoutElement>().minHeight = ChildhoodBlockHeight;
+            block.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(ChildhoodSide, ChildhoodSide, 37, 72);
+            block.gameObject.AddComponent<ShareOfHeight>().Share = ChildhoodBlockShare;
             block.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             RectTransform ageLine = Line(block, "Edad");
             ageLine.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.LowerLeft;
+            ageLine.GetComponent<HorizontalLayoutGroup>().spacing = 28;
+            Color numberInk = Theme.ChildhoodNumber(step.Kind, dark);
             TextMeshProUGUI number = UiFactory.Label(ageLine, step.Age.ToString(CultureInfo.InvariantCulture), TextSize.Age,
-                Theme.ChildhoodNumber(step.Kind, dark), FontStyles.Normal, Face.Title);
+                numberInk, FontStyles.Normal, Face.Title);
             number.lineSpacing = 0f;
-            number.margin = new Vector4(0f, -40f, 0f, -50f);
+            number.margin = new Vector4(0f, -46f, 0f, -128f);
             KeepWhole(number);
             if (step.Age > ageBefore)
             {
                 Moves.Count(number, ageBefore, step.Age, n => decimal.Round(n).ToString(CultureInfo.InvariantCulture), 0.5f);
             }
 
-            RectTransform ageWords = Stack(ageLine, "Años", 0);
-            ageWords.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 62);
-            ageWords.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(ageWords, step.AgeWord, TextSize.Title, ink, FontStyles.Normal, Face.Title);
-            if (step.Later.Length > 0)
-            {
-                UiFactory.Label(ageWords, step.Later, TextSize.Body, ink, FontStyles.Bold);
-            }
+            // "años" se apoya en la misma línea que el número.
+            TextMeshProUGUI ageWord = UiFactory.Label(ageLine, step.AgeWord, TextSize.BigTitle, numberInk, FontStyles.Normal, Face.Title);
+            ageWord.margin = new Vector4(0f, 0f, 0f, 14f);
+            ageWord.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
 
-            RectTransform words = Stack(block, "Qué pasó", 14);
+            RectTransform words = Stack(block, "Qué pasó", 33);
             UiFactory.Label(words, step.Title, TextSize.Cover, ink, FontStyles.Normal, Face.Title);
-            if (step.Line.Length > 0)
+            string line = step.Later.Length == 0 ? step.Line : char.ToUpper(step.Later[0], CultureInfo.InvariantCulture) + step.Later.Substring(1) + ". " + step.Line;
+            if (line.Length > 0)
             {
-                UiFactory.Label(words, step.Line, TextSize.Subtitle, ink);
+                UiFactory.Label(words, line, TextSize.Lead, ink);
             }
 
-            if (step.People.Count > 0)
+            if (step.People.Count > 0 || step.Stamp.Length > 0)
             {
-                ChildhoodPeople(block, step.People, faces, ink);
-            }
+                RectTransform row = Line(block, "Con quién");
+                row.GetComponent<HorizontalLayoutGroup>().spacing = 50;
+                row.gameObject.AddComponent<LayoutElement>().minHeight = 161;
+                for (int i = 0; i < step.People.Count; i++)
+                {
+                    ChildhoodPerson(row, faces[i], names[i], ink);
+                }
 
-            if (step.Stamp.Length > 0)
-            {
-                string arrow = step.Kind == ChildhoodStepView.Good ? "▲ " : step.Kind == ChildhoodStepView.Error ? "▼ " : string.Empty;
-                RectTransform place = UiFactory.Child(block, "Lugar del timbre");
-                place.gameObject.AddComponent<LayoutElement>().minHeight = 200;
-                RectTransform stamp = Stamp(place, arrow + step.Stamp, new Vector2(0f, 0.5f), new Vector2(4f, 0f), ink, fill, Face.Mono);
-                Moves.StampHit(stamp, 0.55f);
+                if (step.Stamp.Length > 0)
+                {
+                    string arrow = step.Kind == ChildhoodStepView.Good ? "▲ " : step.Kind == ChildhoodStepView.Error ? "▼ " : string.Empty;
+                    bool beside = step.People.Count == 0 || (step.People.Count == 1 && step.Stamp.Length <= ChildhoodStampBeside && Settings.Letter == LetterSize.Normal);
+                    RectTransform place = beside ? row : Line(block, "Lugar del timbre");
+                    Moves.StampHit(ChildhoodStamp(place, arrow + step.Stamp, ink, fill, beside && step.People.Count > 0 ? TextSize.Emphasis : TextSize.Row), 0.55f);
+                }
             }
 
             RectTransform gap = UiFactory.Child(block, "Aire");
             gap.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
-            UnityEngine.UI.Button button = Button(block, next, ButtonKind.Primary, onNext);
-            if (step.Kind == ChildhoodStepView.Kept)
-            {
-                // Sobre el bloque amarillo el botón amarillo no se vería.
-                button.GetComponent<Image>().color = Theme.Brand;
-                button.GetComponentInChildren<TextMeshProUGUI>().color = Theme.BrandInk;
-            }
-
+            ChildhoodNext(block, next, ink, fill, onNext);
             return block;
         }
 
-        /// <summary>Con quién fue: su foto carnet con la edad que tenía, su nombre y qué es tuyo.</summary>
-        private static void ChildhoodPeople(Transform parent, IReadOnlyList<HomeMemberView> people, IReadOnlyList<Texture> faces, Color ink)
+        /// <summary>"Seguir": del color del bloque, con borde y letra de su tinta. No suena aquí: suena el cambio de página.</summary>
+        private static void ChildhoodNext(Transform parent, string text, Color ink, Color fill, UnityAction onClick)
         {
-            RectTransform line = Line(parent, "Con quién");
-            line.GetComponent<HorizontalLayoutGroup>().spacing = 20;
-            for (int i = 0; i < people.Count; i++)
-            {
-                Carnet(line, faces[i], ChildhoodFaceWidth);
-                RectTransform who = Stack(line, "Nombre", 0);
-                who.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-                UiFactory.Label(who, FirstName(people[i].Name), TextSize.Body, ink, FontStyles.Bold);
-                if (people[i].Relation.Length > 0)
-                {
-                    UiFactory.Label(who, people[i].Relation, TextSize.Note, ink);
-                }
-            }
+            RectTransform rect = UiFactory.Column(parent, "Seguir", 20, 0);
+            rect.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
+            rect.gameObject.AddComponent<LayoutElement>().minHeight = 155;
+            Image edge = Framed(rect, ink, fill, ChildhoodCorner, 6f);
+            UiFactory.Label(rect, text, TextSize.Title, ink, FontStyles.Normal, Face.Title).alignment = TextAlignmentOptions.Center;
+            UnityEngine.UI.Button button = rect.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = edge;
+            button.onClick.AddListener(onClick);
+        }
+
+        /// <summary>El timbre de un momento: redondeado, con la letra de los títulos y un poco girado. Al lado de una cara va un poco más chico.</summary>
+        private static RectTransform ChildhoodStamp(Transform parent, string text, Color ink, Color fill, int size)
+        {
+            RectTransform stamp = Line(parent, "Timbre");
+            stamp.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(36, 36, 18, 18);
+            Framed(stamp, ink, fill, 17f, 8f).raycastTarget = false;
+            KeepWhole(UiFactory.Label(stamp, text, size, ink, FontStyles.UpperCase, Face.Title));
+            stamp.gameObject.AddComponent<LayoutElement>().flexibleWidth = 0;
+            stamp.localEulerAngles = new Vector3(0f, 0f, 4f);
+            return stamp;
+        }
+
+        /// <summary>Con quién fue: su cara con la edad que tenía, en un círculo de borde blanco, y su nombre.</summary>
+        private static void ChildhoodPerson(Transform parent, Texture face, string name, Color ink)
+        {
+            RectTransform who = Line(parent, name);
+            who.GetComponent<HorizontalLayoutGroup>().spacing = 25;
+            RingedFace(who, face, ChildhoodFace);
+            KeepWhole(UiFactory.Label(who, name, TextSize.Subtitle, ink));
+        }
+
+        /// <summary>Una cara redonda con un borde blanco pegado.</summary>
+        private static void RingedFace(Transform parent, Texture face, float size)
+        {
+            RectTransform box = UiFactory.Child(parent, "Cara con borde");
+            LayoutElement fit = box.gameObject.AddComponent<LayoutElement>();
+            fit.minWidth = fit.preferredWidth = fit.minHeight = fit.preferredHeight = size;
+            fit.flexibleWidth = 0;
+            Centered(box, "Borde", size, Color.white);
+            RectTransform inside = FaceShape(box, face, size - 16f);
+            inside.anchorMin = inside.anchorMax = new Vector2(0.5f, 0.5f);
+            inside.anchoredPosition = Vector2.zero;
         }
 
         private static string FirstName(string name)
@@ -204,20 +234,38 @@ namespace MistakesLife.Unity
         /// El carnet con que llegas al último año: tu foto, con quién vives, cuatro barras que se llenan al
         /// llegar y tus notas de cada año.
         /// </summary>
-        public static RectTransform ChildhoodCarnet(Transform parent, ChildhoodCarnetView carnet, Texture photo)
+        public static RectTransform ChildhoodCarnet(Transform parent, ChildhoodCarnetView carnet, Texture photo, Texture? homeFace)
         {
-            RectTransform card = UiFactory.Column(parent, "Carnet", 44, 34, Theme.Card);
+            RectTransform card = UiFactory.Column(parent, "Carnet", 44, 42);
+            Soft(card.gameObject, Theme.Card).raycastTarget = false;
 
             RectTransform top = Line(card, "Quién eres");
-            top.GetComponent<HorizontalLayoutGroup>().spacing = 36;
-            Carnet(top, photo, 290);
-            RectTransform who = Stack(top, "Datos", 10);
-            who.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(who, carnet.You.Name, TextSize.BigTitle, Theme.Ink, FontStyles.Normal, Face.Title);
-            UiFactory.Label(who, carnet.Place, TextSize.Body, Theme.Ink);
-            UiFactory.Label(who, carnet.Home, TextSize.Body, Theme.MutedInk);
+            top.GetComponent<HorizontalLayoutGroup>().spacing = 39;
+            top.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
+            RectTransform frame = UiFactory.Child(top, "Tu foto");
+            LayoutElement frameSize = frame.gameObject.AddComponent<LayoutElement>();
+            frameSize.minWidth = frameSize.preferredWidth = 310;
+            frameSize.minHeight = frameSize.preferredHeight = 377;
+            frameSize.flexibleWidth = 0;
+            Soft(frame.gameObject, Theme.PhotoEmpty, 22f).raycastTarget = false;
+            frame.gameObject.AddComponent<Mask>();
+            CoverImage(frame, "Foto", photo, 0.5f);
 
-            RectTransform stats = Stack(card, "Cómo estás", 18);
+            RectTransform who = Stack(top, "Datos", 14);
+            who.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            string first = FirstName(carnet.You.Name);
+            UiFactory.Label(who, first + "\n" + carnet.You.Name.Substring(first.Length).TrimStart(), TextSize.BigTitle, Theme.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(who, carnet.Place, TextSize.Subtitle, Theme.Ink);
+            RectTransform home = Line(who, "Con quién vives");
+            home.GetComponent<HorizontalLayoutGroup>().spacing = 19;
+            if (homeFace != null)
+            {
+                RingedFace(home, homeFace, 94f);
+            }
+
+            UiFactory.Label(home, carnet.Home, TextSize.Subtitle, Theme.Ink).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+
+            RectTransform stats = Stack(card, "Cómo estás", 40);
             for (int i = 0; i < carnet.Stats.Count; i++)
             {
                 ChildhoodStat(stats, carnet.Stats[i], 0.15f * i);
@@ -225,35 +273,34 @@ namespace MistakesLife.Unity
 
             if (carnet.Average.Length > 0)
             {
-                Rule(card);
+                SettingRule(card);
                 RectTransform marks = Line(card, "Notas");
-                TextMeshProUGUI title = UiFactory.Label(marks, carnet.AverageTitle, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
-                title.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-                KeepWhole(UiFactory.Label(marks, carnet.Average, TextSize.Amount, Theme.Ink, FontStyles.Normal, Face.Title));
-                ChildhoodYears(card, carnet.Years);
+                marks.GetComponent<HorizontalLayoutGroup>().spacing = 44;
+                marks.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.LowerLeft;
+                RectTransform average = Stack(marks, "Promedio", 0);
+                KeepWhole(UiFactory.Label(average, carnet.Average, TextSize.Score, Theme.Ink, FontStyles.Normal, Face.Title));
+                KeepWhole(UiFactory.Label(average, carnet.AverageTitle, TextSize.Emphasis, Theme.Ink));
+                ChildhoodYears(marks, carnet.Years);
             }
 
             return card;
         }
 
-        /// <summary>Una barra del carnet: su nombre, la barra que se llena y el número que sube. Si está baja, lo dice.</summary>
+        /// <summary>Una barra del carnet: su nombre, la barra que se llena y el número que sube. Si está baja va en rojo; el largo y el número dicen lo mismo sin el color.</summary>
         private static void ChildhoodStat(Transform parent, ChildhoodStatView stat, float delay)
         {
             Color tint = stat.IsLow ? Theme.Bad : Theme.StatFill;
             RectTransform row = Line(parent, stat.Label);
-            TextMeshProUGUI label = UiFactory.Label(row, stat.IsLow ? stat.Label + ", " + stat.LowWord : stat.Label, TextSize.Body, stat.IsLow ? Theme.Bad : Theme.Ink, stat.IsLow ? FontStyles.Bold : FontStyles.Normal);
+            TextMeshProUGUI label = UiFactory.Label(row, stat.Label, TextSize.Subtitle, Theme.Ink);
             LayoutElement labelSize = label.gameObject.AddComponent<LayoutElement>();
-            labelSize.minWidth = labelSize.preferredWidth = Settings.Scaled(300);
+            labelSize.minWidth = labelSize.preferredWidth = Settings.Scaled(236);
             labelSize.flexibleWidth = 0;
 
-            RectTransform bar = Meter(row, stat.Value / 100f, RowTone.Normal);
-            bar.GetComponent<LayoutElement>().flexibleWidth = 1;
-            bar.GetComponent<Image>().color = Theme.BarBack;
+            RectTransform bar = SoftMeter(row, stat.Value / 100f, tint, Theme.BarBack, null);
             var fill = (RectTransform)bar.Find("Relleno");
-            fill.GetComponent<Image>().color = tint;
             Moves.Run(fill.gameObject, 0.7f, t => fill.anchorMax = new Vector2(Mathf.Clamp01(stat.Value / 100f) * t, 1f), delay);
 
-            TextMeshProUGUI number = UiFactory.Label(row, stat.Value.ToString(CultureInfo.InvariantCulture), TextSize.Emphasis, stat.IsLow ? Theme.Bad : Theme.Ink, FontStyles.Normal, Face.Title);
+            TextMeshProUGUI number = UiFactory.Label(row, stat.Value.ToString(CultureInfo.InvariantCulture), TextSize.Subtitle, stat.IsLow ? Theme.Bad : Theme.Ink, FontStyles.Normal, Face.Title);
             number.alignment = TextAlignmentOptions.Right;
             LayoutElement numberSize = number.gameObject.AddComponent<LayoutElement>();
             numberSize.minWidth = numberSize.preferredWidth = Settings.Scaled(90);
@@ -265,15 +312,16 @@ namespace MistakesLife.Unity
         {
             RectTransform line = Line(parent, "Cada año");
             HorizontalLayoutGroup layout = line.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 10;
+            layout.spacing = 11;
             layout.childForceExpandWidth = true;
             layout.childAlignment = TextAnchor.LowerLeft;
-            line.gameObject.AddComponent<LayoutElement>().minHeight = ChildhoodYearsHeight;
+            LayoutElement room = line.gameObject.AddComponent<LayoutElement>();
+            room.minHeight = ChildhoodYearsHeight;
+            room.flexibleWidth = 1;
             for (int i = 0; i < years.Count; i++)
             {
                 RectTransform bar = UiFactory.Child(line, years[i].Mark);
-                Image color = bar.gameObject.AddComponent<Image>();
-                color.color = years[i].IsLastStage ? Theme.StatFill : Theme.BarBefore;
+                Image color = Soft(bar.gameObject, years[i].IsLastStage ? Theme.Good : Theme.BarBefore, 8f);
                 color.raycastTarget = false;
                 LayoutElement size = bar.gameObject.AddComponent<LayoutElement>();
                 float height = ChildhoodYearsHeight * years[i].Height;

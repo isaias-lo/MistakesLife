@@ -21,8 +21,26 @@ namespace MistakesLife.Unity
         private const float LowTableTop = 0.46f;
         private const float StoveTop = 0.93f;
 
+        /// <summary>La altura de la espalda de quien está acostado, hasta dónde llega su cabeza y el medio de la cama de adulto.</summary>
+        private const float BedTop = 0.585f;
+        private const float PillowTop = 0.92f;
+        private const float AdultBed = 0.3f;
+
         /// <summary>Lo más que se gira la cabeza sin que se vea forzado.</summary>
         private const float MaxLook = 65f;
+
+        /// <summary>La luz tibia del velador, para que en penumbra se vea la cara de quien está en cama.</summary>
+        private static void BedLamp(Transform bed)
+        {
+            Light lamp = new GameObject("Luz del velador").AddComponent<Light>();
+            lamp.transform.SetParent(bed, false);
+            lamp.transform.localPosition = new Vector3(1.36f, 1.15f, 0.75f);
+            lamp.type = LightType.Point;
+            lamp.color = new Color(1f, 0.78f, 0.52f);
+            lamp.range = 3.2f;
+            lamp.intensity = 1.1f;
+            lamp.shadows = LightShadows.None;
+        }
 
         public static void Build(ShapeKit kit, HomeView home, Anchors anchors)
         {
@@ -68,6 +86,15 @@ namespace MistakesLife.Unity
                         onFloor++;
                         Models.Put(kit, low, "gente.cuaderno", new Vector3(side, 0.44f, 0.27f), 0f);
                         Person(kit, member, i, low, new Vector3(side, 0f, 0.60f), 0f, new PersonStance(PersonDoing.StudyFloor, 0f, LowTableTop));
+                        break;
+
+                    case HomeActivity.Rest when home.PlayerStage != LifeStage.Baby:
+                        // En cama, boca arriba y con la cabeza en la almohada; la frazada le llega al pecho.
+                        Transform bed = anchors["ancla.cama"];
+                        float across = desk ? 0f : AdultBed;
+                        Models.Put(kit, bed, "gente.frazada", new Vector3(across, 0f, 0f), 0f);
+                        Person(kit, member, i, bed, new Vector3(across, BedTop, PillowTop - (float)member.Height), Quaternion.Euler(90f, 0f, 0f), new PersonStance(PersonDoing.Rest));
+                        BedLamp(bed);
                         break;
 
                     default:
@@ -175,7 +202,10 @@ namespace MistakesLife.Unity
         /// <summary>
         /// La persona dentro de "familia.&lt;id&gt;", para poder tocarla y destacarla cuando un momento pasa con ella.
         /// </summary>
-        private static void Person(ShapeKit kit, HomeMemberView member, int index, Transform anchor, Vector3 at, float turn, PersonStance stance)
+        private static void Person(ShapeKit kit, HomeMemberView member, int index, Transform anchor, Vector3 at, float turn, PersonStance stance) =>
+            Person(kit, member, index, anchor, at, Quaternion.Euler(0f, turn, 0f), stance);
+
+        private static void Person(ShapeKit kit, HomeMemberView member, int index, Transform anchor, Vector3 at, Quaternion turn, PersonStance stance)
         {
             var holder = new GameObject(RoomBuilder.FamilyPrefix + member.Id.ToString(CultureInfo.InvariantCulture));
             holder.transform.SetParent(anchor, false);
@@ -183,7 +213,7 @@ namespace MistakesLife.Unity
             kit.Parent = holder.transform;
             try
             {
-                RoomBuilder.Person(kit, member, at, index, Quaternion.Euler(0f, turn, 0f), stance);
+                RoomBuilder.Person(kit, member, at, index, turn, stance);
             }
             finally
             {

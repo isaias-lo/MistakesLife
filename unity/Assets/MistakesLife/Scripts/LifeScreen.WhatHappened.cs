@@ -161,6 +161,9 @@ namespace MistakesLife.Unity
 
             // Nació tu guagua: al cerrar la carta, a ponerle nombre (D8-5c-2). Se puede dejar para después.
             _childName.Show(_presenter!);
+
+            // Fuiste al médico: te dice qué tienes y por qué te pasó (boceto 2D del 27-12-2026).
+            _health.ShowWhy(_presenter!);
         }
     }
 }

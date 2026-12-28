@@ -39,6 +39,9 @@ namespace MistakesLife.Core.Characters
         public const string Videos = "mitubo";
         public const string Home = "casa";
 
+        /// <summary>Una enfermedad que dejaste pasar: se nombra sin diagnóstico, porque ningún médico te lo dijo.</summary>
+        public const string Untreated = "sin_tratar";
+
         /// <summary>Lo que cambió sin que nadie anotara la causa.</summary>
         public const string Other = "otro";
 

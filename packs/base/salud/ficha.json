@@ -94,8 +94,17 @@
           "id": "causa.sin_energia",
           "si": "jugador.energia < 35",
           "por": 1.5
+        },
+        {
+          "id": "causa.salud_baja",
+          "si": "jugador.meses_salud_baja >= 3",
+          "por": 1.5
         }
-      ]
+      ],
+      "sin_tratar": {
+        "se_pasa": 0.95,
+        "salud_mes": 1
+      }
     },
     {
       "id": "diagnostico.influenza",
@@ -117,8 +126,31 @@
           "id": "causa.sin_energia",
           "si": "jugador.energia < 35",
           "por": 1.5
+        },
+        {
+          "id": "causa.salud_baja",
+          "si": "jugador.meses_salud_baja >= 3",
+          "por": 1.5
         }
-      ]
+      ],
+      "sin_tratar": {
+        "se_pasa": 0.9,
+        "salud_mes": 4,
+        "se_complica": [
+          {
+            "desde": 0,
+            "prob": 0.006
+          },
+          {
+            "desde": 50,
+            "prob": 0.011
+          },
+          {
+            "desde": 65,
+            "prob": 0.09
+          }
+        ]
+      }
     },
     {
       "id": "diagnostico.gastroenteritis",
@@ -134,8 +166,17 @@
           "id": "causa.mala_alimentacion",
           "si": "jugador.riesgo('riesgo.alimentacion') == 'alto'",
           "por": 1.4
+        },
+        {
+          "id": "causa.salud_baja",
+          "si": "jugador.meses_salud_baja >= 3",
+          "por": 1.5
         }
-      ]
+      ],
+      "sin_tratar": {
+        "se_pasa": 0.95,
+        "salud_mes": 2
+      }
     },
     {
       "id": "diagnostico.lumbago",
@@ -157,8 +198,17 @@
           "id": "causa.sin_energia",
           "si": "jugador.energia < 35",
           "por": 1.5
+        },
+        {
+          "id": "causa.salud_baja",
+          "si": "jugador.meses_salud_baja >= 3",
+          "por": 1.5
         }
-      ]
+      ],
+      "sin_tratar": {
+        "se_pasa": 0.5,
+        "salud_mes": 3
+      }
     },
     {
       "id": "diagnostico.tendinitis",
@@ -176,7 +226,11 @@
           "si": "jugador.oficio == 'oficio.garzon'",
           "por": 1.5
         }
-      ]
+      ],
+      "sin_tratar": {
+        "se_pasa": 0.3,
+        "salud_mes": 2
+      }
     },
     {
       "id": "diagnostico.estres",
@@ -199,7 +253,11 @@
           "si": "!jugador.trabaja && jugador.semanas_buscando >= 12",
           "por": 1.5
         }
-      ]
+      ],
+      "sin_tratar": {
+        "se_pasa": 0.2,
+        "salud_mes": 3
+      }
     },
     {
       "id": "diagnostico.depresion",
@@ -257,7 +315,11 @@
           "si": "jugador.tiene('terapia.alta')",
           "por": 0.64
         }
-      ]
+      ],
+      "sin_tratar": {
+        "se_pasa": 0.1,
+        "salud_mes": 4
+      }
     },
     {
       "id": "diagnostico.insomnio",
@@ -285,7 +347,11 @@
           "si": "jugador.noches_del_mes >= 8",
           "por": 1.5
         }
-      ]
+      ],
+      "sin_tratar": {
+        "se_pasa": 0.2,
+        "salud_mes": 2
+      }
     },
     {
       "id": "diagnostico.clamidia",
@@ -297,7 +363,11 @@
           "si": "jugador.semanas_sin_condon != nada && jugador.semanas_sin_condon < 8",
           "por": 10.0
         }
-      ]
+      ],
+      "sin_tratar": {
+        "se_pasa": 0.05,
+        "salud_mes": 2
+      }
     },
     {
       "id": "diagnostico.gonorrea",
@@ -309,7 +379,11 @@
           "si": "jugador.semanas_sin_condon != nada && jugador.semanas_sin_condon < 8",
           "por": 10.0
         }
-      ]
+      ],
+      "sin_tratar": {
+        "se_pasa": 0.05,
+        "salud_mes": 3
+      }
     },
     {
       "id": "diagnostico.sifilis",
@@ -321,7 +395,11 @@
           "si": "jugador.semanas_sin_condon != nada && jugador.semanas_sin_condon < 8",
           "por": 10.0
         }
-      ]
+      ],
+      "sin_tratar": {
+        "se_pasa": 0.02,
+        "salud_mes": 3
+      }
     }
   ],
   "riesgos": [

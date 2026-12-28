@@ -153,6 +153,10 @@ namespace MistakesLife.Core.Saving
 
         public int SadMonths { get; set; }
 
+        public int WeakMonths { get; set; }
+
+        public UntreatedIllnessData? Untreated { get; set; }
+
         /// <summary>Las cuentas atrasadas (desde la versión 56).</summary>
         public decimal UnpaidBills { get; set; }
 

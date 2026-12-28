@@ -41,6 +41,7 @@
     "lugar": "lugar.dinero",
     "a_pedido": {
       "texto": "accion.dinero.revisar_gastos_personales",
+      "icono": "recibo",
       "por_ano": "si(jugador.meses_en_rojo > 0, 1, 0.15) + jugador.responsabilidad / 400"
     },
     "condiciones": "(jugador.trabaja || jugador.tiene('vive_independiente')) && jugador.servicio('servicio.personales') != nada",

@@ -35,6 +35,18 @@ namespace MistakesLife.Unity
             return image;
         }
 
+        /// <summary>Un fondo blando con borde, como lo que no es lo principal en los bocetos. Devuelve el relleno (lo que se aprieta).</summary>
+        public static Image Framed(GameObject target, Color border, Color fill, float corner, float thick = 4f)
+        {
+            Soft(target, border, corner).raycastTarget = false;
+            RectTransform inside = UiFactory.Child(target.transform, "Relleno");
+            inside.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(inside);
+            inside.offsetMin = new Vector2(thick, thick);
+            inside.offsetMax = new Vector2(-thick, -thick);
+            return Soft(inside.gameObject, fill, corner - thick);
+        }
+
         /// <summary>
         /// La cabecera liviana: Volver en un círculo, el nombre y, a la derecha, la pastilla con el tiempo libre que te queda,
         /// clara y con el rosa solo en el reloj (se toca y abre "Tu tiempo libre").
@@ -277,19 +289,20 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Un botón blando con su texto al centro y su costo debajo: amarillo lo principal, con borde lo otro.</summary>
-        public static UnityEngine.UI.Button SoftButton(Transform parent, string text, bool main, UnityAction onClick, int freeTime = 0, string? price = null, string? icon = null)
+        public static UnityEngine.UI.Button SoftButton(Transform parent, string text, bool main, UnityAction onClick, int freeTime = 0, string? price = null, string? icon = null, bool onNote = false)
         {
             RectTransform rect = UiFactory.Column(parent, text, 0, 4);
             VerticalLayoutGroup layout = rect.GetComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(26, 26, 20, 20);
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childForceExpandWidth = true;
-            Image back = Soft(rect.gameObject, main ? Theme.Accent : Theme.Option, 40f);
+            Image back = onNote || main ? Soft(rect.gameObject, onNote ? Theme.Brand : Theme.Accent, 40f)
+                : Framed(rect.gameObject, Theme.Rule, Theme.Card, 40f);
             LayoutElement size = rect.gameObject.AddComponent<LayoutElement>();
             size.minHeight = 140f;
             size.minWidth = size.preferredWidth = 0f;
             size.flexibleWidth = 1f;
-            Color ink = main ? Theme.AccentText : Theme.Ink;
+            Color ink = onNote ? Theme.BrandInk : main ? Theme.AccentText : Theme.Ink;
             if (icon != null)
             {
                 RectTransform line = Line(rect, "Icono y texto");
@@ -504,6 +517,13 @@ namespace MistakesLife.Unity
             dashSize.minWidth = dashSize.preferredWidth = 122f;
             dashSize.minHeight = dashSize.preferredHeight = 14f;
 
+            body = ScrollBody(box, 26, SheetMax);
+            return layer;
+        }
+
+        /// <summary>El contenido de una ventanita: crece con lo que tiene y, pasado su máximo, se desliza por dentro.</summary>
+        private static RectTransform ScrollBody(RectTransform box, int spacing, float max)
+        {
             RectTransform view = UiFactory.Child(box, "Vista");
             view.gameObject.AddComponent<RectMask2D>();
             Image drag = view.gameObject.AddComponent<Image>();
@@ -511,7 +531,7 @@ namespace MistakesLife.Unity
             ScrollRect scroll = view.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
-            body = UiFactory.Column(view, "Contenido", 0, 26);
+            RectTransform body = UiFactory.Column(view, "Contenido", 0, spacing);
             body.anchorMin = new Vector2(0f, 1f);
             body.anchorMax = new Vector2(1f, 1f);
             body.pivot = new Vector2(0.5f, 1f);
@@ -521,8 +541,8 @@ namespace MistakesLife.Unity
             scroll.content = body;
             SheetHeight height = view.gameObject.AddComponent<SheetHeight>();
             height.Content = body;
-            height.Max = SheetMax;
-            return layer;
+            height.Max = max;
+            return body;
         }
 
         /// <summary>Un recorte de lo último que vivieron: la foto del lugar al lado y lo que pasó.</summary>

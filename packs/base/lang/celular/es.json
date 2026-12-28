@@ -174,5 +174,14 @@
   "opcion.celular.instante.no": "Por ahora no",
   "evento.celular.flechazo": "{persona} te muestra su celular: \"Así conocí a la persona con la que estoy saliendo. ¿Por qué no te bajas Flechazo? Es mirar perfiles y ver qué pasa.\"",
   "opcion.celular.flechazo.bajar": "Bajarla y armar tu perfil",
-  "opcion.celular.flechazo.no": "Prefieres conocer gente en persona"
+  "opcion.celular.flechazo.no": "Prefieres conocer gente en persona",
+  "ui.celular.fondo_casa": "Tu casa",
+  "ui.celular.widget.te_espera": "Mensajito · 1 te espera",
+  "ui.celular.widget.te_esperan": "Mensajito · {0} te esperan",
+  "ui.celular.widget.tambien_uno": "{0} también te escribió",
+  "ui.celular.widget.tambien_dos": "{0} y {1} también te escribieron",
+  "ui.celular.widget.correo_uno": "Correo · 1 sin leer",
+  "ui.celular.widget.correo": "Correo · {0} sin leer",
+  "ui.celular.widget.leer": "Leer",
+  "ui.celular.widget.responder": "Responder"
 }

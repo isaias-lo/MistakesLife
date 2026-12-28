@@ -5,6 +5,7 @@
     "lugar": "lugar.sala",
     "a_pedido": {
       "texto": "accion.colegio.copiar",
+      "icono": "ojo",
       "por_ano": "0.3 + (100 - jugador.responsabilidad) / 150"
     },
     "condiciones": "jugador.en_clases && jugador.prueba_anunciada && !jugador.copiando && jugador.edad >= 10 && jugador.edad < 19",
@@ -42,6 +43,7 @@
     "lugar": "lugar.colegio",
     "a_pedido": {
       "texto": "accion.colegio.cimarra",
+      "icono": "puerta",
       "por_ano": "(100 - jugador.responsabilidad) / 60 + jugador.apertura / 200"
     },
     "condiciones": "jugador.en_clases && jugador.edad >= 13 && jugador.edad < 19",

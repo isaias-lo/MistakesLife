@@ -17,7 +17,7 @@ namespace MistakesLife.Unity
     public sealed class ChildhoodScreen
     {
         /// <summary>Qué parte del alto ocupa la foto (la de abajo la tapa el bloque).</summary>
-        private const float PhotoFrom = 0.42f;
+        private const float PhotoFrom = 0.443f;
 
         /// <summary>Qué parte del ancho, a la izquierda de la foto, vuelve al momento anterior.</summary>
         private const float BackWidth = 0.3f;
@@ -90,14 +90,22 @@ namespace MistakesLife.Unity
 
             _faces ??= new PeoplePhotos(_studioOwner);
             var faces = new List<Texture>();
+            var names = new List<string>();
             foreach (HomeMemberView person in step.People)
             {
                 faces.Add(_faces.Of(person));
+                names.Add(NameOf(step, person));
             }
 
-            Pieces.ChildhoodBlock(_page!, step, ageBefore, _step % 2 == 0, faces, _presenter.Text("ui.infancia.seguir"), Next);
+            Pieces.ChildhoodBlock(_page!, step, ageBefore, _step % 2 == 0, faces, names, _presenter.Text("ui.infancia.seguir"), Next);
             Pieces.ChildhoodSkip(_page!, _presenter.Text("ui.infancia.saltar"), () => Go(_childhood.Steps.Count));
         }
+
+        /// <summary>Al nacer, por lo que es tuyo ("tu mamá"); después, por su nombre.</summary>
+        private string NameOf(ChildhoodStepView step, HomeMemberView person) =>
+            step.Kind == ChildhoodStepView.Birth && person.Relation.Length > 0
+                ? string.Format(System.Globalization.CultureInfo.InvariantCulture, _presenter.Text("ui.infancia.tu"), person.Relation.ToLowerInvariant())
+                : person.Name.Split(' ')[0];
 
         private Texture PhotoOf(ChildhoodStepView step)
         {
@@ -117,30 +125,34 @@ namespace MistakesLife.Unity
             Image back = _page!.gameObject.AddComponent<Image>();
             back.color = Theme.Brand;
             VerticalLayoutGroup layout = _page.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(0, 0, 84, 0);
+            layout.padding = new RectOffset(0, 0, 85, 0);
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = false;
 
             ChildhoodCarnetView carnet = _childhood.Carnet;
-            RectTransform body = UiFactory.ScrollColumn(_page, "Carnet", 44, 34);
+            RectTransform body = UiFactory.ScrollColumn(_page, "Carnet", 44, 52);
             body.parent!.parent!.GetComponent<Image>().color = Color.clear;
+            Color ink = Theme.ChildhoodInk(ChildhoodStepView.Birth, false);
             if (_childhood.Alive)
             {
-                UiFactory.Label(body, carnet.Title, TextSize.Cover, Theme.BrandInk, FontStyles.Normal, Face.Title);
+                UiFactory.Label(body, carnet.Title, TextSize.Cover, ink, FontStyles.Normal, Face.Title);
                 _faces ??= new PeoplePhotos(_studioOwner);
-                Moves.FadeIn(Pieces.ChildhoodCarnet(body, carnet, _faces.Of(carnet.You)).gameObject, 0.4f);
-                UiFactory.Label(body, carnet.NextTitle, TextSize.Title, Theme.Accent, FontStyles.Normal, Face.Title);
-                UiFactory.Label(body, carnet.Next, TextSize.Subtitle, Theme.BrandInk);
+                Moves.FadeIn(Pieces.ChildhoodCarnet(body, carnet, _faces.Of(carnet.You), carnet.HomeFace == null ? null : _faces.Of(carnet.HomeFace)).gameObject, 0.4f);
+                RectTransform next = UiFactory.Column(body, "Lo que viene", 0, 0);
+                next.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(11, 11, 70, 0);
+                // La negrita de lo que viene la pone la frase misma.
+                UiFactory.Label(next, carnet.NextTitle + "\n" + carnet.Next, TextSize.BigTitle, ink).richText = true;
             }
             else
             {
-                UiFactory.Label(body, _presenter.Text("ui.infancia.termino"), TextSize.Cover, Theme.BrandInk, FontStyles.Normal, Face.Title);
+                UiFactory.Label(body, _presenter.Text("ui.infancia.termino"), TextSize.Cover, ink, FontStyles.Normal, Face.Title);
             }
 
             RectTransform bottom = UiFactory.Column(_page, "Empezar", 44, 0);
-            Pieces.Button(bottom, _presenter.Text(_childhood.Alive ? "ui.infancia.empezar" : "ui.infancia.seguir"), ButtonKind.Primary, () =>
+            bottom.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(44, 44, 28, 60);
+            Pieces.CoverButton(bottom, _presenter.Text(_childhood.Alive ? "ui.infancia.empezar" : "ui.infancia.seguir"), true, () =>
             {
                 Close();
                 _done();

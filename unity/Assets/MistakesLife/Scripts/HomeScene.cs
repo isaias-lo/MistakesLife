@@ -49,6 +49,13 @@ namespace MistakesLife.Unity
         /// grande (D7a-5e) se aleja para que quepa entera, con su terraza o su patio.
         /// </summary>
         private Vector3 _roomShift;
+
+        /// <summary>Dónde está la cama si el jugador está en ella, enfermo; null si no.</summary>
+        private Vector3? _sickbed;
+
+        /// <summary>Adónde se mira al estar en cama (el pecho y el velador) y desde dónde.</summary>
+        private static readonly Vector3 SickbedCenter = new Vector3(0.5f, 0.6f, 0.3f);
+        private static readonly Vector3 SickbedEye = new Vector3(-0.92f, 1.65f, -1.98f);
         private float _roomZoom = 1f;
         private Vector3 _visitShift;
         private float _visitZoom = 1f;
@@ -138,6 +145,59 @@ namespace MistakesLife.Unity
                 _yaw = 0f;
                 ApplyMode();
             }
+        }
+
+        private bool _closeUp;
+        private string _me = string.Empty;
+
+        /// <summary>De cerca, con tu gente llenando la imagen: así se ve tu casa en la portada del menú.</summary>
+        public bool CloseUp
+        {
+            get => _closeUp;
+            set
+            {
+                _closeUp = value;
+                ApplyMode();
+            }
+        }
+
+        private static string MemberId(HomeView home)
+        {
+            foreach (HomeMemberView member in home.Members)
+            {
+                if (member.IsPlayer)
+                {
+                    return member.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+            }
+
+            return string.Empty;
+        }
+
+        /// <summary>El punto entre tú y el resto de tu casa, a la altura del pecho. Falso si no estás.</summary>
+        private bool MiddleOfPeople(out Vector3 middle)
+        {
+            middle = default;
+            Transform? me = FindIn(_room, _me);
+            if (me == null || !RoomBuilder.Measure(_room, me, string.Empty, out Bounds mine))
+            {
+                return false;
+            }
+
+            Vector3 all = Vector3.zero;
+            int count = 0;
+            foreach (Transform item in _room.GetComponentsInChildren<Transform>(true))
+            {
+                if (item.name.StartsWith(RoomBuilder.FamilyPrefix, System.StringComparison.Ordinal) && RoomBuilder.Measure(_room, item, string.Empty, out Bounds body))
+                {
+                    all += body.center;
+                    count++;
+                }
+            }
+
+            middle = Vector3.Lerp(mine.center, all / count, 0.4f);
+            middle.y = mine.min.y + 0.8f;
+            return true;
         }
 
         /// <summary>Cómo suena lo que se está viendo (D16b): un lugar de <see cref="SoundScape"/>.</summary>
@@ -485,6 +545,7 @@ namespace MistakesLife.Unity
             }
 
             _shown = signature;
+            _me = RoomBuilder.FamilyPrefix + MemberId(home);
             _homeHeard = SoundScape.OfHome(home.Members.Count);
             _workHeard = workplace == null ? SoundScape.QuietRoom : SoundScape.OfWork(OfficeBuilder.PlaceOf(workplace));
             Clear();
@@ -497,6 +558,15 @@ namespace MistakesLife.Unity
             HomePeople.Build(_kit, home, anchors);
             SceneObjectBuilder.BuildRoomObjects(_kit, home, anchors);
             (_roomShift, _roomZoom) = RoomBuilder.Frame(_room, home);
+            _sickbed = null;
+            foreach (HomeMemberView member in home.Members)
+            {
+                if (member.IsPlayer && member.Activity == HomeActivity.Rest && home.PlayerStage != LifeStage.Baby)
+                {
+                    _sickbed = anchors["ancla.cama"].position;
+                }
+            }
+
             GroundShadow.Build(_kit, _room, first);
 
             _kit.Parent = _block;
@@ -516,15 +586,24 @@ namespace MistakesLife.Unity
         /// El ánimo del jugador se nota en la luz: con felicidad baja el cielo se nubla y
         /// el sol baja; desde 60 hacia arriba, día despejado. Es solo cómo se ve el número.
         /// </summary>
-        public void SetMood(int happiness)
+        public void SetMood(int happiness, bool sick = false)
         {
-            _clear = Mathf.Clamp01(happiness / 60f);
+            // Enfermo, la casa se ve apagada aunque andes contento (idea 24).
+            _clear = Mathf.Clamp01(happiness / 60f) * (sick ? 0f : 1f);
+            _sick = sick;
             ApplyLight();
         }
 
         /// <summary>La estación que se ve (null: todavía ninguna) y qué tan despejado está el ánimo, de 0 a 1.</summary>
         private Season? _season;
         private float _clear = 1f;
+
+        private bool _sick;
+
+        /// <summary>Cuánta luz queda en la casa cuando dejaste pasar una enfermedad: en penumbra, pero se ve todo.</summary>
+        private const float SickSun = 0.5f;
+        private const float SickAmbient = 0.62f;
+        private static readonly Color SickSky = new Color(0.36f, 0.38f, 0.40f);
 
         /// <summary>Pone el cielo, el sol y la luz de las sombras según la estación (D16b) y el ánimo del jugador.</summary>
         private void ApplyLight()
@@ -535,6 +614,12 @@ namespace MistakesLife.Unity
             _sun.intensity = Mathf.Lerp(light.Strength * 0.67f, light.Strength, _clear);
             _sun.transform.rotation = Quaternion.Euler(light.Height, -30f, 0f);
             RenderSettings.ambientLight = light.Ambient;
+            if (_sick)
+            {
+                _camera.backgroundColor = SickSky;
+                _sun.intensity *= SickSun;
+                RenderSettings.ambientLight = light.Ambient * SickAmbient;
+            }
         }
 
         /// <summary>
@@ -686,11 +771,25 @@ namespace MistakesLife.Unity
                 _ => (new Vector3(3.6f, 5.4f, -6.4f), new Vector3(-0.2f, 0.5f, 0.5f)),
             };
 
-            if (_view == SceneView.Room)
+            if (_view == SceneView.Room && _sickbed.HasValue)
             {
-                Vector3 offset = (eye - center) * _roomZoom;
-                center += _roomShift;
-                eye = center + offset;
+                // En cama se mira de cerca, desde los pies, con el velador al otro lado (boceto 2A del 27-12-2026).
+                center = _sickbed.Value + SickbedCenter;
+                eye = center + SickbedEye;
+            }
+            else if (_view == SceneView.Room)
+            {
+                if (_closeUp && MiddleOfPeople(out Vector3 middle))
+                {
+                    center = middle;
+                    eye = center + new Vector3(1.7f, 3.1f, -3.1f);
+                }
+                else
+                {
+                    Vector3 offset = (eye - center) * _roomZoom;
+                    center += _roomShift;
+                    eye = center + offset;
+                }
             }
             else if (_view == SceneView.Visit)
             {

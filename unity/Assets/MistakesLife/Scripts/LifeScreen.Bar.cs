@@ -299,7 +299,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            Pieces.SoftSection(box, presenter.Text("ui.salida.titulo"));
+            UiFactory.Label(box, presenter.Text("ui.salida.titulo"), TextSize.Subtitle, Theme.Ink, FontStyles.Normal, Face.Title);
             foreach (StatExitView exit in exits)
             {
                 StatExitView chosen = exit;

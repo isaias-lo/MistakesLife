@@ -501,6 +501,7 @@
     "lugar": "lugar.trabajo",
     "a_pedido": {
       "texto": "accion.pega.pedir_ascenso",
+      "icono": "escalera",
       "por_ano": "0.1 + (jugador.desempeno - 50) / 150 + jugador.extraversion / 400"
     },
     "condiciones": "jugador.cargo == 'carrera.software.cargo.senior' && jugador.caminos_ascenso >= 2 && jugador.desempeno < 100 && !jugador.renuncio",

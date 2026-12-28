@@ -213,14 +213,14 @@ Probadores nativos de inglés y de portugués leen y avisan lo que suena raro. L
 
 ## 5. Configuración
 
-**Diseño elegido por Isaias el 27-12-2026** (boceto A de https://claude.ai/artifact/VHm3Yhni9f4kVWFX5G8JkS, después de jugar el APK: "tiene cosas innecesarias"). Configuración es **una sola hoja**, sin pestañas, sobre el fondo del juego. Lo que tiene más detalle se abre en una **ventanita** encima. Los interruptores dicen "SÍ" o "NO" y lo elegido lleva "✓", para no depender del color. Reemplaza la carpeta de cuatro pestañas del 06-12-2026.
+**Diseño elegido por Isaias el 27-12-2026** (boceto A de https://claude.ai/artifact/VHm3Yhni9f4kVWFX5G8JkS, después de jugar el APK: "tiene cosas innecesarias"). Configuración es **una sola hoja**, sin pestañas, sobre el fondo del juego. Lo que tiene más detalle se abre en una **ventanita** encima. Los interruptores dicen "Sí" o "No" y lo elegido lleva "✓", para no depender del color. Reemplaza la carpeta de cuatro pestañas del 06-12-2026.
 
 | Parte | Qué tiene |
 |---|---|
 | **Día o noche** | Dos tarjetas con una foto de tu casa en ese momento, una de día y otra de noche (idea 82) |
-| **Sonido** | Música y Efectos en barras (al mover Efectos suena con el volumen nuevo, idea 81) y Vibración. **Lugares y apps** abre una ventanita: el sonido de los lugares, y oír o callar el aviso de cada app |
+| **Sonido** | Música y Efectos en barras (al mover Efectos suena con el volumen nuevo, idea 81) y Vibración |
 | **Letra** | Normal, Grande o Más grande, cada una con su "Aa" |
-| **Ver y oír mejor** | Ventanita con una muestra que cambia en vivo: más contraste, solo letra impresa, menos movimiento, leer en voz alta y los colores que distingues |
+| **Ver y oír mejor** | Ventanita con una muestra que cambia en vivo: más contraste, solo letra impresa, menos movimiento, leer en voz alta y los colores que distingues. Abajo, **Lugares y apps** abre otra: el sonido de los lugares, y oír o callar el aviso de cada app |
 | **Qué te detiene** | Ventanita con los siete temas (trabajo, plata, salud, amor, familia, estudios y tu gente): lo apagado llega igual al diario y los momentos clave te detienen siempre. **Momentos difíciles:** avisar antes y mostrar la línea de ayuda del país (Chile: *4141, Línea de Prevención del Suicidio del Minsal, gratis y a toda hora). **Preguntar antes de volver al pasado:** encendido por defecto |
 | **Tu forma de vivir** | Ventanita: Vida intensa o Vida ágil (ver "Dos formas de vivir" en `docs/diseno-juego.md`). El cambio rige al cerrar el año y mientras tanto lleva el timbre **PENDIENTE**, con Anular |
 | **Dejar todo como venía** | Pregunta antes. No toca nada de tu vida |

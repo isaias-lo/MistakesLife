@@ -35,6 +35,7 @@ namespace MistakesLife.Unity
             {
                 GameObject copy = Object.Instantiate(model, holder.transform, false);
                 copy.name = id + " (modelo)";
+                Surfaces.Dress(copy);
                 return holder;
             }
 
