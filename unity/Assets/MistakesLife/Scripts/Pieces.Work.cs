@@ -254,10 +254,11 @@ namespace MistakesLife.Unity
             }
 
             UnityEngine.UI.Button button = Touch(row, back, onClick)!;
-            button.interactable = open;
+            // El color de apagado va antes de apagarlo: si no, el relleno queda a medio transparentar.
             ColorBlock colors = button.colors;
             colors.disabledColor = Color.white;
             button.colors = colors;
+            button.interactable = open;
             return row;
         }
     }
