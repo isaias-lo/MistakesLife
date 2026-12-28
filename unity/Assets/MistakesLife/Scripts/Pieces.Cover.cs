@@ -297,7 +297,7 @@ namespace MistakesLife.Unity
                 sample.fontSize = samples[i];
                 sample.gameObject.name = UiFactory.FixedLabel;
                 sample.alignment = TextAlignmentOptions.Center;
-                TextMeshProUGUI name = UiFactory.Label(cell, on ? "✓ " + names[i] : names[i], TextSize.Note, ink);
+                TextMeshProUGUI name = UiFactory.Label(cell, on ? "✓ " + names[i] : names[i], TextSize.Body, ink);
                 name.alignment = TextAlignmentOptions.Center;
             }
         }
@@ -334,7 +334,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Un fondo del color de la tarjeta con un borde fino, las dos cosas con las mismas esquinas.</summary>
-        private static Image Outlined(RectTransform rect)
+        public static Image Outlined(RectTransform rect)
         {
             Image edge = Soft(rect.gameObject, Theme.PanelLine, CoverCorner);
             RectTransform fill = UiFactory.Child(rect, "Relleno");
