@@ -39,5 +39,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Qué porcentaje del sueldo te queda al mes (0 si no alcanza), o -1 sin sueldo.</summary>
         public int LeftPercent { get; set; } = -1;
+
+        /// <summary>Todo lo que se va al mes, con lo que apartas, en número.</summary>
+        public decimal Spent { get; set; }
     }
 }

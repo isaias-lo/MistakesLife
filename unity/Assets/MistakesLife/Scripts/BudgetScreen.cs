@@ -56,11 +56,15 @@ namespace MistakesLife.Unity
             Draw(true);
         }
 
+        /// <summary>Se llama al cerrar: la mesa de Tu dinero, que quedó abajo, se pone al día.</summary>
+        public System.Action? Closed { get; set; }
+
         public void Close()
         {
-            if (_layer != null)
+            if (_layer != null && _layer.gameObject.activeSelf)
             {
                 _layer.gameObject.SetActive(false);
+                Closed?.Invoke();
             }
         }
 
@@ -230,7 +234,7 @@ namespace MistakesLife.Unity
             if (item.CurrentLabel.Length > 0)
             {
                 Pieces.BigNumber(_body, presenter.Text("ui.presupuesto.hoy_tienes").ToUpperInvariant(), item.AmountLabel,
-                    item.DaysLabel.Length > 0 ? item.CurrentLabel + " · " + item.DaysLabel : item.CurrentLabel);
+                    item.ShareLabel.Length > 0 ? item.CurrentLabel + " · " + item.ShareLabel : item.CurrentLabel);
             }
 
             // La regla, siempre a la vista: si ya lo cambiaste este mes, se dice por qué no hay botones.
