@@ -321,6 +321,7 @@ namespace MistakesLife.Unity
                 // Todos del mismo ancho y sin tocar las rayas.
                 LayoutElement hearSize = hear.GetComponent<LayoutElement>();
                 hearSize.minHeight = Pieces.ButtonHeight;
+                hearSize.flexibleWidth = 0;
                 hearSize.minWidth = hearSize.preferredWidth = Settings.Scaled(230);
                 Switch(row, Settings.AppSounds(id), on =>
                 {
@@ -583,7 +584,7 @@ namespace MistakesLife.Unity
             RectTransform top = Pieces.Line(_layer, "Arriba");
             top.GetComponent<HorizontalLayoutGroup>().spacing = 32;
             Pieces.RoundButton(top, Icons.Previous, Theme.Card, Close);
-            UiFactory.Label(top, Text("ui.config.titulo"), TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title)
+            UiFactory.Label(top, Text("ui.config.titulo"), TextSize.SheetTitle, Theme.Ink, FontStyles.Normal, Face.Title)
                 .gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
 
             _page = UiFactory.ScrollColumn(_layer, "Hoja", 0, 36);

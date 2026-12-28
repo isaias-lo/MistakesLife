@@ -22,6 +22,9 @@ namespace MistakesLife.Unity
         /// <summary>Cuánto baja el borde diagonal del bloque hacia la izquierda.</summary>
         private const int ChildhoodSlant = 166;
 
+        /// <summary>El alto de la línea de la edad: menos que su letra, que trae aire abajo.</summary>
+        private const int ChildhoodNumberHeight = 245;
+
         private const int ChildhoodSide = 60;
         private const int ChildhoodFace = 150;
         private const int ChildhoodCorner = 39;
@@ -132,8 +135,11 @@ namespace MistakesLife.Unity
             TextMeshProUGUI number = UiFactory.Label(ageLine, step.Age.ToString(CultureInfo.InvariantCulture), TextSize.Age,
                 numberInk, FontStyles.Normal, Face.Title);
             number.lineSpacing = 0f;
-            number.margin = new Vector4(0f, -46f, 0f, -128f);
+            number.margin = new Vector4(0f, -46f, 0f, 0f);
             KeepWhole(number);
+            // El margen de una letra solo mueve el dibujo: el alto de la línea se pone aparte, para que lo de abajo suba.
+            LayoutElement numberSize = number.TryGetComponent(out LayoutElement had) ? had : number.gameObject.AddComponent<LayoutElement>();
+            numberSize.preferredHeight = Settings.Scaled(ChildhoodNumberHeight);
             if (step.Age > ageBefore)
             {
                 Moves.Count(number, ageBefore, step.Age, n => decimal.Round(n).ToString(CultureInfo.InvariantCulture), 0.5f);
@@ -141,7 +147,7 @@ namespace MistakesLife.Unity
 
             // "años" se apoya en la misma línea que el número.
             TextMeshProUGUI ageWord = UiFactory.Label(ageLine, step.AgeWord, TextSize.BigTitle, numberInk, FontStyles.Normal, Face.Title);
-            ageWord.margin = new Vector4(0f, 0f, 0f, 14f);
+            ageWord.margin = new Vector4(0f, -11f, 0f, 0f);
             ageWord.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
 
             RectTransform words = Stack(block, "Qué pasó", 33);

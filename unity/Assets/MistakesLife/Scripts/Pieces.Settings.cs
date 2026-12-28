@@ -365,7 +365,7 @@ namespace MistakesLife.Unity
             Soft(box.gameObject, Theme.Card, 66f);
 
             RectTransform head = Line(box, "Titulo");
-            UiFactory.Label(head, title, TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title)
+            UiFactory.Label(head, title, TextSize.SheetTitle, Theme.Ink, FontStyles.Normal, Face.Title)
                 .gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             RoundButton(head, Icons.Cross, Theme.Background, close);
 
