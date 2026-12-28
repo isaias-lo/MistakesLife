@@ -80,8 +80,8 @@ namespace MistakesLife.Unity
         /// <summary>El fondo de una ficha de estado en la pantalla principal (D15-5, idea 11): un poco más clara que la hoja.</summary>
         public static Color StatusChip => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x16586A);
 
-        /// <summary>La rayita que marca en una barra dónde estaba al empezar el mes (D15-5, idea 18).</summary>
-        public static Color BarBefore => LightMode ? UiFactory.Hex(0x0B2E38) : UiFactory.Hex(0xF6F2E8);
+        /// <summary>La nota de cada año del colegio en el carnet; los años que cuentan en el promedio van en verde.</summary>
+        public static Color BarBefore => LightMode ? Brand : BrandInk;
 
         public static Color Health => LightMode ? UiFactory.Hex(0x0F6B3F) : UiFactory.Hex(0x7FE0B0);
         public static Color Happiness => LightMode ? UiFactory.Hex(0x8A5200) : UiFactory.Hex(0xF0B757);
@@ -228,6 +228,9 @@ namespace MistakesLife.Unity
 
         /// <summary>La casa de la portada cuando en el celular ya es de noche (idea 73): un velo azul encima del 3D.</summary>
         public static Color CoverNight => new Color(0.035f, 0.157f, 0.243f, 0.46f);
+
+        /// <summary>El centro de la perilla de una barra que se arrastra: blanco de día y de noche.</summary>
+        public static readonly Color KnobCenter = UiFactory.Hex(0xFFFFFF);
 
         /// <summary>El tamaño de letra elegido (relleno) y su letra.</summary>
         public static Color LetterChosen => LightMode ? Brand : Accent;

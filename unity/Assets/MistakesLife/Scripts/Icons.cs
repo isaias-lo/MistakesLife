@@ -141,6 +141,11 @@ namespace MistakesLife.Unity
         /// <summary>Ver y oír mejor: un ojo.</summary>
         public const string Eye = "ojo";
 
+        /// <summary>Volver, abrir y cerrar: las flechas y la cruz de Configuración.</summary>
+        public const string Previous = "anterior";
+        public const string Next = "siguiente";
+        public const string Cross = "cerrar";
+
         /// <summary>Lo que te detiene el tiempo: un cronómetro.</summary>
         public const string Stopwatch = "cronometro";
 
@@ -255,6 +260,12 @@ namespace MistakesLife.Unity
                         .Stroke("M5.5 5.5l1.7 1.7").Stroke("M16.8 16.8l1.7 1.7").Stroke("M18.5 5.5l-1.7 1.7").Stroke("M7.2 16.8l-1.7 1.7");
                 case Moon:
                     return new VectorIcon().Stroke("M19.5 14.5a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z");
+                case Previous:
+                    return new VectorIcon().Stroke("M15 5l-7 7 7 7", 2.5f);
+                case Next:
+                    return new VectorIcon().Stroke("M9 5l7 7-7 7", 2f);
+                case Cross:
+                    return new VectorIcon().Stroke("M6 6l12 12", 2.5f).Stroke("M18 6L6 18", 2.5f);
                 case Eye:
                     return new VectorIcon().Stroke("M2.5 12c2.5-4.3 5.8-6.5 9.5-6.5s7 2.2 9.5 6.5c-2.5 4.3-5.8 6.5-9.5 6.5s-7-2.2-9.5-6.5z").StrokeCircle(12f, 12f, 3f);
                 case Stopwatch:

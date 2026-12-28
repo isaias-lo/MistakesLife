@@ -3202,13 +3202,13 @@ namespace MistakesLife.Unity.Editor
         /// <summary>Configuración en una hoja (D16d, parte 3): de día y de noche, y cada una de sus ventanitas.</summary>
         private static int SettingsSheet(ContentDatabase content, string folder, LifePresenter life)
         {
-            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion.png"), settings: SettingsScreen.Window.None);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion.png"), settings: SettingsScreen.Window.None, height: SketchHeight);
             Theme.LightMode = false;
             MistakesLife.Unity.Settings.NightMode = true;
             try
             {
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-noche.png"), settings: SettingsScreen.Window.None);
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-ver-mejor-noche.png"), settings: SettingsScreen.Window.SeeAndHear);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-noche.png"), settings: SettingsScreen.Window.None, height: SketchHeight);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-ver-mejor-noche.png"), settings: SettingsScreen.Window.SeeAndHear, height: SketchHeight);
             }
             finally
             {
@@ -3216,28 +3216,30 @@ namespace MistakesLife.Unity.Editor
                 Theme.LightMode = true;
             }
 
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-ver-mejor.png"), settings: SettingsScreen.Window.SeeAndHear);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-ver-mejor.png"), settings: SettingsScreen.Window.SeeAndHear, height: SketchHeight);
             // Con la letra más grande nada se corta: la hoja y la ventanita se deslizan.
             MistakesLife.Unity.Settings.Letter = LetterSize.Larger;
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-letra-grande.png"), settings: SettingsScreen.Window.None);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-letra-grande.png"), settings: SettingsScreen.Window.None, height: SketchHeight);
             MistakesLife.Unity.Settings.Letter = LetterSize.Normal;
             // El filtro rojo-verde y el contraste puestos, para ver la muestra con ellos.
             MistakesLife.Unity.Settings.HighContrast = true;
             MistakesLife.Unity.Settings.ColorFilter = ColorFilterMode.RedGreen;
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-filtro-rojo-verde.png"), settings: SettingsScreen.Window.SeeAndHear);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-filtro-rojo-verde.png"), settings: SettingsScreen.Window.SeeAndHear, height: SketchHeight);
             MistakesLife.Unity.Settings.ColorFilter = ColorFilterMode.None;
             MistakesLife.Unity.Settings.HighContrast = false;
             // Con Estudios apagado, para que se vea la diferencia.
             life.Session.SetQuietTopic(MistakesLife.Core.Events.MomentTopics.Studies, true);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-detiene.png"), settings: SettingsScreen.Window.Stops);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-detiene.png"), settings: SettingsScreen.Window.Stops, height: SketchHeight);
             life.Session.SetQuietTopic(MistakesLife.Core.Events.MomentTopics.Studies, false);
             // Con un cambio pendiente, para que se vea el timbre (y después se anula).
             MistakesLife.Core.Worlds.LifePace lived = life.Session.Pace;
             life.Session.ChangePace(lived == MistakesLife.Core.Worlds.LifePace.Intense ? MistakesLife.Core.Worlds.LifePace.Agile : MistakesLife.Core.Worlds.LifePace.Intense);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-forma.png"), settings: SettingsScreen.Window.Pace);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-forma.png"), settings: SettingsScreen.Window.Pace, height: SketchHeight);
             life.Session.ChangePace(lived);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-sonidos.png"), settings: SettingsScreen.Window.Sounds);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-como-venia.png"), settings: SettingsScreen.Window.Reset);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-sonidos.png"), settings: SettingsScreen.Window.Sounds, height: SketchHeight);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-como-venia.png"), settings: SettingsScreen.Window.Reset, height: SketchHeight);
+            // En un celular más corto la hoja se desliza y el pie sigue a la vista.
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-configuracion-corta.png"), settings: SettingsScreen.Window.None);
             return count;
         }
 
@@ -4688,7 +4690,7 @@ namespace MistakesLife.Unity.Editor
         /// </summary>
         /// <summary>
         /// Desde los 18: "Tus 17 años" de una vida de Chile (rediseño del 27-12-2026): un momento de cada tipo
-        /// (nacer, lo que se guardó, lo que volvió, un año que marcó) y el carnet, de día; dos de noche.
+        /// (nacer, lo que se guardó, lo que volvió, un año que marcó) y el carnet, de día y de noche.
         /// </summary>
         private static int Childhood(ContentDatabase content, string folder)
         {
@@ -4697,20 +4699,25 @@ namespace MistakesLife.Unity.Editor
             int count = 0;
             foreach (string kind in new[] { ChildhoodStepView.Birth, ChildhoodStepView.Kept, ChildhoodStepView.Good, ChildhoodStepView.Error, ChildhoodStepView.Milestone, "fin" })
             {
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-infancia-" + kind + ".png"), childhood: kind);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-infancia-" + kind + ".png"), childhood: kind, height: SketchHeight);
             }
 
             Theme.LightMode = false;
             try
             {
-                foreach (string kind in new[] { ChildhoodStepView.Milestone, "fin" })
+                foreach (string kind in new[] { ChildhoodStepView.Birth, ChildhoodStepView.Kept, ChildhoodStepView.Good, ChildhoodStepView.Error, ChildhoodStepView.Milestone, "fin" })
                 {
-                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-infancia-" + kind + "-noche.png"), childhood: kind);
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-infancia-" + kind + "-noche.png"), childhood: kind, height: SketchHeight);
                 }
             }
             finally
             {
                 Theme.LightMode = true;
+            }
+
+            foreach (string kind in new[] { ChildhoodStepView.Good, "fin" })
+            {
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-infancia-" + kind + "-corta.png"), childhood: kind);
             }
 
             return count;
@@ -6017,6 +6024,12 @@ namespace MistakesLife.Unity.Editor
                 }
 
                 SettleLayout();
+
+                // Lo que mide una parte de la pantalla (el bloque de Tus 17 años) se vuelve a medir con el alto del celular.
+                foreach (ShareOfHeight part in UnityEngine.Object.FindObjectsByType<ShareOfHeight>(FindObjectsSortMode.None))
+                {
+                    UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)part.transform);
+                }
 
                 // La carta se armó antes de tener el tamaño del celular: con el tamaño ya puesto, vuelve a
                 // medir si cabe la foto del lugar (en el juego el tamaño es el de verdad desde el principio).
