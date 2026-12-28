@@ -175,7 +175,7 @@ namespace MistakesLife.Unity
                 _category = string.Empty;
                 frame.Open(Page.All, string.Empty);
             });
-            NavItem(row, "mitubo.abajo", presenter.Text("ui.vitrina.tus_apps"), page == Page.Mine, () => frame.Open(Page.Mine, string.Empty));
+            NavItem(row, "vitrina.bajar", presenter.Text("ui.vitrina.tus_apps"), page == Page.Mine, () => frame.Open(Page.Mine, string.Empty));
         }
 
         private static void NavItem(RectTransform row, string icon, string text, bool on, UnityAction onClick)
@@ -434,6 +434,7 @@ namespace MistakesLife.Unity
                     RectTransform tile = Card(row, category.Id, 14);
                     tile.parent.gameObject.GetComponent<LayoutElement>().flexibleWidth = 1;
                     tile.parent.gameObject.GetComponent<LayoutElement>().minWidth = 0;
+                    tile.parent.gameObject.GetComponent<LayoutElement>().preferredWidth = 0;
                     VerticalLayoutGroup tileLayout = tile.GetComponent<VerticalLayoutGroup>();
                     tileLayout.childAlignment = TextAnchor.MiddleCenter;
                     tileLayout.childForceExpandWidth = false;
