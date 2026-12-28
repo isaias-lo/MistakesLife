@@ -4668,11 +4668,36 @@ namespace MistakesLife.Unity.Editor
 
             // Dejó pasar una gripe (B3): el aviso puesto, la casa apagada, la cara cansada y en cama. Después sigue sano.
             session.World.Player.Untreated = new MistakesLife.Core.Health.UntreatedIllness("diagnostico.influenza", session.World.Date) { Months = 1 };
+            int healthy = session.World.Player.Stats.Health;
+            session.World.Player.Stats.Health = 34;
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo.png"));
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo-donde.png"), health: "donde");
+
+            // En una copia de esa vida: la carta que te detiene y, ya atendido, qué tienes y por qué.
+            var sick = new LifePresenter(LifeSession.Load(content, session.SaveToText()));
+            const string stillSick = "evento.chile.salud.sigues_mal";
+            for (int week = 0; week < 60 && sick.Session.Pending?.EventId != stillSick && Settle(sick, content, null); week++)
+            {
+                sick.Session.World.Player.Untreated ??= new MistakesLife.Core.Health.UntreatedIllness("diagnostico.influenza", sick.Session.World.Date) { Months = 1 };
+                sick.Session.Advance(1);
+            }
+
+            if (sick.Session.Pending?.EventId == stillSick)
+            {
+                count += CaptureScreen(content, sick, false, Path.Combine(folder, "pantalla-enfermo-carta.png"));
+                sick.Choose(0);
+                count += CaptureScreen(content, sick, false, Path.Combine(folder, "pantalla-enfermo-porque.png"), health: "porque");
+            }
+            else
+            {
+                Debug.LogWarning("Capturas: no llegó el momento de seguir mal; no salen pantalla-enfermo-carta ni pantalla-enfermo-porque.");
+            }
+
             Theme.LightMode = false;
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo-noche.png"));
             Theme.LightMode = true;
             session.World.Player.Untreated = null;
+            session.World.Player.Stats.Health = healthy;
 
             // A los 10 la barra tiene tres botones: tu gente, tu tiempo libre y el colegio.
             var child = new LifePresenter(new LifeSession(content, 5, "pais.chile"));

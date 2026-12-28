@@ -3500,6 +3500,11 @@ namespace MistakesLife.Core.Content
 
             foreach (DiagnosisDefinition diagnosis in _diagnoses.Values)
             {
+                if (diagnosis.Untreated != null)
+                {
+                    yield return new KeyValuePair<string, string>(diagnosis.Id + Health.UntreatedRules.SymptomSuffix, $"diagnóstico {diagnosis.Id}");
+                }
+
                 foreach (DiagnosisCauseDefinition cause in diagnosis.Causes)
                 {
                     yield return new KeyValuePair<string, string>(cause.Id, $"diagnóstico {diagnosis.Id}");

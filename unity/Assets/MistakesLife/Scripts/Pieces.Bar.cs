@@ -361,23 +361,24 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Un cuadro con borde fino: el color del borde por fuera y el del fondo encima, un poco más chico.</summary>
-        private static Image Framed(RectTransform target, Color line, Color fill, float corner)
+        public static Image Framed(RectTransform target, Color line, Color fill, float corner, float width = 4f)
         {
             Image edge = Soft(target.gameObject, line, corner);
             RectTransform inside = UiFactory.Child(target, "Fondo");
             inside.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             UiFactory.Stretch(inside);
-            inside.offsetMin = new Vector2(4f, 4f);
-            inside.offsetMax = new Vector2(-4f, -4f);
-            Soft(inside.gameObject, fill, corner - 4f).raycastTarget = false;
+            inside.offsetMin = new Vector2(width, width);
+            inside.offsetMax = new Vector2(-width, -width);
+            Soft(inside.gameObject, fill, corner - width).raycastTarget = false;
             return edge;
         }
 
         /// <summary>
         /// La ventanita al centro (bocetos 3B y 4C del 27-12-2026): el título con su línea, la × y el contenido, que se
-        /// desliza si es largo. Se cierra con la × o tocando afuera. Devuelve la capa entera.
+        /// desliza si es largo. Se cierra con la × o tocando afuera. Con <paramref name="photo"/> lleva arriba la foto
+        /// 3D del lugar. Devuelve la capa entera.
         /// </summary>
-        public static RectTransform CenterSheet(Transform parent, string name, string title, string? line, UnityAction onClose, out RectTransform body)
+        public static RectTransform CenterSheet(Transform parent, string name, string title, string? line, UnityAction onClose, out RectTransform body, Texture? photo = null)
         {
             RectTransform layer = UiFactory.Overlay(parent, name, Theme.PopupShade);
             UnityEngine.UI.Button outside = layer.gameObject.AddComponent<UnityEngine.UI.Button>();
@@ -394,6 +395,11 @@ namespace MistakesLife.Unity
             box.pivot = new Vector2(0.5f, 0.5f);
             box.sizeDelta = new Vector2(-88f, 0f);
             box.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            if (photo != null)
+            {
+                WideShot(box, photo, 400f);
+            }
 
             RectTransform head = Line(box, "Título y cerrar");
             HorizontalLayoutGroup across = head.GetComponent<HorizontalLayoutGroup>();
@@ -417,6 +423,23 @@ namespace MistakesLife.Unity
 
         /// <summary>Alto máximo del contenido de la ventanita del centro antes de deslizarse por dentro.</summary>
         private const float CenterSheetMax = 1240f;
+
+        /// <summary>El porqué de una enfermedad en un cuadro (boceto 2D): ▲ rojo lo que la empujó y ✓ verde lo que estaba bien.</summary>
+        public static void WhyList(Transform parent, System.Collections.Generic.IReadOnlyList<(string Text, bool Up)> causes)
+        {
+            RectTransform box = UiFactory.Column(parent, "Causas", 0, 18);
+            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(34, 34, 30, 30);
+            Soft(box.gameObject, Theme.Option, 36f).raycastTarget = false;
+            foreach ((string text, bool up) in causes)
+            {
+                RectTransform line = Line(box, text);
+                HorizontalLayoutGroup row = line.GetComponent<HorizontalLayoutGroup>();
+                row.spacing = 24;
+                row.childAlignment = TextAnchor.MiddleLeft;
+                KeepWhole(UiFactory.Label(line, up ? "▲" : "✓", TextSize.Emphasis, up ? Theme.Bad : Theme.Good, FontStyles.Bold));
+                UiFactory.Label(line, text, TextSize.Emphasis, Theme.Ink).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            }
+        }
 
         /// <summary>
         /// El interruptor del boceto 3B: la palabra a la izquierda y la pastilla con su bolita, verde si está prendido.

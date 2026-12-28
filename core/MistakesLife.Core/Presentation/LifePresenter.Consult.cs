@@ -88,7 +88,7 @@ namespace MistakesLife.Core.Presentation
                 }
             }
 
-            return new ConsultView(diagnosis.Id, T(diagnosis.Id), doctorLine, DateLabel(entry.Date), rest, medicine, causes, advice, box, choices, bought);
+            return new ConsultView(diagnosis.Id, T(diagnosis.Id), doctorLine, DateLabel(entry.Date), rest, medicine, causes, advice, box, choices, bought, entry.Date.TotalWeeks == Session.World.Date.TotalWeeks);
         }
 
         /// <summary>

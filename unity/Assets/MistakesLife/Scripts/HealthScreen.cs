@@ -145,6 +145,18 @@ namespace MistakesLife.Unity
         /// <summary>Para las capturas: abre "entrada", "lugar" (el primer lugar donde atenderse, con su primer médico elegido), "ficha", "licencia" o "invalidez".</summary>
         public void OpenForCapture(LifePresenter presenter, string page)
         {
+            if (page == "donde")
+            {
+                AskWhere(presenter);
+                return;
+            }
+
+            if (page == "porque")
+            {
+                ShowWhy(presenter);
+                return;
+            }
+
             HealthView health = presenter.HealthSection();
             if (page == "lugar" && health.Places.Count > 0)
             {

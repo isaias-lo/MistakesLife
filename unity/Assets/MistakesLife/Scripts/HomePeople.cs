@@ -29,6 +29,19 @@ namespace MistakesLife.Unity
         /// <summary>Lo más que se gira la cabeza sin que se vea forzado.</summary>
         private const float MaxLook = 65f;
 
+        /// <summary>La luz tibia del velador, para que en penumbra se vea la cara de quien está en cama.</summary>
+        private static void BedLamp(Transform bed)
+        {
+            Light lamp = new GameObject("Luz del velador").AddComponent<Light>();
+            lamp.transform.SetParent(bed, false);
+            lamp.transform.localPosition = new Vector3(1.36f, 1.15f, 0.75f);
+            lamp.type = LightType.Point;
+            lamp.color = new Color(1f, 0.78f, 0.52f);
+            lamp.range = 3.2f;
+            lamp.intensity = 1.1f;
+            lamp.shadows = LightShadows.None;
+        }
+
         public static void Build(ShapeKit kit, HomeView home, Anchors anchors)
         {
             IReadOnlyList<HomeMemberView> members = home.Members;
@@ -81,6 +94,7 @@ namespace MistakesLife.Unity
                         float across = desk ? 0f : AdultBed;
                         Models.Put(kit, bed, "gente.frazada", new Vector3(across, 0f, 0f), 0f);
                         Person(kit, member, i, bed, new Vector3(across, BedTop, PillowTop - (float)member.Height), Quaternion.Euler(90f, 0f, 0f), new PersonStance(PersonDoing.Rest));
+                        BedLamp(bed);
                         break;
 
                     default:

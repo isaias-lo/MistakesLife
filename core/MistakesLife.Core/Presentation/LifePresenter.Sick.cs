@@ -18,7 +18,7 @@ namespace MistakesLife.Core.Presentation
                 return null;
             }
 
-            return new SickView(T(illness.Serious ? "ui.enfermo.grave" : illness.Months > 1 ? "ui.enfermo.meses" : "ui.enfermo.mes"), illness.Serious);
+            return new SickView(T(illness.Serious ? "ui.enfermo.grave" : illness.Months > 1 ? "ui.enfermo.meses" : "ui.enfermo.mes"), illness.Serious, T(illness.DiagnosisId + UntreatedRules.SymptomSuffix));
         }
 
         /// <summary>Si estás en cama: con licencia médica, o arrastrando algo de lo que bota (un resfrío, un lumbago).</summary>
