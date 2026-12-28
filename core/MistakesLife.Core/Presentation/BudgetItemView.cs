@@ -33,6 +33,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Las opciones para elegir (vacío si no se cambia aquí).</summary>
         public IReadOnlyList<BudgetOptionView> Options { get; }
 
+        /// <summary>El gasto como pregunta ("¿Cómo te mueves?"), para la carta de elegir.</summary>
+        public string Question { get; set; } = string.Empty;
+
         /// <summary>El emoji del gasto, o vacío si no tiene. Va siempre junto a su nombre.</summary>
         public string Icon { get; set; } = string.Empty;
 

@@ -7,6 +7,8 @@ namespace MistakesLife.Core.Presentation
     public sealed class MoneyThingView
     {
         public const string Salary = "sueldo";
+        /// <summary>Tu plata en billetes, si todavía no tienes sueldo ni cuenta.</summary>
+        public const string Cash = "efectivo";
         public const string Bills = "cuentas";
         public const string Piggy = "chanchito";
         public const string Card = "tarjeta";

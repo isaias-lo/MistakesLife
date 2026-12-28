@@ -138,7 +138,9 @@ namespace MistakesLife.Core.Tests
             Assert.True(table.Month.GoneShare < 0);
             Assert.Equal(string.Empty, table.PaymentKey);
             Assert.Contains("cuenta", table.Doors.Single(d => d.Target == MoneyDoorView.Cards).Locked);
-            Assert.StartsWith("$", Thing(table, MoneyThingView.Piggy).Value);
+            Assert.StartsWith("$", Thing(table, MoneyThingView.Cash).Value);
+            Assert.Equal("Vacío", Thing(table, MoneyThingView.Piggy).Value);
+            Assert.Contains("primera pega", (table.Proposal?.Door.Label ?? string.Empty) + string.Concat(table.Doors.Select(d => d.Label)));
         }
 
         [Theory]

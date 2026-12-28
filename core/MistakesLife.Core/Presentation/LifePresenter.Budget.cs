@@ -128,6 +128,7 @@ namespace MistakesLife.Core.Presentation
             var item = new BudgetItemView(id, label, chosen == null ? T("ui.presupuesto.sin_elegir") : MoneyLabel(prices[chosen]), string.Empty, options)
             {
                 CanChange = BudgetRules.CanChange(player, id),
+                Question = HasText("ui.mesa.pregunta." + id) ? T("ui.mesa.pregunta." + id) : label,
                 Icon = icon ?? string.Empty,
             };
             if (chosen != null)

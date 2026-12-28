@@ -400,10 +400,13 @@ namespace MistakesLife.Unity
         public static Color TableEdge => LightMode ? UiFactory.Hex(0x8A5F3C) : UiFactory.Hex(0x3B2A1F);
 
         /// <summary>La lámpara de la mesa: de día clara; de noche, tibia y más baja.</summary>
-        public static Color TableLamp => LightMode ? UiFactory.Hex(0xFFF3DF) : UiFactory.Hex(0xFFD9A3);
+        public static Color TableLamp => LightMode ? UiFactory.Hex(0xFFEFD8) : UiFactory.Hex(0xFFD09A);
+
+        /// <summary>El dibujo de cada cosa que puedes hacer en Tu dinero: Pacífico de día, verde claro de noche.</summary>
+        public static Color TableIcon => LightMode ? UiFactory.Hex(0x0F4C5C) : UiFactory.Hex(0x7FE0B0);
 
         /// <summary>La luz pareja de la mesa, la que llega a las sombras.</summary>
-        public static Color TableShade => LightMode ? UiFactory.Hex(0x66645F) : UiFactory.Hex(0x3A3F4A);
+        public static Color TableShade => LightMode ? UiFactory.Hex(0x86837C) : UiFactory.Hex(0x4A4C54);
 
         /// <summary>Lo que se oscurece la pantalla detrás de la ventanita de una estadística: apenas, para seguir viéndola.</summary>
         public static readonly Color PopupShade = new Color(0.031f, 0.133f, 0.165f, 0.38f);

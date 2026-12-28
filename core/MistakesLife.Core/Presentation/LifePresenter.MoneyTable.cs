@@ -32,7 +32,7 @@ namespace MistakesLife.Core.Presentation
             BudgetView? budget = Budget();
             SavingsView? savings = Savings();
             IncomeView income = Income();
-            decimal saved = player.Account == null ? Math.Max(0, player.Money) : player.Account.Saved;
+            decimal saved = player.Account?.Saved ?? 0;
             decimal gone = (budget?.Spent ?? 0) + MonthlyInstallments(player);
 
             var debts = player.Debts.Where(d => d.Balance > 0).ToList();
@@ -47,7 +47,9 @@ namespace MistakesLife.Core.Presentation
                 T(Header().Cash ? "ui.dinero.tienes_efectivo" : "ui.dinero.tienes"),
                 MoneyText(player.Money),
                 MoneyThings(player, income, savings, saved, bills, overdue),
-                MoneyMonth(player, income.Total, gone),
+                money.Stamp == MoneyView.StampLate && money.DueNote.Length > 0
+                    ? new MoneyMonthView(T("ui.mesa.propuesta.atrasadas"), money.DueNote, -1, true)
+                    : MoneyMonth(player, income.Total, gone),
                 proposal,
                 doors)
             {
@@ -89,10 +91,16 @@ namespace MistakesLife.Core.Presentation
         private IReadOnlyList<MoneyThingView> MoneyThings(Character player, IncomeView income, SavingsView? savings, decimal saved, int bills, int overdue)
         {
             var things = new List<MoneyThingView>();
-            if (income.Total > 0)
+            // Atrasado, la mesa es de las cuentas: el sueldo ya se fue y el chanchito vacío no ayuda.
+            if (income.Total > 0 && overdue == 0)
             {
                 bool salary = income.Lines[0].Id == "ui.dinero.sueldo";
                 things.Add(new MoneyThingView(MoneyThingView.Salary, T(salary ? "ui.mesa.sueldo" : income.Lines[0].Id == "ui.dinero.pension" ? "ui.mesa.pension" : "ui.mesa.entra"), MoneyLabel(income.Total)));
+            }
+
+            else if (player.Account == null && player.Money > 0 && overdue == 0)
+            {
+                things.Add(new MoneyThingView(MoneyThingView.Cash, T("ui.mesa.efectivo"), MoneyLabel(player.Money)));
             }
 
             if (bills > 0 || overdue > 0)
@@ -101,8 +109,11 @@ namespace MistakesLife.Core.Presentation
             }
 
             SavingsGoalView? goal = savings?.Goals.Where(g => g.Percent >= 0).OrderByDescending(g => g.Percent).FirstOrDefault();
-            things.Add(new MoneyThingView(MoneyThingView.Piggy, T("ui.mesa.chanchito"),
-                goal != null ? Text("ui.mesa.chanchito.meta", goal.Name, goal.Percent) : saved > 0 ? MoneyLabel(saved) : T("ui.mesa.vacio")));
+            if (overdue == 0 || saved > 0)
+            {
+                things.Add(new MoneyThingView(MoneyThingView.Piggy, T("ui.mesa.chanchito"),
+                    goal != null ? Text("ui.mesa.chanchito.meta", goal.Name, goal.Percent) : saved > 0 ? MoneyLabel(saved) : T("ui.mesa.vacio")));
+            }
 
             // Con una sola etiqueta: si debes algo más que la tarjeta, dice "Lo que debes" y suma todo.
             decimal owed = player.Debts.Sum(d => IsMortgage(player, d) ? 0 : d.Balance);
@@ -137,7 +148,13 @@ namespace MistakesLife.Core.Presentation
                 Text(left < 0 ? "ui.mesa.mes.falta" : "ui.mesa.mes.queda", MoneyLabel(Math.Abs(left))),
                 Text("ui.mesa.mes.nota", MoneyLabel(gone), MoneyLabel(income)),
                 (double)Math.Min(1m, gone / income),
-                left < 0);
+                left < 0)
+            {
+                Label = T(left < 0 ? "ui.mesa.mes.falta.corto" : "ui.mesa.mes.queda.corto"),
+                Amount = MoneyLabel(Math.Abs(left)),
+                GoneLabel = Text("ui.mesa.mes.se_van", MoneyLabel(gone)),
+                IncomeLabel = Text("ui.mesa.mes.de", MoneyLabel(income)),
+            };
         }
 
         /// <summary>Lo que puedes hacer hoy: gastar menos, ir al banco y ver lo que te entra (o buscarlo).</summary>
@@ -153,7 +170,7 @@ namespace MistakesLife.Core.Presentation
 
             if (jobs && (income.Total <= 0 || income.Total < gone))
             {
-                doors.Add(new MoneyDoorView(MoneyDoorView.Jobs, T(player.Job != null ? "ui.mesa.otra_pega" : "ui.mesa.buscar_pega"), T("ui.mesa.propuesta.pega.nota")));
+                doors.Add(JobsDoor(player));
             }
 
             if (player.Account != null)
@@ -180,7 +197,18 @@ namespace MistakesLife.Core.Presentation
 
         private bool CanOpenAccount() => MoneyActions().Any(a => a.OpensBank);
 
-        private bool CanLookForWork(Character player) => IsAdult(player) && !IsRetired(player) && Phone().HasPhone && JobPortal() != null;
+        /// <summary>Con celular se busca en la app de empleo; sin él, en Trabajo.</summary>
+        private bool CanLookForWork(Character player) => IsAdult(player) && !IsRetired(player) && (player.Job != null || Phone().HasPhone || JobSearchPage() != null);
+
+        /// <summary>"Buscar tu primera pega", "Buscar pega" o "Buscar otra pega", con dónde se busca.</summary>
+        private MoneyDoorView JobsDoor(Character player)
+        {
+            string label = player.Job != null ? "ui.mesa.otra_pega"
+                : player.LastPayslip == null && player.AgeInYears(Session.World.Date) < FirstJobAge ? "ui.mesa.primera_pega"
+                : "ui.mesa.buscar_pega";
+            JobPortalView? portal = Phone().HasPhone ? JobPortal() : null;
+            return new MoneyDoorView(MoneyDoorView.Jobs, T(label), portal != null ? Text("ui.mesa.pega.avisos", portal.Name) : T("ui.mesa.pega.sin_celular"));
+        }
 
         /// <summary>
         /// La propuesta de hoy, de lo más urgente a lo menos: ponerte al día, que te alcance el mes, tener de qué
@@ -198,13 +226,13 @@ namespace MistakesLife.Core.Presentation
                 bool lookForWork = CanLookForWork(player);
                 if (cut is (BudgetItemView, BudgetOptionView, decimal) found && found.Amount >= gone * UsefulCut && (income.Total > 0 || !lookForWork))
                 {
-                    return new MoneyProposalView(id, title, CutLine(found.Item, found.Option, found.Amount), spend) { BudgetItemId = found.Item.Id };
+                    return new MoneyProposalView(id, title, CutLine(found.Item, found.Option, found.Amount), spend) { BudgetItemId = found.Item.Id, Short = Text("ui.mesa.recorte.corto", found.Item.Label, MoneyLabel(found.Amount)) };
                 }
 
                 if (lookForWork)
                 {
                     return new MoneyProposalView(id, title, money.DueShort ? money.DueNote : T("ui.mesa.propuesta.pega.nota"),
-                        new MoneyDoorView(MoneyDoorView.Jobs, T(player.Job != null ? "ui.mesa.otra_pega" : "ui.mesa.buscar_pega"), T("ui.mesa.propuesta.pega.nota")));
+                        JobsDoor(player));
                 }
 
                 if (player.Account != null)
@@ -217,7 +245,7 @@ namespace MistakesLife.Core.Presentation
 
             if (income.Total <= 0 && CanLookForWork(player))
             {
-                return new MoneyProposalView("pega", T("ui.mesa.propuesta.pega"), T("ui.mesa.propuesta.pega.nota"), new MoneyDoorView(MoneyDoorView.Jobs, T("ui.mesa.buscar_pega")));
+                return new MoneyProposalView("pega", T("ui.mesa.propuesta.pega"), T("ui.mesa.propuesta.pega.nota"), JobsDoor(player));
             }
 
             if (player.Account == null)
@@ -248,7 +276,7 @@ namespace MistakesLife.Core.Presentation
             }
 
             return cut is (BudgetItemView, BudgetOptionView, decimal) best
-                ? new MoneyProposalView("ahorro", T("ui.mesa.propuesta.ahorro"), CutLine(best.Item, best.Option, best.Amount), spend) { BudgetItemId = best.Item.Id }
+                ? new MoneyProposalView("ahorro", T("ui.mesa.propuesta.ahorro"), CutLine(best.Item, best.Option, best.Amount), spend) { BudgetItemId = best.Item.Id, Short = Text("ui.mesa.recorte.corto", best.Item.Label, MoneyLabel(best.Amount)) }
                 : null;
         }
 

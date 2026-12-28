@@ -1123,7 +1123,18 @@ namespace MistakesLife.Unity
                 OpenBank = OpenBank,
                 OpenBankAt = (presenter, target) => _bank.ShowAt(presenter, target),
                 OpenBudget = presenter => _budget.Show(presenter),
-                OpenJobs = presenter => _phone.ShowJobPortal(presenter, 0),
+                OpenJobs = presenter =>
+                {
+                    // Sin celular se busca en Trabajo.
+                    if (presenter.Phone().HasPhone && presenter.JobPortal() != null)
+                    {
+                        _phone.ShowJobPortal(presenter, 0);
+                    }
+                    else
+                    {
+                        OpenGroup(presenter, "trabajo");
+                    }
+                },
                 Toggled = open => MarkGroup(open ? "dinero" : _place != null && _place.IsOpen && _place.KeepsBar ? _place.Group : null),
             };
             _bank.Closed = _money.Refresh;

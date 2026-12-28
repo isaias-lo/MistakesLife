@@ -168,6 +168,11 @@ namespace MistakesLife.Unity
                 case "banco.gastos":
                 case "banco.grupo.otros":
                     return new VectorIcon().Stroke("M6 4H18V20L15.6 18.2L13.2 20L10.8 18.2L8.4 20L6 18.2Z").Stroke("M9 8.5H15").Stroke("M9 12.5H15");
+                // Tu mesa (27-12-2026): gastar menos, ir al banco y tu ahorro.
+                case "mesa.gastar":
+                    return new VectorIcon().Stroke("M12 4V19").Stroke("M6 13L12 19L18 13");
+                case "mesa.banco":
+                    return new VectorIcon().Stroke("M4 9L12 4L20 9Z").Stroke("M6.5 9V17").Stroke("M10.2 9V17").Stroke("M13.8 9V17").Stroke("M17.5 9V17").Stroke("M4 20H20");
                 case "banco.reclamo":
                     return new VectorIcon().Stroke("M12 3.5L19 6.5V12C19 16.5 16 19.3 12 20.5C8 19.3 5 16.5 5 12V6.5Z").Stroke("M12 8.5V12.5").FillCircle(12f, 15.6f, 1.1f);
                 case "banco.grupo.comida":

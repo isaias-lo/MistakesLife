@@ -11,7 +11,18 @@ namespace MistakesLife.Unity
     /// <summary>La primera pantalla de Tu dinero: la mesa, tu mes, la propuesta del mes y tus verbos.</summary>
     public sealed partial class MoneyScreen
     {
-        private const float PhotoHeight = 880f;
+        // Lo que ocupan los cuadros de abajo; la mesa se queda con el resto, como en el boceto.
+        private const float BelowTable = 770f;
+        private const float BelowTableTall = 940f;
+        private const float TallScreen = 1900f;
+        private const float SmallestTable = 880f;
+        private const float BiggestTable = 1290f;
+
+        private float TableHeight()
+        {
+            float screen = ((RectTransform)_parent).rect.height - _layer!.offsetMin.y;
+            return Mathf.Clamp(screen - (screen < TallScreen ? BelowTable : BelowTableTall), SmallestTable, BiggestTable);
+        }
 
         // El último pago que ya cayó a la mesa: el sobre cae una sola vez por cada uno.
         private string _paymentSeen = string.Empty;
@@ -24,11 +35,12 @@ namespace MistakesLife.Unity
             // La mesa en 3D, de lado a lado; cada cosa lleva su etiqueta y se toca entera.
             RectTransform frame = UiFactory.Child(_top, "Mesa");
             LayoutElement size = frame.gameObject.AddComponent<LayoutElement>();
-            size.minHeight = size.preferredHeight = PhotoHeight;
+            float height = TableHeight();
+            size.minHeight = size.preferredHeight = height;
             size.flexibleWidth = 1f;
             _table ??= new MoneyTablePhoto(_scene);
             RawImage photo = frame.gameObject.AddComponent<RawImage>();
-            photo.texture = _table.Build(table, (int)UiWidth, (int)PhotoHeight);
+            photo.texture = _table.Build(table, (int)UiWidth, (int)height);
             photo.raycastTarget = false;
             foreach (MoneyThingView thing in table.Things)
             {
@@ -39,17 +51,21 @@ namespace MistakesLife.Unity
                 }
             }
 
-            RectTransform bar = Pieces.SoftTop(frame, presenter.Text("ui.dinero.titulo"), () =>
-            {
-                Sounds.Play(Sound.WoodKnock);
-                Close();
-            }, overScene: true);
+            RectTransform bar = Pieces.Line(frame, "Arriba");
+            HorizontalLayoutGroup sides = bar.GetComponent<HorizontalLayoutGroup>();
+            sides.padding = new RectOffset(38, 38, 0, 0);
             bar.anchorMin = new Vector2(0f, 1f);
             bar.anchorMax = Vector2.one;
             bar.pivot = new Vector2(0.5f, 1f);
-            bar.sizeDelta = new Vector2(0f, 170f);
-            bar.anchoredPosition = Vector2.zero;
-            TextMeshProUGUI amount = Pieces.AmountPill(bar, table.BalanceLabel, money.Balance < 0, () => OpenBalance(table, money));
+            bar.sizeDelta = new Vector2(0f, 140f);
+            bar.anchoredPosition = new Vector2(0f, -36f);
+            Pieces.TablePill(bar, presenter.Text("ui.dinero.titulo"), TextSize.Subtitle, Theme.Ink, true, () =>
+            {
+                Sounds.Play(Sound.WoodKnock);
+                Close();
+            });
+            UiFactory.Child(bar, "Espacio").gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            TextMeshProUGUI amount = Pieces.TablePill(bar, table.BalanceLabel, TextSize.Title, money.Balance < 0 || table.Overdue > 0 ? Theme.Bad : Theme.Ink, false, () => OpenBalance(table, money));
 
             // El sueldo cae a la mesa (idea 2): una vez por pago, y al llegar el monto sube contando.
             if (moving && table.PaymentKey.Length > 0 && table.PaymentKey != _paymentSeen)
@@ -58,62 +74,71 @@ namespace MistakesLife.Unity
                 DropSalary(photo, amount, presenter, money);
             }
 
-            RectTransform? gone = Pieces.MonthCard(_body, table.Month);
-            if (moving && gone != null)
+            if (table.Month.Short || table.Month.GoneShare < 0)
             {
-                float share = Mathf.Clamp01((float)table.Month.GoneShare);
-                Moves.Run(gone.gameObject, 0.6f, t => gone.anchorMax = new Vector2(share * t, 1f), 0.2f);
+                // Un mes difícil o sin sueldo: la frase y las salidas, la que más conviene primero.
+                Pieces.TableHeadline(_body, table.Month);
+                DrawExits(table);
             }
-
-            if (table.Proposal is MoneyProposalView proposal)
+            else
             {
-                Pieces.ProposalCard(_body, presenter.Text("ui.mesa.para_este_mes"), Drawing(proposal.Door.Target), proposal, () => Go(proposal.Door.Target, proposal.BudgetItemId));
-            }
+                RectTransform gone = Pieces.MonthCard(_body, table.Month);
+                if (moving)
+                {
+                    float share = Mathf.Clamp01((float)table.Month.GoneShare);
+                    Moves.Run(gone.gameObject, 0.6f, t => gone.anchorMax = new Vector2(share * t, 1f), 0.2f);
+                }
 
-            DrawVerbs(table);
+                if (table.Proposal is MoneyProposalView proposal)
+                {
+                    Pieces.ProposalCard(_body, Drawing(proposal.Door.Target), proposal.Short.Length > 0 ? proposal.Short : proposal.Title, proposal.Door.Label,
+                        () => Go(proposal.Door.Target, proposal.BudgetItemId));
+                }
 
-            // Lo que no es de todos los meses queda junto, en una sola fila.
-            if (presenter.MoneyActions().Count > 0 || presenter.Shields() != null)
-            {
-                Pieces.MoneyRow(_body, "\U0001F6E1", presenter.Text("ui.mesa.mas"), presenter.Text("ui.mesa.mas.nota"), false, false, () => OpenMore());
-            }
-        }
-
-        private const float UiWidth = 1080f;
-
-        /// <summary>Tus verbos en una fila; si no hay propuesta o algo está cerrado, van en filas con lo que encuentras ahí.</summary>
-        private void DrawVerbs(MoneyTableView table)
-        {
-            bool rows = table.Proposal == null || table.Doors.Count < 2 || table.Doors.Any(d => d.Locked.Length > 0);
-            if (!rows)
-            {
                 RectTransform line = Pieces.TileRow(_body);
                 foreach (MoneyDoorView door in table.Doors)
                 {
                     string target = door.Target;
                     Pieces.VerbTile(line, Drawing(target), door.Label, () => Go(target));
                 }
-
-                return;
             }
 
-            for (int i = 0; i < table.Doors.Count; i++)
+            // Lo que no es de todos los meses queda junto, en una sola fila.
+            if (presenter.MoneyActions().Count > 0 || presenter.Shields() != null)
             {
-                MoneyDoorView door = table.Doors[i];
+                Pieces.MoneyRow(_body, "banco.reclamo", presenter.Text("ui.mesa.mas"), presenter.Text("ui.mesa.mas.nota"), false, () => OpenMore());
+            }
+        }
+
+        private const float UiWidth = 1080f;
+
+        /// <summary>Hasta tres salidas en filas: primero la de la propuesta, con lo que logras; después las demás.</summary>
+        private void DrawExits(MoneyTableView table)
+        {
+            int left = 3;
+            if (table.Proposal is MoneyProposalView proposal)
+            {
+                string note = proposal.Short.Length > 0 ? proposal.Short : proposal.Door.Note.Length > 0 ? proposal.Door.Note : proposal.Title;
+                Pieces.MoneyRow(_body, Drawing(proposal.Door.Target), proposal.Door.Label, note, false, () => Go(proposal.Door.Target, proposal.BudgetItemId));
+                left--;
+            }
+
+            foreach (MoneyDoorView door in table.Doors.Take(left))
+            {
                 bool locked = door.Locked.Length > 0;
-                Pieces.MoneyRow(_body, Drawing(door.Target), door.Label, locked ? door.Locked : door.Note, i == 0 && table.Proposal == null && !locked, locked, () => Go(door.Target));
+                Pieces.MoneyRow(_body, Drawing(door.Target), door.Label, locked ? door.Locked : door.Note, locked, () => Go(door.Target));
             }
         }
 
         private static string Drawing(string target) => target switch
         {
-            MoneyDoorView.Spend => "\u2702",
-            MoneyDoorView.Bank => "\U0001F3E6",
-            MoneyDoorView.Salary => "\U0001F4B5",
-            MoneyDoorView.Savings => "\U0001F437",
-            MoneyDoorView.Jobs => "\U0001F4BC",
-            MoneyDoorView.Cards => "\U0001F4B3",
-            _ => "\U0001F4B8",
+            MoneyDoorView.Spend => "mesa.gastar",
+            MoneyDoorView.Bank => "mesa.banco",
+            MoneyDoorView.Salary => "banco.gastos",
+            MoneyDoorView.Savings => "banco.guardar",
+            MoneyDoorView.Jobs => Icons.Work,
+            MoneyDoorView.Cards => "banco.tarjeta",
+            _ => "banco.pedir",
         };
 
         private void DropSalary(RawImage photo, TextMeshProUGUI amount, LifePresenter presenter, MoneyView money)

@@ -23,8 +23,9 @@ namespace MistakesLife.Unity
         private static readonly Vector3 Eye = new Vector3(0f, 0.98f, -0.45f);
         private static readonly Vector3 LookAt = new Vector3(0f, 0f, 0.035f);
 
-        /// <summary>El ancho que abarca la cámara, en grados: el mismo en cualquier forma de pantalla.</summary>
-        private const float WideAngle = 39.6f;
+        /// <summary>Lo que abarca la cámara, en grados: a lo ancho lo del boceto, y a lo alto nunca menos que las cosas de la mesa.</summary>
+        private const float WideAngle = 32.9f;
+        private const float TallAngle = 34f;
 
         /// <summary>Desde qué altura cae el sobre.</summary>
         private const float DropHeight = 0.55f;
@@ -81,23 +82,26 @@ namespace MistakesLife.Unity
             _photo = new RenderTexture(width, height, 16) { antiAliasing = 4, name = "Tu mesa" };
             _camera.targetTexture = _photo;
             _camera.aspect = (float)width / height;
-            _camera.fieldOfView = 2f * Mathf.Rad2Deg * Mathf.Atan(Mathf.Tan(WideAngle * Mathf.Deg2Rad / 2f) * height / width);
+            _camera.fieldOfView = Mathf.Max(TallAngle, 2f * Mathf.Rad2Deg * Mathf.Atan(Mathf.Tan(WideAngle * Mathf.Deg2Rad / 2f) * height / width));
             _camera.backgroundColor = Theme.TableEdge;
             _lamp.color = Theme.TableLamp;
-            _lamp.intensity = Theme.LightMode ? 0.62f : 0.48f;
+            _lamp.intensity = Theme.LightMode ? 0.86f : 0.56f;
 
             _holder = new GameObject("Mesa").transform;
             _holder.SetParent(_root, false);
             _kit = new ShapeKit(_holder);
             Models.Place(_kit, _holder, "dinero.mesa", k => k.Box("Cubierta", new Vector3(0f, -0.02f, 0f), new Vector3(1.7f, 0.04f, 1.5f), Palette.Wood));
 
-            bool alone = table.Things.Count == 1;
+            // Atrasado, las cuentas se toman la mesa: van al centro y grandes, y lo demás se corre a la derecha.
+            bool late = table.Overdue > 0;
+            bool few = table.Things.Count <= 2 && !late;
             foreach (MoneyThingView thing in table.Things)
             {
                 switch (thing.Id)
                 {
                     case MoneyThingView.Salary:
-                        _envelope = Put(thing.Id, "escena.casa.sobre_aporte", -0.17f, -0.16f, 8f, 1.2f, table.Overdue > 1 ? 0.012f : 0f);
+                    case MoneyThingView.Cash:
+                        _envelope = few ? Put(thing.Id, "escena.casa.sobre_aporte", -0.13f, -0.09f, 10f, 1.1f) : Put(thing.Id, "escena.casa.sobre_aporte", -0.17f, -0.16f, 8f, 1.2f);
                         _envelopeRest = _envelope.localPosition;
                         _envelopeTurn = _envelope.localRotation;
                         break;
@@ -105,23 +109,28 @@ namespace MistakesLife.Unity
                         PutBills(table);
                         break;
                     case MoneyThingView.Piggy:
-                        // Vacío es chico; con seis meses guardados, el más grande que cabe en su lugar.
-                        float size = 0.82f + (0.5f * Mathf.Sqrt((float)table.PiggyLevel));
-                        Put(thing.Id, "escena.casa.alcancia", alone ? 0f : 0.17f, alone ? 0.02f : 0.13f, 20f, alone ? size * 1.35f : size);
+                        // Crece con lo que guardas, hasta lo que cabe en su lugar.
+                        float size = 1f + (0.25f * Mathf.Sqrt((float)table.PiggyLevel));
+                        if (few)
+                        {
+                            Put(thing.Id, "escena.casa.alcancia", table.Things.Count == 1 ? 0f : 0.10f, 0.05f, 20f, size * 1.3f);
+                        }
+                        else
+                        {
+                            Put(thing.Id, "escena.casa.alcancia", 0.17f, 0.13f, 20f, late ? 0.95f : size * 1.12f);
+                        }
+
                         break;
                     case MoneyThingView.Card:
-                        if (table.Loan)
+                        bool high = late && table.Things.All(t => t.Id != MoneyThingView.Piggy);
+                        if (table.Loan || table.CardId.Length == 0)
                         {
-                            Put(thing.Id, "escena.casa.hoja_credito", 0.19f, -0.13f, -8f, 0.72f);
+                            Put(thing.Id, "escena.casa.hoja_credito", 0.20f, high ? 0.10f : -0.13f, -8f, high ? 0.8f : 0.72f, 0f, !(high && table.CardId.Length > 0));
                         }
 
                         if (table.CardId.Length > 0)
                         {
-                            Put(thing.Id, CardModel(table.CardId), 0.17f, -0.15f, -12f, 1.7f, table.Loan ? 0.004f : 0f);
-                        }
-                        else if (!table.Loan)
-                        {
-                            Put(thing.Id, "escena.casa.hoja_credito", 0.19f, -0.13f, -8f, 0.72f);
+                            Put(thing.Id, CardModel(table.CardId), high ? 0.20f : 0.17f, high ? -0.17f : -0.15f, -12f, high ? 1.6f : 1.7f, 0.004f);
                         }
 
                         break;
@@ -227,10 +236,12 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>Las boletas: tantas como cuentas pagas; atrasado, se suman montones hasta tapar la mesa.</summary>
+        /// <summary>Las boletas: tantas como cuentas pagas; atrasado, grandes y al centro.</summary>
         private void PutBills(MoneyTableView table)
         {
-            Transform pile = Put(MoneyThingView.Bills, "escena.casa.cuentas", -0.15f, 0.13f, 0f, table.Overdue > 0 ? 0.86f : 0.72f);
+            Transform pile = table.Overdue > 0
+                ? Put(MoneyThingView.Bills, "escena.casa.cuentas", -0.10f, -0.06f, 0f, 1.05f, 0.006f)
+                : Put(MoneyThingView.Bills, "escena.casa.cuentas", -0.15f, 0.13f, 0f, 0.72f);
             int shown = 0;
             foreach (Renderer paper in pile.GetComponentsInChildren<Renderer>(true))
             {
@@ -238,15 +249,10 @@ namespace MistakesLife.Unity
                 paper.gameObject.SetActive(shown <= Mathf.Max(1, table.Bills));
             }
 
-            if (table.Overdue > 0)
-            {
-                Put(MoneyThingView.Bills, "escena.casa.cuentas", -0.05f, 0.02f, -48f, 0.8f, 0.006f, false);
-            }
-
+            // Con meses de atraso, debajo asoma otro montón.
             if (table.Overdue > 1)
             {
-                Put(MoneyThingView.Bills, "escena.casa.cuentas", -0.19f, -0.10f, 95f, 0.84f, 0.009f, false);
-                Put(MoneyThingView.Bills, "escena.casa.cuentas", 0.02f, 0.21f, 30f, 0.8f, 0.003f, false);
+                Put(MoneyThingView.Bills, "escena.casa.cuentas", -0.13f, 0.17f, 38f, 0.85f, 0f, false);
             }
         }
 
