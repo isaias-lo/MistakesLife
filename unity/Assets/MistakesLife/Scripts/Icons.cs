@@ -310,6 +310,38 @@ namespace MistakesLife.Unity
                     return new VectorIcon().Stroke("M9 17.5V5.5L18.5 3.5V15.5").Stroke("M9 9L18.5 7").FillCircle(6.8f, 17.5f, 2.4f).FillCircle(16.3f, 15.5f, 2.4f);
                 case "accion.copa":
                     return new VectorIcon().Stroke("M6 4H18L17 10A5 5 0 0 1 7 10Z").Stroke("M12 14.5V20").Stroke("M8 20H16").Stroke("M6.6 8H17.4");
+
+                // Lo que pide el jugador (27-12-2026, regla "acciones con íconos"): el "icono" de cada a_pedido.
+                case "accion.subir":
+                    return new VectorIcon().Stroke("M3.5 17.5L9.5 11.5L13 15L20.5 7").Stroke("M14.5 6.5H20.5V12.5");
+                case "accion.escalera":
+                    return new VectorIcon().Stroke("M3.5 20H8.5V15.5H13.5V11H18.5V6.5H21").Stroke("M4 11.5L10 5.5").Stroke("M5.8 5.2H10.3V9.7");
+                case "accion.puerta":
+                    return new VectorIcon().Stroke("M6.5 20.5V3.5H17.5V20.5").Stroke("M3.5 20.5H20.5").FillCircle(14.5f, 12.3f, 1.1f);
+                case "accion.bus":
+                    return new VectorIcon().StrokeRect(4.5f, 4f, 15f, 13.5f, 2.2f).Stroke("M4.5 11.5H19.5").Stroke("M7.5 17.5V20").Stroke("M16.5 17.5V20").FillCircle(8f, 14.5f, 1f).FillCircle(16f, 14.5f, 1f);
+                case "accion.internet":
+                    return new VectorIcon().Stroke("M3.5 9.5C8.5 5 15.5 5 20.5 9.5").Stroke("M6.5 13C10 10 14 10 17.5 13").Stroke("M9.5 16.3C11 15.1 13 15.1 14.5 16.3").FillCircle(12f, 19.2f, 1.2f);
+                case "accion.recibo":
+                    return new VectorIcon().Stroke("M6 3.5H18V20.5L15 18.5L12 20.5L9 18.5L6 20.5Z").Stroke("M9 8H15").Stroke("M9 11.5H15");
+                case "accion.cambiar":
+                    return new VectorIcon().Stroke("M4 8.5H19").Stroke("M15.5 5L19 8.5L15.5 12").Stroke("M20 15.5H5").Stroke("M8.5 12L5 15.5L8.5 19");
+                case "accion.tarea":
+                    return new VectorIcon().StrokeRect(5f, 4.5f, 14f, 16f, 2f).Stroke("M9 3V6").Stroke("M15 3V6").Stroke("M8.5 13L11 15.5L15.5 10.5");
+                case "accion.ojo":
+                    return Draw(Eye);
+                case "accion.compra":
+                    return Draw(Shopping);
+                case "accion.celular":
+                    return Draw(Phone);
+                case "accion.familia":
+                    return Draw(Family);
+                case "accion.anillo":
+                    return Draw(Ring);
+                case "accion.buscar":
+                    return Draw(Search);
+                case "accion.arreglar":
+                    return Draw(Gear);
                 case "accion.adios":
                     return new VectorIcon().Stroke("M12 19.5S4.5 15 4.5 9.6A4 4 0 0 1 12 7.4A4 4 0 0 1 19.5 9.6C19.5 15 12 19.5 12 19.5Z").Stroke("M12 7.4L10 11L13.5 13L11.5 16.5");
 

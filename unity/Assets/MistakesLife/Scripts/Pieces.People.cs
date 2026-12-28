@@ -35,6 +35,18 @@ namespace MistakesLife.Unity
             return image;
         }
 
+        /// <summary>Un fondo blando con borde, como lo que no es lo principal en los bocetos. Devuelve el relleno (lo que se aprieta).</summary>
+        public static Image Framed(GameObject target, Color border, Color fill, float corner, float thick = 4f)
+        {
+            Soft(target, border, corner).raycastTarget = false;
+            RectTransform inside = UiFactory.Child(target.transform, "Relleno");
+            inside.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(inside);
+            inside.offsetMin = new Vector2(thick, thick);
+            inside.offsetMax = new Vector2(-thick, -thick);
+            return Soft(inside.gameObject, fill, corner - thick);
+        }
+
         /// <summary>
         /// La cabecera liviana: Volver en un círculo, el nombre y, a la derecha, la pastilla con el tiempo libre que te queda,
         /// clara y con el rosa solo en el reloj (se toca y abre "Tu tiempo libre").
@@ -277,19 +289,20 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Un botón blando con su texto al centro y su costo debajo: amarillo lo principal, con borde lo otro.</summary>
-        public static UnityEngine.UI.Button SoftButton(Transform parent, string text, bool main, UnityAction onClick, int freeTime = 0, string? price = null, string? icon = null)
+        public static UnityEngine.UI.Button SoftButton(Transform parent, string text, bool main, UnityAction onClick, int freeTime = 0, string? price = null, string? icon = null, bool onNote = false)
         {
             RectTransform rect = UiFactory.Column(parent, text, 0, 4);
             VerticalLayoutGroup layout = rect.GetComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(26, 26, 20, 20);
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childForceExpandWidth = true;
-            Image back = Soft(rect.gameObject, main ? Theme.Accent : Theme.Option, 40f);
+            Image back = onNote || main ? Soft(rect.gameObject, onNote ? Theme.Brand : Theme.Accent, 40f)
+                : Framed(rect.gameObject, Theme.Rule, Theme.Card, 40f);
             LayoutElement size = rect.gameObject.AddComponent<LayoutElement>();
             size.minHeight = 140f;
             size.minWidth = size.preferredWidth = 0f;
             size.flexibleWidth = 1f;
-            Color ink = main ? Theme.AccentText : Theme.Ink;
+            Color ink = onNote ? Theme.BrandInk : main ? Theme.AccentText : Theme.Ink;
             if (icon != null)
             {
                 RectTransform line = Line(rect, "Icono y texto");

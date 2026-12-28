@@ -5,6 +5,7 @@
     "con": "pareja",
     "a_pedido": {
       "texto": "accion.pareja.hacerlo_oficial",
+      "icono": "anillo",
       "por_ano": "3"
     },
     "condiciones": "jugador.pareja != nada && jugador.tiene('pareja.comprometidos') && jugador.semanas_para_matrimonio == nada && jugador.union == nada && jugador.edad >= 18 && persona.edad >= 18",

@@ -1886,6 +1886,8 @@ namespace MistakesLife.Unity.Editor
                     count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-lugar-sala-tocar.png"), place: "estudios", placePerson: true);
                 }
 
+                count += MarksAndTest(content, life, folder);
+
                 string[] studyFiles = { "pantalla-estudiar-ramos.png", "pantalla-estudiar-con-quien.png", "pantalla-estudiar-pregunta.png", "pantalla-estudiar-resultado.png" };
                 for (int stage = 0; stage < studyFiles.Length && Settle(life, content, "carrera.software."); stage++)
                 {
@@ -4478,6 +4480,46 @@ namespace MistakesLife.Unity.Editor
             }
 
             return CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-herencia-historia.png"), folderPaper: paper, folderScroll: life.MoneyStory()!.Title);
+        }
+
+        /// <summary>
+        /// Lo que una vida de prueba no siempre muestra: la libreta con un ramo en rojo y la tarjeta con una prueba este
+        /// mes. Usa una copia de la vida, a la que se le ponen esas notas; la prueba llega sola, avanzando.
+        /// </summary>
+        private static int MarksAndTest(ContentDatabase content, LifePresenter life, string folder)
+        {
+            var copy = new LifePresenter(LifeSession.LoadFromBytes(content, life.Session.SaveToBytes()));
+            MistakesLife.Core.Education.SchoolRecord? record = copy.Session.World.Player.SchoolRecord;
+            string? subject = copy.StudiesHome()?.Focus?.SubjectId;
+            if (record == null || subject == null)
+            {
+                Debug.LogWarning("Capturas: sin un ramo que estudiar; no salen pantalla-libreta-rojo.png ni pantalla-lugar-sala-prueba.png.");
+                return 0;
+            }
+
+            double[] marks = { 6.1, 5.8, 4.9, 5.4, 6.3 };
+            int next = 0;
+            foreach (string id in copy.StudySubjects().Select(s => s.SubjectId).ToList())
+            {
+                record.Marks[id] = id == subject ? new List<double> { 3.2, 4.4 } : new List<double> { marks[next % marks.Length], marks[++next % marks.Length] };
+            }
+
+            int count = CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-libreta-rojo.png"), studies: 0);
+            string thisMonth = copy.Text("ui.sala.este_mes");
+            // La prueba se anuncia con un momento: se responde antes de mirar.
+            bool Testing() => Settle(copy, content, null) && copy.StudiesHome()?.Focus is StudyFocusView focus && focus.IsTest && focus.When == thisMonth;
+            for (int week = 0; week < 40 && !Testing(); week++)
+            {
+                AdvanceSettled(copy, content, 1);
+            }
+
+            if (!Testing())
+            {
+                Debug.LogWarning("Capturas: no llegó una prueba de este mes; no sale pantalla-lugar-sala-prueba.png.");
+                return count;
+            }
+
+            return count + CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-lugar-sala-prueba.png"), place: "estudios");
         }
 
         /// <summary>Tu pega con la tarea del mes todavía por hacer, en su papelito, de día y de noche. Usa una copia de la vida.</summary>

@@ -166,7 +166,7 @@ namespace MistakesLife.Unity
                         leave?.Invoke();
                         Changed?.Invoke();
                     }
-                });
+                }, icon: Icons.Action(request.Icon ?? string.Empty));
             }
         }
 
@@ -307,7 +307,7 @@ namespace MistakesLife.Unity
             if (chosen != null || alone)
             {
                 Pieces.SoftButton(body, chosen != null ? presenter.Text("ui.gente.salir.ir_con", First(chosen.Name)) : outing.Title, true,
-                    () => Do(outing.ActivityId, chosen?.Id), outing.FreeTimeCost, outing.Price);
+                    () => Do(outing.ActivityId, chosen?.Id), outing.FreeTimeCost, outing.Price, Icons.Action("salida"));
             }
         }
 

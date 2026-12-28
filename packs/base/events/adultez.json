@@ -163,6 +163,7 @@
     "lugar": "lugar.trabajo",
     "a_pedido": {
       "texto": "accion.pega.jubilarse",
+      "icono": "cafe",
       "por_ano": "0.3 + si(jugador.edad >= 65, (jugador.edad - 65) / 5, 0) + si(jugador.salud < 60, 0.5, 0)"
     },
     "condiciones": "jugador.tiene('trabajando') && jugador.jubilado && jugador.trabaja && jugador.edad >= 61",

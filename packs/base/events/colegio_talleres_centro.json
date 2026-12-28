@@ -5,6 +5,7 @@
     "lugar": "lugar.colegio",
     "a_pedido": {
       "texto": "accion.colegio.taller",
+      "icono": "pelota",
       "por_ano": "0.15 + jugador.apertura / 400"
     },
     "condiciones": "jugador.en_clases && jugador.edad >= 8 && jugador.edad < 18 && jugador.taller == ''",
@@ -271,6 +272,7 @@
     "lugar": "lugar.sala",
     "a_pedido": {
       "texto": "accion.colegio.centro_alumnos",
+      "icono": "manos",
       "por_ano": "jugador.extraversion / 200 + jugador.responsabilidad / 400"
     },
     "condiciones": "jugador.en_clases && jugador.edad >= 13 && jugador.edad < 18 && mundo.mes >= 3 && mundo.mes <= 5 && jugador.cargo_centro == ''",

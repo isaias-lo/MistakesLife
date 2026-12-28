@@ -196,7 +196,7 @@ namespace MistakesLife.Unity
                     }
                     else if (boxes[i] is ClassmateView mate)
                     {
-                        Pieces.TeamBox(row, _photos.Of(presenter, mate.Id), mate.Name.Split(' ')[0], mate.Bond ?? presenter.Text("ui.trabajo.colega"), false, () => Touch(mate.Id));
+                        Pieces.TeamBox(row, _photos.Of(presenter, mate.Id), mate.Name.Split(' ')[0], mate.Feeling ?? mate.Bond ?? presenter.Text("ui.trabajo.colega"), false, () => Touch(mate.Id), PlaceScreen.FeelingInk(mate));
                     }
                     else
                     {
@@ -265,7 +265,7 @@ namespace MistakesLife.Unity
             foreach (ActionView action in search.Actions)
             {
                 string eventId = action.EventId;
-                Pieces.Row(_body, action.Label, "›", action.Note, RowTone.Normal, () =>
+                Pieces.AskRow(_body, action.Label, action.Note ?? string.Empty, true, false, action.Icon, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     if (presenter.Session.Request(eventId))
