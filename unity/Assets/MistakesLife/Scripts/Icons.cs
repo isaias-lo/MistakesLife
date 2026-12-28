@@ -181,6 +181,14 @@ namespace MistakesLife.Unity
                     return new VectorIcon().Stroke("M12 4V19").Stroke("M6 13L12 19L18 13");
                 case "mesa.banco":
                     return new VectorIcon().Stroke("M4 9L12 4L20 9Z").Stroke("M6.5 9V17").Stroke("M10.2 9V17").Stroke("M13.8 9V17").Stroke("M17.5 9V17").Stroke("M4 20H20");
+                case "mesa.volver":
+                    return new VectorIcon().Stroke("M15 5L8 12L15 19", 2.2f);
+                case "servicio.transporte.bus_y_metro":
+                    return new VectorIcon().Stroke("M8 3H16A2 2 0 0 1 18 5V15A2 2 0 0 1 16 17H8A2 2 0 0 1 6 15V5A2 2 0 0 1 8 3Z").Stroke("M6 11H18").Stroke("M9 14V14.2").Stroke("M15 14V14.2").Stroke("M8 20L10 17").Stroke("M16 20L14 17");
+                case "servicio.transporte.bus":
+                    return new VectorIcon().Stroke("M6 5H18A2 2 0 0 1 20 7V15A2 2 0 0 1 18 17H6A2 2 0 0 1 4 15V7A2 2 0 0 1 6 5Z").Stroke("M4 11H20").Stroke("M8 17V19").Stroke("M16 17V19").Stroke("M7.5 14V14.2").Stroke("M16.5 14V14.2");
+                case "servicio.transporte.caminando":
+                    return new VectorIcon().Stroke("M13 4.5V4.7", 2.6f).Stroke("M10 21L12 15L10 12L11 8L14 11L17 12").Stroke("M12 15L15 21").Stroke("M8 12L9 9");
                 case "banco.reclamo":
                     return new VectorIcon().Stroke("M12 3.5L19 6.5V12C19 16.5 16 19.3 12 20.5C8 19.3 5 16.5 5 12V6.5Z").Stroke("M12 8.5V12.5").FillCircle(12f, 15.6f, 1.1f);
                 case "banco.grupo.comida":

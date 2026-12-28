@@ -10,6 +10,6 @@ FONDO = 1.5
 
 
 def armar():
-    veta = c.textura_madera("veta_tabla", (0.72, 0.53, 0.35), (0.58, 0.40, 0.25), tamano=1024)
+    veta = c.textura_madera("veta_tabla", (0.56, 0.41, 0.28), (0.44, 0.31, 0.20), tamano=1024)
     tabla = c.caja("Tabla", (0.0, -0.02, 0.0), (ANCHO, 0.04, FONDO), c.material("tabla_mesa", (1, 1, 1), aspereza=0.5, textura=veta), bisel=0.003)
     c.uv_plano_arriba(tabla)

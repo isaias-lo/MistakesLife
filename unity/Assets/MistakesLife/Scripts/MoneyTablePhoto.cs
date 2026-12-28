@@ -25,7 +25,7 @@ namespace MistakesLife.Unity
 
         /// <summary>Lo que abarca la cámara, en grados: a lo ancho lo del boceto, y a lo alto nunca menos que las cosas de la mesa.</summary>
         private const float WideAngle = 32.9f;
-        private const float TallAngle = 34f;
+        private const float TallAngle = 37f;
 
         /// <summary>Desde qué altura cae el sobre.</summary>
         private const float DropHeight = 0.55f;
@@ -85,7 +85,7 @@ namespace MistakesLife.Unity
             _camera.fieldOfView = Mathf.Max(TallAngle, 2f * Mathf.Rad2Deg * Mathf.Atan(Mathf.Tan(WideAngle * Mathf.Deg2Rad / 2f) * height / width));
             _camera.backgroundColor = Theme.TableEdge;
             _lamp.color = Theme.TableLamp;
-            _lamp.intensity = Theme.LightMode ? 0.86f : 0.56f;
+            _lamp.intensity = Theme.LightMode ? 0.74f : 0.64f;
 
             _holder = new GameObject("Mesa").transform;
             _holder.SetParent(_root, false);
@@ -113,11 +113,11 @@ namespace MistakesLife.Unity
                         float size = 1f + (0.25f * Mathf.Sqrt((float)table.PiggyLevel));
                         if (few)
                         {
-                            Put(thing.Id, "escena.casa.alcancia", table.Things.Count == 1 ? 0f : 0.10f, 0.05f, 20f, size * 1.3f);
+                            Put(thing.Id, "escena.casa.alcancia", table.Things.Count == 1 ? 0f : 0.10f, 0.035f, 20f, size * 1.25f);
                         }
                         else
                         {
-                            Put(thing.Id, "escena.casa.alcancia", 0.17f, 0.13f, 20f, late ? 0.95f : size * 1.12f);
+                            Put(thing.Id, "escena.casa.alcancia", 0.17f, 0.11f, 20f, late ? 0.95f : size * 1.12f);
                         }
 
                         break;
@@ -241,7 +241,7 @@ namespace MistakesLife.Unity
         {
             Transform pile = table.Overdue > 0
                 ? Put(MoneyThingView.Bills, "escena.casa.cuentas", -0.10f, -0.06f, 0f, 1.05f, 0.006f)
-                : Put(MoneyThingView.Bills, "escena.casa.cuentas", -0.15f, 0.13f, 0f, 0.72f);
+                : Put(MoneyThingView.Bills, "escena.casa.cuentas", -0.15f, 0.115f, 0f, 0.72f);
             int shown = 0;
             foreach (Renderer paper in pile.GetComponentsInChildren<Renderer>(true))
             {
@@ -252,7 +252,7 @@ namespace MistakesLife.Unity
             // Con meses de atraso, debajo asoma otro montón.
             if (table.Overdue > 1)
             {
-                Put(MoneyThingView.Bills, "escena.casa.cuentas", -0.13f, 0.17f, 38f, 0.85f, 0f, false);
+                Put(MoneyThingView.Bills, "escena.casa.cuentas", -0.13f, 0.14f, 38f, 0.85f, 0f, false);
             }
         }
 

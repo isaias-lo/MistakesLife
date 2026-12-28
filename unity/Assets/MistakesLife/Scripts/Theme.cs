@@ -412,7 +412,7 @@ namespace MistakesLife.Unity
         public static Color TableIcon => LightMode ? UiFactory.Hex(0x0F4C5C) : UiFactory.Hex(0x7FE0B0);
 
         /// <summary>La luz pareja de la mesa, la que llega a las sombras.</summary>
-        public static Color TableShade => LightMode ? UiFactory.Hex(0x86837C) : UiFactory.Hex(0x4A4C54);
+        public static Color TableShade => LightMode ? UiFactory.Hex(0x7E7A72) : UiFactory.Hex(0x54565C);
 
         /// <summary>Lo que se oscurece la pantalla detrás de la ventanita de una estadística: apenas, para seguir viéndola.</summary>
         public static readonly Color PopupShade = new Color(0.031f, 0.133f, 0.165f, 0.38f);

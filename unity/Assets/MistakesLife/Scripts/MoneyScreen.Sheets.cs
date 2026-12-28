@@ -23,13 +23,15 @@ namespace MistakesLife.Unity
         /// <summary>Para las capturas: abre la ventanita de esa cosa de la mesa, o "gastar" para la carta de gastar menos.</summary>
         public void OpenSheetForCapture(string thing)
         {
-            if (thing != MoneyDoorView.Spend)
+            // "gastar:servicio.transporte" abre la carta de ese gasto.
+            string[] parts = thing.Split(':');
+            if (parts[0] != MoneyDoorView.Spend)
             {
                 OpenThing(thing);
                 return;
             }
 
-            OpenSpend(_presenter!.MoneyTable().Proposal?.BudgetItemId ?? string.Empty);
+            OpenSpend(parts.Length > 1 ? parts[1] : _presenter!.MoneyTable().Proposal?.BudgetItemId ?? string.Empty);
             if (_spendItem.Length == 0 && Spendable().FirstOrDefault() is BudgetItemView first)
             {
                 _spendItem = first.Id;
@@ -389,7 +391,7 @@ namespace MistakesLife.Unity
             if (picked != null)
             {
                 string id = picked.Id;
-                Pieces.IconButton(body, "mitubo.listo", presenter.Text("ui.mesa.gastar.cambiar", picked.Label), true, () =>
+                Pieces.IconButton(body, "mitubo.listo", presenter.Text("ui.mesa.gastar.cambiar", char.ToLowerInvariant(picked.Label[0]) + picked.Label.Substring(1)), true, () =>
                 {
                     Haptics.Light();
                     Sounds.Play(Sound.Stamp);

@@ -97,7 +97,6 @@ namespace MistakesLife.Core.Presentation
                 bool salary = income.Lines[0].Id == "ui.dinero.sueldo";
                 things.Add(new MoneyThingView(MoneyThingView.Salary, T(salary ? "ui.mesa.sueldo" : income.Lines[0].Id == "ui.dinero.pension" ? "ui.mesa.pension" : "ui.mesa.entra"), MoneyLabel(income.Total)));
             }
-
             else if (player.Account == null && player.Money > 0 && overdue == 0)
             {
                 things.Add(new MoneyThingView(MoneyThingView.Cash, T("ui.mesa.efectivo"), MoneyLabel(player.Money)));
@@ -137,10 +136,10 @@ namespace MistakesLife.Core.Presentation
                     return new MoneyMonthView(Text("ui.mesa.mes.sin_ingreso", MoneyLabel(gone)), T("ui.presupuesto.sin_sueldo"), -1, true);
                 }
 
-                string title = T(player.LastPayslip == null && player.AgeInYears(Session.World.Date) < FirstJobAge ? "ui.mesa.mes.nada" : "ui.mesa.mes.nada.hoy");
+                string title = T(StartsOut(player) ? "ui.mesa.mes.nada" : "ui.mesa.mes.nada.hoy");
                 return player.UnpaidBills > 0
                     ? new MoneyMonthView(title, Text("ui.mesa.mes.nada.atrasadas", MoneyLabel(player.UnpaidBills)), -1, true)
-                    : new MoneyMonthView(title, T("ui.mesa.mes.nada.nota"), -1, false);
+                    : new MoneyMonthView(title, T(StartsOut(player) ? "ui.mesa.mes.nada.nota" : "ui.mesa.mes.nada.hoy.nota"), -1, false);
             }
 
             decimal left = income - gone;
@@ -168,18 +167,29 @@ namespace MistakesLife.Core.Presentation
                 doors.Add(new MoneyDoorView(MoneyDoorView.Spend, T("ui.mesa.gastar_menos"), T("ui.mesa.gastar_menos.nota")));
             }
 
-            if (jobs && (income.Total <= 0 || income.Total < gone))
+            // Sin sueldo, lo primero es buscarlo; si el mes no alcanza, antes va lo que el banco puede prestar.
+            bool tight = income.Total > 0 && (income.Total < gone || player.UnpaidBills > 0);
+            if (jobs && income.Total <= 0)
             {
                 doors.Add(JobsDoor(player));
             }
 
-            if (player.Account != null)
+            if (player.Account != null && tight)
+            {
+                doors.Add(new MoneyDoorView(MoneyDoorView.Loan, T("ui.mesa.pedir_prestado"), T("ui.mesa.pedir_prestado.nota")));
+            }
+            else if (player.Account != null)
             {
                 doors.Add(new MoneyDoorView(MoneyDoorView.Bank, T("ui.mesa.ir_banco"), T("ui.mesa.ir_banco.nota")));
             }
             else if (CanOpenAccount())
             {
-                doors.Add(new MoneyDoorView(MoneyDoorView.Bank, T("ui.mesa.abrir_cuenta"), T("ui.mesa.abrir_cuenta.nota")));
+                doors.Add(new MoneyDoorView(MoneyDoorView.Bank, T(StartsOut(player) ? "ui.mesa.primera_cuenta" : "ui.mesa.abrir_cuenta"), T("ui.mesa.abrir_cuenta.nota")));
+            }
+
+            if (jobs && tight)
+            {
+                doors.Add(JobsDoor(player));
             }
 
             if (doors.Count < 3 && income.Total > 0)
@@ -195,6 +205,9 @@ namespace MistakesLife.Core.Presentation
             return doors;
         }
 
+        /// <summary>Si todavía no ha tenido ningún sueldo y recién empieza.</summary>
+        private bool StartsOut(Character player) => player.LastPayslip == null && player.AgeInYears(Session.World.Date) < FirstJobAge;
+
         private bool CanOpenAccount() => MoneyActions().Any(a => a.OpensBank);
 
         /// <summary>Con celular se busca en la app de empleo; sin él, en Trabajo.</summary>
@@ -204,7 +217,7 @@ namespace MistakesLife.Core.Presentation
         private MoneyDoorView JobsDoor(Character player)
         {
             string label = player.Job != null ? "ui.mesa.otra_pega"
-                : player.LastPayslip == null && player.AgeInYears(Session.World.Date) < FirstJobAge ? "ui.mesa.primera_pega"
+                : StartsOut(player) ? "ui.mesa.primera_pega"
                 : "ui.mesa.buscar_pega";
             JobPortalView? portal = Phone().HasPhone ? JobPortal() : null;
             return new MoneyDoorView(MoneyDoorView.Jobs, T(label), portal != null ? Text("ui.mesa.pega.avisos", portal.Name) : T("ui.mesa.pega.sin_celular"));

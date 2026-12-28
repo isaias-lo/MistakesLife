@@ -2046,6 +2046,21 @@ namespace MistakesLife.Unity.Editor
                 new MistakesLife.Core.Economy.PayslipLine("compra.basica", food),
             };
 
+            // Un mes que alcanza, con todo pagado y, si el banco la da, una tarjeta sin deuda: el primer boceto de Tu mesa.
+            decimal good = net * 2.6m;
+            MistakesLife.Core.Economy.Job job = player.Job;
+            MistakesLife.Core.Economy.Payslip payslip = player.LastPayslip;
+            player.Job = new MistakesLife.Core.Economy.Job(MistakesLife.Core.Economy.JobKind.Employee, good, 1);
+            player.LastPayslip = new MistakesLife.Core.Economy.Payslip(world.Date, MistakesLife.Core.Economy.JobKind.Employee, good, new List<MistakesLife.Core.Economy.PayslipLine>(), good);
+            player.Account = new MistakesLife.Core.Economy.BankAccount("banco.chile.nacional", world.Date);
+            player.Money = MistakesLife.Core.Economy.PayrollCalculator.ToToday(12000000m, index);
+            var easy = new LifePresenter(session);
+            easy.RequestCard("tarjeta.chile.clasica");
+            int before = MoneyDayAndNight(content, easy, folder, "pantalla-dinero-alcanza");
+            before += CaptureScreen(content, easy, false, Path.Combine(folder, "pantalla-dinero-gastar-micro.png"), money: true, moneySheet: MoneyDoorView.Spend + ":servicio.transporte", height: PhoneHeight);
+            player.Job = job;
+            player.LastPayslip = payslip;
+
             // Cuatro meses de cuenta: sueldo, arriendo, micro y súper; el último mes, más gastos personales.
             MistakesLife.Core.Time.GameDate today = world.Date;
             MistakesLife.Core.Time.GameDate Back(int months) => today.AddWeeks(-(months * MistakesLife.Core.Time.GameDate.WeeksPerYear / 12) - 1);
@@ -2065,7 +2080,7 @@ namespace MistakesLife.Unity.Editor
             player.AddDebt(new MistakesLife.Core.Economy.Debt("deuda.chile.tarjeta", MistakesLife.Core.Economy.PayrollCalculator.ToToday(240000m, index), 1, index));
 
             var life = new LifePresenter(session);
-            int count = CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-plan.png"), money: true);
+            int count = before + CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-plan.png"), money: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-final.png"), money: true, moneyEnd: true);
 
             // Una meta con algo guardado: el chanchito crece y la foto toma color.
@@ -2091,7 +2106,7 @@ namespace MistakesLife.Unity.Editor
             {
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-oscuro.png"), money: true);
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-chanchito-oscuro.png"), money: true, moneySheet: MoneyThingView.Piggy);
-                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-gastar-oscuro.png"), money: true, moneySheet: MoneyDoorView.Spend);
+                count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-gastar-oscuro.png"), money: true, moneySheet: MoneyDoorView.Spend, height: PhoneHeight);
             }
             finally
             {
@@ -2118,14 +2133,17 @@ namespace MistakesLife.Unity.Editor
             return MoneyDayAndNight(content, new LifePresenter(session), folder, "pantalla-dinero-18");
         }
 
+        /// <summary>El alto de un celular de hoy (y del boceto) para un ancho de 1080; las demás capturas usan uno más corto.</summary>
+        private const int PhoneHeight = 2340;
+
         /// <summary>La mesa de día y de noche, para ponerlas al lado del boceto.</summary>
         private static int MoneyDayAndNight(ContentDatabase content, LifePresenter life, string folder, string name)
         {
-            int count = CaptureScreen(content, life, false, Path.Combine(folder, name + ".png"), money: true);
+            int count = CaptureScreen(content, life, false, Path.Combine(folder, name + ".png"), money: true, height: PhoneHeight);
             Theme.LightMode = false;
             try
             {
-                return count + CaptureScreen(content, life, false, Path.Combine(folder, name + "-oscuro.png"), money: true);
+                return count + CaptureScreen(content, life, false, Path.Combine(folder, name + "-oscuro.png"), money: true, height: PhoneHeight);
             }
             finally
             {
