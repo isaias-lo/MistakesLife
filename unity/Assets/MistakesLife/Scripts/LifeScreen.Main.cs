@@ -222,8 +222,8 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            RectTransform body = NewBarSheet("En qué se fue tu plata");
-            SheetHead(body, why.Title, why.Subtitle);
+            CloseBarSheet();
+            _barSheet = Pieces.CenterSheet(_safe, "En qué se fue tu plata", why.Title, why.Subtitle, CloseBarSheet, out RectTransform body);
             foreach (WhyLineView line in why.Lines)
             {
                 Pieces.WhyRow(body, line);
@@ -234,10 +234,10 @@ namespace MistakesLife.Unity
                 RectTransform note = UiFactory.Column(body, "Lo distinto", 0, 0);
                 note.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 32, 26, 26);
                 Pieces.Soft(note.gameObject, Theme.Option, 36f).raycastTarget = false;
-                UiFactory.Label(note, why.Note, TextSize.Body, Theme.Ink, FontStyles.Bold);
+                UiFactory.Label(note, why.Note, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
             }
 
-            Pieces.Button(body, presenter.Text("ui.porque.plata.abrir"), ButtonKind.Primary, () =>
+            Pieces.SoftButton(body, presenter.Text("ui.porque.plata.abrir"), true, () =>
             {
                 CloseBarSheet();
                 _money.Show(presenter);
@@ -617,7 +617,7 @@ namespace MistakesLife.Unity
 
             if (bar.ChangeLabel.Length > 0)
             {
-                UiFactory.Label(box, (bar.Change > 0 ? "▲ " : "▼ ") + bar.ChangeLabel, TextSize.Body, bar.Change > 0 ? Theme.Good : Theme.Bad, FontStyles.Bold);
+                UiFactory.Label(box, (bar.Change > 0 ? "▲ " : "▼ ") + bar.ChangeLabel, TextSize.Emphasis, bar.Change > 0 ? Theme.Good : Theme.Bad, FontStyles.Bold);
             }
 
             // Primero lo que de verdad pasó; si no cambió nada, lo que hoy te mueve esa barra.

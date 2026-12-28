@@ -59,7 +59,7 @@ namespace MistakesLife.Unity
             _guideLayer = UiFactory.Overlay(_safe, "Guía", Theme.PopupShade);
             _guideLayer.offsetMin = new Vector2(_guideLayer.offsetMin.x, GroupBarHeight);
             _habitPhotos ??= new PeoplePhotos(transform);
-            RectTransform bubble = Pieces.GuideBubble(_guideLayer, _habitPhotos.Of(presenter, guide.PersonId), guide.Name, guide.Text, GuideGap);
+            RectTransform bubble = Pieces.GuideBubble(_guideLayer, _habitPhotos.Of(presenter, guide.PersonId), guide.Name, guide.Text, GuideGap, guide.BarId == BarButtonView.FreeTime ? 0.5f : 0.9f);
             Pieces.SoftButton(bubble, presenter.Text("ui.guia.cerrar"), false, () =>
             {
                 Sounds.Play(Sound.PencilTap);

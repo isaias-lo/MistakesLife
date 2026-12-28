@@ -110,8 +110,8 @@ namespace MistakesLife.Unity
             Soft(inside.gameObject, Theme.Card, 32f).raycastTarget = false;
         }
 
-        /// <summary>El globo de la guía: la cara de quien te habla, su nombre y lo que te dice. Devuelve la columna, para agregarle un botón.</summary>
-        public static RectTransform GuideBubble(RectTransform layer, Texture? face, string name, string text, float bottom)
+        /// <summary>El globo de la guía: la cara de quien te habla, su nombre, lo que te dice y una punta que baja hacia el botón. <paramref name="point"/> es dónde va la punta a lo ancho (0 a 1). Devuelve la columna, para agregarle un botón.</summary>
+        public static RectTransform GuideBubble(RectTransform layer, Texture? face, string name, string text, float bottom, float point)
         {
             RectTransform bubble = UiFactory.Column(layer, "Globo", 0, 26);
             bubble.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 38, 38);
@@ -122,18 +122,26 @@ namespace MistakesLife.Unity
             bubble.anchoredPosition = new Vector2(0f, bottom);
             bubble.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             Soft(bubble.gameObject, Theme.Card, 48f).raycastTarget = true;
+            RectTransform tail = UiFactory.Child(bubble, "Punta");
+            tail.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            tail.anchorMin = tail.anchorMax = new Vector2(point, 0f);
+            tail.sizeDelta = new Vector2(66f, 66f);
+            tail.localEulerAngles = new Vector3(0f, 0f, 45f);
+            Image tip = tail.gameObject.AddComponent<Image>();
+            tip.color = Theme.Card;
+            tip.raycastTarget = false;
             RectTransform row = Line(bubble, "Quién te habla");
             HorizontalLayoutGroup across = row.GetComponent<HorizontalLayoutGroup>();
             across.spacing = 34;
             across.childAlignment = TextAnchor.MiddleLeft;
-            Carnet(row, face, 150);
+            FaceShape(row, face, 176f);
             RectTransform words = UiFactory.Column(row, "Lo que te dice", 0, 8);
             LayoutElement size = words.gameObject.AddComponent<LayoutElement>();
             size.minWidth = 0f;
             size.flexibleWidth = 1f;
-            UiFactory.Label(words, name, TextSize.Emphasis, Theme.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(words, name, TextSize.Subtitle, Theme.Ink, FontStyles.Normal, Face.Title);
             // El texto es del juego (no lo escribe el jugador) y marca en negrita el botón que hay que tocar.
-            UiFactory.Label(words, text, TextSize.Body, Theme.Ink).richText = true;
+            UiFactory.Label(words, text, TextSize.Subtitle, Theme.Ink).richText = true;
             return bubble;
         }
 
@@ -152,12 +160,12 @@ namespace MistakesLife.Unity
             HorizontalLayoutGroup across = row.GetComponent<HorizontalLayoutGroup>();
             across.spacing = 34;
             across.childAlignment = TextAnchor.MiddleCenter;
-            Icons.Place(row, Icons.FreeTime, 100f, Theme.FreeTime);
-            KeepWhole(UiFactory.Label(row, before.ToString(), TextSize.BigTitle, Theme.MutedInk, FontStyles.Bold));
-            KeepWhole(UiFactory.Label(row, "→", TextSize.BigTitle, Theme.MutedInk, FontStyles.Bold));
-            KeepWhole(UiFactory.Label(row, left.ToString(), TextSize.BigTitle, Theme.FreeTime, FontStyles.Bold));
-            UiFactory.Label(card, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold).alignment = TextAlignmentOptions.Center;
-            UiFactory.Label(card, line, TextSize.Body, Theme.Ink).alignment = TextAlignmentOptions.Center;
+            Icons.Place(row, Icons.FreeTime, 112f, Theme.FreeTime);
+            KeepWhole(UiFactory.Label(row, before.ToString(), TextSize.Score, Theme.MutedInk, FontStyles.Normal, Face.Title));
+            KeepWhole(UiFactory.Label(row, "›", TextSize.Score, Theme.MutedInk, FontStyles.Bold));
+            KeepWhole(UiFactory.Label(row, left.ToString(), TextSize.Logo, Theme.FreeTime, FontStyles.Normal, Face.Title));
+            UiFactory.Label(card, title, TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title).alignment = TextAlignmentOptions.Center;
+            UiFactory.Label(card, line, TextSize.Subtitle, Theme.Ink).alignment = TextAlignmentOptions.Center;
             return card;
         }
 
@@ -309,10 +317,10 @@ namespace MistakesLife.Unity
             LayoutElement size = text.gameObject.AddComponent<LayoutElement>();
             size.minWidth = 0f;
             size.flexibleWidth = 1f;
-            UiFactory.Label(text, title, TextSize.Emphasis, ink, FontStyles.Bold);
+            UiFactory.Label(text, title, TextSize.Subtitle, ink, FontStyles.Normal, Face.Title);
             if (line != null)
             {
-                UiFactory.Label(text, line, TextSize.Note, Theme.MutedInk);
+                UiFactory.Label(text, line, TextSize.Emphasis, Theme.MutedInk);
             }
 
             if (onClick != null)
@@ -338,18 +346,102 @@ namespace MistakesLife.Unity
             LayoutElement size = text.gameObject.AddComponent<LayoutElement>();
             size.minWidth = 0f;
             size.flexibleWidth = 1f;
-            UiFactory.Label(text, why.Text, TextSize.Body, Theme.Ink);
+            UiFactory.Label(text, why.Text, TextSize.Subtitle, Theme.Ink);
             if (why.Detail.Length > 0)
             {
                 UiFactory.Label(text, why.Detail, TextSize.Note, Theme.MutedInk);
             }
 
-            KeepWhole(UiFactory.Label(line, why.Amount, TextSize.Emphasis, why.Good ? Theme.Good : Theme.Bad, FontStyles.Bold));
+            KeepWhole(UiFactory.Label(line, why.Amount, TextSize.Subtitle, why.Good ? Theme.Good : Theme.Bad, FontStyles.Normal, Face.Title));
             RectTransform rule = UiFactory.Child(parent, "Raya");
             rule.gameObject.AddComponent<Image>().color = Theme.Rule;
             LayoutElement thin = rule.gameObject.AddComponent<LayoutElement>();
             thin.minHeight = thin.preferredHeight = 3f;
             return line;
+        }
+
+        /// <summary>Un cuadro con borde fino: el color del borde por fuera y el del fondo encima, un poco más chico.</summary>
+        private static Image Framed(RectTransform target, Color line, Color fill, float corner)
+        {
+            Image edge = Soft(target.gameObject, line, corner);
+            RectTransform inside = UiFactory.Child(target, "Fondo");
+            inside.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(inside);
+            inside.offsetMin = new Vector2(4f, 4f);
+            inside.offsetMax = new Vector2(-4f, -4f);
+            Soft(inside.gameObject, fill, corner - 4f).raycastTarget = false;
+            return edge;
+        }
+
+        /// <summary>
+        /// La ventanita al centro (bocetos 3B y 4C del 27-12-2026): el título con su línea, la × y el contenido, que se
+        /// desliza si es largo. Se cierra con la × o tocando afuera. Devuelve la capa entera.
+        /// </summary>
+        public static RectTransform CenterSheet(Transform parent, string name, string title, string? line, UnityAction onClose, out RectTransform body)
+        {
+            RectTransform layer = UiFactory.Overlay(parent, name, Theme.PopupShade);
+            UnityEngine.UI.Button outside = layer.gameObject.AddComponent<UnityEngine.UI.Button>();
+            outside.transition = Selectable.Transition.None;
+            outside.onClick.AddListener(onClose);
+
+            RectTransform box = UiFactory.Column(layer, "Ventanita", 0, 28);
+            Soft(box.gameObject, Theme.Card, 56f).raycastTarget = true;
+            // Tocar la ventanita no la cierra.
+            box.gameObject.AddComponent<UnityEngine.UI.Button>().transition = Selectable.Transition.None;
+            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(44, 44, 44, 44);
+            box.anchorMin = new Vector2(0f, 0.5f);
+            box.anchorMax = new Vector2(1f, 0.5f);
+            box.pivot = new Vector2(0.5f, 0.5f);
+            box.sizeDelta = new Vector2(-88f, 0f);
+            box.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            RectTransform head = Line(box, "Título y cerrar");
+            HorizontalLayoutGroup across = head.GetComponent<HorizontalLayoutGroup>();
+            across.spacing = 24;
+            across.childAlignment = TextAnchor.UpperLeft;
+            RectTransform words = UiFactory.Column(head, "Título", 0, 6);
+            LayoutElement wide = words.gameObject.AddComponent<LayoutElement>();
+            wide.minWidth = 0f;
+            wide.flexibleWidth = 1f;
+            UiFactory.Label(words, title, TextSize.BigTitle, Theme.Ink, FontStyles.Normal, Face.Title);
+            if (!string.IsNullOrEmpty(line))
+            {
+                UiFactory.Label(words, line!, TextSize.Emphasis, Theme.MutedInk);
+            }
+
+            RoundButton(head, "×", "Cerrar", Theme.Option, onClose);
+
+            body = ScrollBody(box, 24, CenterSheetMax);
+            return layer;
+        }
+
+        /// <summary>Alto máximo del contenido de la ventanita del centro antes de deslizarse por dentro.</summary>
+        private const float CenterSheetMax = 1240f;
+
+        /// <summary>
+        /// El interruptor del boceto 3B: la palabra a la izquierda y la pastilla con su bolita, verde si está prendido.
+        /// La palabra y el lado de la bolita lo dicen también sin el color.
+        /// </summary>
+        public static void WordSwitch(RectTransform row, bool on, string word, UnityAction<bool> changed)
+        {
+            KeepWhole(UiFactory.Label(row, word, TextSize.Emphasis, Theme.Ink, FontStyles.Bold));
+            RectTransform pill = UiFactory.Child(row, "Interruptor");
+            Image back = Soft(pill.gameObject, on ? Theme.Good : Theme.MutedInk, 47f);
+            LayoutElement size = pill.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = 160f;
+            size.minHeight = size.preferredHeight = 94f;
+            size.flexibleWidth = 0f;
+            RectTransform ball = UiFactory.Child(pill, "Bolita");
+            ball.anchorMin = ball.anchorMax = ball.pivot = new Vector2(on ? 1f : 0f, 0.5f);
+            ball.sizeDelta = new Vector2(72f, 72f);
+            ball.anchoredPosition = new Vector2(on ? -11f : 11f, 0f);
+            Image disc = ball.gameObject.AddComponent<Image>();
+            disc.sprite = Icons.Get(Icons.Disc);
+            disc.color = Theme.Card;
+            disc.raycastTarget = false;
+            // Se toca la fila entera: es más grande que la pastilla.
+            back.raycastTarget = false;
+            Touch(row, row.GetComponent<Image>(), () => changed(!on));
         }
 
         /// <summary>Una salida de una estadística: qué haces, qué te da y en qué parte del juego está.</summary>
@@ -359,16 +451,19 @@ namespace MistakesLife.Unity
             HorizontalLayoutGroup row = card.GetComponent<HorizontalLayoutGroup>();
             row.padding = new RectOffset(24, 24, 14, 14);
             row.spacing = 22;
-            card.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight;
-            Image back = Soft(card.gameObject, Theme.Option, 36f);
-            EmojiIcon(card, exit.Icon, 72f);
+            card.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight + 24;
+            Image back = Framed(card, Theme.Rule, Theme.Card, 40f);
+            EmojiIcon(card, exit.Icon, 84f);
             RectTransform text = UiFactory.Column(card, "Qué haces", 0, 2);
             LayoutElement size = text.gameObject.AddComponent<LayoutElement>();
             size.minWidth = 0f;
             size.flexibleWidth = 1f;
-            UiFactory.Label(text, exit.Verb, TextSize.Body, Theme.Ink, FontStyles.Bold);
-            UiFactory.Label(text, exit.Line, TextSize.Note, Theme.MutedInk);
-            KeepWhole(UiFactory.Label(card, exit.Where + " ›", TextSize.Note, Theme.Ink, FontStyles.Bold));
+            UiFactory.Label(text, exit.Verb, TextSize.Subtitle, Theme.Ink, FontStyles.Normal, Face.Title);
+            UiFactory.Label(text, exit.Line, TextSize.Body, Theme.MutedInk);
+            RectTransform where = Line(card, "Dónde está");
+            where.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(26, 26, 10, 10);
+            Soft(where.gameObject, Theme.Option, 34f).raycastTarget = false;
+            KeepWhole(UiFactory.Label(where, exit.Where, TextSize.Note, Theme.Ink, FontStyles.Bold));
             Touch(card, back, onClick);
             return card;
         }

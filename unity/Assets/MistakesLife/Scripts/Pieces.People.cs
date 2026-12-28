@@ -504,6 +504,13 @@ namespace MistakesLife.Unity
             dashSize.minWidth = dashSize.preferredWidth = 122f;
             dashSize.minHeight = dashSize.preferredHeight = 14f;
 
+            body = ScrollBody(box, 26, SheetMax);
+            return layer;
+        }
+
+        /// <summary>El contenido de una ventanita: crece con lo que tiene y, pasado su máximo, se desliza por dentro.</summary>
+        private static RectTransform ScrollBody(RectTransform box, int spacing, float max)
+        {
             RectTransform view = UiFactory.Child(box, "Vista");
             view.gameObject.AddComponent<RectMask2D>();
             Image drag = view.gameObject.AddComponent<Image>();
@@ -511,7 +518,7 @@ namespace MistakesLife.Unity
             ScrollRect scroll = view.gameObject.AddComponent<ScrollRect>();
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
-            body = UiFactory.Column(view, "Contenido", 0, 26);
+            RectTransform body = UiFactory.Column(view, "Contenido", 0, spacing);
             body.anchorMin = new Vector2(0f, 1f);
             body.anchorMax = new Vector2(1f, 1f);
             body.pivot = new Vector2(0.5f, 1f);
@@ -521,8 +528,8 @@ namespace MistakesLife.Unity
             scroll.content = body;
             SheetHeight height = view.gameObject.AddComponent<SheetHeight>();
             height.Content = body;
-            height.Max = SheetMax;
-            return layer;
+            height.Max = max;
+            return body;
         }
 
         /// <summary>Un recorte de lo último que vivieron: la foto del lugar al lado y lo que pasó.</summary>
