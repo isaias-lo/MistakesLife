@@ -10,22 +10,22 @@ namespace MistakesLife.Unity
     /// <summary>
     /// Las piezas de Configuración (boceto A, elegido por Isaias el 27-12-2026): una sola hoja con tarjetas, el día y
     /// la noche con tu casa de muestra, barras para el volumen y ventanitas para lo que tiene más detalle. Nada se
-    /// entiende solo por el color: lo elegido lleva "✓" y los interruptores dicen "SÍ" o "NO". Todo del tamaño de un botón.
+    /// entiende solo por el color: lo elegido lleva "✓" y los interruptores dicen "Sí" o "No". Todo del tamaño de un botón.
     /// </summary>
     public static partial class Pieces
     {
         /// <summary>Lo que mide un interruptor.</summary>
-        private const int SwitchWidth = 230;
+        private const int SwitchWidth = 227;
 
         /// <summary>El alto de la foto en la tarjeta del día o de la noche.</summary>
-        private const int ModePhoto = 320;
+        private const int ModePhoto = 327;
 
         /// <summary>Una tarjeta de Configuración: agrupa filas de un mismo tema.</summary>
         public static RectTransform SettingsCard(Transform parent, string name)
         {
             RectTransform card = UiFactory.Column(parent, name, 0, 0);
-            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(40, 40, 12, 12);
-            RoundedCard(card, Theme.Card);
+            card.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(39, 39, 28, 28);
+            Soft(card.gameObject, Theme.Card);
             return card;
         }
 
@@ -36,24 +36,24 @@ namespace MistakesLife.Unity
         /// Una fila: su ícono (si tiene), el nombre y debajo, si hace falta, qué hace. El control se agrega a la derecha
         /// en lo que devuelve.
         /// </summary>
-        public static RectTransform SettingRow(Transform parent, string? icon, string title, string? line = null)
+        /// <param name="height">El alto de la fila; en cero, el de una fila que se abre o de una con dos líneas.</param>
+        public static RectTransform SettingRow(Transform parent, string? icon, string title, string? line = null, int height = 0)
         {
             RectTransform row = Line(parent, title);
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 32;
-            layout.padding = new RectOffset(0, 0, 16, 16);
-            row.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight + 32;
+            layout.spacing = 33;
+            row.gameObject.AddComponent<LayoutElement>().minHeight = height > 0 ? height : line == null ? 161 : 183;
             if (icon != null)
             {
-                Icons.Place(row, icon, 68f, Theme.Ink);
+                Icons.Place(row, icon, 72f, Theme.Ink);
             }
 
             RectTransform words = UiFactory.Column(row, "Palabras", 0, 2);
             words.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            UiFactory.Label(words, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(words, title, TextSize.Subtitle, Theme.Ink, FontStyles.Bold);
             if (!string.IsNullOrEmpty(line))
             {
-                UiFactory.Label(words, line!, TextSize.Note, Theme.MutedInk);
+                UiFactory.Label(words, line!, TextSize.Emphasis, Theme.MutedInk);
             }
 
             return row;
@@ -72,10 +72,10 @@ namespace MistakesLife.Unity
                 Sounds.Play(Sound.PageTurn);
                 open();
             });
-            TextMeshProUGUI now = UiFactory.Label(row, value, TextSize.Body, Theme.MutedInk);
+            TextMeshProUGUI now = UiFactory.Label(row, value, TextSize.Emphasis, Theme.MutedInk);
             now.alignment = TextAlignmentOptions.Right;
             KeepWhole(now);
-            KeepWhole(UiFactory.Label(row, "›", TextSize.BigTitle, Theme.Ink, FontStyles.Bold));
+            Icons.Place(row, Icons.Next, 55f, Theme.MutedInk);
         }
 
         /// <summary>
@@ -85,10 +85,10 @@ namespace MistakesLife.Unity
         public static void SettingVolume(Transform parent, string icon, string iconOff, string title, int level, int top, UnityAction<int> changed)
         {
             RectTransform row = Line(parent, title);
-            row.GetComponent<HorizontalLayoutGroup>().spacing = 32;
-            row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(0, 0, 8, 8);
-            Image mark = Icons.Place(row, level > 0 ? icon : iconOff, 68f, Theme.Ink);
-            TextMeshProUGUI name = UiFactory.Label(row, title, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            row.GetComponent<HorizontalLayoutGroup>().spacing = 33;
+            row.gameObject.AddComponent<LayoutElement>().minHeight = 139;
+            Image mark = Icons.Place(row, level > 0 ? icon : iconOff, 72f, Theme.Ink);
+            TextMeshProUGUI name = UiFactory.Label(row, title, TextSize.Subtitle, Theme.Ink, FontStyles.Bold);
             LayoutElement nameSize = name.gameObject.AddComponent<LayoutElement>();
             nameSize.minWidth = nameSize.preferredWidth = Settings.Scaled(VolumeName);
 
@@ -107,11 +107,12 @@ namespace MistakesLife.Unity
             RectTransform track = UiFactory.Child(room, "Linea");
             track.anchorMin = new Vector2(0f, 0.5f);
             track.anchorMax = new Vector2(1f, 0.5f);
-            track.sizeDelta = new Vector2(0f, 30f);
-            UiFactory.RoundedImage(track.gameObject, Theme.Option).raycastTarget = false;
+            // La línea llega a los dos bordes de la fila; lo que sobra a cada lado queda siempre bajo la perilla.
+            track.sizeDelta = new Vector2(VolumeKnob, 33f);
+            Soft(track.gameObject, Theme.BarBack, 16f).raycastTarget = false;
             RectTransform fill = UiFactory.Child(track, "Lleno");
             UiFactory.Stretch(fill);
-            UiFactory.RoundedImage(fill.gameObject, Theme.LetterChosen).raycastTarget = false;
+            Soft(fill.gameObject, Theme.LetterChosen, 16f).raycastTarget = false;
 
             RectTransform knob = UiFactory.Child(room, "Perilla");
             knob.sizeDelta = new Vector2(VolumeKnob, VolumeKnob - ButtonHeight);
@@ -124,7 +125,7 @@ namespace MistakesLife.Unity
             inside.offsetMax = new Vector2(-14f, -14f);
             Image center = inside.gameObject.AddComponent<Image>();
             center.sprite = Icons.Get(Icons.Disc);
-            center.color = Theme.Card;
+            center.color = Theme.KnobCenter;
             center.raycastTarget = false;
 
             Slider slider = rail.gameObject.AddComponent<Slider>();
@@ -145,18 +146,18 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>El ancho del nombre delante de una barra de volumen, para que todas empiecen en el mismo lugar.</summary>
-        private const int VolumeName = 220;
+        private const int VolumeName = 200;
 
         private const float VolumeKnob = 88f;
 
         /// <summary>
-        /// El interruptor: una píldora con "SÍ" o "NO" escrito adentro y la bolita al lado que corresponde. Encendido
+        /// El interruptor: una píldora con "Sí" o "No" escrito adentro y la bolita al lado que corresponde. Encendido
         /// va relleno; apagado, solo el borde. Se toca entero.
         /// </summary>
         public static Button SettingSwitch(Transform parent, bool on, string yes, string no, UnityAction<bool> changed)
         {
             RectTransform pill = UiFactory.Child(parent, "Interruptor");
-            RoundedCard(pill, on ? Theme.LetterChosen : Theme.MutedInk);
+            Soft(pill.gameObject, on ? Theme.SoftButton : Theme.MutedInk, ButtonHeight / 2f);
             LayoutElement size = pill.gameObject.AddComponent<LayoutElement>();
             size.minWidth = size.preferredWidth = SwitchWidth;
             size.minHeight = size.preferredHeight = ButtonHeight;
@@ -175,30 +176,30 @@ namespace MistakesLife.Unity
                 UiFactory.Stretch(hollow);
                 hollow.offsetMin = new Vector2(6f, 6f);
                 hollow.offsetMax = new Vector2(-6f, -6f);
-                RoundedCard(hollow, Theme.Card);
+                Soft(hollow.gameObject, Theme.Card, (ButtonHeight / 2f) - 6f);
                 hollow.GetComponent<Image>().raycastTarget = false;
             }
 
             HorizontalLayoutGroup layout = pill.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(22, 22, 12, 12);
-            layout.spacing = 16;
+            layout.padding = new RectOffset(20, 20, 12, 12);
+            layout.spacing = 22;
             layout.childAlignment = on ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
             layout.childControlWidth = true;
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = false;
 
-            Color ink = on ? Theme.LetterChosenInk : Theme.MutedInk;
+            Color ink = on ? Theme.SoftButtonInk : Theme.MutedInk;
             if (on)
             {
                 SwitchWord(pill, yes, ink);
             }
 
             // Apagado, la bolita va primero (a la izquierda), como un interruptor de verdad.
-            Icons.Place(pill, Icons.Disc, 80f, ink);
+            Icons.Place(pill, Icons.Disc, 83f, ink);
             if (!on)
             {
-                SwitchWord(pill, no, ink);
+                SwitchWord(pill, no, Theme.Ink);
             }
 
             return button;
@@ -206,7 +207,7 @@ namespace MistakesLife.Unity
 
         private static void SwitchWord(Transform pill, string text, Color ink)
         {
-            TextMeshProUGUI word = UiFactory.Label(pill, text, TextSize.Note, ink, FontStyles.Bold);
+            TextMeshProUGUI word = UiFactory.Label(pill, text, TextSize.Emphasis, ink, FontStyles.Bold);
             word.alignment = TextAlignmentOptions.Center;
             KeepWhole(word);
         }
@@ -218,23 +219,23 @@ namespace MistakesLife.Unity
         public static void SettingChip(Transform parent, string title, string? line, bool on, UnityAction tapped)
         {
             RectTransform chip = UiFactory.Column(parent, title, 20, 2);
-            RoundedCard(chip, on ? Theme.LetterChosen : Theme.Option);
+            Image back = on ? Soft(chip.gameObject, Theme.SoftButton, CoverCorner) : Outlined(chip);
             chip.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
             LayoutElement size = chip.gameObject.AddComponent<LayoutElement>();
-            size.minHeight = ButtonHeight;
+            size.minHeight = 133;
             // Todas del mismo ancho, sin importar lo largo del nombre.
             size.minWidth = 0;
             size.preferredWidth = 0;
             size.flexibleWidth = 1;
-            Color ink = on ? Theme.LetterChosenInk : Theme.Ink;
-            UiFactory.Label(chip, (on ? "✓ " : string.Empty) + title, TextSize.Body, ink, FontStyles.Bold).alignment = TextAlignmentOptions.Center;
+            Color ink = on ? Theme.SoftButtonInk : Theme.Ink;
+            UiFactory.Label(chip, (on ? "✓ " : string.Empty) + title, TextSize.Emphasis, ink, FontStyles.Bold).alignment = TextAlignmentOptions.Center;
             if (line != null)
             {
                 UiFactory.Label(chip, line, TextSize.Note, ink).alignment = TextAlignmentOptions.Center;
             }
 
             Button button = chip.gameObject.AddComponent<Button>();
-            button.targetGraphic = chip.GetComponent<Image>();
+            button.targetGraphic = back;
             button.onClick.AddListener(() =>
             {
                 Sounds.Play(Sound.PencilTap);
@@ -247,7 +248,7 @@ namespace MistakesLife.Unity
         {
             RectTransform row = Line(parent, "Fichas");
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
-            layout.spacing = 20;
+            layout.spacing = 22;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = true;
             return row;
@@ -270,22 +271,26 @@ namespace MistakesLife.Unity
         /// </summary>
         public static void ModeCard(Transform parent, string icon, string name, Texture? photo, bool night, bool chosen, UnityAction pick)
         {
-            RectTransform card = UiFactory.Column(parent, name, 12, 0);
-            // Esquinas chicas: así la foto no se sale del borde.
-            UiFactory.RoundedImage(card.gameObject, chosen ? Theme.Accent : Theme.Rule);
+            int thick = chosen ? 11 : 4;
+            RectTransform card = UiFactory.Column(parent, name, thick, 0);
+            Image edge = Soft(card.gameObject, chosen ? Theme.Accent : Theme.PanelLine, ModeCorner);
             LayoutElement size = card.gameObject.AddComponent<LayoutElement>();
             size.preferredWidth = 1;
             size.flexibleWidth = 1;
+            size.minHeight = size.preferredHeight = 471;
             Button button = card.gameObject.AddComponent<Button>();
-            button.targetGraphic = card.GetComponent<Image>();
+            button.targetGraphic = edge;
             button.onClick.AddListener(pick);
 
-            RectTransform view = UiFactory.Child(card, "Tu casa");
+            // Lo de adentro se recorta con las mismas esquinas del borde.
+            RectTransform inside = UiFactory.Column(card, "Adentro", 0, 0);
+            inside.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
+            Soft(inside.gameObject, night ? Theme.Brand : Theme.DaySample, ModeCorner - thick).raycastTarget = false;
+            inside.gameObject.AddComponent<Mask>();
+
+            RectTransform view = UiFactory.Child(inside, "Tu casa");
             view.gameObject.AddComponent<LayoutElement>().preferredHeight = ModePhoto;
-            RawImage picture = view.gameObject.AddComponent<RawImage>();
-            picture.texture = photo;
-            picture.color = photo != null ? Color.white : Theme.DaySample;
-            picture.raycastTarget = false;
+            CoverImage(view, "Foto", photo, 0.5f);
             if (night)
             {
                 RectTransform shade = UiFactory.Child(view, "Noche");
@@ -296,30 +301,32 @@ namespace MistakesLife.Unity
             }
 
             Color ink = night ? Theme.BrandInk : Theme.AccentText;
-            RectTransform foot = Line(card, "Nombre");
-            foot.gameObject.AddComponent<Image>().color = night ? Theme.Brand : Theme.DaySample;
+            RectTransform foot = Line(inside, "Nombre");
+            foot.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
             HorizontalLayoutGroup across = foot.GetComponent<HorizontalLayoutGroup>();
-            across.padding = new RectOffset(28, 28, 24, 24);
-            Icons.Place(foot, icon, 60f, ink);
-            UiFactory.Label(foot, name, TextSize.Emphasis, ink, FontStyles.Normal, Face.Title).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            across.padding = new RectOffset(33, 33, 0, 0);
+            across.spacing = 22;
+            Icons.Place(foot, icon, 64f, ink);
+            UiFactory.Label(foot, name, TextSize.Title, ink, FontStyles.Normal, Face.Title).gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             // El lugar del ✓ existe en las dos, para que midan lo mismo.
-            TextMeshProUGUI mark = UiFactory.Label(foot, "✓", TextSize.Emphasis, ink, FontStyles.Bold);
+            TextMeshProUGUI mark = UiFactory.Label(foot, "✓", TextSize.Title, ink, FontStyles.Bold);
             KeepWhole(mark);
             mark.enabled = chosen;
         }
 
-        /// <summary>La muestra de Ver y oír mejor: una frase, lo que sube y lo que baja y una nota a mano, que cambian en vivo.</summary>
-        public static void ReadingSample(Transform parent, string text, string gain, string loss, string note)
+        /// <summary>Las esquinas de la tarjeta del día y de la noche.</summary>
+        private const float ModeCorner = 44f;
+
+        /// <summary>La muestra de Ver y oír mejor: una frase con lo que sube y lo que baja, que cambian en vivo.</summary>
+        public static void ReadingSample(Transform parent, string text, string gain, string loss)
         {
-            RectTransform sample = UiFactory.Column(parent, "Muestra", 32, 6);
-            RoundedCard(sample, Theme.Option);
-            UiFactory.Label(sample, text, TextSize.Subtitle, Theme.Ink);
+            RectTransform sample = UiFactory.Column(parent, "Muestra", 39, 4);
+            Soft(sample.gameObject, Theme.Background, CoverCorner);
+            UiFactory.Label(sample, text, TextSize.Title, Theme.Ink);
             RectTransform moved = Line(sample, "Lo que cambia");
-            KeepWhole(UiFactory.Label(moved, "▲ " + gain, TextSize.Body, Theme.Good, FontStyles.Bold));
-            KeepWhole(UiFactory.Label(moved, "▼ " + loss, TextSize.Body, Theme.Bad, FontStyles.Bold));
-            TextMeshProUGUI hand = UiFactory.Label(moved, note, TextSize.Handwriting, Theme.Ink, FontStyles.Normal, Face.Hand);
-            hand.alignment = TextAlignmentOptions.Right;
-            hand.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            moved.GetComponent<HorizontalLayoutGroup>().spacing = 14;
+            KeepWhole(UiFactory.Label(moved, "▲ " + gain, TextSize.Title, Theme.Good, FontStyles.Bold));
+            KeepWhole(UiFactory.Label(moved, "▼ " + loss, TextSize.Title, Theme.Bad, FontStyles.Bold));
         }
 
         /// <summary>
@@ -347,16 +354,16 @@ namespace MistakesLife.Unity
             center.childForceExpandWidth = true;
             center.childForceExpandHeight = false;
 
-            RectTransform box = UiFactory.Column(layer, "Ventanita", 0, 20);
-            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(48, 48, 36, 44);
-            RoundedCard(box, Theme.Card);
+            RectTransform box = UiFactory.Column(layer, "Ventanita", 0, 39);
+            box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(50, 50, 55, 55);
+            Soft(box.gameObject, Theme.Card, 66f);
 
             RectTransform head = Line(box, "Titulo");
-            UiFactory.Label(head, title, TextSize.BigTitle, Theme.Ink, FontStyles.Normal, Face.Title)
+            UiFactory.Label(head, title, TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title)
                 .gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            RoundButton(head, "×", Theme.Option, close);
+            RoundButton(head, Icons.Cross, Theme.Background, close);
 
-            RectTransform body = UiFactory.ScrollColumn(box, "Lo de adentro", 0, 20);
+            RectTransform body = UiFactory.ScrollColumn(box, "Lo de adentro", 0, 0);
             body.parent!.parent!.GetComponent<Image>().color = Color.clear;
             return (layer, body);
         }
@@ -372,10 +379,10 @@ namespace MistakesLife.Unity
             LayoutRebuilder.ForceRebuildLayoutImmediate(layer);
         }
 
-        /// <summary>Un botón redondo con una sola seña (volver, cerrar).</summary>
-        public static void RoundButton(Transform parent, string sign, Color color, UnityAction onClick)
+        /// <summary>Un botón redondo con un solo dibujo (volver, cerrar).</summary>
+        public static void RoundButton(Transform parent, string icon, Color color, UnityAction onClick)
         {
-            RectTransform round = UiFactory.Child(parent, sign);
+            RectTransform round = UiFactory.Child(parent, icon);
             Image back = round.gameObject.AddComponent<Image>();
             back.sprite = Icons.Get(Icons.Disc);
             back.color = color;
@@ -384,9 +391,7 @@ namespace MistakesLife.Unity
             Button button = round.gameObject.AddComponent<Button>();
             button.targetGraphic = back;
             button.onClick.AddListener(onClick);
-            TextMeshProUGUI mark = UiFactory.Label(round, sign, TextSize.BigTitle, Theme.Ink, FontStyles.Bold);
-            UiFactory.Stretch(mark.rectTransform);
-            mark.alignment = TextAlignmentOptions.Center;
+            Icons.Center(round, icon, 64f, Theme.Ink);
         }
     }
 }

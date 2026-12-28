@@ -44,7 +44,7 @@ namespace MistakesLife.Unity
         public const int Score = 110;
 
         /// <summary>La edad de un momento de Tus 17 años: lo primero que se lee en la pantalla.</summary>
-        public const int Age = 250;
+        public const int Age = 288;
 
         /// <summary>El nombre del juego en la portada.</summary>
         public const int Logo = 160;
