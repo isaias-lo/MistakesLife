@@ -218,7 +218,7 @@ namespace MistakesLife.Unity
             MoneyWhyView? why = presenter.MoneyWhy();
             if (why == null)
             {
-                _money.Show(presenter);
+                _money.Show(presenter, barRoom: GroupBarHeight);
                 return;
             }
 
@@ -240,7 +240,7 @@ namespace MistakesLife.Unity
             Pieces.SoftButton(body, presenter.Text("ui.porque.plata.abrir"), true, () =>
             {
                 CloseBarSheet();
-                _money.Show(presenter);
+                _money.Show(presenter, barRoom: GroupBarHeight);
             }, strong: true);
         }
 

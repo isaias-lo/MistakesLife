@@ -82,6 +82,9 @@ namespace MistakesLife.Core.Tests
                 Assert.Equal(4, carnet.Stats.Count);
                 Assert.NotEmpty(carnet.Average);
                 Assert.All(carnet.Years, y => Assert.InRange(y.Height, 0f, 1f));
+                // La cara al lado de "con tu mamá y Alonso" es de quien te cría, y falta solo si no hay nadie.
+                var player = session.World.Player;
+                Assert.True(carnet.HomeFace == null || carnet.HomeFace.Id == player.MotherId || carnet.HomeFace.Id == player.FatherId || carnet.HomeFace.Id == player.LivesWithId);
                 AssertReadable(carnet.Title, carnet.Place, carnet.Home, carnet.AverageTitle, carnet.NextTitle, carnet.Next);
             }
         }

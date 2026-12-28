@@ -27,6 +27,15 @@ namespace MistakesLife.Core.Presentation
         /// </summary>
         public string? Memory { get; }
 
+        /// <summary>
+        /// Cómo se siente contigo, solo si se nota ("Te quiere", "Le caes bien", "Te evita", "Molesta"); null si no
+        /// hay nada especial. Lo trae el equipo del trabajo.
+        /// </summary>
+        public string? Feeling { get; set; }
+
+        /// <summary>Si ese sentimiento es bueno (verde) o malo (rojo).</summary>
+        public bool FeelsGood { get; set; }
+
         /// <summary>Cuánto cariño le tienes, de 0 a 100 (para ordenar; la pantalla no lo muestra).</summary>
         public int Affection { get; }
     }

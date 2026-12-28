@@ -121,9 +121,10 @@ namespace MistakesLife.Unity
         public void Close()
         {
             CloseCard();
-            if (_layer != null)
+            if (_layer != null && _layer.gameObject.activeSelf)
             {
                 _layer.gameObject.SetActive(false);
+                Closed?.Invoke();
             }
         }
 

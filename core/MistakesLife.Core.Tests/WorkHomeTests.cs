@@ -4,6 +4,7 @@ using MistakesLife.Core.Content;
 using MistakesLife.Core.Economy;
 using MistakesLife.Core.Game;
 using MistakesLife.Core.Presentation;
+using MistakesLife.Core.Life;
 using MistakesLife.Core.Work;
 using Xunit;
 
@@ -227,6 +228,108 @@ namespace MistakesLife.Core.Tests
             DoableActionView ask = new LifePresenter(session).WorkCompany()!.Deeds.Single(d => d.Id == "accion.pega.preguntar_como_vas");
 
             Assert.Contains(ask.Gives, g => g.IsGood && g.Label == boss + " te valora más");
+        }
+
+        // ─── Ajustes tras comparar con los bocetos (27-12-2026) ───
+
+        [Fact]
+        public void Pedir_TodoLlevaSuDibujo_YRenunciarUnaPuerta()
+        {
+            WorkCompanyView company = new LifePresenter(Working()).WorkCompany()!;
+
+            Assert.All(company.Asks, a => Assert.False(string.IsNullOrEmpty(a.Icon), a.EventId));
+            Assert.Equal("puerta", company.Asks.Single(a => a.EventId == Quit).Icon);
+        }
+
+        [Fact]
+        public void TodoLoQueElJugadorPuedePedir_TraeUnDibujoQueExiste()
+        {
+            string icons = System.IO.File.ReadAllText(System.IO.Path.Combine(
+                System.IO.Path.GetDirectoryName(RepoPacks.Directory)!, "unity", "Assets", "MistakesLife", "Scripts", "Icons.cs"));
+
+            foreach (EventDefinition e in RepoPacks.Content.Events.Where(e => e.OnRequest != null))
+            {
+                Assert.True(e.OnRequest!.Icon != null, $"{e.Id}: su a_pedido no trae \"icono\" (toda acción lleva ícono).");
+                Assert.True(icons.Contains("case \"accion." + e.OnRequest.Icon + "\":"), $"{e.Id}: Icons.cs no dibuja accion.{e.OnRequest.Icon}.");
+            }
+        }
+
+        [Theory]
+        [InlineData(70, 0, "Le caes bien")]
+        [InlineData(80, 0, "Te quiere")]
+        [InlineData(10, 0, "Te evita")]
+        [InlineData(70, 60, "Molest")]
+        [InlineData(40, 0, null)]
+        public void Equipo_DiceComoSeSienteContigoCadaColega(int affection, int resentment, string? word)
+        {
+            LifeSession session = Working();
+            Character player = session.World.Player;
+            Character mate = WorkRules.Colleagues(session.World, player).First();
+            Relationship feelings = RelationshipRules.Edit(session.World, mate, player);
+            feelings.Affection = affection;
+            feelings.Resentment = resentment;
+
+            string? feeling = new LifePresenter(session).Team()!.Colleagues.Single(c => c.Id == mate.Id).Feeling;
+
+            if (word == null)
+            {
+                Assert.Null(feeling);
+            }
+            else
+            {
+                Assert.StartsWith(word, feeling);
+            }
+        }
+
+        /// <summary>Lo deja en el cargo inicial de Desarrollo, con esos meses y ese desempeño.</summary>
+        private static string? NextStep(int months, int performance)
+        {
+            LifeSession session = Working();
+            Job job = session.World.Player.Job!;
+            CareerPositionDefinition first = RepoPacks.Content.GetCareer("carrera.software").Positions.First();
+            job = CareerLadder.Place(session.World.Player, job.Kind, job.BaseSalary, 1, RepoPacks.Content.Careers.SelectMany(c => c.Areas).Single(a => a.Id == Development), first);
+            job.MonthsInPosition = months;
+            job.Performance = performance;
+            return new LifePresenter(session).Team()!.NextStep;
+        }
+
+        [Fact]
+        public void Medidor_ConElTiempoCumplido_DiceQueAlLlegarA100TePuedeAscender() =>
+            Assert.Equal("Al llegar a 100 te puede ascender.", NextStep(18, 62));
+
+        [Fact]
+        public void Medidor_SinElTiempoEnElCargo_DiceCuantoFalta() =>
+            Assert.Equal("Para ascender: 100 y 6 meses más.", NextStep(12, 62));
+
+        [Fact]
+        public void Medidor_En100SinElTiempo_SoloFaltaElTiempo() =>
+            Assert.Equal("Te puede ascender en 6 meses más.", NextStep(12, 100));
+
+        [Fact]
+        public void Medidor_EnLaCima_LoDice()
+        {
+            LifeSession session = Working();
+            Job job = session.World.Player.Job!;
+            CareerPositionDefinition top = RepoPacks.Content.GetCareer("carrera.software").Positions.First(p => p.IsTop && !p.ByBoard);
+            CareerLadder.Place(session.World.Player, job.Kind, job.BaseSalary, 1, RepoPacks.Content.Careers.SelectMany(c => c.Areas).Single(a => a.Id == Development), top);
+
+            Assert.Equal("Ya estás en lo más alto de tu carrera.", new LifePresenter(session).Team()!.NextStep);
+        }
+
+        [Fact]
+        public void Empresa_SuDibujoEsElDeSuRubro()
+        {
+            LifeSession session = Working();
+            Job job = session.World.Player.Job!;
+            StockMarketDefinition market = StockMarketRules.For(RepoPacks.Content, session.World.Player)!;
+            StockMarketRules.Ensure(session.World, RepoPacks.Content, "pais.chile");
+            StockQuote forest = session.World.StockMarketOf("pais.chile")!.Quotes.Values.First(q => q.CompanyId != null && market.Instruments.Single(i => i.Id == q.InstrumentId).SectorId == "bolsa.rubro.forestal");
+
+            job.CompanyId = forest.CompanyId;
+            Assert.Equal("🌲", new LifePresenter(session).WorkHome()!.Icon);
+
+            job.CompanyId = null;
+            Assert.Equal("💻", new LifePresenter(session).WorkHome()!.Icon);
         }
     }
 }

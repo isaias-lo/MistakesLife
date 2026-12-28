@@ -5,6 +5,7 @@
     "con": "pareja",
     "a_pedido": {
       "texto": "accion.pareja.hablar_futuro",
+      "icono": "charla",
       "por_ano": "si(jugador.edad >= 23, 0.5, 0.1)"
     },
     "condiciones": "jugador.etapa_pareja != 'saliendo' && jugador.puede_unirse_por_ley && jugador.edad >= 18 && persona.edad >= 18 && !jugador.tiene('pareja.comprometidos') && !jugador.tiene('pareja.hablaron_futuro')",
@@ -49,6 +50,7 @@
     "con": "pareja",
     "a_pedido": {
       "texto": "accion.pareja.pedir_matrimonio",
+      "icono": "anillo",
       "por_ano": "si(jugador.edad < 23, 0.02, si(jugador.tiene('pareja.hablaron_futuro'), 0.3, 0.03))"
     },
     "condiciones": "jugador.etapa_pareja != 'saliendo' && jugador.puede_unirse_por_ley && jugador.edad >= 18 && persona.edad >= 18 && !jugador.tiene('pareja.comprometidos') && (jugador.vive_con_pareja || jugador.semanas_en_etapa >= 52)",

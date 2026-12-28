@@ -261,6 +261,7 @@
     "con": "pareja",
     "a_pedido": {
       "texto": "accion.pareja.hablar_hijos",
+      "icono": "familia",
       "por_ano": "si(jugador.tiene('buscando_hijo') || jugador.tiene('no_quiere_hijos'), 0.02, 0.08 + jugador.amabilidad / 1000)"
     },
     "condiciones": "jugador.edad >= 18 && jugador.pareja != nada && !jugador.embarazo && jugador.etapa_pareja != 'saliendo'",

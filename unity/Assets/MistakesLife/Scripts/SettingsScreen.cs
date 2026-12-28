@@ -52,6 +52,7 @@ namespace MistakesLife.Unity
         private readonly ContentDatabase _content;
         private RectTransform? _layer;
         private RectTransform _page = null!;
+        private RectTransform _foot = null!;
         private RectTransform? _windowLayer;
         private ScrollRect? _windowScroll;
         private Window _window;
@@ -107,6 +108,7 @@ namespace MistakesLife.Unity
         {
             LifePresenter? life = Living();
             UiFactory.Clear(_page);
+            UiFactory.Clear(_foot);
             DrawMode();
             DrawSound();
             string[] sizes = { Text("ui.config.tamano_0"), Text("ui.config.tamano_1"), Text("ui.config.tamano_2") };
@@ -153,15 +155,13 @@ namespace MistakesLife.Unity
                 Settings.Volume = level;
                 Sounds.Play(Sound.PencilTap);
             });
-            RectTransform vibration = Pieces.SettingRow(card, Icons.Vibration, Text("ui.config.vibracion"));
+            RectTransform vibration = Pieces.SettingRow(card, Icons.Vibration, Text("ui.config.vibracion"), null, 150);
             Switch(vibration, Settings.Vibration, on =>
             {
                 Settings.Vibration = on;
                 Haptics.Light();
                 Draw();
             });
-            Pieces.SettingRule(card);
-            Pieces.SettingDoor(card, Icons.Phone, Text("ui.config.lugares_apps"), string.Empty, () => Open(Window.Sounds));
         }
 
         /// <summary>Las tres filas que abren una ventanita, cada una con cómo está hoy.</summary>
@@ -189,15 +189,15 @@ namespace MistakesLife.Unity
 
             Pieces.SettingDoor(card, Icons.Stopwatch, Text("ui.config.detiene"), stops, () => Open(Window.Stops));
             Pieces.SettingRule(card);
-            string pace = life == null ? string.Empty : Text(PaceKey(life.Session.Pace));
+            string pace = life == null ? string.Empty : Text(life.Session.Pace == LifePace.Intense ? "ui.config.forma_intensa" : "ui.config.forma_agil");
             Pieces.SettingDoor(card, Icons.Home, Text("ui.config.forma"), pace, () => Open(Window.Pace));
         }
 
         private void DrawFoot()
         {
-            RectTransform foot = Pieces.Line(_page, "Pie");
+            RectTransform foot = Pieces.Line(_foot, "Pie");
             foot.gameObject.AddComponent<LayoutElement>().minHeight = Pieces.ButtonHeight;
-            TextMeshProUGUI reset = UiFactory.Label(foot, Text("ui.config.como_venia"), TextSize.Body, Theme.Ink, FontStyles.Bold | FontStyles.Underline);
+            TextMeshProUGUI reset = UiFactory.Label(foot, Text("ui.config.como_venia"), TextSize.Subtitle, Theme.Ink, FontStyles.Bold | FontStyles.Underline);
             reset.alignment = TextAlignmentOptions.MidlineLeft;
             LayoutElement touch = reset.gameObject.AddComponent<LayoutElement>();
             touch.minHeight = Pieces.ButtonHeight;
@@ -206,7 +206,7 @@ namespace MistakesLife.Unity
             Button button = reset.gameObject.AddComponent<Button>();
             button.targetGraphic = reset;
             button.onClick.AddListener(() => Open(Window.Reset));
-            UiFactory.Label(foot, Text("ui.config.version", Application.version), TextSize.Note, Theme.MutedInk).alignment = TextAlignmentOptions.MidlineRight;
+            UiFactory.Label(foot, Text("ui.config.version", Application.version), TextSize.Emphasis, Theme.MutedInk).alignment = TextAlignmentOptions.MidlineRight;
         }
 
         // ─── Las ventanitas ───
@@ -221,7 +221,8 @@ namespace MistakesLife.Unity
         private void CloseWindow()
         {
             Sounds.Play(Sound.PencilTap);
-            _window = Window.None;
+            // Lugares y apps se abre desde Ver y oír mejor: al cerrarla se vuelve ahí.
+            _window = _window == Window.Sounds ? Window.SeeAndHear : Window.None;
             Draw();
         }
 
@@ -294,20 +295,33 @@ namespace MistakesLife.Unity
         {
             Pieces.SettingVolume(body, Icons.Home, Icons.Home, Text("ui.config.ambiente"), Settings.Ambience, Settings.TopVolume,
                 level => Settings.Ambience = level);
-            UiFactory.Label(body, Text("ui.config.sonido_apps_nota"), TextSize.Note, Theme.MutedInk);
+            UiFactory.Label(Part(body), Text("ui.config.sonido_apps_nota"), TextSize.Emphasis, Theme.MutedInk);
             foreach (string appId in SoundApps)
             {
                 string id = appId;
                 Pieces.SettingRule(body);
                 RectTransform row = Pieces.SettingRow(body, null, life != null ? life.Text(id) : _content.Text(id));
-                Pieces.AppLogo(row, AppLogos.ForApp(id) ?? id, 96).SetAsFirstSibling();
-                Pieces.Button(row, Text("ui.config.oir"), ButtonKind.Secondary, () =>
+                // El banco lleva el logo del tuyo; sin cuenta todavía, el dibujo del dinero.
+                RectTransform logo = Pieces.AppLogo(row, AppLogos.ForApp(id, id == AppView.BankAppId ? life?.BankApp()?.BankId : null) ?? id, 96);
+                logo.SetAsFirstSibling();
+                if (logo.childCount == 0)
+                {
+                    Icons.Center(logo, Icons.Money, 60f, Theme.AppLogoInk(id));
+                }
+
+
+                Button hear = Pieces.CoverButton(row, Text("ui.config.oir"), false, () =>
                 {
                     if (Settings.VolumeFactor > 0f)
                     {
                         Sounds.Play(id == AppView.BankAppId ? Sound.Register : Sounds.ForApp(id));
                     }
-                }).GetComponentInChildren<TextMeshProUGUI>().textWrappingMode = TextWrappingModes.NoWrap;
+                });
+                hear.GetComponentInChildren<TextMeshProUGUI>().textWrappingMode = TextWrappingModes.NoWrap;
+                // Todos del mismo ancho y sin tocar las rayas.
+                LayoutElement hearSize = hear.GetComponent<LayoutElement>();
+                hearSize.minHeight = Pieces.ButtonHeight;
+                hearSize.minWidth = hearSize.preferredWidth = Settings.Scaled(230);
                 Switch(row, Settings.AppSounds(id), on =>
                 {
                     Settings.SetAppSounds(id, on);
@@ -319,8 +333,8 @@ namespace MistakesLife.Unity
         /// <summary>Las cinco ayudas para leer, con una muestra arriba que cambia en vivo (idea 27).</summary>
         private void DrawSeeAndHear(RectTransform body)
         {
-            Pieces.ReadingSample(body, Text("ui.config.muestra_texto"), Text("ui.config.muestra_gana"), Text("ui.config.muestra_pierde"),
-                Text("ui.config.muestra_nota"));
+            Pieces.ReadingSample(body, Text("ui.config.muestra_texto"), Text("ui.config.muestra_gana"), Text("ui.config.muestra_pierde"));
+            Part(body);
             Help(body, "contraste", Settings.HighContrast, on => Settings.HighContrast = on);
             Help(body, "impresa", Settings.PrintedOnly, on => Settings.PrintedOnly = on);
             Help(body, "menos_movimiento", Settings.LessMotion, on => Settings.LessMotion = on);
@@ -332,7 +346,8 @@ namespace MistakesLife.Unity
             });
 
             Pieces.SettingRule(body);
-            Subtitle(body, "ui.config.filtro");
+            RectTransform colors = Part(body);
+            Subtitle(colors, "ui.config.filtro");
             string[] filters = { Text("ui.config.filtro_0"), Text("ui.config.filtro_1"), Text("ui.config.filtro_2"), Text("ui.config.filtro_3") };
             RectTransform row = null!;
             for (int i = 0; i < filters.Length; i++)
@@ -340,11 +355,15 @@ namespace MistakesLife.Unity
                 int filter = i;
                 if (i % 2 == 0)
                 {
-                    row = Pieces.ChipRow(body);
+                    row = Pieces.ChipRow(colors);
                 }
 
                 Pieces.SettingChip(row, filters[i], null, (int)Settings.ColorFilter == i, () => ChangeReading(() => Settings.ColorFilter = (ColorFilterMode)filter));
             }
+
+            Part(body);
+            Pieces.SettingRule(body);
+            Pieces.SettingDoor(body, Icons.Sound, Text("ui.config.lugares_apps"), string.Empty, () => Open(Window.Sounds));
         }
 
         private void Help(RectTransform body, string id, bool on, Action<bool> change)
@@ -376,17 +395,19 @@ namespace MistakesLife.Unity
         {
             if (life == null)
             {
-                UiFactory.Label(body, Text("ui.config.detiene_sin_vida"), TextSize.Body, Theme.MutedInk);
+                UiFactory.Label(body, Text("ui.config.detiene_sin_vida"), TextSize.Emphasis, Theme.MutedInk);
             }
             else
             {
-                UiFactory.Label(body, Text("ui.config.detiene_linea"), TextSize.Body, Theme.MutedInk);
-                DrawTopics(body, life);
-                UiFactory.Label(body, Text("ui.config.detiene_clave"), TextSize.Note, Theme.MutedInk);
+                RectTransform topics = Part(body);
+                UiFactory.Label(topics, Text("ui.config.detiene_linea"), TextSize.Emphasis, Theme.MutedInk);
+                DrawTopics(topics, life);
+                UiFactory.Label(topics, Text("ui.config.detiene_clave"), TextSize.Emphasis, Theme.MutedInk);
             }
 
+            Part(body);
             Pieces.SettingRule(body);
-            Subtitle(body, "ui.config.dificiles");
+            Subtitle(Part(body), "ui.config.dificiles");
             RectTransform warn = Pieces.SettingRow(body, null, Text("ui.config.avisar_antes"), Text("ui.config.avisar_antes_linea"));
             Switch(warn, Settings.WarnDifficult, on =>
             {
@@ -442,7 +463,7 @@ namespace MistakesLife.Unity
         {
             if (life == null)
             {
-                UiFactory.Label(body, Text("ui.config.forma_sin_vida"), TextSize.Body, Theme.MutedInk);
+                UiFactory.Label(body, Text("ui.config.forma_sin_vida"), TextSize.Emphasis, Theme.MutedInk);
                 return;
             }
 
@@ -459,20 +480,20 @@ namespace MistakesLife.Unity
                 if (pending)
                 {
                     // Al lado del botón, para que no tape el nombre ni la línea.
-                    RectTransform row = Pieces.ChipRow(body);
+                    RectTransform row = Pieces.ChipRow(Part(body, false, 33));
                     RectTransform room = UiFactory.Child(row, "Sello");
                     room.gameObject.AddComponent<LayoutElement>().minHeight = Pieces.ButtonHeight;
                     Pieces.Stamp(room, Text("ui.config.timbre_pendiente"), new Vector2(0.5f, 0.5f), Vector2.zero, Theme.Bad, Theme.Card, Face.Mono);
                     // Anular es volver a la que vives ahora (el núcleo borra el cambio pendiente).
-                    Pieces.Button(row, Text("ui.config.forma_anular"), ButtonKind.Secondary, () => PickPace(life, now));
+                    Pieces.CoverButton(row, Text("ui.config.forma_anular"), false, () => PickPace(life, now));
                 }
                 else if (current)
                 {
-                    Pieces.Button(body, "✓ " + Text("ui.config.forma_la_tuya"), ButtonKind.Primary, () => PickPace(life, now));
+                    Pieces.CoverButton(Part(body, false, 33), "✓ " + Text("ui.config.forma_la_tuya"), true, () => PickPace(life, now));
                 }
                 else
                 {
-                    Pieces.Button(body, Text("ui.config.forma_elegir"), ButtonKind.Secondary, () => PickPace(life, option));
+                    Pieces.CoverButton(Part(body, false, 33), Text("ui.config.forma_elegir"), false, () => PickPace(life, option));
                 }
             }
         }
@@ -488,10 +509,10 @@ namespace MistakesLife.Unity
         /// <summary>Antes de borrar las ayudas que alguien necesita para leer, se pregunta.</summary>
         private void DrawReset(RectTransform body)
         {
-            UiFactory.Label(body, Text("ui.config.como_venia_linea"), TextSize.Body, Theme.Ink);
-            RectTransform row = Pieces.ChipRow(body);
-            Pieces.Button(row, Text("ui.config.como_venia_no"), ButtonKind.Secondary, CloseWindow);
-            Pieces.Button(row, Text("ui.config.como_venia_si"), ButtonKind.Primary, () =>
+            UiFactory.Label(body, Text("ui.config.como_venia_linea"), TextSize.Subtitle, Theme.Ink);
+            RectTransform row = Pieces.ChipRow(Part(body));
+            Pieces.CoverButton(row, Text("ui.config.como_venia_no"), false, CloseWindow);
+            Pieces.CoverButton(row, Text("ui.config.como_venia_si"), true, () =>
             {
                 bool night = Settings.NightMode;
                 _window = Window.None;
@@ -509,8 +530,19 @@ namespace MistakesLife.Unity
         private void Switch(RectTransform row, bool on, UnityEngine.Events.UnityAction<bool> changed) =>
             Pieces.SettingSwitch(row, on, Text("ui.config.si"), Text("ui.config.no"), changed);
 
+        /// <summary>
+        /// Una parte de la ventanita que no es una fila (una frase, unas fichas, un botón), con aire arriba y abajo. Sin
+        /// nada adentro, solo separa.
+        /// </summary>
+        private static RectTransform Part(RectTransform body, bool airAbove = true, int bottom = 10)
+        {
+            RectTransform part = UiFactory.Column(body, "Parte", 0, 24);
+            part.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, airAbove ? 30 : 0, bottom);
+            return part;
+        }
+
         private void Subtitle(RectTransform body, string key) =>
-            UiFactory.Label(body, Text(key), TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(body, Text(key), TextSize.Subtitle, Theme.Ink, FontStyles.Bold);
 
         private LifePresenter? Living()
         {
@@ -534,8 +566,8 @@ namespace MistakesLife.Unity
 
             _layer = UiFactory.Overlay(_parent, "Configuracion", Theme.Background);
             VerticalLayoutGroup page = _layer.gameObject.AddComponent<VerticalLayoutGroup>();
-            page.padding = new RectOffset(44, 44, 36, 0);
-            page.spacing = 28;
+            page.padding = new RectOffset(44, 44, 50, 0);
+            page.spacing = 36;
             page.childControlWidth = true;
             page.childControlHeight = true;
             page.childForceExpandWidth = true;
@@ -550,13 +582,14 @@ namespace MistakesLife.Unity
 
             RectTransform top = Pieces.Line(_layer, "Arriba");
             top.GetComponent<HorizontalLayoutGroup>().spacing = 32;
-            Pieces.RoundButton(top, "‹", Theme.Card, Close);
+            Pieces.RoundButton(top, Icons.Previous, Theme.Card, Close);
             UiFactory.Label(top, Text("ui.config.titulo"), TextSize.ScreenTitle, Theme.Ink, FontStyles.Normal, Face.Title)
                 .gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
 
-            _page = UiFactory.ScrollColumn(_layer, "Hoja", 0, 28);
-            _page.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 36);
+            _page = UiFactory.ScrollColumn(_layer, "Hoja", 0, 36);
             _page.parent!.parent!.GetComponent<Image>().color = Color.clear;
+            _foot = UiFactory.Column(_layer, "Abajo", 0, 0);
+            _foot.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, 0, 40);
         }
     }
 }

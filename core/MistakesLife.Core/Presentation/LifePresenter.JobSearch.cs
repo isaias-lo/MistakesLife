@@ -39,7 +39,7 @@ namespace MistakesLife.Core.Presentation
 
             var actions = Session.Requestable()
                 .Where(e => e.OnRequest!.TextKey.StartsWith(SearchActionPrefix, System.StringComparison.Ordinal))
-                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey), false, HasText(e.OnRequest.TextKey + ".nota") ? T(e.OnRequest.TextKey + ".nota") : null))
+                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey), false, HasText(e.OnRequest.TextKey + ".nota") ? T(e.OnRequest.TextKey + ".nota") : null, e.OnRequest.Icon))
                 .ToList();
             if (!searching)
             {

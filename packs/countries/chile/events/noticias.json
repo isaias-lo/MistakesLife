@@ -160,6 +160,7 @@
     "lugar": "lugar.dinero",
     "a_pedido": {
       "texto": "accion.dinero.reparar_grietas",
+      "icono": "arreglar",
       "por_ano": "0.2 + jugador.responsabilidad / 200"
     },
     "condiciones": "jugador.tiene('casa_con_grietas') && jugador.dinero >= precio(400000)",

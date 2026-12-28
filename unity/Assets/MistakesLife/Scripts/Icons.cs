@@ -77,8 +77,11 @@ namespace MistakesLife.Unity
         /// <summary>Tu familia: un árbol de tres personas (portada del menú).</summary>
         public const string Family = "familia";
 
-        /// <summary>Tienda: el reloj de arena de Volver al pasado.</summary>
+        /// <summary>Tienda: un local con su toldo.</summary>
         public const string Store = "tienda";
+
+        /// <summary>El idioma: un globo del mundo.</summary>
+        public const string World = "mundo";
 
         /// <summary>
         /// Tiempo libre (12-12-2026, Isaias eligió la opción B): el reloj de la tarde, un reloj
@@ -138,6 +141,11 @@ namespace MistakesLife.Unity
         /// <summary>Ver y oír mejor: un ojo.</summary>
         public const string Eye = "ojo";
 
+        /// <summary>Volver, abrir y cerrar: las flechas y la cruz de Configuración.</summary>
+        public const string Previous = "anterior";
+        public const string Next = "siguiente";
+        public const string Cross = "cerrar";
+
         /// <summary>Lo que te detiene el tiempo: un cronómetro.</summary>
         public const string Stopwatch = "cronometro";
 
@@ -168,6 +176,19 @@ namespace MistakesLife.Unity
                 case "banco.gastos":
                 case "banco.grupo.otros":
                     return new VectorIcon().Stroke("M6 4H18V20L15.6 18.2L13.2 20L10.8 18.2L8.4 20L6 18.2Z").Stroke("M9 8.5H15").Stroke("M9 12.5H15");
+                // Tu mesa (27-12-2026): gastar menos, ir al banco y tu ahorro.
+                case "mesa.gastar":
+                    return new VectorIcon().Stroke("M12 4V19").Stroke("M6 13L12 19L18 13");
+                case "mesa.banco":
+                    return new VectorIcon().Stroke("M4 9L12 4L20 9Z").Stroke("M6.5 9V17").Stroke("M10.2 9V17").Stroke("M13.8 9V17").Stroke("M17.5 9V17").Stroke("M4 20H20");
+                case "mesa.volver":
+                    return new VectorIcon().Stroke("M15 5L8 12L15 19", 2.2f);
+                case "servicio.transporte.bus_y_metro":
+                    return new VectorIcon().Stroke("M8 3H16A2 2 0 0 1 18 5V15A2 2 0 0 1 16 17H8A2 2 0 0 1 6 15V5A2 2 0 0 1 8 3Z").Stroke("M6 11H18").Stroke("M9 14V14.2").Stroke("M15 14V14.2").Stroke("M8 20L10 17").Stroke("M16 20L14 17");
+                case "servicio.transporte.bus":
+                    return new VectorIcon().Stroke("M6 5H18A2 2 0 0 1 20 7V15A2 2 0 0 1 18 17H6A2 2 0 0 1 4 15V7A2 2 0 0 1 6 5Z").Stroke("M4 11H20").Stroke("M8 17V19").Stroke("M16 17V19").Stroke("M7.5 14V14.2").Stroke("M16.5 14V14.2");
+                case "servicio.transporte.caminando":
+                    return new VectorIcon().Stroke("M13 4.5V4.7", 2.6f).Stroke("M10 21L12 15L10 12L11 8L14 11L17 12").Stroke("M12 15L15 21").Stroke("M8 12L9 9");
                 case "banco.reclamo":
                     return new VectorIcon().Stroke("M12 3.5L19 6.5V12C19 16.5 16 19.3 12 20.5C8 19.3 5 16.5 5 12V6.5Z").Stroke("M12 8.5V12.5").FillCircle(12f, 15.6f, 1.1f);
                 case "banco.grupo.comida":
@@ -217,7 +238,9 @@ namespace MistakesLife.Unity
                     return new VectorIcon().StrokeCircle(12f, 5f, 2.5f).StrokeCircle(6f, 17f, 2.5f).StrokeCircle(18f, 17f, 2.5f)
                         .Stroke("M12 7.5v4").Stroke("M12 11.5H6v3").Stroke("M12 11.5h6v3");
                 case Store:
-                    return new VectorIcon().Stroke("M7 3h10").Stroke("M7 21h10").Stroke("M8 3c0 5 8 5 8 9s-8 4-8 9").Stroke("M16 3c0 5-8 5-8 9s8 4 8 9");
+                    return new VectorIcon().Stroke("M4 9l1.5-5h13L20 9").Stroke("M4 9v11h16V9").Stroke("M4 9c0 3 4 3 4 0c0 3 4 3 4 0c0 3 4 3 4 0c0 3 4 3 4 0").Stroke("M10 20v-5h4v5");
+                case World:
+                    return new VectorIcon().StrokeCircle(12f, 12f, 9f).Stroke("M3 12h18").Stroke("M12 3c3 3 3 15 0 18").Stroke("M12 3c-3 3-3 15 0 18");
                 case Settings:
                     return new VectorIcon().Stroke("M4 7h10").Stroke("M18 7h2").Stroke("M4 17h4").Stroke("M12 17h8").StrokeCircle(16f, 7f, 2f).StrokeCircle(10f, 17f, 2f);
                 case City:
@@ -245,6 +268,12 @@ namespace MistakesLife.Unity
                         .Stroke("M5.5 5.5l1.7 1.7").Stroke("M16.8 16.8l1.7 1.7").Stroke("M18.5 5.5l-1.7 1.7").Stroke("M7.2 16.8l-1.7 1.7");
                 case Moon:
                     return new VectorIcon().Stroke("M19.5 14.5a8 8 0 1 1-10-10 6.5 6.5 0 0 0 10 10z");
+                case Previous:
+                    return new VectorIcon().Stroke("M15 5l-7 7 7 7", 2.5f);
+                case Next:
+                    return new VectorIcon().Stroke("M9 5l7 7-7 7", 2f);
+                case Cross:
+                    return new VectorIcon().Stroke("M6 6l12 12", 2.5f).Stroke("M18 6L6 18", 2.5f);
                 case Eye:
                     return new VectorIcon().Stroke("M2.5 12c2.5-4.3 5.8-6.5 9.5-6.5s7 2.2 9.5 6.5c-2.5 4.3-5.8 6.5-9.5 6.5s-7-2.2-9.5-6.5z").StrokeCircle(12f, 12f, 3f);
                 case Stopwatch:
@@ -305,6 +334,38 @@ namespace MistakesLife.Unity
                     return new VectorIcon().Stroke("M9 17.5V5.5L18.5 3.5V15.5").Stroke("M9 9L18.5 7").FillCircle(6.8f, 17.5f, 2.4f).FillCircle(16.3f, 15.5f, 2.4f);
                 case "accion.copa":
                     return new VectorIcon().Stroke("M6 4H18L17 10A5 5 0 0 1 7 10Z").Stroke("M12 14.5V20").Stroke("M8 20H16").Stroke("M6.6 8H17.4");
+
+                // Lo que pide el jugador (27-12-2026, regla "acciones con íconos"): el "icono" de cada a_pedido.
+                case "accion.subir":
+                    return new VectorIcon().Stroke("M3.5 17.5L9.5 11.5L13 15L20.5 7").Stroke("M14.5 6.5H20.5V12.5");
+                case "accion.escalera":
+                    return new VectorIcon().Stroke("M3.5 20H8.5V15.5H13.5V11H18.5V6.5H21").Stroke("M4 11.5L10 5.5").Stroke("M5.8 5.2H10.3V9.7");
+                case "accion.puerta":
+                    return new VectorIcon().Stroke("M6.5 20.5V3.5H17.5V20.5").Stroke("M3.5 20.5H20.5").FillCircle(14.5f, 12.3f, 1.1f);
+                case "accion.bus":
+                    return new VectorIcon().StrokeRect(4.5f, 4f, 15f, 13.5f, 2.2f).Stroke("M4.5 11.5H19.5").Stroke("M7.5 17.5V20").Stroke("M16.5 17.5V20").FillCircle(8f, 14.5f, 1f).FillCircle(16f, 14.5f, 1f);
+                case "accion.internet":
+                    return new VectorIcon().Stroke("M3.5 9.5C8.5 5 15.5 5 20.5 9.5").Stroke("M6.5 13C10 10 14 10 17.5 13").Stroke("M9.5 16.3C11 15.1 13 15.1 14.5 16.3").FillCircle(12f, 19.2f, 1.2f);
+                case "accion.recibo":
+                    return new VectorIcon().Stroke("M6 3.5H18V20.5L15 18.5L12 20.5L9 18.5L6 20.5Z").Stroke("M9 8H15").Stroke("M9 11.5H15");
+                case "accion.cambiar":
+                    return new VectorIcon().Stroke("M4 8.5H19").Stroke("M15.5 5L19 8.5L15.5 12").Stroke("M20 15.5H5").Stroke("M8.5 12L5 15.5L8.5 19");
+                case "accion.tarea":
+                    return new VectorIcon().StrokeRect(5f, 4.5f, 14f, 16f, 2f).Stroke("M9 3V6").Stroke("M15 3V6").Stroke("M8.5 13L11 15.5L15.5 10.5");
+                case "accion.ojo":
+                    return Draw(Eye);
+                case "accion.compra":
+                    return Draw(Shopping);
+                case "accion.celular":
+                    return Draw(Phone);
+                case "accion.familia":
+                    return Draw(Family);
+                case "accion.anillo":
+                    return Draw(Ring);
+                case "accion.buscar":
+                    return Draw(Search);
+                case "accion.arreglar":
+                    return Draw(Gear);
                 case "accion.adios":
                     return new VectorIcon().Stroke("M12 19.5S4.5 15 4.5 9.6A4 4 0 0 1 12 7.4A4 4 0 0 1 19.5 9.6C19.5 15 12 19.5 12 19.5Z").Stroke("M12 7.4L10 11L13.5 13L11.5 16.5");
 
@@ -337,6 +398,18 @@ namespace MistakesLife.Unity
                     return new VectorIcon().Stroke("M5 12.5l4.5 4.5L19 7.5", 2.2f);
                 case "mitubo.abajo":
                     return new VectorIcon().Stroke("M7 10l5 5 5-5", 2f);
+
+                // Vitrina (apps del celular, PR 1): Categorías en la barra de abajo, cuatro cuadritos.
+                case "vitrina.categorias":
+                    return new VectorIcon().StrokeRect(4f, 4f, 7f, 7f, 1.6f).StrokeRect(13f, 4f, 7f, 7f, 1.6f).StrokeRect(4f, 13f, 7f, 7f, 1.6f).StrokeRect(13f, 13f, 7f, 7f, 1.6f);
+
+                // Acciones con íconos (regla del 27-12-2026): bajar una app, leer un correo, borrar.
+                case "vitrina.bajar":
+                    return new VectorIcon().Stroke("M12 4v10").Stroke("M7.5 9.5 12 14l4.5-4.5").Stroke("M5 16.5V19h14v-2.5");
+                case "vitrina.borrar":
+                    return new VectorIcon().Stroke("M4.5 7h15").Stroke("M9.5 7V4.5h5V7").Stroke("M6.5 7l1 12.5h9l1-12.5").Stroke("M10.5 10.5v6").Stroke("M13.5 10.5v6");
+                case "celular.leer":
+                    return new VectorIcon().StrokeRect(3.5f, 6f, 17f, 12f, 1.8f).Stroke("M4 7l8 6 8-6");
 
                 // Vitrina (parte 3): las estrellas de las reseñas de tu gente, llena y vacía (nunca solo el color).
                 case "vitrina.estrella":

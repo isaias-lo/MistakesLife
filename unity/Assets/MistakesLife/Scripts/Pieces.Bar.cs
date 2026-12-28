@@ -301,9 +301,9 @@ namespace MistakesLife.Unity
 
         /// <summary>
         /// Una fila clara con su dibujo, un título y una línea. Con <paramref name="onClick"/> se toca y lleva la flecha;
-        /// sin él se le puede agregar algo a la derecha (un interruptor).
+        /// sin él se le puede agregar algo a la derecha (un interruptor). <paramref name="price"/> va a la derecha, como en un recibo.
         /// </summary>
-        public static RectTransform EmojiRow(Transform parent, string emoji, string title, string? line, Color ink, UnityAction? onClick)
+        public static RectTransform EmojiRow(Transform parent, string emoji, string title, string? line, Color ink, UnityAction? onClick, string? price = null)
         {
             RectTransform card = Line(parent, title);
             HorizontalLayoutGroup row = card.GetComponent<HorizontalLayoutGroup>();
@@ -312,7 +312,15 @@ namespace MistakesLife.Unity
             row.childAlignment = TextAnchor.MiddleLeft;
             card.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight + 24;
             Image back = Soft(card.gameObject, Theme.Background, 36f);
-            EmojiIcon(card, emoji, 80f);
+            if (Theme.LightMode)
+            {
+                EmojiIcon(card, emoji, 80f);
+            }
+            else
+            {
+                // De noche, sobre un cuadro claro: los dibujos oscuros (el fonendoscopio) no se veían.
+                IconTile(card, emoji, 100f, Theme.EmojiPlate);
+            }
             RectTransform text = UiFactory.Column(card, "Texto", 0, 2);
             LayoutElement size = text.gameObject.AddComponent<LayoutElement>();
             size.minWidth = 0f;
@@ -321,6 +329,11 @@ namespace MistakesLife.Unity
             if (line != null)
             {
                 UiFactory.Label(text, line, TextSize.Emphasis, Theme.MutedInk);
+            }
+
+            if (!string.IsNullOrEmpty(price))
+            {
+                KeepWhole(UiFactory.Label(card, price!, TextSize.Emphasis, ink, FontStyles.Bold, Face.Mono));
             }
 
             if (onClick != null)
@@ -370,15 +383,16 @@ namespace MistakesLife.Unity
             inside.offsetMin = new Vector2(width, width);
             inside.offsetMax = new Vector2(-width, -width);
             Soft(inside.gameObject, fill, corner - width).raycastTarget = false;
+            inside.SetAsFirstSibling();
             return edge;
         }
 
         /// <summary>
         /// La ventanita al centro (bocetos 3B y 4C del 27-12-2026): el título con su línea, la × y el contenido, que se
         /// desliza si es largo. Se cierra con la × o tocando afuera. Con <paramref name="photo"/> lleva arriba la foto
-        /// 3D del lugar. Devuelve la capa entera.
+        /// 3D del lugar, con su nombre en una pastilla si viene <paramref name="photoLabel"/>. Devuelve la capa entera.
         /// </summary>
-        public static RectTransform CenterSheet(Transform parent, string name, string title, string? line, UnityAction onClose, out RectTransform body, Texture? photo = null)
+        public static RectTransform CenterSheet(Transform parent, string name, string title, string? line, UnityAction onClose, out RectTransform body, Texture? photo = null, string? photoLabel = null)
         {
             RectTransform layer = UiFactory.Overlay(parent, name, Theme.PopupShade);
             UnityEngine.UI.Button outside = layer.gameObject.AddComponent<UnityEngine.UI.Button>();
@@ -398,7 +412,18 @@ namespace MistakesLife.Unity
 
             if (photo != null)
             {
-                WideShot(box, photo, 400f);
+                RectTransform shot = WideShot(box, photo, 400f);
+                if (!string.IsNullOrEmpty(photoLabel))
+                {
+                    RectTransform pill = Line(shot, "Lugar");
+                    pill.anchorMin = pill.anchorMax = pill.pivot = Vector2.zero;
+                    pill.anchoredPosition = new Vector2(26f, 26f);
+                    pill.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(30, 30, 14, 14);
+                    ContentSizeFitter fit = pill.gameObject.AddComponent<ContentSizeFitter>();
+                    fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+                    Soft(pill.gameObject, Theme.StoryRing, 36f).raycastTarget = false;
+                    KeepWhole(UiFactory.Label(pill, photoLabel!, TextSize.Note, Theme.Card, FontStyles.Bold));
+                }
             }
 
             RectTransform head = Line(box, "Título y cerrar");

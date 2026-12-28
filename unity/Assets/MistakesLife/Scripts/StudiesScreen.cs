@@ -239,8 +239,15 @@ namespace MistakesLife.Unity
             }
 
             RectTransform box = Pieces.SoftCard(_body, "Ramo en rojo", 14);
-            UiFactory.Label(box, presenter.Text("ui.notas.rojo.titulo", red.Name), TextSize.Subtitle, Theme.Bad, FontStyles.Bold);
-            UiFactory.Label(box, card.RedNote, TextSize.Body, Theme.Ink);
+            RectTransform why = Pieces.Line(box, "Por qué");
+            HorizontalLayoutGroup whyLayout = why.GetComponent<HorizontalLayoutGroup>();
+            whyLayout.spacing = 28;
+            whyLayout.childAlignment = TextAnchor.MiddleLeft;
+            Icons.Place(why, Icons.Action("libro"), 84f, Theme.Bad);
+            RectTransform text = Pieces.Stack(why, "Texto", 6);
+            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;
+            UiFactory.Label(text, presenter.Text("ui.notas.rojo.titulo", red.Name), TextSize.Subtitle, Theme.Ink, FontStyles.Bold);
+            UiFactory.Label(text, card.RedNote, TextSize.Body, Theme.MutedInk);
             if (focus == null || StartStudy == null)
             {
                 return;
@@ -256,11 +263,11 @@ namespace MistakesLife.Unity
             RectTransform buttons = Pieces.Line(box, "Repasar");
             buttons.GetComponent<HorizontalLayoutGroup>().childForceExpandHeight = true;
             StudyPartnerView alone = focus.Partners[focus.Partners.Count - 1];
-            Pieces.SoftButton(buttons, presenter.Text("ui.notas.rojo.repasar", red.Name), true, () => Study(id, alone), focus.FreeTimeCost);
+            Pieces.SoftButton(buttons, presenter.Text("ui.notas.rojo.repasar", red.Name), true, () => Study(id, alone), focus.FreeTimeCost, icon: Icons.Action("libro"));
             if (focus.Partners.Count > 1)
             {
                 StudyPartnerView with = focus.Partners[0];
-                Pieces.SoftButton(buttons, presenter.Text("ui.notas.rojo.con", with.Name), false, () => Study(id, with), focus.FreeTimeCost);
+                Pieces.SoftButton(buttons, presenter.Text("ui.notas.rojo.con", with.Name), false, () => Study(id, with), focus.FreeTimeCost, icon: Icons.Action("manos"));
             }
         }
 

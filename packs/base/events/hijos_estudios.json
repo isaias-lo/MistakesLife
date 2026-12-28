@@ -37,6 +37,7 @@
     "lugar": "lugar.dinero",
     "a_pedido": {
       "texto": "accion.dinero.revisar_jardin_hijos",
+      "icono": "familia",
       "por_ano": "0.3 + jugador.responsabilidad / 400"
     },
     "condiciones": "jugador.hijos_en_casa_entre(0, 3) > 0 && jugador.servicio('servicio.jardin_hijos') != nada",
@@ -115,6 +116,7 @@
     "lugar": "lugar.dinero",
     "a_pedido": {
       "texto": "accion.dinero.revisar_colegio_hijos",
+      "icono": "libro",
       "por_ano": "0.2 + jugador.responsabilidad / 400"
     },
     "condiciones": "jugador.hijos_en_casa_entre(4, 17) > 0 && jugador.servicio('servicio.colegio_hijos') != nada",

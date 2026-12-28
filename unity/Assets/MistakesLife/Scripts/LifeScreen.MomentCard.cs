@@ -416,6 +416,13 @@ namespace MistakesLife.Unity
         /// </summary>
         public bool RefitMomentCardForCapture()
         {
+            // Tu mesa reparte el alto del celular: con el tamaño ya puesto, se vuelve a armar.
+            if (_money != null && _money.IsOpen)
+            {
+                _money.Refresh();
+                return true;
+            }
+
             LifePresenter? presenter = _presenter;
             EventView? pending = presenter?.Snapshot().PendingEvent;
             if (presenter == null || pending == null || _momentLayer == null || !_momentLayer.gameObject.activeInHierarchy || _monthCardMode || _momentPeek

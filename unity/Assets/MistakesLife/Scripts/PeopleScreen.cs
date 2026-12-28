@@ -281,7 +281,7 @@ namespace MistakesLife.Unity
             for (int i = 0; i < need.Actions.Count; i++)
             {
                 DoableActionView action = need.Actions[i];
-                Pieces.SoftButton(buttons, action.Title, i == 0, () => Do(action.Id, personId), action.FreeTimeCost, action.Price);
+                Pieces.SoftButton(buttons, action.Title, i == 0, () => Do(action.Id, personId), action.FreeTimeCost, action.Price, Icons.Action(action.Icon));
             }
         }
 

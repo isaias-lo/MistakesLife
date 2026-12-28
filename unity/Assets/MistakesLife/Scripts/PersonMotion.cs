@@ -222,6 +222,7 @@ namespace MistakesLife.Unity
 
             GameObject thing = Object.Instantiate(model, transform, false);
             thing.name = id;
+            Surfaces.Dress(thing);
             thing.transform.localPosition = at;
             thing.transform.localRotation = Quaternion.Euler(turn) * model.transform.localRotation;
             thing.transform.SetParent(bone, true);

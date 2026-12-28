@@ -249,8 +249,8 @@
   "moneda.uf.nombre": "UF",
   "ui.ayuda.linea.pais.chile": "En Chile: *4141, Línea de Prevención del Suicidio del Minsal. Gratis, a toda hora.",
   "ui.portada.ultimo_ano.pais.chile": "{0}, la PAES es en noviembre",
-  "ui.infancia.llegas.pais.chile": "Así llegas a 4° medio",
-  "ui.infancia.promedio.pais.chile": "Tu promedio en la media",
-  "ui.infancia.proximo.pais.chile": "Lo que viene: la PAES, en noviembre.",
+  "ui.infancia.llegas.pais.chile": "Así llegas a\n4° medio",
+  "ui.infancia.promedio.pais.chile": "en la media",
+  "ui.infancia.proximo.pais.chile": "Lo que viene: <b>la PAES, en noviembre.</b>",
   "ui.nacer.empieza_18.pais.chile": "en marzo de 4° medio, con la PAES en noviembre"
 }

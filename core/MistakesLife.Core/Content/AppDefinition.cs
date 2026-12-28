@@ -41,6 +41,14 @@ namespace MistakesLife.Core.Content
         public bool Listed { get; set; } = true;
 
         /// <summary>
+        /// Apps del celular, PR 1 (27-12-2026): la categoría de la app en Vitrina ("tu_gente", "plata",
+        /// "trabajo", "casa", "videos", "musica", "citas"), para las pastillas de Categorías. Su nombre
+        /// va en la tabla de idioma con la clave "vitrina.categoria.&lt;categoría&gt;". Vacío si no tiene.
+        /// </summary>
+        [JsonProperty("categoria")]
+        public string Category { get; set; } = string.Empty;
+
+        /// <summary>
         /// Si es una app que usa tu gente (mensajes, fotos, videos, música): Vitrina muestra las
         /// caras de 2 o 3 personas de tu gente con edad para usarla y te la sugiere al cumplir la edad.
         /// </summary>

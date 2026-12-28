@@ -147,6 +147,59 @@ namespace MistakesLife.Unity
             }
         }
 
+        private bool _closeUp;
+        private string _me = string.Empty;
+
+        /// <summary>De cerca, con tu gente llenando la imagen: así se ve tu casa en la portada del menú.</summary>
+        public bool CloseUp
+        {
+            get => _closeUp;
+            set
+            {
+                _closeUp = value;
+                ApplyMode();
+            }
+        }
+
+        private static string MemberId(HomeView home)
+        {
+            foreach (HomeMemberView member in home.Members)
+            {
+                if (member.IsPlayer)
+                {
+                    return member.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
+            }
+
+            return string.Empty;
+        }
+
+        /// <summary>El punto entre tú y el resto de tu casa, a la altura del pecho. Falso si no estás.</summary>
+        private bool MiddleOfPeople(out Vector3 middle)
+        {
+            middle = default;
+            Transform? me = FindIn(_room, _me);
+            if (me == null || !RoomBuilder.Measure(_room, me, string.Empty, out Bounds mine))
+            {
+                return false;
+            }
+
+            Vector3 all = Vector3.zero;
+            int count = 0;
+            foreach (Transform item in _room.GetComponentsInChildren<Transform>(true))
+            {
+                if (item.name.StartsWith(RoomBuilder.FamilyPrefix, System.StringComparison.Ordinal) && RoomBuilder.Measure(_room, item, string.Empty, out Bounds body))
+                {
+                    all += body.center;
+                    count++;
+                }
+            }
+
+            middle = Vector3.Lerp(mine.center, all / count, 0.4f);
+            middle.y = mine.min.y + 0.8f;
+            return true;
+        }
+
         /// <summary>Cómo suena lo que se está viendo (D16b): un lugar de <see cref="SoundScape"/>.</summary>
         public string Heard => _view switch
         {
@@ -492,6 +545,7 @@ namespace MistakesLife.Unity
             }
 
             _shown = signature;
+            _me = RoomBuilder.FamilyPrefix + MemberId(home);
             _homeHeard = SoundScape.OfHome(home.Members.Count);
             _workHeard = workplace == null ? SoundScape.QuietRoom : SoundScape.OfWork(OfficeBuilder.PlaceOf(workplace));
             Clear();
@@ -725,9 +779,17 @@ namespace MistakesLife.Unity
             }
             else if (_view == SceneView.Room)
             {
-                Vector3 offset = (eye - center) * _roomZoom;
-                center += _roomShift;
-                eye = center + offset;
+                if (_closeUp && MiddleOfPeople(out Vector3 middle))
+                {
+                    center = middle;
+                    eye = center + new Vector3(1.7f, 3.1f, -3.1f);
+                }
+                else
+                {
+                    Vector3 offset = (eye - center) * _roomZoom;
+                    center += _roomShift;
+                    eye = center + offset;
+                }
             }
             else if (_view == SceneView.Visit)
             {

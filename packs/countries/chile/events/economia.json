@@ -41,6 +41,7 @@
     "lugar": "lugar.dinero",
     "a_pedido": {
       "texto": "accion.dinero.irse_de_la_casa",
+      "icono": "viaje",
       "por_ano": "0.15 + jugador.extraversion / 400 + si(jugador.etapa_pareja == 'pololeo' || jugador.vive_con_pareja, 0.15, 0)"
     },
     "condiciones": "jugador.edad >= 20 && !jugador.tiene('vive_independiente') && (jugador.trabaja || jugador.etapa_pareja == 'pololeo' || jugador.vive_con_pareja)",
@@ -185,6 +186,7 @@
     "lugar": "lugar.dinero",
     "a_pedido": {
       "texto": "accion.dinero.repactar",
+      "icono": "manos",
       "por_ano": "jugador.responsabilidad / 60"
     },
     "condiciones": "jugador.moroso && jugador.puede_repactar",
