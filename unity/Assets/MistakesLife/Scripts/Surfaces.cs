@@ -19,8 +19,8 @@ namespace MistakesLife.Unity
         private const string Plain = "liso";
         private const string Wood = "madera";
 
-        /// <summary>Con menos color que esto, una madera está pintada de blanco o gris y no muestra la veta.</summary>
-        private const float WoodColor = 0.12f;
+        /// <summary>Con menos color que esto, una madera está pintada de blanco, crema o gris y no muestra la veta.</summary>
+        private const float WoodColor = 0.22f;
 
         /// <summary>Cuánto quedan las manchas cuando el modelo ya trae su propio dibujo.</summary>
         private const float OverOwnDrawing = 0.5f;

@@ -1,7 +1,7 @@
 // De qué está hecha cada cosa (D16b, texturas): pone la veta de la madera, la trama de la tela o el estuco del
 // muro encima del color de cada material. Es la luz normal de Unity (Standard) con un dibujo fino agregado.
 // El dibujo se proyecta desde el lado hacia donde mira cada cara, medido en metros: sirve para cualquier modelo,
-// aunque no tenga coordenadas de textura, y cuesta una sola lectura de imagen. Lo pone Surfaces.cs.
+// aunque no tenga coordenadas de textura, y cuesta dos lecturas de imagen. Lo pone Surfaces.cs.
 Shader "MistakesLife/Superficie"
 {
     Properties
@@ -61,7 +61,9 @@ Shader "MistakesLife/Superficie"
             float2 at = a.y > a.x && a.y > a.z ? IN.place.xz : a.x > a.z ? IN.place.zy : IN.place.xy;
             fixed3 detail = tex2D(_Detail, at / _Size).rgb;
             fixed3 color = tex2D(_MainTex, IN.uv_MainTex).rgb * _Color.rgb;
-            half stain = (detail.b - 0.5) * 2;
+            // El mismo dibujo mucho más grande y corrido: en un pasto o una calle larga no se nota que se repite.
+            half wide = tex2D(_Detail, (at.yx / (_Size * 6.3)) + 0.37).b;
+            half stain = ((detail.b - 0.5) + (wide - 0.5)) * 1.3;
             o.Albedo = saturate(color * (1 + (stain * _Stain)));
             o.Metallic = _Metallic;
             o.Smoothness = saturate(_Glossiness * (1 + (stain * 0.35)));
