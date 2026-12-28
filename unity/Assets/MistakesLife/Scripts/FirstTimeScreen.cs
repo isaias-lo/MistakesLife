@@ -75,7 +75,7 @@ namespace MistakesLife.Unity
             UiFactory.Label(card, title, TextSize.Amount, Theme.Ink, FontStyles.Normal, Face.Title);
             if (line != null)
             {
-                UiFactory.Label(card, line, TextSize.Emphasis, Theme.MutedInk);
+                UiFactory.Label(card, line, TextSize.Subtitle, Theme.MutedInk);
             }
 
             return card;
@@ -115,7 +115,7 @@ namespace MistakesLife.Unity
             RectTransform card = Card(Text("ui.primera.leer"), null);
             RectTransform sample = UiFactory.Column(card, "Muestra", 40, 0);
             Pieces.Soft(sample.gameObject, Theme.Background, 39f).raycastTarget = false;
-            UiFactory.Label(sample, Text("ui.inicio.lema"), TextSize.Title, Theme.Ink);
+            UiFactory.Label(sample, Text("ui.inicio.lema"), TextSize.BigTitle, Theme.Ink);
             string[] sizes = { Text("ui.config.tamano_0"), Text("ui.config.tamano_1"), Text("ui.config.tamano_2") };
             Pieces.LetterSizes(card, sizes, (int)Settings.Letter, size =>
             {

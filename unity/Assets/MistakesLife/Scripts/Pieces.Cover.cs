@@ -96,7 +96,9 @@ namespace MistakesLife.Unity
             UiFactory.RoundedImage(plate.gameObject, Theme.Brand).raycastTarget = false;
             HorizontalLayoutGroup row = plate.gameObject.AddComponent<HorizontalLayoutGroup>();
             int side = size * 2 / 5;
-            row.padding = new RectOffset(side, side, size / 5, size / 5);
+            // En chico (el menú con tu casa) la placa lleva más aire, del alto de un botón, como en el boceto.
+            int air = size < TextSize.LogoSmall ? size / 2 : size / 5;
+            row.padding = new RectOffset(side + (air / 4), side + (air / 4), air, air);
             row.childControlWidth = true;
             row.childControlHeight = true;
             row.childForceExpandWidth = false;
@@ -157,7 +159,7 @@ namespace MistakesLife.Unity
 
             RectTransform logo = Logo(hole, first, second, TextSize.ScreenTitle);
             logo.anchorMin = logo.anchorMax = logo.pivot = new Vector2(0f, 1f);
-            logo.anchoredPosition = new Vector2(40f, -40f);
+            logo.anchoredPosition = new Vector2(44f, -55f);
 
             RectTransform sheet = UiFactory.Column(layer, "Hoja", 0, 32);
             sheet.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(48, 48, 0, 24);
@@ -181,7 +183,7 @@ namespace MistakesLife.Unity
             photo.anchorMin = photo.anchorMax = photo.pivot = Vector2.zero;
             photo.anchoredPosition = Vector2.zero;
             photo.sizeDelta = new Vector2(CoverFace, CoverFace);
-            TextMeshProUGUI line = UiFactory.Label(top, who, TextSize.Emphasis, Theme.MutedInk);
+            TextMeshProUGUI line = UiFactory.Label(top, who, TextSize.Subtitle, Theme.MutedInk);
             line.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             return (sheet, hole);
         }
@@ -200,6 +202,7 @@ namespace MistakesLife.Unity
             foreach (TextMeshProUGUI label in bar.GetComponentsInChildren<TextMeshProUGUI>())
             {
                 label.color = Theme.Ink;
+                label.fontSize = Settings.Scaled(TextSize.Body);
             }
 
             foreach (Button door in bar.GetComponentsInChildren<Button>())
@@ -215,7 +218,7 @@ namespace MistakesLife.Unity
             RoundedCard(pill, Theme.CoverRound);
             pill.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             pill.anchorMin = pill.anchorMax = pill.pivot = new Vector2(0f, 1f);
-            pill.anchoredPosition = new Vector2(40f, -40f);
+            pill.anchoredPosition = new Vector2(44f, -55f);
             HorizontalLayoutGroup row = pill.gameObject.AddComponent<HorizontalLayoutGroup>();
             row.padding = new RectOffset(36, 40, 0, 0);
             row.spacing = 22;
@@ -242,7 +245,7 @@ namespace MistakesLife.Unity
             back.color = Theme.CoverRound;
             round.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             round.anchorMin = round.anchorMax = round.pivot = Vector2.one;
-            round.anchoredPosition = new Vector2(-40f, -40f);
+            round.anchoredPosition = new Vector2(-44f, -55f);
             round.sizeDelta = new Vector2(ButtonHeight, ButtonHeight);
             Image note = Icons.Place(round, Settings.Music > 0 ? Icons.Music : Icons.MusicOff, 72f, Theme.AccentText);
             var at = (RectTransform)note.transform;
@@ -317,7 +320,7 @@ namespace MistakesLife.Unity
             inside.childAlignment = TextAnchor.MiddleCenter;
             Image back = main ? Soft(rect.gameObject, Theme.Accent, CoverCorner) : Outlined(rect);
             rect.gameObject.AddComponent<LayoutElement>().minHeight = big ? 183f : main ? 166f : 155f;
-            TextMeshProUGUI label = UiFactory.Label(rect, text, main ? (big ? TextSize.ScreenTitle : TextSize.Title) : TextSize.Subtitle, main ? Theme.AccentText : Theme.Ink, main ? FontStyles.Normal : FontStyles.Bold, main ? Face.Title : Face.Body);
+            TextMeshProUGUI label = UiFactory.Label(rect, text, big ? TextSize.ScreenTitle : TextSize.Title, main ? Theme.AccentText : Theme.Ink, main ? FontStyles.Normal : FontStyles.Bold, main ? Face.Title : Face.Body);
             label.alignment = TextAlignmentOptions.Center;
             Button button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = back;
