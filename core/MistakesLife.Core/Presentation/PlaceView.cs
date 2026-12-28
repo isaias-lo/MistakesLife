@@ -44,6 +44,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>El jugador, para dibujar su figura en su puesto.</summary>
         public HomeMemberView Player { get; }
 
+        /// <summary>Lo que hace el jugador en su puesto: solo se dibuja (D16b).</summary>
+        public PlaceActivity PlayerActivity { get; set; }
+
         /// <summary>La profe o el profe jefe, o tu jefa o jefe; null si no hay.</summary>
         public PlacePersonView? Lead { get; }
 
@@ -70,8 +73,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Resumen corto para saber si hay que volver a dibujar el lugar.</summary>
         public string Signature =>
-            string.Join("|", new[] { Id, Workplace?.Signature ?? "-", Lead?.Id.ToString() ?? "-" }
-                .Concat(People.Select(p => p.Id + ":" + p.Figure.Mood))
+            string.Join("|", new[] { Id, Workplace?.Signature ?? "-", Lead?.Id.ToString() ?? "-", PlayerActivity.ToString() }
+                .Concat(People.Select(p => p.Id + ":" + p.Figure.Mood + ":" + p.Activity))
                 .Concat(Things.Select(t => t.Id)));
     }
 }

@@ -87,6 +87,10 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(teacher.Id, place.Lead!.Id);
             Assert.True(place.Lead.Lead);
             Assert.Contains(teacher.FirstName, place.Lead.Tag);
+            // D16b: nadie está de pie sin hacer nada; quien hace la clase, la explica.
+            Assert.Equal(PlaceActivity.Teach, place.Lead.Activity);
+            Assert.NotEqual(PlaceActivity.Around, place.PlayerActivity);
+            Assert.All(place.People, p => Assert.NotEqual(PlaceActivity.Around, p.Activity));
             Assert.Empty(place.LeadActions);
         }
 

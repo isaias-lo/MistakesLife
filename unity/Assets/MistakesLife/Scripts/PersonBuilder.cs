@@ -127,6 +127,15 @@ namespace MistakesLife.Unity
                 }
             }
 
+            if (stance != null && stance.Helmet)
+            {
+                GameObject? helmet = Piece(root.transform, "gente.casco", headPlace, headScale);
+                if (helmet != null)
+                {
+                    head.Add(helmet);
+                }
+            }
+
             Dictionary<string, float> keys = Keys(face, age, member.IsFemale);
             // El gesto de la foto carnet (D15-5g): cómo está esa persona contigo.
             if (member.Expression == "cansancio")

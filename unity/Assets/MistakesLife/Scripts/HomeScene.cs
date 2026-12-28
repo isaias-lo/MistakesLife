@@ -21,6 +21,7 @@ namespace MistakesLife.Unity
 
         private Light _sun = null!;
 
+        private bool _classroom;
         private Camera _camera = null!;
         private Transform _room = null!;
         private Transform _block = null!;
@@ -285,12 +286,13 @@ namespace MistakesLife.Unity
             }
 
             _placeShown = place.Signature;
+            _classroom = place.IsClassroom;
             _placeHeard = place.Workplace == null ? SoundScape.Classroom : SoundScape.OfWork(OfficeBuilder.PlaceOf(place.Workplace));
             ShapeKit.ClearChildren(_place);
             _kit.Parent = _place;
             PlaceBuilder.Build(_kit, place);
             _kit.Parent = _room;
-            HideWallsInFront();
+            ApplyMode();
         }
 
         /// <summary>
@@ -673,6 +675,8 @@ namespace MistakesLife.Unity
                 // Más alta y más lejos: se ve la cuadra entera y el colegio no tapa las casas.
                 SceneView.Neighborhood => (new Vector3(-1f, 34f, -26f), new Vector3(-1f, 0f, 2.5f)),
                 SceneView.Work => (new Vector3(4.4f, 6.4f, -7.6f), new Vector3(-0.2f, 0.5f, 0.4f)),
+                // La sala se mira desde el costado: el curso mira a la pizarra (a la izquierda) y así se le ven las caras.
+                SceneView.Place when _classroom => (new Vector3(-1.2f, 7.6f, -9.4f), new Vector3(-0.3f, 0.4f, 0.3f)),
                 // El lugar de una sección se mira un poco más de arriba, para ver a todos en sus puestos.
                 SceneView.Place => (new Vector3(4.6f, 7.4f, -7.4f), new Vector3(-0.2f, 0.4f, 0.4f)),
                 // El mapa del barrio, desde bien arriba para ver todos sus lugares.

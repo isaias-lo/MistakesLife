@@ -52,6 +52,19 @@ namespace MistakesLife.Unity
             return holder;
         }
 
+        /// <summary>Pone algo que se usa (la olla, la silla, el cuaderno) junto a un ancla. Si falta su modelo, no va: no hay forma simple de reserva.</summary>
+        public static void Put(ShapeKit kit, Transform anchor, string id, Vector3 at, float turn)
+        {
+            if (Find(id) == null)
+            {
+                return;
+            }
+
+            GameObject thing = Place(kit, anchor, id, _ => { });
+            thing.transform.localPosition = at;
+            thing.transform.localRotation = Quaternion.Euler(0f, turn, 0f);
+        }
+
         /// <summary>
         /// Pinta un modelo ya puesto: los materiales que se llaman "pintura_..." (el muro de una casa,
         /// la carrocería de un auto) toman <paramref name="color"/>. Así un solo modelo de Blender sirve
