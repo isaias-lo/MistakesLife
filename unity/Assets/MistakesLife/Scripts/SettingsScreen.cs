@@ -301,14 +301,27 @@ namespace MistakesLife.Unity
                 string id = appId;
                 Pieces.SettingRule(body);
                 RectTransform row = Pieces.SettingRow(body, null, life != null ? life.Text(id) : _content.Text(id));
-                Pieces.AppLogo(row, AppLogos.ForApp(id) ?? id, 96).SetAsFirstSibling();
-                Pieces.CoverButton(row, Text("ui.config.oir"), false, () =>
+                // El banco lleva el logo del tuyo; sin cuenta todavía, el dibujo del dinero.
+                RectTransform logo = Pieces.AppLogo(row, AppLogos.ForApp(id, id == AppView.BankAppId ? life?.BankApp()?.BankId : null) ?? id, 96);
+                logo.SetAsFirstSibling();
+                if (logo.childCount == 0)
+                {
+                    Icons.Center(logo, Icons.Money, 60f, Theme.AppLogoInk(id));
+                }
+
+
+                Button hear = Pieces.CoverButton(row, Text("ui.config.oir"), false, () =>
                 {
                     if (Settings.VolumeFactor > 0f)
                     {
                         Sounds.Play(id == AppView.BankAppId ? Sound.Register : Sounds.ForApp(id));
                     }
-                }).GetComponentInChildren<TextMeshProUGUI>().textWrappingMode = TextWrappingModes.NoWrap;
+                });
+                hear.GetComponentInChildren<TextMeshProUGUI>().textWrappingMode = TextWrappingModes.NoWrap;
+                // Todos del mismo ancho y sin tocar las rayas.
+                LayoutElement hearSize = hear.GetComponent<LayoutElement>();
+                hearSize.minHeight = Pieces.ButtonHeight;
+                hearSize.minWidth = hearSize.preferredWidth = Settings.Scaled(230);
                 Switch(row, Settings.AppSounds(id), on =>
                 {
                     Settings.SetAppSounds(id, on);
@@ -467,7 +480,7 @@ namespace MistakesLife.Unity
                 if (pending)
                 {
                     // Al lado del botón, para que no tape el nombre ni la línea.
-                    RectTransform row = Pieces.ChipRow(Part(body, false));
+                    RectTransform row = Pieces.ChipRow(Part(body, false, 33));
                     RectTransform room = UiFactory.Child(row, "Sello");
                     room.gameObject.AddComponent<LayoutElement>().minHeight = Pieces.ButtonHeight;
                     Pieces.Stamp(room, Text("ui.config.timbre_pendiente"), new Vector2(0.5f, 0.5f), Vector2.zero, Theme.Bad, Theme.Card, Face.Mono);
@@ -476,11 +489,11 @@ namespace MistakesLife.Unity
                 }
                 else if (current)
                 {
-                    Pieces.CoverButton(Part(body, false), "✓ " + Text("ui.config.forma_la_tuya"), true, () => PickPace(life, now));
+                    Pieces.CoverButton(Part(body, false, 33), "✓ " + Text("ui.config.forma_la_tuya"), true, () => PickPace(life, now));
                 }
                 else
                 {
-                    Pieces.CoverButton(Part(body, false), Text("ui.config.forma_elegir"), false, () => PickPace(life, option));
+                    Pieces.CoverButton(Part(body, false, 33), Text("ui.config.forma_elegir"), false, () => PickPace(life, option));
                 }
             }
         }
@@ -521,10 +534,10 @@ namespace MistakesLife.Unity
         /// Una parte de la ventanita que no es una fila (una frase, unas fichas, un botón), con aire arriba y abajo. Sin
         /// nada adentro, solo separa.
         /// </summary>
-        private static RectTransform Part(RectTransform body, bool airAbove = true)
+        private static RectTransform Part(RectTransform body, bool airAbove = true, int bottom = 10)
         {
             RectTransform part = UiFactory.Column(body, "Parte", 0, 24);
-            part.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, airAbove ? 30 : 0, 10);
+            part.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(0, 0, airAbove ? 30 : 0, bottom);
             return part;
         }
 
