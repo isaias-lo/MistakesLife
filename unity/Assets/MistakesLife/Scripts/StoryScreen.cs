@@ -212,7 +212,7 @@ namespace MistakesLife.Unity
             Button button = close.gameObject.AddComponent<Button>();
             button.targetGraphic = back;
             button.onClick.AddListener(Close);
-            TextMeshProUGUI mark = UiFactory.Label(close, "×", TextSize.BigTitle, Theme.Ink, FontStyles.Bold);
+            TextMeshProUGUI mark = UiFactory.Label(close, "×", TextSize.RoundMark, Theme.Ink, FontStyles.Bold);
             UiFactory.Stretch(mark.rectTransform);
             mark.alignment = TextAlignmentOptions.Center;
 

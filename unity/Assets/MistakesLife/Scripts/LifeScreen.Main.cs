@@ -233,7 +233,7 @@ namespace MistakesLife.Unity
             {
                 RectTransform note = UiFactory.Column(body, "Lo distinto", 0, 0);
                 note.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(32, 32, 26, 26);
-                Pieces.Soft(note.gameObject, Theme.Option, 36f).raycastTarget = false;
+                Pieces.Soft(note.gameObject, Theme.Background, 36f).raycastTarget = false;
                 UiFactory.Label(note, why.Note, TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
             }
 
@@ -241,7 +241,7 @@ namespace MistakesLife.Unity
             {
                 CloseBarSheet();
                 _money.Show(presenter);
-            });
+            }, strong: true);
         }
 
         /// <summary>Si es un mes normal: nada que decidir, sin capítulo ni "Lo que pasó" abiertos.</summary>
@@ -612,7 +612,7 @@ namespace MistakesLife.Unity
             Button closeButton = close.gameObject.AddComponent<Button>();
             closeButton.targetGraphic = closeBack;
             closeButton.onClick.AddListener(CloseStatPopup);
-            TextMeshProUGUI mark = UiFactory.Label(close, "×", TextSize.BigTitle, Theme.Ink, FontStyles.Bold);
+            TextMeshProUGUI mark = UiFactory.Label(close, "×", TextSize.RoundMark, Theme.Ink, FontStyles.Bold);
             UiFactory.Stretch(mark.rectTransform);
             mark.alignment = TextAlignmentOptions.Center;
 
@@ -645,7 +645,7 @@ namespace MistakesLife.Unity
             StatExits(box, presenter, bar.Id);
             if (causes.Count > (why.Count == 0 ? PopupCauses : 0) || causes.Any(c => c.SeeDoctor))
             {
-                Pieces.Button(box, presenter.Text("ui.estados.ver_todos", causes.Count), ButtonKind.Secondary, () =>
+                Pieces.SoftButton(box, presenter.Text("ui.estados.ver_todos", causes.Count), false, () =>
                 {
                     CloseStatPopup();
                     _status.ShowBar(presenter, bar);

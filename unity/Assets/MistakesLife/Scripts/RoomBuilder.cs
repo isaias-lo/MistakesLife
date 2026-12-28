@@ -418,12 +418,8 @@ namespace MistakesLife.Unity
                     Cane(kit, null, feet, realHeight, realHeight * 0.28f);
                 }
 
-                if (member.IsPlayer && stance?.Doing == PersonDoing.Rest)
-                {
-                    // Acostado, la marca va sobre su cabeza y no a los pies de la cama.
-                    PlayerMarks(kit, feet + (turn * new Vector3(0f, realHeight * 0.93f, 0f)), realHeight, 0.30f, 0f);
-                }
-                else if (member.IsPlayer)
+                // En cama no lleva marca: la cámara ya lo mira de cerca y la bolita tapaba la pieza.
+                if (member.IsPlayer && stance?.Doing != PersonDoing.Rest)
                 {
                     PlayerMarks(kit, feet, realHeight, crown.Value, markerSize);
                 }

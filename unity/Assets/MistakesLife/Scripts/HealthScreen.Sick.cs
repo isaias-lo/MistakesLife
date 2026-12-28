@@ -72,7 +72,7 @@ namespace MistakesLife.Unity
                 {
                     Open(presenter, Page.Consult);
                 }
-            });
+            }, strong: true);
         }
 
         private void CloseSheet()

@@ -872,6 +872,9 @@ namespace MistakesLife.Unity.Editor
             count += MenuStore(content, folder, life);
             count += SettingsSheet(content, folder, life);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ajustes-vida.png"), pause: true);
+            Theme.LightMode = false;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ajustes-vida-noche.png"), pause: true);
+            Theme.LightMode = true;
             // Terminar esta vida (21-12-2026): la pregunta antes de terminar, con lo que pasa después.
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ajustes-vida-terminar.png"), pauseEnd: true);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez.png"), firstTime: 1);
@@ -4665,6 +4668,9 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-porque-plata-noche.png"), bar: "plata");
             Theme.LightMode = true;
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-historia.png"), story: true);
+            Theme.LightMode = false;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-historia-noche.png"), story: true);
+            Theme.LightMode = true;
 
             // Dejó pasar una gripe (B3): el aviso puesto, la casa apagada, la cara cansada y en cama. Después sigue sano.
             session.World.Player.Untreated = new MistakesLife.Core.Health.UntreatedIllness("diagnostico.influenza", session.World.Date) { Months = 1 };
@@ -4685,8 +4691,14 @@ namespace MistakesLife.Unity.Editor
             if (sick.Session.Pending?.EventId == stillSick)
             {
                 count += CaptureScreen(content, sick, false, Path.Combine(folder, "pantalla-enfermo-carta.png"));
+                Theme.LightMode = false;
+                count += CaptureScreen(content, sick, false, Path.Combine(folder, "pantalla-enfermo-carta-noche.png"));
+                Theme.LightMode = true;
                 sick.Choose(0);
                 count += CaptureScreen(content, sick, false, Path.Combine(folder, "pantalla-enfermo-porque.png"), health: "porque");
+                Theme.LightMode = false;
+                count += CaptureScreen(content, sick, false, Path.Combine(folder, "pantalla-enfermo-porque-noche.png"), health: "porque");
+                Theme.LightMode = true;
             }
             else
             {
@@ -4695,6 +4707,7 @@ namespace MistakesLife.Unity.Editor
 
             Theme.LightMode = false;
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo-noche.png"));
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo-donde-noche.png"), health: "donde");
             Theme.LightMode = true;
             session.World.Player.Untreated = null;
             session.World.Player.Stats.Health = healthy;
@@ -4723,6 +4736,9 @@ namespace MistakesLife.Unity.Editor
                 if (age == 14)
                 {
                     count += CaptureScreen(content, child, false, Path.Combine(folder, "pantalla-guia-gasto.png"), guide: "gasto");
+                    Theme.LightMode = false;
+                    count += CaptureScreen(content, child, false, Path.Combine(folder, "pantalla-guia-gasto-noche.png"), guide: "gasto");
+                    Theme.LightMode = true;
                 }
             }
 

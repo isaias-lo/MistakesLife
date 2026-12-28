@@ -311,7 +311,7 @@ namespace MistakesLife.Unity
             row.spacing = 26;
             row.childAlignment = TextAnchor.MiddleLeft;
             card.gameObject.AddComponent<LayoutElement>().minHeight = ButtonHeight + 24;
-            Image back = Soft(card.gameObject, Theme.Option, 36f);
+            Image back = Soft(card.gameObject, Theme.Background, 36f);
             EmojiIcon(card, emoji, 80f);
             RectTransform text = UiFactory.Column(card, "Texto", 0, 2);
             LayoutElement size = text.gameObject.AddComponent<LayoutElement>();
@@ -415,7 +415,7 @@ namespace MistakesLife.Unity
                 UiFactory.Label(words, line!, TextSize.Emphasis, Theme.MutedInk);
             }
 
-            RoundButton(head, "×", "Cerrar", Theme.Option, onClose);
+            RoundButton(head, "×", "Cerrar", Theme.Background, onClose);
 
             body = ScrollBody(box, 24, CenterSheetMax);
             return layer;
@@ -429,7 +429,7 @@ namespace MistakesLife.Unity
         {
             RectTransform box = UiFactory.Column(parent, "Causas", 0, 18);
             box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(34, 34, 30, 30);
-            Soft(box.gameObject, Theme.Option, 36f).raycastTarget = false;
+            Soft(box.gameObject, Theme.Background, 36f).raycastTarget = false;
             foreach ((string text, bool up) in causes)
             {
                 RectTransform line = Line(box, text);
