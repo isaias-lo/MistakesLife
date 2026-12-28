@@ -487,6 +487,11 @@ namespace MistakesLife.Core.Saving
                 LastExpenses = WriteLines(c.LastExpenses),
                 MonthsInRed = c.MonthsInRed,
                 SadMonths = c.SadMonths,
+                WeakMonths = c.WeakMonths,
+                Untreated = c.Untreated == null ? null : new UntreatedIllnessData
+                {
+                    DiagnosisId = c.Untreated.DiagnosisId, SinceWeek = c.Untreated.Since.TotalWeeks, Months = c.Untreated.Months, Serious = c.Untreated.Serious,
+                },
                 UnpaidBills = c.UnpaidBills,
                 Lease = c.Lease == null ? null : new LeaseData
                 {

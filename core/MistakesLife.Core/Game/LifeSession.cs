@@ -121,6 +121,7 @@ namespace MistakesLife.Core.Game
                 .Register(new Health.SickLeaveSystem(content))
                 .Register(new Health.TherapySystem(content))
                 .Register(new Health.FertilitySystem(content))
+                .Register(new Health.UntreatedSystem(content))
                 .Register(new Health.DisabilitySystem(content))
                 .Register(new Night.NightSystem(content))
                 .Register(new RelativesFamilySystem(content))

@@ -274,6 +274,14 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            SickView? sick = presenter.Sick();
+            if (sick != null)
+            {
+                // Dejaste pasar una enfermedad (B3): el aviso queda puesto hasta que vayas o se te pase.
+                NewsCard(null, "🤒", sick.Text, presenter.Text("ui.enfermo.ir"), () => _health.Show(presenter), true);
+                return;
+            }
+
             if (presenter.ChildName() != null)
             {
                 // Una guagua recién nacida sin inscribir (D8-5c-2): el botón abre la hoja del Registro Civil.

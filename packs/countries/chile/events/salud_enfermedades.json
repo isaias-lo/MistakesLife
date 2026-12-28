@@ -52,7 +52,8 @@
         "icono": "🍋",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
-          "jugador.salud -= 1"
+          "jugador.salud -= 1",
+          "jugador.dejar_pasar('diagnostico.resfrio')"
         ]
       }
     ]
@@ -115,7 +116,8 @@
         "icono": "💊",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
-          "jugador.salud -= 6"
+          "jugador.salud -= 6",
+          "jugador.dejar_pasar('diagnostico.influenza')"
         ]
       }
     ]
@@ -171,7 +173,8 @@
         "icono": "💧",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
-          "jugador.salud -= 3"
+          "jugador.salud -= 3",
+          "jugador.dejar_pasar('diagnostico.gastroenteritis')"
         ]
       }
     ]
@@ -234,7 +237,8 @@
         "icono": "💊",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
-          "jugador.salud -= 5"
+          "jugador.salud -= 5",
+          "jugador.dejar_pasar('diagnostico.lumbago')"
         ]
       }
     ]
@@ -296,7 +300,8 @@
         "icono": "🩹",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
-          "jugador.salud -= 3"
+          "jugador.salud -= 3",
+          "jugador.dejar_pasar('diagnostico.tendinitis')"
         ]
       }
     ]
@@ -359,7 +364,8 @@
         "icono": "😮‍💨",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
-          "jugador.salud -= 6"
+          "jugador.salud -= 6",
+          "jugador.dejar_pasar('diagnostico.estres')"
         ]
       }
     ]
@@ -427,7 +433,8 @@
         "icono": "🤐",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
-          "jugador.salud -= 10"
+          "jugador.salud -= 10",
+          "jugador.dejar_pasar('diagnostico.depresion')"
         ]
       }
     ]
@@ -486,7 +493,8 @@
         "icono": "☕",
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
-          "jugador.salud -= 3"
+          "jugador.salud -= 3",
+          "jugador.dejar_pasar('diagnostico.insomnio')"
         ]
       }
     ]
@@ -579,7 +587,8 @@
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.salud -= 3",
-          "jugador.felicidad -= 2"
+          "jugador.felicidad -= 2",
+          "jugador.dejar_pasar('diagnostico.clamidia')"
         ]
       }
     ]
@@ -632,7 +641,8 @@
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.salud -= 3",
-          "jugador.felicidad -= 2"
+          "jugador.felicidad -= 2",
+          "jugador.dejar_pasar('diagnostico.gonorrea')"
         ]
       }
     ]
@@ -685,7 +695,104 @@
         "tendencia": "10 + (100 - jugador.responsabilidad) / 4",
         "efectos": [
           "jugador.salud -= 3",
-          "jugador.felicidad -= 2"
+          "jugador.felicidad -= 2",
+          "jugador.dejar_pasar('diagnostico.sifilis')"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.salud.sigues_mal",
+    "lugar": "lugar.casa",
+    "nace_de": "consecuencia",
+    "condiciones": "jugador.meses_sin_tratar >= 1 && !jugador.sin_tratar_grave",
+    "probabilidad_anual": 1,
+    "enfriamiento_semanas": 12,
+    "variantes": [
+      "evento.chile.salud.sigues_mal.2"
+    ],
+    "opciones": [
+      {
+        "texto": "opcion.enfermarse.consultorio",
+        "icono": "🏥",
+        "condiciones": "jugador.puede_atenderse('atencion.chile.cesfam')",
+        "tendencia": "30 + si(jugador.dinero < precio(copago('atencion.chile.consulta_particular')) * 3, 30, 0)",
+        "efectos": [
+          "jugador.atenderse('atencion.chile.cesfam')",
+          "jugador.tratar_pendiente()",
+          "jugador.recibir_correo('correo.salud.diagnostico')",
+          "jugador.salud += 4"
+        ]
+      },
+      {
+        "texto": "opcion.enfermarse.consulta_bono",
+        "icono": "🧾",
+        "condiciones": "!jugador.prevision_privada && jugador.tramo_salud != 'prevision.chile.fonasa.tramo_a'",
+        "tendencia": "15 + si(jugador.dinero > precio(copago('atencion.chile.consulta_particular')) * 10, 20, 0)",
+        "efectos": [
+          "jugador.atenderse('atencion.chile.consulta_particular')",
+          "jugador.tratar_pendiente()",
+          "jugador.recibir_correo('correo.salud.diagnostico')",
+          "jugador.salud += 5"
+        ]
+      },
+      {
+        "texto": "opcion.enfermarse.consulta_particular",
+        "icono": "🩺",
+        "condiciones": "jugador.prevision_privada || jugador.tramo_salud == 'prevision.chile.fonasa.tramo_a'",
+        "tendencia": "si(jugador.prevision_privada, 60, 5)",
+        "efectos": [
+          "jugador.atenderse('atencion.chile.consulta_particular')",
+          "jugador.tratar_pendiente()",
+          "jugador.recibir_correo('correo.salud.diagnostico')",
+          "jugador.salud += 5"
+        ]
+      },
+      {
+        "texto": "opcion.salud.sigues_mal.esperar",
+        "icono": "⏳",
+        "tendencia": "5 + (100 - jugador.responsabilidad) / 6",
+        "efectos": [
+          "jugador.felicidad -= 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "evento.chile.salud.urgencia_descuido",
+    "lugar": "lugar.casa",
+    "dificil": "salud",
+    "dia_clave": true,
+    "tono": "grave",
+    "nace_de": "consecuencia",
+    "condiciones": "jugador.sin_tratar_grave",
+    "probabilidad_anual": 1,
+    "opciones": [
+      {
+        "texto": "opcion.urgencia.sapu",
+        "icono": "🏥",
+        "condiciones": "jugador.puede_atenderse('atencion.chile.sapu')",
+        "tendencia": "45 + si(jugador.dinero < precio(copago('atencion.chile.urgencia_clinica')) * 2, 30, 0)",
+        "efectos": [
+          "jugador.atenderse('atencion.chile.sapu')",
+          "jugador.tratar_pendiente()",
+          "jugador.recibir_correo('correo.salud.diagnostico')",
+          "jugador.salud += 6",
+          "jugador.felicidad -= 4",
+          "diario('diario.salud.urgencia_descuido')"
+        ]
+      },
+      {
+        "texto": "opcion.urgencia.clinica",
+        "icono": "🚑",
+        "tendencia": "si(jugador.prevision_privada, 70, 10 + si(jugador.dinero > precio(copago('atencion.chile.urgencia_clinica')) * 10, 15, 0))",
+        "efectos": [
+          "jugador.atenderse('atencion.chile.urgencia_clinica')",
+          "jugador.tratar_pendiente()",
+          "jugador.recibir_correo('correo.salud.diagnostico')",
+          "jugador.salud += 9",
+          "jugador.felicidad -= 4",
+          "diario('diario.salud.urgencia_descuido')"
         ]
       }
     ]

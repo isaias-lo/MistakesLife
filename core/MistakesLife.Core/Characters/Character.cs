@@ -545,6 +545,15 @@ namespace MistakesLife.Core.Characters
         /// </summary>
         public int SadMonths { get; set; }
 
+        /// <summary>
+        /// Meses seguidos que empezó con la salud bajo <see cref="Life.StatusSystem.WeakHealth"/> (B3, 27-12-2026): una
+        /// mala semana no enferma; andar meses con la salud baja, sí.
+        /// </summary>
+        public int WeakMonths { get; set; }
+
+        /// <summary>La enfermedad que dejó pasar sin ver a un médico (B3), o null. Ver <see cref="Health.UntreatedRules"/>.</summary>
+        public Health.UntreatedIllness? Untreated { get; set; }
+
         /// <summary>El embarazo de la pareja en curso (D8-5a), aunque se embarace la pareja, o null. Ver <see cref="Health.FertilityRules"/>.</summary>
         public Pregnancy? Pregnancy { get; set; }
 

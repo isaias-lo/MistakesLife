@@ -32,6 +32,9 @@ namespace MistakesLife.Unity
         /// <summary>En el suelo, jugando.</summary>
         Play,
 
+        /// <summary>Acostada de espaldas en su cama, enferma.</summary>
+        Rest,
+
         /// <summary>De pie junto a la pizarra, explicando: la muestra con la mano y le habla al curso.</summary>
         Teach,
 

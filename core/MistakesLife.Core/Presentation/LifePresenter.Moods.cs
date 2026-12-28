@@ -77,7 +77,7 @@ namespace MistakesLife.Core.Presentation
         public string PlayerExpression()
         {
             Stats stats = Session.World.Player.Stats;
-            if (stats.Energy < TiredFace || stats.Health < TiredFace)
+            if (stats.Energy < TiredFace || stats.Health < TiredFace || Sick() != null)
             {
                 return "cansancio";
             }

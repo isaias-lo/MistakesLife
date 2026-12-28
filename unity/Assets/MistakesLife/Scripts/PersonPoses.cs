@@ -113,6 +113,14 @@ namespace MistakesLife.Unity
                     turns[BodyPose.Neck] = new Vector3(-14f, 14f * Mathf.Sin(t * 0.6f), 0f);
                     break;
 
+                case PersonDoing.Rest:
+                    // Quien lo pone lo acuesta entero: aquí va derecho, con los brazos al lado y la cabeza que cae a un costado.
+                    turns[BodyPose.Chest].x = breath * 1.6f;
+                    turns[BodyPose.LeftArm] = new Vector3(2f, 0f, 1f);
+                    turns[BodyPose.RightArm] = new Vector3(2f, 0f, -1f);
+                    turns[BodyPose.Neck] = new Vector3(4f, 16f + (6f * Mathf.Sin(t * 0.21f)), 0f);
+                    break;
+
                 case PersonDoing.Teach:
                     Standing(pose, t);
                     // Un rato muestra la pizarra con la derecha y la mira; después baja el brazo y le habla al curso.

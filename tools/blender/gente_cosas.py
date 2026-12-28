@@ -4,6 +4,10 @@ Medidas reales. Las cosas de la mano tienen el origen donde se agarran y miran c
 -z de Unity. Las de la cocina y la silla van sobre su mueble o sobre el piso.
 """
 
+import math
+
+import bpy
+
 import comun as c
 
 
@@ -82,6 +86,36 @@ def cubos():
                                                 (-0.035, 1, 0.025, 20, (0.90, 0.72, 0.28)), (0.17, 0, -0.06, 35, (0.36, 0.58, 0.36)), (-0.22, 0, -0.09, 50, (0.86, 0.78, 0.62)))):
         o = c.caja("Cubo", (x, 0.045 + y * 0.09, z), (0.09, 0.09, 0.09), c.material("cubo_%d" % i, color, aspereza=0.6), bisel=0.008)
         c.girar_y(o, giro)
+
+
+def frazada():
+    """La frazada sobre quien está enfermo en cama: 1,12 x 1,34 m con el bulto del cuerpo. El origen es el medio de la cama, en el piso."""
+    ancho, largo = 40, 48
+    puntos, caras = [], []
+    for j in range(largo + 1):
+        z = -0.95 + j / largo * 1.34
+        for i in range(ancho + 1):
+            x = -0.56 + i / ancho * 1.12
+            alto = 0.555 + 0.31 * math.exp(-((x / 0.30) ** 4)) + 0.012 * math.sin(z * 17 + x * 9) + 0.01 * math.sin(x * 23)
+            if z < -0.75:
+                # Cae por los pies de la cama.
+                alto = 0.545 + (alto - 0.545) * (1 + 0.25 * math.exp(-(((z + 0.8) / 0.08) ** 2))) * max(0.0, (z + 0.95) / 0.2) ** 0.5
+            puntos.append(tuple(c.unity(x, alto, z)))
+    for j in range(largo):
+        for i in range(ancho):
+            a = j * (ancho + 1) + i
+            caras.append((a, a + 1, a + ancho + 2, a + ancho + 1))
+    malla = bpy.data.meshes.new("Frazada")
+    malla.from_pydata(puntos, [], caras)
+    objeto = bpy.data.objects.new("Frazada", malla)
+    bpy.context.scene.collection.objects.link(objeto)
+    malla.materials.append(c.material("frazada_enfermo", (0.36, 0.27, 0.52), aspereza=0.95))
+    for cara in malla.polygons:
+        cara.use_smooth = True
+    grosor = objeto.modifiers.new("Grosor", "SOLIDIFY")
+    grosor.thickness = 0.03
+    bpy.context.view_layer.objects.active = objeto
+    bpy.ops.object.modifier_apply(modifier=grosor.name)
 
 
 # ---------------------------------------------------------------- lo de la pega

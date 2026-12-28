@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chat.madre.urgencia_descuido",
+    "de": "madre",
+    "al_anotar": [
+      "diario.salud.urgencia_descuido"
+    ],
+    "carino_minimo": 25,
+    "respuestas": [
+      {
+        "id": "chat.madre.urgencia_descuido.resp.prometo",
+        "carino": 2
+      },
+      {
+        "id": "chat.madre.urgencia_descuido.resp.estoy_bien",
+        "carino": 1
+      }
+    ]
+  }
+]

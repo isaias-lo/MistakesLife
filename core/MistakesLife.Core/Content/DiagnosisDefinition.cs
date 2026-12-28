@@ -44,6 +44,10 @@ namespace MistakesLife.Core.Content
         [JsonProperty("causas")]
         public List<DiagnosisCauseDefinition> Causes { get; set; } = new List<DiagnosisCauseDefinition>();
 
+        /// <summary>Qué pasa si se deja pasar (B3), o null si no se puede dejar pasar con <c>jugador.dejar_pasar</c>.</summary>
+        [JsonProperty("sin_tratar")]
+        public UntreatedDefinition? Untreated { get; set; }
+
         [JsonIgnore]
         public string PackId { get; set; } = string.Empty;
     }

@@ -99,6 +99,7 @@ namespace MistakesLife.Core.Presentation
                 case StatCause.Medicine:
                 case StatCause.Videos:
                 case StatCause.Home:
+                case StatCause.Untreated:
                     text = T("ui.porque." + cause.Kind);
                     break;
             }
@@ -136,7 +137,7 @@ namespace MistakesLife.Core.Presentation
 
             var top = ledger.Causes
                 .Where(c => c.Kind == StatCause.Moment || c.Kind == StatCause.Action || c.Kind == StatCause.Wish || c.Kind == StatCause.InRed
-                    || c.Kind == StatCause.Failed || c.Kind == StatCause.Therapy)
+                    || c.Kind == StatCause.Failed || c.Kind == StatCause.Untreated || c.Kind == StatCause.Therapy)
                 .SelectMany(c => c.Points.Select(p => (Cause: c, Bar: p.Key, Points: p.Value)))
                 .Where(x => Math.Abs(x.Points) >= WeighsFrom && x.Bar != "apariencia")
                 .OrderByDescending(x => Math.Abs(x.Points))

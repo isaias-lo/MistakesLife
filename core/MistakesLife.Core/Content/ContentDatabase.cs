@@ -3493,6 +3493,11 @@ namespace MistakesLife.Core.Content
                 }
             }
 
+            if (_diagnoses.Values.Any(d => d.Untreated != null))
+            {
+                yield return new KeyValuePair<string, string>(Health.UntreatedRules.StillSickJournal, "núcleo (enfermedad sin tratar)");
+            }
+
             foreach (DiagnosisDefinition diagnosis in _diagnoses.Values)
             {
                 foreach (DiagnosisCauseDefinition cause in diagnosis.Causes)
@@ -4630,7 +4635,7 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): esa app no existe (packs/*/apps/)."));
                 }
 
-                if ((reference.Function == ".riesgo_enfermedad" || reference.Function == ".semanas_desde_diagnostico" || reference.Function == ".retirar_remedio") && !_diagnoses.ContainsKey(reference.Argument))
+                if ((reference.Function == ".riesgo_enfermedad" || reference.Function == ".dejar_pasar" || reference.Function == ".semanas_desde_diagnostico" || reference.Function == ".retirar_remedio") && !_diagnoses.ContainsKey(reference.Argument))
                 {
                     _errors.Add(new ContentError(where, $"{reference.Function.Substring(1)}('{reference.Argument}'): ese diagnóstico no existe (packs/*/salud/)."));
                 }
@@ -5043,6 +5048,13 @@ namespace MistakesLife.Core.Content
                 if (diagnosis.Medicine != null)
                 {
                     CheckId(where, diagnosis.Medicine, "remedio.");
+                }
+
+                if (diagnosis.Untreated is UntreatedDefinition untreated && (untreated.Heals < 0 || untreated.Heals > 1 || untreated.HealthPerMonth < 0
+                    || untreated.Complications.Any(r => r.Chance < 0 || r.Chance > 1)
+                    || untreated.Complications.Zip(untreated.Complications.Skip(1), (a, b) => a.FromAge >= b.FromAge).Any(bad => bad)))
+                {
+                    _errors.Add(new ContentError(where, "sin_tratar: se_pasa y prob van de 0 a 1, salud_mes no es negativa y las edades van de menor a mayor."));
                 }
 
                 foreach (DiagnosisCauseDefinition cause in diagnosis.Causes)
