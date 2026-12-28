@@ -76,7 +76,17 @@ namespace MistakesLife.Unity
             RectTransform bar = SoftMeter(card, (float)month.GoneShare, month.Short ? Theme.Bad : Theme.MutedInk, month.Short ? Theme.BarBack : Theme.Good, null);
             Split(card, month.GoneLabel, TextSize.Body, Theme.Ink, out RectTransform foot);
             KeepWhole(UiFactory.Label(foot, month.IncomeLabel, TextSize.Body, Theme.MutedInk));
-            return (RectTransform)bar.Find("Relleno");
+            RectTransform gone = (RectTransform)bar.Find("Relleno");
+
+            // Una rendija entre lo que se va y lo que queda, para que se distingan sin depender del color.
+            RectTransform gap = UiFactory.Child(gone, "Rendija");
+            gap.anchorMin = new Vector2(1f, 0f);
+            gap.anchorMax = Vector2.one;
+            gap.sizeDelta = new Vector2(8f, 0f);
+            Image cut = gap.gameObject.AddComponent<Image>();
+            cut.color = Theme.Card;
+            cut.raycastTarget = false;
+            return gone;
         }
 
         /// <summary>Una fila con un texto que ocupa lo que sobra a la izquierda; a la derecha va lo que se agregue.</summary>
@@ -261,6 +271,7 @@ namespace MistakesLife.Unity
             box.anchoredPosition = Vector2.zero;
             box.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(44, 44, 40, 44);
             box.Find("Rayita").gameObject.SetActive(false);
+            box.GetComponentInChildren<SheetHeight>().Max = CenterCardMax;
             return layer;
         }
 
@@ -332,6 +343,9 @@ namespace MistakesLife.Unity
 
             UiFactory.Label(chip, text, TextSize.Body, ink, FontStyles.Bold);
         }
+
+        /// <summary>Lo más alta que puede ser una carta al centro: cabe entera en el celular más corto.</summary>
+        private const float CenterCardMax = 1640f;
 
         private const float GoalPhotoHeight = 360f;
 

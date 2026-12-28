@@ -134,7 +134,7 @@ namespace MistakesLife.Unity
         private static string Drawing(string target) => target switch
         {
             MoneyDoorView.Spend => "mesa.gastar",
-            MoneyDoorView.Bank => "mesa.banco",
+            MoneyDoorView.Bank or MoneyDoorView.Loan => "mesa.banco",
             MoneyDoorView.Salary => "banco.gastos",
             MoneyDoorView.Savings => "banco.guardar",
             MoneyDoorView.Jobs => Icons.Work,

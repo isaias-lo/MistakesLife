@@ -391,7 +391,7 @@ namespace MistakesLife.Unity
             if (picked != null)
             {
                 string id = picked.Id;
-                Pieces.IconButton(body, "mitubo.listo", presenter.Text("ui.mesa.gastar.cambiar", char.ToLowerInvariant(picked.Label[0]) + picked.Label.Substring(1)), true, () =>
+                Pieces.IconButton(body, "mitubo.listo", presenter.Text("ui.mesa.gastar.cambiar", picked.Label), true, () =>
                 {
                     Haptics.Light();
                     Sounds.Play(Sound.Stamp);

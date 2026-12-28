@@ -86,7 +86,7 @@
   "ui.mesa.gastar.hoy": "Hoy",
   "ui.mesa.gastar.elegir": "Toca otra opción para cambiarte",
   "ui.mesa.gastar.empieza": "Empieza el mes que viene",
-  "ui.mesa.gastar.cambiar": "Cambiar a {0}",
+  "ui.mesa.gastar.cambiar": "Cambiar a «{0}»",
   "ui.mesa.gastar.todo": "Ver todo mi presupuesto",
   "ui.dinero.porcentaje": "el {0} % de tu sueldo",
   "ui.dinero.porcentaje.poco": "menos del 1 % de tu sueldo",
