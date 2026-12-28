@@ -370,6 +370,7 @@ namespace MistakesLife.Unity
             inside.offsetMin = new Vector2(width, width);
             inside.offsetMax = new Vector2(-width, -width);
             Soft(inside.gameObject, fill, corner - width).raycastTarget = false;
+            inside.SetAsFirstSibling();
             return edge;
         }
 

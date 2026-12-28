@@ -120,20 +120,6 @@ namespace MistakesLife.Unity
             UiFactory.Label(text, month.Note, TextSize.Emphasis, Theme.MutedInk);
         }
 
-        /// <summary>Un cuadro con borde fino: el borde es un cuadro atrás y el relleno va un poco más adentro.</summary>
-        private static Image Framed(RectTransform card, Color line, Color fill, float corner, float thick)
-        {
-            Image border = Soft(card.gameObject, line, corner);
-            RectTransform inside = UiFactory.Child(card, "Relleno del cuadro");
-            inside.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UiFactory.Stretch(inside);
-            inside.offsetMin = new Vector2(thick, thick);
-            inside.offsetMax = new Vector2(-thick, -thick);
-            Soft(inside.gameObject, fill, corner - thick).raycastTarget = false;
-            inside.SetAsFirstSibling();
-            return border;
-        }
-
         /// <summary>Una acción con su dibujo y su texto: nunca solo texto (regla de Isaias del 27-12-2026). Amarilla la principal.</summary>
         public static RectTransform IconButton(Transform parent, string icon, string text, bool main, UnityAction onClick)
         {
