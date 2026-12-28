@@ -37,7 +37,7 @@ todos los lugares se ven del mismo barrio.
 
 Los cuerpos de `gente.py` traen huesos (`HUESOS`): Unity los gira por código (`PersonMotion.cs` y
 `PersonPoses.cs`). Los nombres de los huesos no se cambian. `gente_cosas.py` tiene lo que usan mientras hacen
-algo: celular, libro, cuchara, olla, cuaderno, cubos y la silla.
+algo: celular, libro, cuchara, olla, cuaderno, cubos y la silla, y lo de la pega: tabla con papeles, bandeja, pala, llana y casco.
 
 `calle.py` arma la calle del barrio que se ve detrás de la casa (`NeighborhoodBuilder.cs`): las
 casas por nivel del hogar (`barrio.casa_humilde`, `barrio.casa_media`, `barrio.casa_acomodada`),

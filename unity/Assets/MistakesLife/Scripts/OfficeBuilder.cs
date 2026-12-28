@@ -48,14 +48,6 @@ namespace MistakesLife.Unity
                 ["ancla.ventana"] = new Vector3(1.4f, 0f, Depth / 2f),
                 ["ancla.planta"] = new Vector3(3.5f, 0f, 1.5f),
                 ["ancla.letrero"] = new Vector3(-2.3f, 2.0f, (Depth / 2f) - 0.03f),
-                // D5c: tu jefa o jefe, de pie adelante a la derecha, y los colegas que no tienen
-                // puesto en este lugar, de pie adelante a la izquierda.
-                ["ancla.jefe"] = new Vector3(3.0f, 0f, -2.2f),
-                ["ancla.de_pie_1"] = new Vector3(-3.0f, 0f, -2.4f),
-                ["ancla.de_pie_2"] = new Vector3(-1.8f, 0f, -2.5f),
-                ["ancla.de_pie_3"] = new Vector3(-0.6f, 0f, -2.6f),
-                ["ancla.de_pie_4"] = new Vector3(0.6f, 0f, -2.6f),
-                ["ancla.de_pie_5"] = new Vector3(1.8f, 0f, -2.5f),
             };
 
             switch (place)
@@ -65,12 +57,8 @@ namespace MistakesLife.Unity
                     anchors["ancla.fila_2"] = new Vector3(0.2f, 0f, -0.8f);
                     anchors["ancla.pizarra"] = new Vector3((-Width / 2f) + 0.02f, 0f, 0.3f);
                     anchors["ancla.puf"] = new Vector3(3.2f, 0f, -1.3f);
-                    anchors["ancla.jugador"] = new Vector3(-1.5f, 0f, 0f);
-                    anchors["ancla.pantalla_extra"] = new Vector3(-0.75f, 1.05f, 1.5f);
-                    anchors["ancla.rincon"] = new Vector3(-2.6f, 0f, 0.2f);
-                    anchors["ancla.colega_1"] = new Vector3(0.2f, 0f, 0f);
-                    anchors["ancla.colega_2"] = new Vector3(1.9f, 0f, -2.0f);
-                    anchors["ancla.colega_3"] = new Vector3(-1.5f, 0f, -2.0f);
+                    anchors["ancla.pantalla_extra"] = new Vector3(-0.75f, 1.05f, 0.9f);
+                    anchors["ancla.rincon"] = new Vector3(-2.6f, 0f, 1.95f);
                     break;
                 case "oficina_cubiculos":
                     anchors["ancla.cubiculo_1"] = new Vector3(-1.8f, 0f, 1.0f);
@@ -78,11 +66,8 @@ namespace MistakesLife.Unity
                     anchors["ancla.cubiculo_3"] = new Vector3(-1.8f, 0f, -1.2f);
                     anchors["ancla.cubiculo_4"] = new Vector3(0.8f, 0f, -1.2f);
                     anchors["ancla.archivadores"] = new Vector3(2.05f, 0f, 2.6f);
-                    anchors["ancla.jugador"] = new Vector3(-1.8f, 0f, 0.6f);
-                    anchors["ancla.pantalla_extra"] = new Vector3(-0.65f, 1.0f, 1.65f);
-                    anchors["ancla.rincon"] = new Vector3(-1.8f, 0f, 1.85f);
-                    anchors["ancla.colega_1"] = new Vector3(0.8f, 0f, 0.6f);
-                    anchors["ancla.colega_2"] = new Vector3(0.8f, 0f, -1.6f);
+                    anchors["ancla.pantalla_extra"] = new Vector3(-1.45f, 1.0f, 0.32f);
+                    anchors["ancla.rincon"] = new Vector3(-3.45f, 0f, 2.3f);
                     break;
                 case "consulta":
                     anchors["ancla.alfombra"] = Vector3.zero;
@@ -92,53 +77,43 @@ namespace MistakesLife.Unity
                     anchors["ancla.divan"] = new Vector3(-2.6f, 0f, 2.0f);
                     anchors["ancla.libreria"] = new Vector3(2.4f, 0f, 2.7f);
                     anchors["ancla.titulo"] = new Vector3(-0.6f, 1.8f, (Depth / 2f) - 0.01f);
-                    anchors["ancla.jugador"] = new Vector3(-1.4f, 0f, -0.5f);
-                    anchors["ancla.colega_1"] = new Vector3(1.4f, 0f, -0.5f);
                     break;
                 case "local":
                     anchors["ancla.mostrador"] = new Vector3(0f, 0f, 0.6f);
                     anchors["ancla.estantes"] = new Vector3(-0.4f, 0f, 2.75f);
-                    anchors["ancla.jugador"] = new Vector3(0f, 0f, 1.6f);
-                    anchors["ancla.colega_1"] = new Vector3(0.4f, 0f, -0.8f);
                     break;
                 case "tienda":
                     anchors["ancla.vitrina"] = new Vector3(0f, 0f, (Depth / 2f) - 0.35f);
                     anchors["ancla.percheros"] = new Vector3(-1.6f, 0f, 0.6f);
                     anchors["ancla.caja"] = new Vector3(2.4f, 0f, 1.4f);
-                    anchors["ancla.jugador"] = new Vector3(0.6f, 0f, 0.2f);
-                    anchors["ancla.colega_1"] = new Vector3(2.4f, 0f, 0.6f);
-                    anchors["ancla.colega_2"] = new Vector3(-1.6f, 0f, -1.2f);
-                    anchors["ancla.colega_3"] = new Vector3(0.8f, 0f, -1.8f);
                     break;
                 case "restoran":
                     anchors["ancla.barra"] = new Vector3(-2.2f, 0f, 2.3f);
                     anchors["ancla.mesa_1"] = new Vector3(-1.2f, 0f, 0.2f);
                     anchors["ancla.mesa_2"] = new Vector3(1.4f, 0f, 0.6f);
                     anchors["ancla.mesa_3"] = new Vector3(0.6f, 0f, -1.7f);
-                    anchors["ancla.jugador"] = new Vector3(0.2f, 0f, 0.6f);
-                    anchors["ancla.colega_1"] = new Vector3(-2.2f, 0f, 1.5f);
-                    anchors["ancla.colega_2"] = new Vector3(2.4f, 0f, -0.6f);
-                    anchors["ancla.colega_3"] = new Vector3(-1.8f, 0f, -1.6f);
                     break;
                 case "obra":
                     anchors["ancla.andamio"] = new Vector3(-1.4f, 0f, 2.2f);
                     anchors["ancla.betonera"] = new Vector3(2.2f, 0f, 1.2f);
+                    anchors["ancla.arena"] = new Vector3(1.35f, 0f, 0.5f);
                     anchors["ancla.ladrillos"] = new Vector3(-2.6f, 0f, -0.4f);
-                    anchors["ancla.jugador"] = new Vector3(0.4f, 0f, 0.4f);
-                    anchors["ancla.colega_1"] = new Vector3(-1.4f, 0f, 1.2f);
-                    anchors["ancla.colega_2"] = new Vector3(2.0f, 0f, -0.4f);
-                    anchors["ancla.colega_3"] = new Vector3(-0.6f, 0f, -1.8f);
                     break;
                 default:
                     anchors["ancla.escritorio"] = new Vector3(-0.6f, 0f, 1.2f);
                     anchors["ancla.archivador"] = new Vector3(2.4f, 0f, 2.6f);
-                    anchors["ancla.jugador"] = new Vector3(-0.6f, 0f, -0.3f);
-                    anchors["ancla.pantalla_extra"] = new Vector3(0.15f, 1.05f, 1.5f);
-                    anchors["ancla.rincon"] = new Vector3(-0.6f, 0f, 0.4f);
-                    anchors["ancla.colega_1"] = new Vector3(2.4f, 0f, -1.4f);
+                    anchors["ancla.pantalla_extra"] = new Vector3(-1.35f, 1.05f, 0.9f);
+                    anchors["ancla.rincon"] = new Vector3(-0.6f, 0f, 1.2f);
                     break;
             }
 
+            // La gente, cada una en su puesto.
+            foreach (KeyValuePair<string, WorkSpot> spot in WorkSpots.For(place))
+            {
+                anchors[spot.Key] = spot.Value.Feet;
+            }
+
+            anchors[WorkSpots.Agenda] = WorkSpots.AgendaAt(place);
             return anchors;
         }
 
@@ -155,6 +130,7 @@ namespace MistakesLife.Unity
             Anchors anchors = Anchors.Create(kit.Parent, place, DefaultAnchors(place));
             bool nice = work.SalaryRelative >= 2.5;
             Shell(kit, anchors, nice);
+            FaceTheCamera(anchors, place);
 
             switch (place)
             {
@@ -190,6 +166,25 @@ namespace MistakesLife.Unity
             }
 
             Sign(kit, anchors, work.CompanySizeId);
+        }
+
+        /// <summary>
+        /// Da vuelta los escritorios (D16b): los modelos nacieron con la silla hacia adelante y la gente quedaba de
+        /// espaldas. Así la pantalla queda de espaldas a la cámara y se le ve la cara a quien trabaja.
+        /// </summary>
+        private static void FaceTheCamera(Anchors anchors, string place)
+        {
+            string[] desks = place switch
+            {
+                "oficina_abierta" => new[] { "ancla.fila_1", "ancla.fila_2", "ancla.pantalla_extra" },
+                "oficina_cubiculos" => new[] { "ancla.cubiculo_1", "ancla.cubiculo_2", "ancla.cubiculo_3", "ancla.cubiculo_4", "ancla.pantalla_extra" },
+                "oficina" => new[] { "ancla.escritorio", "ancla.pantalla_extra" },
+                _ => new string[0],
+            };
+            foreach (string desk in desks)
+            {
+                anchors[desk].localRotation = Quaternion.Euler(0f, 180f, 0f);
+            }
         }
 
         /// <summary>
@@ -287,6 +282,8 @@ namespace MistakesLife.Unity
                     k.Box("Pantalla", new Vector3(0.4f, 1.0f, 0.65f), new Vector3(0.6f, 0.38f, 0.04f), Palette.Screen);
                     k.Box("Papeles", new Vector3(-0.5f, 0.8f, 0.45f), new Vector3(0.4f, 0.1f, 0.3f), Paper);
                 });
+                // La silla mira hacia -z y el cubículo está dado vuelta.
+                Models.Put(kit, anchors[$"ancla.cubiculo_{i}"], "trabajo.silla", new Vector3(0.4f, 0f, -0.22f), 180f);
             }
 
             Models.Place(kit, anchors["ancla.archivadores"], "trabajo.archivadores", k =>
@@ -301,13 +298,8 @@ namespace MistakesLife.Unity
             SecondScreen(kit, anchors, work.Rank);
             if (work.Rank >= 3)
             {
-                // Cubículo de esquina: los paneles del jugador suben con vidrio y la planta queda afuera, junto al muro.
-                Models.Place(kit, anchors["ancla.rincon"], "oficina_cubiculos.rincon", k =>
-                {
-                    Glass(k, new Vector3(0f, 1.6f, 0f), new Vector3(2.2f, 0.6f, 0.05f));
-                    Glass(k, new Vector3(-1.1f, 1.6f, -0.65f), new Vector3(0.05f, 0.6f, 1.3f));
-                    Plant(k, new Vector3(-1.7f, 0f, -2.15f));
-                });
+                // Cubículo de esquina, con su planta junto al muro (sin vidrio: tapaba a quien trabaja).
+                Models.Place(kit, anchors["ancla.rincon"], "trabajo.planta", Plant);
             }
 
             Colleagues(kit, anchors, work, 2, place);
@@ -493,6 +485,7 @@ namespace MistakesLife.Unity
                 k.Box("Saco de cemento", new Vector3(0.8f, 0.15f, 0.2f), new Vector3(0.45f, 0.3f, 0.3f), new Color(0.85f, 0.82f, 0.72f));
                 k.Box("Saco de cemento", new Vector3(0.8f, 0.42f, 0.2f), new Vector3(0.45f, 0.25f, 0.3f), new Color(0.82f, 0.79f, 0.70f));
             });
+            Models.Put(kit, anchors["ancla.arena"], "obra.arena", Vector3.zero, 0f);
             Models.Place(kit, anchors["ancla.ladrillos"], "obra.ladrillos", k =>
             {
                 for (int row = 0; row < 3; row++)
@@ -531,79 +524,71 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// Los colegas que haya, cada uno en su ancla (ancla.colega_1, ancla.colega_2...). En tu
-        /// pega que se toca (<paramref name="place"/>) son tu equipo real: los primeros en los
-        /// puestos del lugar, el resto de pie adelante, y tu jefa o jefe en ancla.jefe.
+        /// Los colegas que haya, cada uno trabajando en su puesto (<see cref="WorkSpots"/>). En tu pega que se
+        /// toca (<paramref name="place"/>) son tu equipo real: los primeros en los puestos del lugar, el resto de
+        /// pie adelante, y tu jefa o jefe en ancla.jefe.
         /// </summary>
         private static void Colleagues(ShapeKit kit, Anchors anchors, WorkplaceView work, int count, PlaceView? place)
         {
+            IReadOnlyDictionary<string, WorkSpot> spots = WorkSpots.For(PlaceOf(work));
             if (place != null)
             {
-                for (int i = 0; i < place.People.Count; i++)
+                // En una microempresa hay menos muebles: los puestos que faltan no se usan.
+                int seats = 0;
+                while (spots.ContainsKey(WorkSpots.Mate(seats + 1)) && (!IsMicro(work) || seats < 1))
+                {
+                    seats++;
+                }
+
+                for (int i = 0; i < place.People.Count && i < seats + WorkSpots.StandingSpots; i++)
                 {
                     PlacePersonView mate = place.People[i];
-                    string spot = i < count ? $"ancla.colega_{i + 1}" : $"ancla.de_pie_{i - count + 1}";
-                    if (i - count + 1 > StandingSpots)
-                    {
-                        break;
-                    }
-
-                    Vector3 feet = anchors[spot].localPosition;
-                    PlaceBuilder.Named(kit, PlaceBuilder.PersonPrefix + mate.Id, k => RoomBuilder.Person(k, mate.Figure, feet, i + 1));
+                    string spot = i < seats ? WorkSpots.Mate(i + 1) : WorkSpots.OnFoot(i - seats + 1);
+                    // Quien queda de pie sin nadie al lado no conversa: mira su celular.
+                    bool alone = i == place.People.Count - 1 && i >= seats && (i - seats) % 2 == 0;
+                    PersonStance stance = alone ? new PersonStance(PersonDoing.Phone) { Helmet = spots[spot].Stance.Helmet } : spots[spot].Stance;
+                    PlaceBuilder.Named(kit, PlaceBuilder.PersonPrefix + mate.Id, k => Person(k, anchors, spot, spots[spot].Turn, stance, mate.Figure, i + 1));
                 }
 
                 if (place.Lead != null)
                 {
                     PlacePersonView boss = place.Lead;
-                    Vector3 feet = anchors["ancla.jefe"].localPosition;
-                    PlaceBuilder.Named(kit, PlaceBuilder.PersonPrefix + boss.Id, k => RoomBuilder.Person(k, boss.Figure, feet, 0));
+                    WorkSpot stand = spots[WorkSpots.Boss];
+                    PlaceBuilder.Named(kit, PlaceBuilder.PersonPrefix + boss.Id, k => Person(k, anchors, WorkSpots.Boss, stand.Turn, stand.Stance, boss.Figure, 0));
                 }
 
                 return;
             }
 
-            for (int index = 1; index <= count; index++)
+            // Sin tu equipo real: en una microempresa trabaja una persona más, en una pequeña dos; en el resto, todos los del lugar.
+            int limit = IsMicro(work) ? 1 : work.CompanySizeId == "empresa.tamano.pequena" ? 2 : count;
+            for (int index = 1; index <= Mathf.Min(count, limit); index++)
             {
-                Colleague(kit, work, anchors[$"ancla.colega_{index}"].localPosition, index);
+                var person = new HomeMemberView(-index, string.Empty, string.Empty, 35, LifeStage.Adult, index % 2 == 0, false);
+                WorkSpot spot = spots[WorkSpots.Mate(index)];
+                Person(kit, anchors, WorkSpots.Mate(index), spot.Turn, spot.Stance, person, index);
             }
         }
 
         /// <summary>
-        /// El jugador. En el trabajo solo lleva la bolita sobre la cabeza: el círculo del piso
+        /// El jugador en su puesto. En el trabajo solo lleva la bolita sobre la cabeza: el círculo del piso
         /// queda bajo los muebles y se asomaba lejos de él, entre paneles.
         /// </summary>
         private static void Player(ShapeKit kit, Anchors anchors, WorkplaceView work, PlaceView? place)
         {
-            Vector3 feet = anchors["ancla.jugador"].localPosition;
-            RoomBuilder.Person(kit, work.Player, feet, 0, markerSize: 0f);
+            WorkSpot spot = WorkSpots.For(PlaceOf(work))[WorkSpots.Player];
+            Person(kit, anchors, WorkSpots.Player, spot.Turn, spot.Stance, work.Player, 0);
             if (place != null && place.Things.Any(t => t.Id == PlaceView.Agenda))
             {
-                // Tu agenda azul, a la altura de la mesa frente a ti: se toca para ver las tareas del mes.
+                // Tu agenda azul, sobre un mueble a tu lado: se toca para ver las tareas del mes.
+                Vector3 top = anchors[WorkSpots.Agenda].localPosition;
                 PlaceBuilder.Named(kit, PlaceView.Agenda, k =>
-                    k.Box("Agenda", feet + new Vector3(0.45f, 0.78f, 0.45f), new Vector3(0.34f, 0.05f, 0.26f), new Color(0.17f, 0.29f, 0.48f)));
+                    k.Box("Agenda", top, new Vector3(0.34f, 0.05f, 0.26f), new Color(0.17f, 0.29f, 0.48f)));
             }
         }
 
-        /// <summary>
-        /// Un colega, si la empresa tiene gente para él: en una microempresa trabaja uno
-        /// más, en una pequeña dos; en una mediana, grande o sin empresa, todos los del lugar.
-        /// </summary>
-        private static void Colleague(ShapeKit kit, WorkplaceView work, Vector3 feet, int index)
-        {
-            int limit = work.CompanySizeId == "empresa.tamano.micro" ? 1
-                : work.CompanySizeId == "empresa.tamano.pequena" ? 2
-                : int.MaxValue;
-            if (index > limit)
-            {
-                return;
-            }
-
-            var person = new HomeMemberView(-index, string.Empty, string.Empty, 35, LifeStage.Adult, index % 2 == 0, false);
-            RoomBuilder.Person(kit, person, feet, index);
-        }
-
-        /// <summary>Cuántos colegas caben de pie adelante (ancla.de_pie_1 a ancla.de_pie_5).</summary>
-        private const int StandingSpots = 5;
+        private static void Person(ShapeKit kit, Anchors anchors, string anchor, float turn, PersonStance stance, HomeMemberView member, int index) =>
+            RoomBuilder.Person(kit, member, anchors[anchor].localPosition, index, Quaternion.Euler(0f, turn, 0f), stance, markerSize: 0f);
 
         private static bool IsMicro(WorkplaceView work) => work.CompanySizeId == "empresa.tamano.micro";
 

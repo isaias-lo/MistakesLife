@@ -34,21 +34,29 @@ namespace MistakesLife.Unity
 
             // Tú y quien fue contigo, adelante, mirando a la cámara.
             Vector3 you = outing.Companion == null ? new Vector3(0f, 0f, -1.2f) : new Vector3(-0.55f, 0f, -1.2f);
-            Figure(kit, outing.Shape, outing.Player, you, 0);
+            bool together = outing.Companion != null && outing.Companion.AgeInYears >= TalksFrom;
+            Figure(kit, outing.Shape, outing.Player, you, 0, together ? -1f : 0f);
             if (outing.Companion != null)
             {
                 // Con la misma ropa de su foto carnet (PlayerPortrait): se reconoce a quien elegiste.
                 HomeMemberView companion = outing.Companion;
-                PlaceBuilder.Named(kit, PlaceBuilder.PersonPrefix + companion.Id, k => Figure(k, outing.Shape, companion, new Vector3(0.55f, 0f, -1.2f), Mathf.Abs(companion.Id)));
+                PlaceBuilder.Named(kit, PlaceBuilder.PersonPrefix + companion.Id, k => Figure(k, outing.Shape, companion, new Vector3(0.55f, 0f, -1.2f), Mathf.Abs(companion.Id), together ? 1f : 0f));
             }
         }
 
-        /// <summary>La persona de pie; en una casa, una guagua recién nacida va acostada en su cuna.</summary>
-        private static void Figure(ShapeKit kit, string shape, HomeMemberView member, Vector3 feet, int index)
+        /// <summary>Desde esta edad se conversa; antes, quien te acompaña solo está ahí.</summary>
+        private const int TalksFrom = 3;
+
+        /// <summary>El giro con que se mira a la cámara de una salida.</summary>
+        private const float FaceCamera = -30f;
+
+        /// <summary>La persona de pie, conversando si va con alguien (<paramref name="side"/>: -1 a la izquierda, 1 a la derecha, 0 sin nadie); en una casa, una guagua recién nacida va acostada en su cuna.</summary>
+        private static void Figure(ShapeKit kit, string shape, HomeMemberView member, Vector3 feet, int index, float side)
         {
             if (shape != "casa" || member.AgeInYears > 0)
             {
-                RoomBuilder.Person(kit, member, feet, index, 0f);
+                PersonStance stance = side == 0f ? PersonStance.Standing : new PersonStance(PersonDoing.Talk, look: side * 22f);
+                RoomBuilder.Person(kit, member, feet, index, Quaternion.Euler(0f, FaceCamera + (side * 32f), 0f), stance, 0f);
                 return;
             }
 

@@ -27,7 +27,10 @@ namespace MistakesLife.Unity
         /// <summary>Cuántos grados gira la cabeza hacia lo que mira (la tele, con quien conversa).</summary>
         public float Look { get; }
 
-        /// <summary>Si está de pie: solo así usa bastón.</summary>
-        public bool OnFoot => Doing == PersonDoing.Stand || Doing == PersonDoing.Talk || Doing == PersonDoing.Phone || Doing == PersonDoing.Cook;
+        /// <summary>Si lleva casco (en una obra).</summary>
+        public bool Helmet { get; set; }
+
+        /// <summary>Si está de pie y con una mano libre: solo así usa bastón.</summary>
+        public bool OnFoot => Doing == PersonDoing.Stand || Doing == PersonDoing.Talk || Doing == PersonDoing.Phone || Doing == PersonDoing.Cook || Doing == PersonDoing.Teach;
     }
 }
