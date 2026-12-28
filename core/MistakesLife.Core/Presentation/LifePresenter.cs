@@ -6271,16 +6271,21 @@ namespace MistakesLife.Core.Presentation
                 }
 
                 Devices.ChatMessage last = chat.Messages[chat.Messages.Count - 1];
+                bool pinned = Devices.ChatPins.IsPinned(player, other);
                 views.Add(new ChatSummaryView(
                     other.Id,
                     ContactName(player, other),
                     ContactRelation(player, other),
-                    Shorten(ChatText(player, chat.OtherId, last)),
+                    Shorten(ChatPreview(player, chat.OtherId, last)),
                     last.FromPlayer,
                     WhenLabel(Session.World.Date.WeeksSince(last.Date)),
                     chat.Unread,
                     chat.AwaitingReply != null,
-                    other.Sex == Sex.Female));
+                    other.Sex == Sex.Female)
+                {
+                    Pinned = pinned,
+                    Archived = !pinned && chat.Unread == 0 && chat.AwaitingReply == null && Session.World.Date.WeeksSince(last.Date) > ChatArchiveWeeks,
+                });
             }
 
             return views;
@@ -6314,11 +6319,9 @@ namespace MistakesLife.Core.Presentation
                 return null;
             }
 
-            var bubbles = (chat?.Messages ?? (IReadOnlyList<Devices.ChatMessage>)Array.Empty<Devices.ChatMessage>())
-                .Select(m => new ChatBubbleView(ChatText(player, otherId, m), m.FromPlayer, WhenLabel(Session.World.Date.WeeksSince(m.Date)))
-                {
-                    Receipt = m.FromPlayer ? null : ChatReceipt(player, m),
-                })
+            IReadOnlyList<Devices.ChatMessage> messages = chat?.Messages ?? (IReadOnlyList<Devices.ChatMessage>)Array.Empty<Devices.ChatMessage>();
+            var bubbles = messages
+                .Select((m, i) => ChatBubble(player, other, m, messages, i))
                 .ToList();
             ChatDefinition? awaiting = chat?.AwaitingReply == null ? null : Session.Content.Chat(chat.AwaitingReply);
             bool eventFirst = Session.Pending != null;
@@ -6332,9 +6335,11 @@ namespace MistakesLife.Core.Presentation
             bool wrote = last != null && last.FromPlayer && Session.Content.ChatOpener(last.TextKey) != null;
             bool waitingAnswer = wrote && chat!.PlayerWrote != null;
             bool leftOnRead = wrote && chat!.PlayerWrote == null;
-            return new ChatView(other.Id, ContactName(player, other), ContactRelation(player, other), other.Sex == Sex.Female, bubbles, replies,
+            var view = new ChatView(other.Id, ContactName(player, other), ContactRelation(player, other), other.Sex == Sex.Female, bubbles, replies,
                 eventFirst && (awaiting != null || Devices.ChatSystem.OpenersFor(Session.World, Session.Content, player, other).Count > 0),
                 openers, waitingAnswer, leftOnRead);
+            FillChatLife(view, player, other, chat, replies.Count == 0 ? null : awaiting, waitingAnswer);
+            return view;
         }
 
         /// <summary>El jugador abre la conversación: ve todos los mensajes.</summary>

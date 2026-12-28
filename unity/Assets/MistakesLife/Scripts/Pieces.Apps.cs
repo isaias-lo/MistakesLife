@@ -694,5 +694,25 @@ namespace MistakesLife.Unity
             image.transform.SetAsFirstSibling();
             return button;
         }
+
+        /// <summary>
+        /// Un fondo con borde de color (una respuesta corta de Mensajito, blanca con borde verde): el borde y
+        /// el relleno con las mismas esquinas. El relleno va detrás de todo lo que se ponga dentro.
+        /// </summary>
+        public static Image Bordered(RectTransform rect, Color edge, Color fill, float width = 4f, float roundness = 1f)
+        {
+            Image outer = UiFactory.RoundedImage(rect.gameObject, edge);
+            outer.pixelsPerUnitMultiplier = roundness;
+            RectTransform inner = UiFactory.Child(rect, "Relleno");
+            inner.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(inner);
+            inner.offsetMin = new Vector2(width, width);
+            inner.offsetMax = new Vector2(-width, -width);
+            inner.SetAsFirstSibling();
+            Image back = UiFactory.RoundedImage(inner.gameObject, fill);
+            back.pixelsPerUnitMultiplier = outer.pixelsPerUnitMultiplier;
+            back.raycastTarget = false;
+            return outer;
+        }
     }
 }
