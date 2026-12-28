@@ -116,3 +116,97 @@ def frazada():
     grosor.thickness = 0.03
     bpy.context.view_layer.objects.active = objeto
     bpy.ops.object.modifier_apply(modifier=grosor.name)
+
+
+# ---------------------------------------------------------------- lo de la pega
+
+def tabla():
+    """Tabla con papeles de 23 x 32 cm: se toma del borde de abajo y los papeles miran a quien la lee (+z)."""
+    cafe = c.material("tabla_madera", (0.50, 0.34, 0.20), aspereza=0.7)
+    papel = c.material("tabla_papel", (0.95, 0.95, 0.92), aspereza=0.9)
+    tinta = c.material("tabla_tinta", (0.35, 0.37, 0.42), aspereza=0.9)
+    fierro = c.material("tabla_pinza", (0.60, 0.62, 0.65), aspereza=0.3)
+    c.caja("Tabla", (0, 0.12, 0), (0.23, 0.32, 0.005), cafe, bisel=0.002)
+    c.caja("Papeles", (0, 0.11, 0.0045), (0.205, 0.285, 0.004), papel)
+    c.caja("Pinza", (0, 0.265, 0.007), (0.09, 0.025, 0.012), fierro, bisel=0.003)
+    for fila in range(9):
+        c.caja("Renglon", (-0.012 if fila % 3 else 0, 0.215 - fila * 0.024, 0.0072), (0.14 if fila % 3 else 0.165, 0.005, 0.001), tinta)
+
+
+def bandeja():
+    """Bandeja redonda de garzón (38 cm) con un plato y dos vasos: el origen es donde la sostiene la palma."""
+    negro = c.material("bandeja_negra", (0.10, 0.11, 0.12), aspereza=0.45)
+    loza = c.material("bandeja_loza", (0.93, 0.92, 0.89), aspereza=0.3)
+    comida = c.material("bandeja_comida", (0.72, 0.42, 0.20), aspereza=0.7)
+    verde = c.material("bandeja_ensalada", (0.36, 0.55, 0.26), aspereza=0.8)
+    jugo = c.material("bandeja_jugo", (0.88, 0.45, 0.22), aspereza=0.2)
+    c.cilindro("Bandeja", (0, 0.012, 0), 0.19, 0.010, negro, lados=36)
+    c.aro("Borde de la bandeja", (0, 0.020, 0), 0.187, 0.006, negro, eje="y", lados=36)
+    c.cilindro("Plato", (-0.055, 0.026, 0.02), 0.105, 0.014, loza, lados=28)
+    c.esfera("Comida", (-0.075, 0.036, 0.03), 0.045, comida, escala=(1.0, 0.45, 0.8), lados=14)
+    c.esfera("Ensalada", (-0.025, 0.036, 0.0), 0.034, verde, escala=(1.0, 0.5, 1.0), lados=12)
+    for x, z in ((0.10, -0.045), (0.105, 0.05)):
+        c.cilindro("Vaso", (x, 0.072, z), 0.030, 0.11, jugo, lados=16)
+
+
+def pala():
+    """Pala de 1,10 m: el origen es donde agarra la mano de arriba y la hoja queda abajo."""
+    palo = c.material("pala_palo", (0.68, 0.50, 0.30), aspereza=0.7)
+    fierro = c.material("pala_hoja", (0.42, 0.44, 0.47), aspereza=0.4)
+    c.cilindro("Mango de la pala", (0, -0.34, 0), 0.016, 0.88, palo, lados=12)
+    c.caja("Hoja de la pala", (0, -0.90, 0), (0.21, 0.28, 0.012), fierro, bisel=0.005, ahusado=0.72)
+    c.cilindro("Cuello de la pala", (0, -0.75, 0), 0.021, 0.09, fierro, lados=12)
+
+
+def llana():
+    """Llana para estucar: se toma del mango y la plancha queda adelante (-z), contra el muro."""
+    palo = c.material("llana_mango", (0.66, 0.44, 0.24), aspereza=0.7)
+    fierro = c.material("llana_plancha", (0.66, 0.68, 0.70), aspereza=0.3)
+    c.cilindro("Mango de la llana", (0, 0, 0), 0.015, 0.13, palo, eje="x", lados=12)
+    for x in (-0.055, 0.055):
+        c.caja("Brazo de la llana", (x, 0, -0.025), (0.012, 0.012, 0.05), fierro)
+    c.caja("Plancha de la llana", (0, 0, -0.052), (0.26, 0.11, 0.004), fierro)
+
+
+def casco():
+    """Casco de seguridad: el origen es el centro de la cabeza (como el pelo) y la visera mira hacia -z."""
+    import math
+
+    import bpy
+
+    blanco = c.material("casco_plastico", (0.93, 0.93, 0.90), aspereza=0.35)
+    lados, filas = 32, 9
+    ancho, fondo, base, alto = 0.112, 0.136, 0.052, 0.108
+    puntos, caras = [], []
+    for j in range(filas):
+        a = (math.pi / 2) * j / filas
+        for i in range(lados):
+            b = 2 * math.pi * i / lados
+            r = math.cos(a) ** 0.8
+            puntos.append(c.unity(ancho * r * math.cos(b), base + alto * math.sin(a), 0.012 + fondo * r * math.sin(b)))
+    puntos.append(c.unity(0, base + alto, 0.012))
+    for j in range(filas - 1):
+        for i in range(lados):
+            k = (i + 1) % lados
+            caras.append((j * lados + i, j * lados + k, (j + 1) * lados + k, (j + 1) * lados + i))
+    for i in range(lados):
+        caras.append(((filas - 1) * lados + i, (filas - 1) * lados + (i + 1) % lados, len(puntos) - 1))
+    malla = bpy.data.meshes.new("Casco")
+    malla.from_pydata(puntos, [], caras)
+    malla.update()
+    domo = c._objeto("Casco", malla, blanco)
+    # El grosor le da su lado de adentro: Unity no dibuja el reverso de las caras.
+    grosor = domo.modifiers.new("Grosor", "SOLIDIFY")
+    grosor.thickness = 0.005
+    grosor.offset = 0
+    domo.data.shade_smooth()
+    c.caja("Nervio del casco", (0, base + alto * 0.94, 0.012), (0.030, 0.020, 0.17), blanco, bisel=0.008)
+    visera = c.cilindro("Visera", (0, base + 0.002, -0.090), 0.088, 0.007, blanco, lados=28)
+    visera.scale = (1.0, 0.85, 1.0)
+
+
+def arena():
+    """Montón de arena de una obra, de 1,1 m: el origen es el centro, en el piso."""
+    grano = c.material("arena_obra", (0.76, 0.66, 0.48), aspereza=0.98)
+    for x, z, r, alto in ((0, 0, 0.55, 0.62), (0.28, 0.16, 0.36, 0.5), (-0.30, -0.10, 0.34, 0.45)):
+        c.esfera("Arena", (x, -0.02, z), r, grano, escala=(1.0, alto, 0.85), lados=24)

@@ -29,5 +29,8 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si es quien manda en el lugar: la profe o el profe jefe, o tu jefa o jefe (va al frente).</summary>
         public bool Lead { get; }
+
+        /// <summary>Lo que hace cuando la miras: solo se dibuja (D16b).</summary>
+        public PlaceActivity Activity { get; set; }
     }
 }

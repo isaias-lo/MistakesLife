@@ -127,6 +127,7 @@ namespace MistakesLife.Unity
             switch (doing)
             {
                 case PersonDoing.Phone:
+                case PersonDoing.Check:
                     return new Vector2(side * 12f, 55f + (down * 15f));
                 case PersonDoing.Read:
                 case PersonDoing.StudyDesk:
@@ -135,11 +136,20 @@ namespace MistakesLife.Unity
                     return new Vector2(turn % 2 == 0 ? 28f : -28f, 55f + (down * 20f));
                 case PersonDoing.Cook:
                 case PersonDoing.Play:
+                case PersonDoing.Attend:
+                case PersonDoing.Arrange:
+                case PersonDoing.Shovel:
+                case PersonDoing.Plaster:
                     return new Vector2(side * 30f, 40f + (down * 30f));
                 case PersonDoing.Rest:
                     // Mira el techo con los ojos a medio cerrar.
                     return new Vector2(side * 8f, 30f + (down * 20f));
                 case PersonDoing.WatchTv:
+                case PersonDoing.Listen:
+                case PersonDoing.HandUp:
+                case PersonDoing.Type:
+                case PersonDoing.SitTalk:
+                    // La mirada queda en quien habla, o en la pantalla.
                     return new Vector2(side * 14f, down * 8f);
                 default:
                     return new Vector2(side * 45f, down * 18f);
