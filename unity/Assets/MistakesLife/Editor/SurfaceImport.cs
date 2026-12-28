@@ -23,6 +23,14 @@ namespace MistakesLife.Unity.Editor
             importer.wrapMode = TextureWrapMode.Repeat;
             importer.mipmapEnabled = true;
             importer.anisoLevel = 4;
+            if (assetPath.EndsWith("/ramas.png"))
+            {
+                // Las hojas sí son color, no se repiten y de lejos no deben ralearse.
+                importer.sRGBTexture = true;
+                importer.wrapMode = TextureWrapMode.Clamp;
+                importer.alphaIsTransparency = true;
+                importer.mipMapsPreserveCoverage = true;
+            }
         }
     }
 }

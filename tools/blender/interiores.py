@@ -19,6 +19,7 @@ import math
 
 import numpy as np
 
+import arboles
 import barrio as br
 import comun as c
 
@@ -569,7 +570,7 @@ def depto_dos_dormitorios():
     piso("Piso del balcón", x0, lx1, z0 - 1.5, z0 - GROSOR, losa, escala=1.6)
     baranda(x0, lx1, z0 - 1.5)
     c.cilindro("Maceta del balcon", (lx1 - 0.35, 0.2, z0 - 1.2), 0.18, 0.4, _m("maceta_terracota", (0.62, 0.38, 0.26), 0.85), lados=14)
-    c.esfera("Arbusto", (lx1 - 0.35, 0.6, z0 - 1.2), 0.26, _m("follaje_terraza", (0.30, 0.46, 0.28), 0.9))
+    arboles.arbusto((lx1 - 0.35, 0.6, z0 - 1.2), 0.26, semilla=4)
     # Barra de la cocina americana.
     c.caja("Barra", (x0 + 2.4, 0.95, p["z1"] - 1.25), (1.4, 0.05, 0.45), _m("cubierta_0.22", (0.22, 0.22, 0.23), 0.4))
     c.caja("Barra", (x0 + 2.4, 0.47, p["z1"] - 1.25), (1.3, 0.92, 0.35), _m("puertas_cocina_0.95", (0.95, 0.95, 0.94), 0.5))
@@ -705,7 +706,7 @@ def depto_conserje():
     c.cilindro("Pie de la mesa", (x0 + 1.0, 0.18, z0 - 1.0), 0.04, 0.36, madera, eje="y", lados=8)
     for k in range(3):
         c.cilindro("Macetero", (x0 + 2.6 + k * 0.9, 0.3, z0 - 1.6), 0.2, 0.6, _m("macetero_gris", (0.45, 0.45, 0.44), 0.9), eje="y", lados=14)
-        c.esfera("Arbusto", (x0 + 2.6 + k * 0.9, 0.8, z0 - 1.6), 0.3, _m("follaje_terraza", (0.30, 0.46, 0.28), 0.9))
+        arboles.arbusto((x0 + 2.6 + k * 0.9, 0.8, z0 - 1.6), 0.3, semilla=5)
     # Isla de cocina y comedor de 6.
     c.caja("Isla", (x0 + 2.0, 0.46, z1 - 1.5), (1.8, 0.92, 0.8), _m("puertas_cocina_0.97", (0.97, 0.97, 0.96), 0.5))
     c.caja("Cubierta de la isla", (x0 + 2.0, 0.94, z1 - 1.5), (1.9, 0.04, 0.9), _m("cuarzo", (0.90, 0.90, 0.88), 0.25))
