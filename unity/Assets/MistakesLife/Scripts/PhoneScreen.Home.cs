@@ -174,15 +174,19 @@ namespace MistakesLife.Unity
             _wall.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             _wall.SetAsFirstSibling();
             UiFactory.Stretch(_wall);
+            Image wallBack = _wall.gameObject.AddComponent<Image>();
+            wallBack.color = Theme.PhoneWallPhotoBack;
+            wallBack.raycastTarget = false;
 
             RectTransform photo = UiFactory.Child(_wall, "Foto");
             photo.anchorMin = photo.anchorMax = photo.pivot = new Vector2(0.5f, 0.5f);
             RawImage picture = photo.gameObject.AddComponent<RawImage>();
             picture.texture = _wallPhotos.Get(home.Wallpaper);
             picture.raycastTarget = false;
-            // Llena todo el alto (sobra a los lados), como una foto de fondo de verdad.
+            // Toma todo el ancho y queda al centro: si llenara todo el alto, la persona salía gigante y cortada
+            // (comparación con el boceto, 28-12). Arriba y abajo sigue el color del fondo de la foto.
             AspectRatioFitter fit = photo.gameObject.AddComponent<AspectRatioFitter>();
-            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
             fit.aspectRatio = (float)WallWidth / WallHeight;
 
             RectTransform shade = UiFactory.Child(_wall, "Velo");
