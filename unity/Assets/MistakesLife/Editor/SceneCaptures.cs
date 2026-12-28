@@ -4434,7 +4434,7 @@ namespace MistakesLife.Unity.Editor
             int next = 0;
             foreach (string id in copy.StudySubjects().Select(s => s.SubjectId).ToList())
             {
-                record.Marks[id] = new List<double> { id == subject ? 3.8 : marks[next++ % marks.Length] };
+                record.Marks[id] = id == subject ? new List<double> { 3.2, 4.4 } : new List<double> { marks[next % marks.Length], marks[++next % marks.Length] };
             }
 
             int count = CaptureScreen(content, copy, false, Path.Combine(folder, "pantalla-libreta-rojo.png"), studies: 0);

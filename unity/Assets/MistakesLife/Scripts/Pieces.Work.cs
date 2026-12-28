@@ -227,23 +227,14 @@ namespace MistakesLife.Unity
         /// <summary>Algo que puedes pedir, con su dibujo: abierto con lo que significa, cerrado con candado y desde cuándo, o con borde rojo si es serio.</summary>
         public static RectTransform AskRow(Transform parent, string title, string note, bool open, bool serious, string? icon, UnityAction onClick)
         {
-            // Lo serio va con borde rojo, además de su palabra y su puerta: el color nunca va solo.
-            Transform holder = parent;
-            if (serious)
-            {
-                RectTransform edge = UiFactory.Column(parent, title, 0, 0);
-                edge.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(5, 5, 5, 5);
-                Soft(edge.gameObject, Theme.Bad, 46f).raycastTarget = false;
-                holder = edge;
-            }
-
             Color ink = serious ? Theme.Bad : open ? Theme.Ink : Theme.MutedInk;
-            RectTransform row = Line(holder, title);
+            RectTransform row = Line(parent, title);
             HorizontalLayoutGroup layout = row.GetComponent<HorizontalLayoutGroup>();
             layout.padding = new RectOffset(34, 34, 24, 24);
             layout.spacing = 24;
             layout.childAlignment = TextAnchor.MiddleLeft;
-            Image back = Soft(row.gameObject, serious ? Theme.Card : Theme.Option, 42f);
+            // Lo serio va con borde rojo, además de su palabra y su puerta; lo cerrado, apagado y con candado: el color nunca va solo.
+            Image back = Framed(row.gameObject, serious ? Theme.Bad : Theme.Rule, open ? Theme.Card : Theme.Background, 44f, serious ? 5f : 4f);
             Icons.Place(row, Icons.Action(icon ?? string.Empty), 78f, ink);
             RectTransform text = Stack(row, "Texto", 4);
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1f;

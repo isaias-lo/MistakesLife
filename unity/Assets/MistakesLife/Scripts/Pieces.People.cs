@@ -35,6 +35,18 @@ namespace MistakesLife.Unity
             return image;
         }
 
+        /// <summary>Un fondo blando con borde, como lo que no es lo principal en los bocetos. Devuelve el relleno (lo que se aprieta).</summary>
+        public static Image Framed(GameObject target, Color border, Color fill, float corner, float thick = 4f)
+        {
+            Soft(target, border, corner).raycastTarget = false;
+            RectTransform inside = UiFactory.Child(target.transform, "Relleno");
+            inside.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(inside);
+            inside.offsetMin = new Vector2(thick, thick);
+            inside.offsetMax = new Vector2(-thick, -thick);
+            return Soft(inside.gameObject, fill, corner - thick);
+        }
+
         /// <summary>
         /// La cabecera liviana: Volver en un círculo, el nombre y, a la derecha, la pastilla con el tiempo libre que te queda,
         /// clara y con el rosa solo en el reloj (se toca y abre "Tu tiempo libre").
@@ -284,7 +296,8 @@ namespace MistakesLife.Unity
             layout.padding = new RectOffset(26, 26, 20, 20);
             layout.childAlignment = TextAnchor.MiddleCenter;
             layout.childForceExpandWidth = true;
-            Image back = Soft(rect.gameObject, onNote ? Theme.Brand : main ? Theme.Accent : Theme.Option, 40f);
+            Image back = onNote || main ? Soft(rect.gameObject, onNote ? Theme.Brand : Theme.Accent, 40f)
+                : Framed(rect.gameObject, Theme.Rule, Theme.Card, 40f);
             LayoutElement size = rect.gameObject.AddComponent<LayoutElement>();
             size.minHeight = 140f;
             size.minWidth = size.preferredWidth = 0f;
