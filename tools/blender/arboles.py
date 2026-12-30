@@ -12,8 +12,8 @@ import numpy as np
 
 import comun as c
 
-VERDES = [(0.45, 0.59, 0.30), (0.51, 0.65, 0.33), (0.41, 0.56, 0.32)]
-SOMBRA = (0.17, 0.24, 0.13)
+VERDES = [(0.45, 0.60, 0.36), (0.50, 0.64, 0.38), (0.42, 0.58, 0.38)]
+SOMBRA = (0.24, 0.32, 0.20)
 CORTEZA = (0.38, 0.31, 0.25)
 
 
@@ -74,7 +74,7 @@ def hojas(nombre, masas, cuantas, tamano, semilla, mat):
         redondo = lugar - todo
         redondo = redondo / np.linalg.norm(redondo) * 0.55 + d * 0.45
         borde = 0.5 + 0.5 * d[1]
-        luz = 0.58 + 0.32 * (lugar[1] - bajo) / (alto - bajo) + 0.12 * borde + (rng.random() - 0.5) * 0.14
+        luz = 0.72 + 0.20 * (lugar[1] - bajo) / (alto - bajo) + 0.12 * borde + (rng.random() - 0.5) * 0.14
         base = len(vs)
         for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
             # Las esquinas caen un poco: la ramita se arquea y no parece un cartón.
@@ -143,9 +143,9 @@ def arbol(x=0.0, z=0.0, y=0.0, alto=1.0, semilla=1, detalle=1.0):
     _unir(madera)
 
     # Un árbol más grande tiene más hojas, no hojas más grandes.
-    hoja = 0.86 * alto ** 0.55
+    hoja = 0.70 * alto ** 0.55
     _centro_oscuro(mundo, 0.62, sombra)
-    hojas("Hojas", mundo, int(190 * detalle * alto ** 0.9), hoja / max(detalle, 0.45) ** 0.35, semilla, verde)
+    hojas("Hojas", mundo, int(270 * detalle * alto ** 0.9), hoja / max(detalle, 0.45) ** 0.35, semilla, verde)
 
 
 def arbusto(centro, radio, escala=(1.0, 1.0, 1.0), semilla=1, detalle=1.0):

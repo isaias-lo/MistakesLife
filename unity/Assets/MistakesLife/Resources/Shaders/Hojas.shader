@@ -42,9 +42,9 @@ Shader "MistakesLife/Hojas"
 
         half4 LightingHojas(SurfaceOutput s, half3 lightDir, half atten)
         {
-            half wrapped = saturate((dot(s.Normal, lightDir) + 0.35) / 1.35);
+            half wrapped = saturate((dot(s.Normal, lightDir) + 0.6) / 1.6);
             half4 c;
-            c.rgb = s.Albedo * _LightColor0.rgb * wrapped * lerp(0.35, 1, atten);
+            c.rgb = s.Albedo * _LightColor0.rgb * wrapped * lerp(0.5, 1, atten);
             c.a = s.Alpha;
             return c;
         }

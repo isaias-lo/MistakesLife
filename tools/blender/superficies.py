@@ -108,7 +108,7 @@ def pasto():
         for d in (-.8, 0, .8):
             i = (py + d * np.cos(ang)).astype(int) % LADO; j = (px - d * np.sin(ang)).astype(int) % LADO
             alto[i, j] = nivel * (1 - .4 * abs(d)); tono[i, j] = claro * (.6 + .4 * paso)
-    return alto, .5 + (tono - tono.mean()) * .9 + (ruido(4, 4, 66) - .5) * .5
+    return alto, .5 + (tono - tono.mean()) * .9 + (ruido(5, 5, 66) - .5) * .22
 
 
 def ladrillo():
