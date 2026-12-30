@@ -23,6 +23,12 @@ namespace MistakesLife.Unity
         /// <summary>Para las capturas: abre la ventanita de esa cosa de la mesa, o "gastar" para la carta de gastar menos.</summary>
         public void OpenSheetForCapture(string thing)
         {
+            if (thing == "mas")
+            {
+                OpenMore();
+                return;
+            }
+
             // "gastar:servicio.transporte" abre la carta de ese gasto.
             string[] parts = thing.Split(':');
             if (parts[0] != MoneyDoorView.Spend)
@@ -244,27 +250,6 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>El dibujo de cada decisión, por el final de su id; una nueva sin dibujo propio lleva el de la plata.</summary>
-        private static readonly Dictionary<string, string> ActionDrawings = new Dictionary<string, string>
-        {
-            ["revisar_compra"] = "\U0001F6D2",
-            ["revisar_plan_celular"] = "\U0001F4F1",
-            ["revisar_transporte"] = "\U0001F68C",
-            ["revisar_internet"] = "\U0001F4BB",
-            ["revisar_cuentas"] = "\U0001F4A1",
-            ["revisar_aporte_a_la_casa"] = "\U0001F46A",
-            ["irse_de_la_casa"] = "\U0001F511",
-            ["revisar_jardin_hijos"] = "\U0001F9F8",
-            ["revisar_colegio_hijos"] = "\U0001F392",
-            ["revisar_gastos_personales"] = "\U0001F6CD",
-            ["repactar"] = "\U0001F91D",
-            ["reparar_grietas"] = "\U0001F527",
-        };
-
-        private static string DrawingOf(ActionView action) =>
-            action.OpensBank ? "\U0001F3E6"
-                : ActionDrawings.TryGetValue(action.EventId.Substring(action.EventId.LastIndexOf('.') + 1), out string? drawing) ? drawing : "\U0001F4B8";
-
         /// <summary>Lo que no es de todos los meses: tus escudos contra el robo y las decisiones que pides tú.</summary>
         private void OpenMore()
         {
@@ -275,7 +260,7 @@ namespace MistakesLife.Unity
             {
                 string eventId = action.EventId;
                 bool opensBank = action.OpensBank;
-                Pieces.EmojiRow(body, DrawingOf(action), action.Label, null, Theme.Ink, () =>
+                Pieces.MoneyRow(body, opensBank ? Drawing(MoneyDoorView.Bank) : Icons.Action(action.Icon ?? "plata"), action.Label, string.Empty, false, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     if (opensBank)
@@ -293,7 +278,7 @@ namespace MistakesLife.Unity
             if (presenter.Shields() is ShieldsView shields)
             {
                 int active = shields.Shields.Count(s => s.Active);
-                Pieces.EmojiRow(body, "\U0001F6E1", presenter.Text("ui.noche.escudos.titulo"), active + "/" + shields.Shields.Count + " · " + presenter.Text("ui.noche.escudos.subtitulo"), Theme.Ink, () =>
+                Pieces.MoneyRow(body, "banco.reclamo", presenter.Text("ui.noche.escudos.titulo"), active + "/" + shields.Shields.Count + " · " + presenter.Text("ui.noche.escudos.subtitulo"), false, () =>
                 {
                     Sounds.Play(Sound.PageTurn);
                     CloseSheet();

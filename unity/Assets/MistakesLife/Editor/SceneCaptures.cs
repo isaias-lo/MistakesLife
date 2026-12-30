@@ -2096,7 +2096,7 @@ namespace MistakesLife.Unity.Editor
             }
 
             // Las ventanitas de cada cosa de la mesa y la carta de gastar menos.
-            foreach (string sheet in new[] { MoneyThingView.Salary, MoneyThingView.Bills, MoneyThingView.Piggy, MoneyThingView.Card, MoneyDoorView.Spend })
+            foreach (string sheet in new[] { MoneyThingView.Salary, MoneyThingView.Bills, MoneyThingView.Piggy, MoneyThingView.Card, MoneyDoorView.Spend, "mas" })
             {
                 count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-dinero-" + sheet + ".png"), money: true, moneySheet: sheet);
             }
