@@ -823,7 +823,8 @@ namespace MistakesLife.Unity
                     layout.childControlWidth = true;
                     layout.childControlHeight = true;
                     layout.childForceExpandWidth = false;
-                    layout.childForceExpandHeight = true;
+                    // Sin estirar: un grupo que estira le pide a la franja de abajo todo el alto que sobra.
+                    layout.childForceExpandHeight = false;
                     used = -spacing;
                 }
 
