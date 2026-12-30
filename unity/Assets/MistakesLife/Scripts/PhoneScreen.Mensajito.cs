@@ -550,6 +550,11 @@ namespace MistakesLife.Unity
             NoWrap(pin.GetComponentInChildren<TextMeshProUGUI>());
             pin.GetComponent<LayoutElement>().flexibleWidth = 0;
             Pieces.WithIcon(pin, "mensajito.fijado");
+
+            // Fijar o Soltar nunca se corta: si falta espacio, se acorta el nombre.
+            TextMeshProUGUI pinLabel = pin.GetComponentInChildren<TextMeshProUGUI>();
+            float pinWidth = pinLabel.GetPreferredValues(pinLabel.text, Mathf.Infinity, Mathf.Infinity).x + Mathf.Round(pinLabel.fontSize * 1.25f) + 14f + 36f + 8f;
+            pin.GetComponent<LayoutElement>().minWidth = pinWidth;
             _appTools.gameObject.SetActive(true);
         }
 
