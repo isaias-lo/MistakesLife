@@ -100,6 +100,12 @@ namespace MistakesLife.Core.Events
             ReadOnly = readOnly;
         }
 
+        /// <summary>
+        /// La atención que se pagó recién con jugador.atenderse en este mismo momento: así lo que el médico anota
+        /// después en la ficha sabe dónde fue.
+        /// </summary>
+        public string? AttendedService { get; set; }
+
         public World World { get; }
 
         public ContentDatabase Content { get; }
