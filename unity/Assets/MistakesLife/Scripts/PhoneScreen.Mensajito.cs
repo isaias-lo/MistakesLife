@@ -553,8 +553,9 @@ namespace MistakesLife.Unity
 
             // Fijar o Soltar nunca se corta: si falta espacio, se acorta el nombre.
             TextMeshProUGUI pinLabel = pin.GetComponentInChildren<TextMeshProUGUI>();
-            float pinWidth = pinLabel.GetPreferredValues(pinLabel.text, Mathf.Infinity, Mathf.Infinity).x + Mathf.Round(pinLabel.fontSize * 1.25f) + 14f + 36f + 8f;
+            float pinWidth = pinLabel.GetPreferredValues(pinLabel.text, Mathf.Infinity, Mathf.Infinity).x + Mathf.Round(pinLabel.fontSize * 1.25f) + 14f + 36f + 40f;
             pin.GetComponent<LayoutElement>().minWidth = pinWidth;
+            pinLabel.overflowMode = TextOverflowModes.Overflow;
             _appTools.gameObject.SetActive(true);
         }
 
