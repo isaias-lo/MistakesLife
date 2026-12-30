@@ -258,7 +258,7 @@ namespace MistakesLife.Unity
             TextMeshProUGUI name = UiFactory.Label(top, chat.Name, TextSize.Body, Theme.MsjInk, FontStyles.Normal, Face.Title);
             NoWrap(name);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI when = UiFactory.Label(top, chat.When, TextSize.Note, fresh ? Theme.MsjGreen : Theme.MsjMuted, fresh ? FontStyles.Bold : FontStyles.Normal);
+            TextMeshProUGUI when = UiFactory.Label(top, chat.When.ToLower(System.Globalization.CultureInfo.CurrentCulture), TextSize.Note, fresh ? Theme.MsjGreen : Theme.MsjMuted, fresh ? FontStyles.Bold : FontStyles.Normal);
             NoWrap(when);
 
             RectTransform bottom = Line(text, "Ultimo mensaje");
@@ -570,7 +570,11 @@ namespace MistakesLife.Unity
             center.childForceExpandWidth = false;
             center.childForceExpandHeight = false;
             RectTransform pill = UiFactory.Column(holder, "Fondo del cartelito", 0, 0, Theme.MsjDay);
-            pill.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(24, 24, 8, 8);
+            VerticalLayoutGroup pillLayout = pill.GetComponent<VerticalLayoutGroup>();
+            pillLayout.padding = new RectOffset(24, 24, 8, 8);
+            // Del ancho de su texto (si estira, el grupo le pasa todo el ancho de la fila).
+            pillLayout.childForceExpandWidth = false;
+            pill.gameObject.AddComponent<LayoutElement>().flexibleWidth = 0;
             TextMeshProUGUI label = UiFactory.Label(pill, text.ToUpperInvariant(), TextSize.Note, Theme.MsjMuted, FontStyles.Normal, Face.Mono);
             label.alignment = TextAlignmentOptions.Center;
             NoWrap(label);
