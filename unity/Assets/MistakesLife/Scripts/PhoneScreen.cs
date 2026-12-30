@@ -54,6 +54,9 @@ namespace MistakesLife.Unity
         /// <summary>Lado del logo en la barra de una app abierta del celular.</summary>
         private const int AppBarLogo = 72;
 
+        /// <summary>El ancho de "‹ Volver" en la barra de la app.</summary>
+        private const float BackWidth = 176f;
+
         // La entrada de una app (ideas 2 y 3 de los logos): el tamaño del logo al centro y los tiempos.
         private const float EntranceLogo = 240f;
         private const float EntranceGrow = 0.3f;
@@ -474,7 +477,7 @@ namespace MistakesLife.Unity
 
             _back = UiFactory.MakeButton(_appBar, string.Empty, Color.clear, Theme.MailBlue, DrawHome, TextSize.Note, 0, 12);
             LayoutElement backSize = _back.GetComponent<LayoutElement>();
-            backSize.minWidth = backSize.preferredWidth = 176;
+            backSize.minWidth = backSize.preferredWidth = BackWidth;
             backSize.flexibleWidth = 0;
             _back.GetComponentInChildren<TextMeshProUGUI>().alignment = TextAlignmentOptions.Left;
             NoWrap(_back.GetComponentInChildren<TextMeshProUGUI>());
@@ -1814,6 +1817,9 @@ namespace MistakesLife.Unity
 
             TextMeshProUGUI backLabel = _back.GetComponentInChildren<TextMeshProUGUI>();
             backLabel.text = "‹ " + presenter.Text("ui.boton.volver");
+            backLabel.fontSize = TextSize.Note;
+            LayoutElement backWidth = _back.GetComponent<LayoutElement>();
+            backWidth.minWidth = backWidth.preferredWidth = BackWidth;
             backLabel.color = Theme.MailBlue;
             Action target = back ?? new Action(DrawHome);
             _back.onClick.RemoveAllListeners();

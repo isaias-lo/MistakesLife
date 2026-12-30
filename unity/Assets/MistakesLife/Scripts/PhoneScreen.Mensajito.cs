@@ -23,6 +23,7 @@ namespace MistakesLife.Unity
         private const float ChatFace = 118f;
         private const float GroupFace = 82f;
         private const float HeadFace = 96f;
+        private const float BackArrowWidth = 72f;
         private const float UnreadBadge = 52f;
         private const float NewChatSize = 136f;
         private const float NewChatMargin = 36f;
@@ -32,8 +33,8 @@ namespace MistakesLife.Unity
         private const float VoiceWidth = 600f;
         private const int VoiceBars = 26;
         private const int ChatPhotoWidth = 620;
-        private const int ChatPhotoHeight = 340;
-        private const float ChatPhotoLower = 0.1f;
+        private const int ChatPhotoHeight = 400;
+        private const float ChatPhotoLower = 0f;
         private const int ChipEdge = 4;
         private const int ChipPadding = 30;
 
@@ -257,7 +258,7 @@ namespace MistakesLife.Unity
             TextMeshProUGUI name = UiFactory.Label(top, chat.Name, TextSize.Body, Theme.MsjInk, FontStyles.Normal, Face.Title);
             NoWrap(name);
             name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI when = UiFactory.Label(top, chat.When, TextSize.Note, fresh ? Theme.MsjGreen : Theme.MsjMuted, fresh ? FontStyles.Bold : FontStyles.Normal, Face.Mono);
+            TextMeshProUGUI when = UiFactory.Label(top, chat.When, TextSize.Note, fresh ? Theme.MsjGreen : Theme.MsjMuted, fresh ? FontStyles.Bold : FontStyles.Normal);
             NoWrap(when);
 
             RectTransform bottom = Line(text, "Ultimo mensaje");
@@ -479,6 +480,10 @@ namespace MistakesLife.Unity
             else
             {
                 Composer(chat);
+
+                // Dos pasadas: la primera fija el ancho de las respuestas largas y la segunda su alto.
+                LayoutRebuilder.ForceRebuildLayoutImmediate(_appNav);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(_appNav);
             }
 
             ScrollToBottom();
@@ -489,6 +494,14 @@ namespace MistakesLife.Unity
         {
             LifePresenter presenter = _presenter!;
             _appTitle.gameObject.SetActive(false);
+
+            // Volver como flecha sola (boceto): deja espacio para la cara, el nombre y "escribiendo…".
+            TextMeshProUGUI backLabel = _back.GetComponentInChildren<TextMeshProUGUI>();
+            backLabel.text = "‹";
+            backLabel.fontSize = TextSize.ScreenTitle;
+            LayoutElement backSize = _back.GetComponent<LayoutElement>();
+            backSize.minWidth = backSize.preferredWidth = BackArrowWidth;
+
             _chatHead = UiFactory.Child(_appBar, "Con quien");
             _chatHead.SetSiblingIndex(_appLogo.GetSiblingIndex());
             HorizontalLayoutGroup layout = _chatHead.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -514,7 +527,7 @@ namespace MistakesLife.Unity
             if (status.Length > 0)
             {
                 bool green = typing || chat.Typing;
-                TextMeshProUGUI state = UiFactory.Label(words, status, TextSize.Note, green ? Theme.MsjGreen : Theme.MsjMuted, green ? FontStyles.Bold : FontStyles.Normal, Face.Mono);
+                TextMeshProUGUI state = UiFactory.Label(words, status, TextSize.Note, green ? Theme.MsjGreen : Theme.MsjMuted, green ? FontStyles.Bold : FontStyles.Normal);
                 NoWrap(state);
             }
 
@@ -815,6 +828,15 @@ namespace MistakesLife.Unity
                 }
 
                 chip.SetParent(row, false);
+                if (width < available)
+                {
+                    // Cabe en una línea: sin cortar, así el alto no depende de cuándo Unity mide el ancho.
+                    foreach (TextMeshProUGUI label in chip.GetComponentsInChildren<TextMeshProUGUI>())
+                    {
+                        label.textWrappingMode = TextWrappingModes.NoWrap;
+                    }
+                }
+
                 LayoutElement size = chip.GetComponent<LayoutElement>();
                 size.preferredWidth = width;
                 size.flexibleWidth = 0;
