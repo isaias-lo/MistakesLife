@@ -22,5 +22,14 @@
     "remitente": "remitente.centro_de_salud",
     "tema": "salud",
     "adjunto": "documento.ficha_medica"
+  },
+  {
+    "id": "correo.salud.chequeo",
+    "remitente": "remitente.centro_de_salud",
+    "tema": "salud",
+    "al_anotar": [
+      "diario.salud.chequeo"
+    ],
+    "adjunto": "documento.ficha_medica"
   }
 ]

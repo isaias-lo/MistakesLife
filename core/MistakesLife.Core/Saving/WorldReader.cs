@@ -204,6 +204,7 @@ namespace MistakesLife.Core.Saving
                 MonthsInRed = d.MonthsInRed,
                 SadMonths = d.SadMonths,
                 WeakMonths = d.WeakMonths,
+                LastCheckup = d.LastCheckupWeek.HasValue ? Date(d.LastCheckupWeek.Value) : (GameDate?)null,
                 Untreated = d.Untreated == null ? null : new Health.UntreatedIllness(d.Untreated.DiagnosisId, Date(d.Untreated.SinceWeek))
                 {
                     Months = d.Untreated.Months, Serious = d.Untreated.Serious,

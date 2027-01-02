@@ -551,6 +551,9 @@ namespace MistakesLife.Core.Characters
         /// </summary>
         public int WeakMonths { get; set; }
 
+        /// <summary>Su último chequeo de salud (examen preventivo), o null si nunca (B3, idea 27).</summary>
+        public Time.GameDate? LastCheckup { get; set; }
+
         /// <summary>La enfermedad que dejó pasar sin ver a un médico (B3), o null. Ver <see cref="Health.UntreatedRules"/>.</summary>
         public Health.UntreatedIllness? Untreated { get; set; }
 

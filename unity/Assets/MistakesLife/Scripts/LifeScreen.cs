@@ -1116,7 +1116,7 @@ namespace MistakesLife.Unity
             _status = new StatusScreen(safe) { OpenHealth = presenter => _health.Show(presenter) };
             _housing = new HousingScreen(safe, transform) { Changed = ActionDone };
             _bank.OpenSellHome = presenter => _housing.ShowSell(presenter);
-            _health = new HealthScreen(safe, transform) { Changed = ActionDone, OpenActions = () => OpenActions(_presenter!, "salud") };
+            _health = new HealthScreen(safe, transform) { Changed = ActionDone, Requested = MailRead, OpenActions = () => OpenActions(_presenter!, "salud") };
             _money = new MoneyScreen(safe, transform)
             {
                 Changed = MailRead,

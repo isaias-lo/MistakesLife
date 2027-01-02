@@ -4897,6 +4897,29 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo-noche.png"), height: SketchHeight);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo-donde-noche.png"), health: "donde", height: SketchHeight);
             Theme.LightMode = true;
+            // Salud con el aviso arriba y "Cuidarte": el chequeo del año y dejar de fumar.
+            session.World.Player.SetFlag("fuma");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-salud-cuidarte.png"), health: "entrada", height: 3600);
+            Theme.LightMode = false;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-salud-cuidarte-noche.png"), health: "entrada", height: 3600);
+            Theme.LightMode = true;
+            // Las dos cartas que nacen de ahí; se contesta "todavía no" para dejar la vida como estaba.
+            foreach ((string ask, string file) in new[] { ("evento.tabaco.dejar", "pantalla-tabaco-carta"), ("evento.chile.salud.chequeo", "pantalla-chequeo-carta") })
+            {
+                if (!session.Request(ask))
+                {
+                    Debug.LogWarning("Capturas: no se pudo pedir " + ask + "; no sale " + file + ".");
+                    continue;
+                }
+
+                count += CaptureScreen(content, life, false, Path.Combine(folder, file + ".png"), height: SketchHeight);
+                Theme.LightMode = false;
+                count += CaptureScreen(content, life, false, Path.Combine(folder, file + "-noche.png"), height: SketchHeight);
+                Theme.LightMode = true;
+                life.Choose(1);
+            }
+
+            session.World.Player.ClearFlag("fuma");
             session.World.Player.Untreated = null;
             session.World.Player.Stats.Health = healthy;
 

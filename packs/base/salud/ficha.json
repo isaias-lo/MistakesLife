@@ -41,7 +41,28 @@
     },
     {
       "id": "diagnostico.cancer",
-      "marca": "tuvo_cancer"
+      "marca": "tuvo_cancer",
+      "riesgo_edad": {
+        "desde": 30,
+        "hasta": 75,
+        "por_pais": {
+          "pais.chile": 0.155,
+          "pais.argentina": 0.221
+        },
+        "promedio_causas": 1.12
+      },
+      "causas": [
+        {
+          "id": "causa.tabaco",
+          "si": "jugador.tiene('fuma')",
+          "por": 1.45
+        },
+        {
+          "id": "causa.familia_cancer",
+          "si": "jugador.familia_con_cancer",
+          "por": 1.18
+        }
+      ]
     },
     {
       "id": "diagnostico.accidente_trabajo",
@@ -412,6 +433,11 @@
       "id": "riesgo.actividad_fisica",
       "edad_minima": 18,
       "alto": "jugador.veces_este_mes('accion.deporte') == 0 && jugador.servicio('servicio.transporte') != 'servicio.transporte.caminando'"
+    },
+    {
+      "id": "riesgo.tabaco",
+      "edad_minima": 18,
+      "alto": "jugador.tiene('fuma')"
     }
   ]
 }

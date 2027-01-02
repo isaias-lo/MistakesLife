@@ -113,6 +113,7 @@ namespace MistakesLife.Unity
             "escena.casa.avisos_trabajo" => "ancla.mesa",
             "escena.casa.cuentas" => "ancla.mesa",
             "escena.casa.remedios" => "ancla.mesa",
+            "escena.casa.cigarros" => "ancla.mesa",
             "escena.casa.contrato_arriendo" => "ancla.mesa",
             "escena.casa.llaves" => "ancla.mesa",
             "escena.casa.bolsas_super" => "ancla.cocina",
@@ -872,6 +873,10 @@ namespace MistakesLife.Unity
                     Picture(kit, "Foto de tu pareja", Vector3.zero, new Vector2(0.5f, 0.4f), new Color(0.80f, 0.74f, 0.72f));
                     GameObject mourning = kit.Box("Cinta negra", new Vector3(0.2f, 0.17f, -0.03f), new Vector3(0.22f, 0.05f, 0.02f), Color.black);
                     mourning.transform.localRotation = Quaternion.Euler(0f, 0f, -45f);
+                    break;
+                case "escena.casa.cigarros":
+                    // Fuma: la cajetilla y el cenicero en la esquina de la mesa (reserva; el modelo es de Blender).
+                    kit.Box("Cajetilla", new Vector3(-0.625f, 0.451f, -0.392f), new Vector3(0.055f, 0.022f, 0.087f), Palette.Frame);
                     break;
                 case "escena.casa.dos_tazas":
                     // Viven juntos: dos tazas en la mesa, una de cada uno.

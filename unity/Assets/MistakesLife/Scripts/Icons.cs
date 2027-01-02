@@ -352,6 +352,10 @@ namespace MistakesLife.Unity
                     return new VectorIcon().Stroke("M4 8.5H19").Stroke("M15.5 5L19 8.5L15.5 12").Stroke("M20 15.5H5").Stroke("M8.5 12L5 15.5L8.5 19");
                 case "accion.tarea":
                     return new VectorIcon().StrokeRect(5f, 4.5f, 14f, 16f, 2f).Stroke("M9 3V6").Stroke("M15 3V6").Stroke("M8.5 13L11 15.5L15.5 10.5");
+                case "accion.chequeo":
+                    return new VectorIcon().Stroke("M6.5 4H5V9A4.2 4.2 0 0 0 13.4 9V4H12").Stroke("M9.2 13.2V15.5A4.6 4.6 0 0 0 18.4 15.5V13").StrokeCircle(18.4f, 10.8f, 2.2f);
+                case "accion.sin_cigarro":
+                    return new VectorIcon().StrokeCircle(12f, 12f, 8.5f).StrokeRect(6.5f, 11f, 11f, 3f, 0.5f).Stroke("M14.5 11V14").Stroke("M16.5 8.6C16.5 7.4 15 7.6 15 6.4").Stroke("M6 6L18 18");
                 case "accion.ojo":
                     return Draw(Eye);
                 case "accion.compra":

@@ -405,6 +405,7 @@
   "ui.enfermo.meses": "Llevas meses sintiéndote mal. Esto no se está pasando solo.",
   "ui.enfermo.grave": "Empeoraste. Esto ya no puede esperar.",
   "ui.enfermo.ir": "Ir al médico",
+  "ui.salud.cuidarte": "Cuidarte",
   "ui.enfermo.titulo": "Algo anda mal.",
   "ui.enfermo.donde": "¿Dónde te atiendes?",
   "ui.lugar.cama": "Esta semana: en cama",
