@@ -411,6 +411,23 @@ namespace MistakesLife.Unity
                 case "celular.leer":
                     return new VectorIcon().StrokeRect(3.5f, 6f, 17f, 12f, 1.8f).Stroke("M4 7l8 6 8-6");
 
+                // Mensajito (apps del celular, PR 2): fijar, archivados, nuevo chat, el dado, la nota de voz y el visto.
+                case "mensajito.fijado":
+                    return new VectorIcon().Stroke("M9 4.5h6l-1 5 3 3v1.5H7V12.5l3-3z").Stroke("M12 14v6");
+                case "mensajito.archivados":
+                    return new VectorIcon().StrokeRect(4f, 5f, 16f, 4.5f, 1f).Stroke("M5.5 9.5v9.5h13V9.5").Stroke("M10 13h4");
+                case "mensajito.nuevo":
+                    return new VectorIcon().Stroke("M12 4.5c-4.4 0-8 3-8 6.8 0 2 1 3.8 2.6 5L6 20l4.1-2.2c.6.1 1.2.2 1.9.2 4.4 0 8-3 8-6.7s-3.6-6.8-8-6.8z").Stroke("M12 8.3v6").Stroke("M9 11.3h6");
+                case "mensajito.dado":
+                    return new VectorIcon().StrokeRect(4.5f, 4.5f, 15f, 15f, 3.5f).FillCircle(8.6f, 8.6f, 1.3f).FillCircle(15.4f, 8.6f, 1.3f).FillCircle(12f, 12f, 1.3f)
+                        .FillCircle(8.6f, 15.4f, 1.3f).FillCircle(15.4f, 15.4f, 1.3f);
+                case "mensajito.voz":
+                    return new VectorIcon().Fill("M8 5.5v13l10.5-6.5z");
+                case "mensajito.enviado":
+                    return new VectorIcon().Stroke("M6 12.5l4 4L18.5 8", 2f);
+                case "mensajito.visto":
+                    return new VectorIcon().Stroke("M2.5 12.5l4 4L15 8", 2f).Stroke("M11 16l.5.5L20 8", 2f);
+
                 // Vitrina (parte 3): las estrellas de las reseñas de tu gente, llena y vacía (nunca solo el color).
                 case "vitrina.estrella":
                     return new VectorIcon().Fill("M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z");

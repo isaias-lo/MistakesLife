@@ -54,6 +54,9 @@ namespace MistakesLife.Unity
         /// <summary>Lado del logo en la barra de una app abierta del celular.</summary>
         private const int AppBarLogo = 72;
 
+        /// <summary>El ancho de "‹ Volver" en la barra de la app.</summary>
+        private const float BackWidth = 176f;
+
         // La entrada de una app (ideas 2 y 3 de los logos): el tamaño del logo al centro y los tiempos.
         private const float EntranceLogo = 240f;
         private const float EntranceGrow = 0.3f;
@@ -225,6 +228,9 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>Solo para las capturas: el id del correo que se abre al mostrar el buzón (null = el buzón).</summary>
+        /// <summary>Para las capturas: con quién abrir la conversación de Mensajito (si no, la de más arriba).</summary>
+        public static int? OpenChatForCapture { get; set; }
+
         public static string? OpenMailForCapture { get; set; }
 
         public void Show(LifePresenter presenter, bool mail = false, bool chats = false, bool openFirstChat = false, bool bank = false)
@@ -251,7 +257,11 @@ namespace MistakesLife.Unity
             else if (chats)
             {
                 IReadOnlyList<ChatSummaryView> list = presenter.Chats();
-                if (openFirstChat && list.Count > 0)
+                if (openFirstChat && OpenChatForCapture.HasValue)
+                {
+                    DrawConversation(OpenChatForCapture.Value);
+                }
+                else if (openFirstChat && list.Count > 0)
                 {
                     // Para las capturas: la conversación de más arriba abierta.
                     DrawConversation(list[0].OtherId);
@@ -467,7 +477,7 @@ namespace MistakesLife.Unity
 
             _back = UiFactory.MakeButton(_appBar, string.Empty, Color.clear, Theme.MailBlue, DrawHome, TextSize.Note, 0, 12);
             LayoutElement backSize = _back.GetComponent<LayoutElement>();
-            backSize.minWidth = backSize.preferredWidth = 176;
+            backSize.minWidth = backSize.preferredWidth = BackWidth;
             backSize.flexibleWidth = 0;
             _back.GetComponentInChildren<TextMeshProUGUI>().alignment = TextAlignmentOptions.Left;
             NoWrap(_back.GetComponentInChildren<TextMeshProUGUI>());
@@ -1711,307 +1721,6 @@ namespace MistakesLife.Unity
             }
         }
 
-        /// <summary>
-        /// Mensajito, la lista de chats: cada persona que te ha escrito, del chat más reciente al
-        /// más viejo, con su foto (la inicial), su nombre, el último mensaje y el globo verde.
-        /// </summary>
-        private void DrawChats()
-        {
-            LifePresenter presenter = _presenter!;
-            Prepare(home: false, title: presenter.Text("ui.mensajito.chats"), back: DrawHome, logoId: "mensajito");
-            ChatTheme(conversation: false);
-
-            // "Nuevo chat": escribirle tú primero a alguien de tu vida.
-            Button write = UiFactory.MakeButton(_body, presenter.Text("ui.mensajito.nuevo_chat"), Theme.ChatGreen, Color.white, DrawContacts, TextSize.Note, 0, 18);
-            write.name = "Nuevo chat";
-            Space(_body, 8f);
-
-            // El grupo de tu familia, siempre arriba (idea 34).
-            ChatSummaryView? family = presenter.FamilyGroupSummary();
-            if (family != null)
-            {
-                ChatRow(family);
-            }
-
-            IReadOnlyList<ChatSummaryView> chats = presenter.Chats();
-            if (chats.Count == 0 && family == null)
-            {
-                Space(_body, 60f);
-                TextMeshProUGUI empty = UiFactory.Label(_body, presenter.Text("ui.mensajito.vacio"), TextSize.Body, Theme.PaperMutedInk);
-                empty.alignment = TextAlignmentOptions.Center;
-                return;
-            }
-
-            foreach (ChatSummaryView chat in chats)
-            {
-                ChatRow(chat);
-            }
-        }
-
-        /// <summary>
-        /// "Nuevo chat": la gente de tu vida a la que puedes escribirle (familia, pareja, amigos,
-        /// colegas). Tocar a alguien abre su conversación, aunque nunca se hayan escrito.
-        /// </summary>
-        private void DrawContacts()
-        {
-            LifePresenter presenter = _presenter!;
-            Prepare(home: false, title: presenter.Text("ui.mensajito.nuevo_chat"), back: DrawChats, logoId: "mensajito");
-            ChatTheme(conversation: false);
-
-            IReadOnlyList<ChatContactView> contacts = presenter.ChatContacts();
-            if (contacts.Count == 0)
-            {
-                Space(_body, 60f);
-                TextMeshProUGUI empty = UiFactory.Label(_body, presenter.Text("ui.mensajito.sin_contactos"), TextSize.Body, Theme.PaperMutedInk);
-                empty.alignment = TextAlignmentOptions.Center;
-                return;
-            }
-
-            foreach (ChatContactView contact in contacts)
-            {
-                ContactRow(contact);
-            }
-        }
-
-        /// <summary>Una fila de "Nuevo chat": la foto, el nombre y qué es esa persona para ti.</summary>
-        private void ContactRow(ChatContactView contact)
-        {
-            int otherId = contact.OtherId;
-            RectTransform row = UiFactory.Child(_body, "Contacto");
-            row.gameObject.AddComponent<Image>().color = Theme.MailWhite;
-            Button open = row.gameObject.AddComponent<Button>();
-            open.targetGraphic = row.GetComponent<Image>();
-            open.onClick.AddListener(() => DrawConversation(otherId));
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(0, 0, 16, 16);
-            layout.spacing = 22;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-
-            ProfilePhoto(row, contact.Name, contact.OtherId, 104f);
-
-            RectTransform text = UiFactory.Column(row, "Texto del contacto", 0, 4);
-            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI name = UiFactory.Label(text, contact.Name, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
-            NoWrap(name);
-            if (contact.Relation.Length > 0 && contact.Relation != contact.Name)
-            {
-                TextMeshProUGUI relation = UiFactory.Label(text, contact.Relation, TextSize.Note, Theme.PaperMutedInk);
-                NoWrap(relation);
-            }
-
-            Divider(_body);
-        }
-
-        /// <summary>Una fila de la lista de chats; tocarla abre la conversación.</summary>
-        private void ChatRow(ChatSummaryView chat)
-        {
-            int otherId = chat.OtherId;
-            RectTransform row = UiFactory.Child(_body, "Chat");
-            row.gameObject.AddComponent<Image>().color = Theme.MailWhite;
-            Button open = row.gameObject.AddComponent<Button>();
-            open.targetGraphic = row.GetComponent<Image>();
-            open.onClick.AddListener(() => DrawConversation(otherId));
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.padding = new RectOffset(0, 0, 16, 16);
-            layout.spacing = 22;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-
-            if (chat.OtherId == LifePresenter.FamilyGroupId)
-            {
-                Pieces.IconTile(row, "🏠", 104f, Theme.ChatPill);
-            }
-            else
-            {
-                ProfilePhoto(row, chat.Name, chat.OtherId, 104f);
-            }
-
-            RectTransform text = UiFactory.Column(row, "Texto del chat", 0, 4);
-            text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            FontStyles weight = chat.Unread > 0 ? FontStyles.Bold : FontStyles.Normal;
-
-            RectTransform top = UiFactory.Child(text, "Quien y cuando");
-            HorizontalLayoutGroup topRow = top.gameObject.AddComponent<HorizontalLayoutGroup>();
-            topRow.spacing = 12;
-            topRow.childAlignment = TextAnchor.MiddleLeft;
-            topRow.childControlWidth = true;
-            topRow.childControlHeight = true;
-            topRow.childForceExpandWidth = false;
-            topRow.childForceExpandHeight = false;
-            TextMeshProUGUI name = UiFactory.Label(top, chat.Name, TextSize.Emphasis, Theme.PaperInk, FontStyles.Bold);
-            NoWrap(name);
-            name.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            TextMeshProUGUI when = UiFactory.Label(top, chat.When, TextSize.Note, chat.Unread > 0 ? Theme.ChatBadge : Theme.PaperMutedInk, weight);
-            NoWrap(when);
-            when.alignment = TextAlignmentOptions.Right;
-
-            RectTransform bottom = UiFactory.Child(text, "Ultimo mensaje");
-            HorizontalLayoutGroup bottomRow = bottom.gameObject.AddComponent<HorizontalLayoutGroup>();
-            bottomRow.spacing = 12;
-            bottomRow.childAlignment = TextAnchor.MiddleLeft;
-            bottomRow.childControlWidth = true;
-            bottomRow.childControlHeight = true;
-            bottomRow.childForceExpandWidth = false;
-            bottomRow.childForceExpandHeight = false;
-            string last = chat.LastFromPlayer ? _presenter!.Text("ui.mensajito.tu", chat.LastMessage) : chat.LastMessage;
-            TextMeshProUGUI preview = UiFactory.Label(bottom, last, TextSize.Note, chat.Unread > 0 ? Theme.PaperInk : Theme.PaperMutedInk, weight);
-            NoWrap(preview);
-            preview.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            if (chat.Unread > 0)
-            {
-                RectTransform badge = UiFactory.Child(bottom, "No vistos");
-                LayoutElement size = badge.gameObject.AddComponent<LayoutElement>();
-                size.minWidth = size.preferredWidth = 50;
-                size.minHeight = size.preferredHeight = 50;
-                Circle(badge.gameObject, Theme.ChatBadge, 50f);
-                TextMeshProUGUI count = UiFactory.Label(badge, chat.Unread > 99 ? "99+" : chat.Unread.ToString(), TextSize.Note, Color.white, FontStyles.Bold);
-                count.alignment = TextAlignmentOptions.Center;
-                UiFactory.Stretch(count.rectTransform);
-                NoWrap(count);
-            }
-
-            Divider(_body);
-        }
-
-        /// <summary>
-        /// Una conversación abierta: arriba qué es esa persona para ti, los mensajes en burbujas con
-        /// el día como separador, y abajo lo que puedes contestar si te preguntó algo. Al abrirla, ya
-        /// viste todo.
-        /// </summary>
-        private void DrawConversation(int otherId)
-        {
-            if (otherId == LifePresenter.FamilyGroupId)
-            {
-                DrawFamilyGroup();
-                return;
-            }
-
-            LifePresenter presenter = _presenter!;
-            presenter.ReadChat(otherId);
-            Changed?.Invoke();
-            ChatView? chat = presenter.Chat(otherId);
-            if (chat == null)
-            {
-                DrawChats();
-                return;
-            }
-
-            Prepare(home: false, title: chat.Name, back: DrawChats, logoId: "mensajito");
-            ChatTheme(conversation: true);
-
-            if (chat.Relation.Length > 0 && chat.Relation != chat.Name)
-            {
-                Pill(_body, chat.Relation);
-            }
-
-            string day = string.Empty;
-            foreach (ChatBubbleView message in chat.Messages)
-            {
-                if (message.Day != day)
-                {
-                    day = message.Day;
-                    Pill(_body, day);
-                }
-
-                Bubble(message);
-            }
-
-            Space(_body, 16f);
-            if (chat.LeftOnRead)
-            {
-                // Te dejó en visto: leyó lo que le escribiste y no contestó.
-                TextMeshProUGUI seen = UiFactory.Label(_body, presenter.Text("ui.mensajito.visto"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Italic);
-                seen.alignment = TextAlignmentOptions.Right;
-            }
-
-            if (chat.Replies.Count == 0 && chat.Openers.Count > 0)
-            {
-                // Escribirle tú primero: lo que contesta depende de lo que siente por ti.
-                UiFactory.Label(_body, presenter.Text("ui.mensajito.que_escribir"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
-                foreach (ChatOpenerView opener in chat.Openers)
-                {
-                    string openerId = opener.Id;
-                    Button button = UiFactory.MakeButton(_body, opener.Text, Theme.MailWhite, Theme.ChatGreen, () =>
-                    {
-                        presenter.WriteChat(otherId, openerId);
-                        Changed?.Invoke();
-                        DrawConversation(otherId);
-                    }, TextSize.Note, 0, 18);
-                    TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
-                    label.fontStyle = FontStyles.Normal;
-                }
-            }
-            else if (chat.Replies.Count == 0)
-            {
-                string note = chat.WaitingAnswer ? presenter.Text("ui.mensajito.esperando")
-                    : chat.ReplyAfterEvent ? presenter.Text("ui.mensajito.despues_del_evento")
-                    : presenter.Text("ui.mensajito.nada_pendiente");
-                TextMeshProUGUI nothing = UiFactory.Label(_body, note, TextSize.Note, Theme.PaperMutedInk);
-                nothing.alignment = TextAlignmentOptions.Center;
-            }
-            else
-            {
-                UiFactory.Label(_body, presenter.Text("ui.mensajito.responder"), TextSize.Note, Theme.PaperMutedInk, FontStyles.Bold);
-                for (int i = 0; i < chat.Replies.Count; i++)
-                {
-                    int reply = i;
-                    Button button = UiFactory.MakeButton(_body, chat.Replies[i], Theme.MailWhite, Theme.ChatGreen, () =>
-                    {
-                        presenter.ReplyChat(otherId, reply);
-                        Changed?.Invoke();
-                        DrawConversation(otherId);
-                    }, TextSize.Note, 0, 18);
-                    TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
-                    label.fontStyle = FontStyles.Normal;
-                }
-            }
-
-            ScrollToBottom();
-        }
-
-        /// <summary>Una burbuja: la de la otra persona a la izquierda y blanca; la tuya a la derecha y verde.</summary>
-        private void Bubble(ChatBubbleView message)
-        {
-            RectTransform row = UiFactory.Child(_body, message.FromPlayer ? "Mensaje tuyo" : "Mensaje");
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = 0;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-
-            // El hueco del otro lado: la burbuja crece con el texto hasta dejarle ese mínimo.
-            if (message.FromPlayer)
-            {
-                Gap(row);
-            }
-
-            RectTransform bubble = UiFactory.Column(row, "Burbuja", 20, 0, message.FromPlayer ? Theme.BubbleMine : Theme.BubbleTheirs);
-            bubble.GetComponent<Image>().pixelsPerUnitMultiplier = 1.4f;
-            bubble.gameObject.AddComponent<LayoutElement>().flexibleWidth = 0;
-            TextMeshProUGUI text = UiFactory.Label(bubble, message.Text, TextSize.Body, Theme.PaperInk);
-            text.textWrappingMode = TextWrappingModes.Normal;
-
-            // Idea 56 (D8-E2c): el comprobante de la transferencia, como foto pegada al mensaje.
-            if (message.Receipt != null && _presenter != null)
-            {
-                bubble.GetComponent<VerticalLayoutGroup>().spacing = 12;
-                Pieces.TransferSlip(bubble, _presenter.Text("ui.chat.comprobante"), message.Receipt.Amount, message.Receipt.Detail);
-            }
-
-            if (!message.FromPlayer)
-            {
-                Gap(row);
-            }
-        }
-
         private static void Gap(RectTransform row)
         {
             LayoutElement gap = UiFactory.Child(row, "Hueco").gameObject.AddComponent<LayoutElement>();
@@ -2060,18 +1769,6 @@ namespace MistakesLife.Unity
             _back.GetComponentInChildren<TextMeshProUGUI>().color = Color.white;
         }
 
-        /// <summary>La foto de perfil: un círculo con la inicial, de un color que no cambia para cada persona.</summary>
-        private static void ProfilePhoto(RectTransform parent, string name, int personId, float diameter)
-        {
-            Color[] colors = Theme.ProfilePhotos;
-            RectTransform face = UiFactory.Child(parent, "Foto de perfil");
-            LayoutElement size = face.gameObject.AddComponent<LayoutElement>();
-            size.minWidth = size.preferredWidth = diameter;
-            size.minHeight = size.preferredHeight = diameter;
-            Circle(face.gameObject, colors[Math.Abs(personId) % colors.Length], diameter);
-            Letter(face, name, 46);
-        }
-
         /// <summary>
         /// Prepara la pantalla para lo que se va a dibujar: la fecha arriba, el fondo de pantalla o
         /// el de la app, la barra de la app (con Volver si hay adónde, y el logo de la app con
@@ -2108,6 +1805,8 @@ namespace MistakesLife.Unity
 
             _appBar.gameObject.SetActive(!home);
             _appTitle.text = title;
+            _appTitle.gameObject.SetActive(true);
+            ClearChatLayers();
             UiFactory.Clear(_appLogo);
             bool hasLogo = logoId != null && AppLogos.Has(logoId);
             _appLogo.gameObject.SetActive(hasLogo);
@@ -2118,6 +1817,9 @@ namespace MistakesLife.Unity
 
             TextMeshProUGUI backLabel = _back.GetComponentInChildren<TextMeshProUGUI>();
             backLabel.text = "‹ " + presenter.Text("ui.boton.volver");
+            backLabel.fontSize = TextSize.Note;
+            LayoutElement backWidth = _back.GetComponent<LayoutElement>();
+            backWidth.minWidth = backWidth.preferredWidth = BackWidth;
             backLabel.color = Theme.MailBlue;
             Action target = back ?? new Action(DrawHome);
             _back.onClick.RemoveAllListeners();

@@ -5202,6 +5202,20 @@ namespace MistakesLife.Core.Content
                     _errors.Add(new ContentError(where, "si_no_respondes solo sirve si hay respuestas."));
                 }
 
+                if (chat.Format != ChatDefinition.FormatText && chat.Format != ChatDefinition.FormatVoice && chat.Format != ChatDefinition.FormatPhoto)
+                {
+                    _errors.Add(new ContentError(where, $"formato '{chat.Format}' no existe (usa texto, voz o foto)."));
+                }
+
+                if ((chat.Format == ChatDefinition.FormatPhoto) != (chat.Photo != null))
+                {
+                    _errors.Add(new ContentError(where, "'foto' va solo con \"formato\": \"foto\", y ese formato lo necesita."));
+                }
+                else if (chat.Photo != null && MapPlace(chat.Photo) == null)
+                {
+                    _errors.Add(new ContentError(where, $"foto '{chat.Photo}' no es un lugar del barrio."));
+                }
+
                 chat.CompiledPersonConditions = CompileCondition(where + " (condiciones_persona)", chat.PersonConditions);
                 chat.CompiledReceipt = CompileCondition(where + " (comprobante)", chat.Receipt);
                 if (chat.MaxPerPerson.HasValue && chat.MaxPerPerson < 1)

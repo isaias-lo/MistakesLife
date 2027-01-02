@@ -97,6 +97,26 @@ namespace MistakesLife.Core.Content
         [JsonProperty("comprobante")]
         public string? Receipt { get; set; }
 
+        /// <summary>Un mensaje escrito (lo de siempre).</summary>
+        public const string FormatText = "texto";
+
+        /// <summary>Una nota de voz: se ve con su largo y lo que dice escrito debajo (nada depende solo del sonido).</summary>
+        public const string FormatVoice = "voz";
+
+        /// <summary>Una foto de donde está quien escribe (ver <see cref="Photo"/>), con el texto debajo.</summary>
+        public const string FormatPhoto = "foto";
+
+        /// <summary>
+        /// Cómo llega el mensaje (rediseño de las apps del 27-12-2026): "texto" (lo de siempre),
+        /// "voz" (nota de voz con lo que dice escrito) o "foto" (foto de un lugar con quien escribe).
+        /// </summary>
+        [JsonProperty("formato")]
+        public string Format { get; set; } = FormatText;
+
+        /// <summary>Con "formato": "foto", el lugar del barrio donde está quien escribe (<c>lugar.barrio.cafe</c>); su forma 3D es la foto.</summary>
+        [JsonProperty("foto")]
+        public string? Photo { get; set; }
+
         [JsonIgnore]
         public Expression? CompiledReceipt { get; set; }
 

@@ -794,6 +794,53 @@ namespace MistakesLife.Unity
         public static readonly Color ChatBadge = UiFactory.Hex(0x25A35A);
         public static readonly Color ChatPill = UiFactory.Hex(0xE1F2FB);
 
+        // Mensajito con vida (apps del celular, PR 2, boceto MensajitoChats y MensajitoChatA del 27-12-2026).
+        // De día, blanco con el verde de la app; de noche, verde muy oscuro (nunca negro) con el verde claro.
+
+        /// <summary>El fondo de la lista de chats y de la cabecera.</summary>
+        public static Color MsjBack => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x10201A);
+
+        /// <summary>La letra de Mensajito (nombres, mensajes nuevos).</summary>
+        public static Color MsjInk => LightMode ? UiFactory.Hex(0x14232A) : UiFactory.Hex(0xEEF5F1);
+
+        /// <summary>La letra secundaria (mensajes leídos, horas, rótulos); pasa 4,5:1 sobre su fondo.</summary>
+        public static Color MsjMuted => LightMode ? UiFactory.Hex(0x55626A) : UiFactory.Hex(0xA9BDB3);
+
+        /// <summary>El verde de la app: el filtro elegido, el globo de no leídos, el botón de nuevo chat, "escribiendo…".</summary>
+        public static Color MsjGreen => LightMode ? UiFactory.Hex(0x1F7A4A) : UiFactory.Hex(0x5CC08A);
+
+        /// <summary>Lo que va encima del verde (la cifra del globo, el ícono del botón).</summary>
+        public static Color MsjOnGreen => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x0B1A13);
+
+        /// <summary>Los filtros sin elegir: verde muy suave con letra verde.</summary>
+        public static Color MsjSoft => LightMode ? UiFactory.Hex(0xE9F4EC) : UiFactory.Hex(0x1D3A2C);
+        public static Color MsjSoftInk => LightMode ? UiFactory.Hex(0x1F6B42) : UiFactory.Hex(0xA8E2C0);
+
+        /// <summary>La línea que separa los fijados de los demás.</summary>
+        public static Color MsjLine => LightMode ? UiFactory.Hex(0xE3E7E4) : UiFactory.Hex(0x274034);
+
+        /// <summary>El fondo de la conversación (papel beige de día).</summary>
+        public static Color MsjWallpaper => LightMode ? UiFactory.Hex(0xEFE8DC) : UiFactory.Hex(0x15261F);
+
+        /// <summary>Tus burbujas y las de la otra persona.</summary>
+        public static Color MsjMine => LightMode ? UiFactory.Hex(0xD5F0DB) : UiFactory.Hex(0x1F4A33);
+        public static Color MsjTheirs => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x22352C);
+
+        /// <summary>El cartelito del día sobre el fondo de la conversación.</summary>
+        public static Color MsjDay => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x22352C);
+
+        /// <summary>La franja de abajo donde respondes.</summary>
+        public static Color MsjComposer => LightMode ? UiFactory.Hex(0xF7F3EC) : UiFactory.Hex(0x13231C);
+
+        /// <summary>Una respuesta corta: blanca con borde verde.</summary>
+        public static Color MsjChip => LightMode ? UiFactory.Hex(0xFFFFFF) : UiFactory.Hex(0x1A2E25);
+
+        /// <summary>El visto ✓✓ (azul, y además dos marcas en vez de una: nunca solo el color).</summary>
+        public static Color MsjSeen => LightMode ? UiFactory.Hex(0x2A6FC2) : UiFactory.Hex(0x7DB8FF);
+
+        /// <summary>Las rayitas de la nota de voz.</summary>
+        public static Color MsjWave => LightMode ? new Color(0.122f, 0.478f, 0.29f, 0.5f) : new Color(0.36f, 0.75f, 0.54f, 0.55f);
+
         /// <summary>Las fotos de perfil: un color que no cambia para cada persona.</summary>
         public static readonly Color[] ProfilePhotos =
         {
