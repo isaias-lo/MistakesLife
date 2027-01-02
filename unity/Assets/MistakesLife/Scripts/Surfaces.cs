@@ -175,6 +175,12 @@ namespace MistakesLife.Unity
                 kind = _kinds![Painted];
             }
 
+            // "hoja" también es una hoja de papel: solo la verde y sin dibujo propio es de una planta.
+            if (FirstWord(material.name).StartsWith("hoja", StringComparison.Ordinal) && (material.mainTexture != null || material.color.g <= material.color.r))
+            {
+                return null;
+            }
+
             return kind.Name == Plain || kind.Drawing == null ? null : kind;
         }
 
