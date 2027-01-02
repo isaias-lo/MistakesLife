@@ -132,7 +132,7 @@ namespace MistakesLife.Unity
             layout.childForceExpandHeight = false;
 
             ChildhoodCarnetView carnet = _childhood.Carnet;
-            RectTransform body = UiFactory.ScrollColumn(_page, "Carnet", 44, 52);
+            RectTransform body = UiFactory.ScrollColumn(_page, "Carnet", 44, 70);
             body.parent!.parent!.GetComponent<Image>().color = Color.clear;
             Color ink = Theme.ChildhoodInk(ChildhoodStepView.Birth, false);
             if (_childhood.Alive)
@@ -141,7 +141,7 @@ namespace MistakesLife.Unity
                 _faces ??= new PeoplePhotos(_studioOwner);
                 Moves.FadeIn(Pieces.ChildhoodCarnet(body, carnet, _faces.Of(carnet.You), carnet.HomeFace == null ? null : _faces.Of(carnet.HomeFace)).gameObject, 0.4f);
                 RectTransform next = UiFactory.Column(body, "Lo que viene", 0, 0);
-                next.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(11, 11, 70, 0);
+                next.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(11, 11, 98, 0);
                 // La negrita de lo que viene la pone la frase misma.
                 UiFactory.Label(next, carnet.NextTitle + "\n" + carnet.Next, TextSize.BigTitle, ink).richText = true;
             }

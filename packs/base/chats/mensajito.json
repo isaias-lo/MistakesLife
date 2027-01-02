@@ -21,6 +21,7 @@
   },
   {
     "id": "chat.madre.almuerzo_domingo",
+    "formato": "voz",
     "de": "madre",
     "probabilidad": 0.05,
     "carino_minimo": 45,
@@ -40,6 +41,7 @@
   },
   {
     "id": "chat.madre.como_estas",
+    "formato": "voz",
     "de": "madre",
     "probabilidad": 0.04,
     "carino_minimo": 40,
@@ -81,6 +83,7 @@
   },
   {
     "id": "chat.padre.partido",
+    "formato": "voz",
     "de": "padre",
     "probabilidad": 0.03,
     "carino_minimo": 40,
@@ -139,6 +142,7 @@
   },
   {
     "id": "chat.pareja.vernos",
+    "formato": "voz",
     "de": "pareja",
     "probabilidad": 0.1,
     "carino_minimo": 40,
@@ -213,6 +217,8 @@
   },
   {
     "id": "chat.amigo.juntarse",
+    "formato": "foto",
+    "foto": "lugar.barrio.casa_amigos",
     "de": "amigo",
     "probabilidad": 0.04,
     "carino_minimo": 45,
@@ -358,6 +364,7 @@
   },
   {
     "id": "chat.hijo.buscar",
+    "formato": "voz",
     "de": "hijo",
     "probabilidad": 0.04,
     "edad_minima": 12,

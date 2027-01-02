@@ -761,6 +761,42 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito.png"), phone: PhoneCapture.Chats);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-chat.png"), phone: PhoneCapture.Chat);
 
+            // Mensajito con vida (apps del celular, PR 2; bocetos MensajitoChats y MensajitoChatA): tu mamá
+            // te invita por nota de voz (fijada, espera respuesta) y un amigo te manda una foto desde su casa.
+            MistakesLife.Core.Characters.Character chatter = life.Session.World.Player;
+            if (chatter.Chats != null && chatter.MotherId.HasValue)
+            {
+                MistakesLife.Core.Worlds.World chatWorld = life.Session.World;
+                int mom = chatter.MotherId.Value;
+                MistakesLife.Core.Characters.Character? buddy = MistakesLife.Core.Devices.ChatSystem.PeopleAs(chatWorld, chatter, "amigo").FirstOrDefault(c => c.IsAlive);
+                if (buddy != null)
+                {
+                    chatter.Chats.Receive(buddy.Id, chatWorld.Date, "chat.amigo.juntarse", true);
+                }
+
+                chatter.Chats.Receive(mom, chatWorld.Date, "chat.madre.almuerzo_domingo", true);
+                try
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito-lista.png"), phone: PhoneCapture.Chats);
+                    Theme.LightMode = false;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito-lista-oscuro.png"), phone: PhoneCapture.Chats);
+                    PhoneScreen.OpenChatForCapture = mom;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito-chat-oscuro.png"), phone: PhoneCapture.Chat);
+                    Theme.LightMode = true;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito-chat.png"), phone: PhoneCapture.Chat);
+                    if (buddy != null)
+                    {
+                        PhoneScreen.OpenChatForCapture = buddy.Id;
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito-foto.png"), phone: PhoneCapture.Chat);
+                    }
+                }
+                finally
+                {
+                    Theme.LightMode = true;
+                    PhoneScreen.OpenChatForCapture = null;
+                }
+            }
+
             // El celular sobre la escena (D16c): con la cara de tu mamá, que acaba de escribir.
             MistakesLife.Core.Characters.Character phoneOwner = life.Session.World.Player;
             if (phoneOwner.Chats != null && phoneOwner.MotherId.HasValue)

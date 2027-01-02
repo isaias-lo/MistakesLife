@@ -2,6 +2,7 @@
 espresso y la vitrina, repisas con tazas, lámparas colgantes y una mesa para dos con sus cafés.
 """
 
+import arboles
 import barrio as b
 
 PISO = (0.56, 0.42, 0.30)
@@ -37,4 +38,4 @@ def armar():
     # Una planta grande en la esquina.
     b.cilindro("Macetero", (2.9, 0.25, 2.3), 0.22, 0.5, (0.85, 0.83, 0.78), lados=16)
     for i, (dx, dy) in enumerate(((0, 0.75), (0.12, 0.95), (-0.1, 1.05))):
-        b.esfera("Planta", (2.9 + dx, dy, 2.3), 0.28, b.mat("Planta", b.HOJAS[1], 0.9), detalle=1)
+        arboles.arbusto((2.9 + dx, dy, 2.3), 0.28, semilla=13)

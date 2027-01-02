@@ -40,6 +40,9 @@ namespace MistakesLife.Unity
         /// <summary>El título de la franja de color de cada pantalla (Tu gente, Estudios, Trabajo).</summary>
         public const int ScreenTitle = 64;
 
+        /// <summary>El título de una hoja entera y de sus ventanitas (25 puntos en los bocetos).</summary>
+        public const int SheetTitle = 69;
+
         /// <summary>Un monto grande que es lo principal de la pantalla (el saldo de tu cuenta).</summary>
         public const int Amount = 74;
 

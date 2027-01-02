@@ -22,6 +22,7 @@ Sin amarillo (es del jugador).
 
 import numpy as np
 
+import arboles
 import barrio as br
 import calle
 import comun as c
@@ -270,11 +271,10 @@ def ph():
     pasillo = calle._con_textura("baldosa_pasillo", lambda: calle.textura_cemento("baldosa_pasillo", color=(0.64, 0.56, 0.48), juntas=24), 0.9)
     o = c.caja("Pasillo", (-ancho / 2 + 1.0, 0.03, fondo / 2), (1.3, 0.04, fondo), pasillo)
     c.uv_plano_arriba(o)
-    hoja = _m("helecho", (0.26, 0.44, 0.26), 0.8)
     for k in range(4):
         z = 2.5 + k * 3.0
         c.cilindro("Maceta", (-ancho / 2 + 0.55, 0.2, z), 0.18, 0.4, _m("maceta_barro", (0.62, 0.36, 0.26), 0.9), lados=10)
-        c.esfera("Planta", (-ancho / 2 + 0.55, 0.6, z), 0.3, hoja, escala=(1.0, 0.8, 1.0), lados=10)
+        arboles.arbusto((-ancho / 2 + 0.55, 0.6, z), 0.3, escala=(1.0, 0.8, 1.0), semilla=9)
     _medianeras(ancho, alto, fondo)
     _vereda(ancho + 18.0, z=-0.1, arbol=(2.2, 59))
 
@@ -321,7 +321,7 @@ def depto_amenities():
         c.caja("Baranda de vidrio", (0, y + 0.55, -1.78), (ancho - 0.6, 1.0, 0.03), _m("vidrio_baranda", (0.55, 0.66, 0.70), 0.1))
         if p % 2 == 0:
             c.caja("Jardinera", (-ancho / 2 + 1.2, y + 0.4, -1.4), (1.6, 0.5, 0.5), _m("jardinera", (0.30, 0.30, 0.31), 0.7))
-            c.esfera("Plantas", (-ancho / 2 + 1.2, y + 0.8, -1.4), 0.4, _m("follaje_balcon", (0.28, 0.46, 0.28), 0.8), escala=(2.0, 0.6, 0.6), lados=10)
+            arboles.arbusto((-ancho / 2 + 1.2, y + 0.8, -1.4), 0.4, escala=(2.0, 0.6, 0.6), semilla=10)
     # La terraza con los amenities.
     c.caja("Gimnasio vidriado", (-4.0, alto + 1.5, 6.0), (8.0, 3.0, 6.0), _m("vidrio_gimnasio", (0.36, 0.46, 0.50), 0.1))
     c.caja("Borde de la pileta", (3.5, alto + 0.25, 3.5), (6.5, 0.5, 3.5), _m("piedra_pileta", (0.86, 0.84, 0.80), 0.8))
@@ -363,10 +363,10 @@ def ph_reciclado():
             c.caja("Poste de la pergola", (x, alto + 1.25, z), (0.12, 2.4, 0.12), pergola)
     for k in range(7):
         c.caja("Viga de la pergola", (-3.0 + k * 1.0, alto + 2.5, 4.0), (0.08, 0.14, 4.4), pergola)
-    c.esfera("Enredadera", (-2.0, alto + 2.6, 4.0), 0.9, _m("follaje_balcon", (0.28, 0.46, 0.28), 0.8), escala=(1.8, 0.35, 2.0), lados=12)
+    arboles.arbusto((-2.0, alto + 2.6, 4.0), 0.9, escala=(1.8, 0.35, 2.0), semilla=11)
     for x in (2.8, -3.4):
         c.cilindro("Maceta grande", (x, alto + 0.4, 1.2), 0.3, 0.7, _m("maceta_gris", (0.40, 0.40, 0.40), 0.7), lados=12)
-        c.esfera("Planta", (x, alto + 1.1, 1.2), 0.45, _m("follaje_balcon", (0.28, 0.46, 0.28), 0.8), lados=12)
+        arboles.arbusto((x, alto + 1.1, 1.2), 0.45, semilla=12)
     _medianeras(ancho, alto, fondo)
     _vereda(ancho + 18.0, z=-0.1, arbol=(2.6, 71))
 

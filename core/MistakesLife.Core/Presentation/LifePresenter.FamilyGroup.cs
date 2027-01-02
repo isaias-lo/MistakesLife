@@ -31,7 +31,12 @@ namespace MistakesLife.Core.Presentation
             string text = GroupText(last);
             return new ChatSummaryView(FamilyGroupId, T("ui.grupo.nombre"), string.Empty,
                 Shorten(mine ? text : Text("ui.grupo.de", GroupName(last.AuthorId), text)), mine,
-                WhenLabel(world.Date.WeeksSince(last.Date)), group.Unread, group.Awaiting != null, false);
+                WhenLabel(world.Date.WeeksSince(last.Date)), group.Unread, group.Awaiting != null, false)
+            {
+                IsGroup = true,
+                Pinned = true,
+                GroupFaces = GroupFaceIds(world, player, last.AuthorId),
+            };
         }
 
         /// <summary>El grupo abierto, o null si no hay. Abrirlo no lo marca como leído: para eso, <see cref="ReadFamilyGroup"/>.</summary>

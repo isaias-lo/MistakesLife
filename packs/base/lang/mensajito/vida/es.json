@@ -1,0 +1,23 @@
+{
+  "ui.mensajito.nota_de_voz": "Nota de voz · {0}",
+  "ui.mensajito.foto_con": "Foto · {0}",
+  "ui.mensajito.escribiendo": "escribiendo…",
+  "ui.mensajito.activo": "últ. vez {0}",
+  "ui.mensajito.si_no_contestas": "Si no contestas en {1} semanas, {0} lo nota",
+  "ui.mensajito.sin_cambios": "sin cambios",
+  "ui.mensajito.fijados": "Fijados",
+  "ui.mensajito.filtro.todos": "Todos",
+  "ui.mensajito.filtro.no_leidos": "No leídos · {0}",
+  "ui.mensajito.filtro.no_leidos_cero": "No leídos",
+  "ui.mensajito.filtro.grupos": "Grupos",
+  "ui.mensajito.sin_no_leidos": "Leíste todo. Nadie espera que le contestes.",
+  "ui.mensajito.sin_grupos": "Todavía no estás en ningún grupo.",
+  "ui.mensajito.archivados": "Archivados · {0} chats que ya no escriben",
+  "ui.mensajito.archivados_uno": "Archivados · 1 chat que ya no escribe",
+  "ui.mensajito.archivados.titulo": "Archivados",
+  "ui.mensajito.responde": "Responde",
+  "ui.mensajito.escribe_tu": "Escribe a tu manera…",
+  "ui.mensajito.al_azar": "Al azar",
+  "ui.mensajito.fijar": "Fijar",
+  "ui.mensajito.soltar": "Soltar"
+}

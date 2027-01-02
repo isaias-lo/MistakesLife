@@ -18,6 +18,7 @@ el techo y en la espalda.
 import bpy
 from mathutils import Vector
 
+import arboles
 import barrio as br
 import calle
 import comun as c
@@ -265,7 +266,7 @@ def mall():
     c.uv_plano_arriba(baldosa)
     for x in (-6.0, -2.4, 2.4, 6.0):
         c.caja("Macetero", (x, 0.3, 2.4), (1.4, 0.6, 0.7), _m("macetero_mall", (0.70, 0.69, 0.66), 0.85), bisel=0.02)
-        br.esfera("Arbusto", (x, 0.86, 2.4), 0.48, calle._con_textura("follaje", calle.textura_follaje, 0.9), escala=(1.25, 0.7, 0.6), detalle=1)
+        arboles.arbusto((x, 0.86, 2.4), 0.48, escala=(1.25, 0.7, 0.6), semilla=3)
     for x in (-4.2, 4.2):
         c.caja("Banca de piedra", (x, 0.24, 0.9), (1.8, 0.48, 0.5), _m("macetero_mall", (0.70, 0.69, 0.66), 0.85), bisel=0.02)
     for x in (-7.4, 0.0, 7.4):

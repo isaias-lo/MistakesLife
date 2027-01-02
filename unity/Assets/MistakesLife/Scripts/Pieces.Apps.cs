@@ -694,5 +694,30 @@ namespace MistakesLife.Unity
             image.transform.SetAsFirstSibling();
             return button;
         }
+
+        /// <summary>
+        /// Un fondo con borde de color (una respuesta corta de Mensajito, blanca con borde verde): el borde y
+        /// el relleno con las mismas esquinas, detrás de todo lo que se ponga dentro. Los dos van en hijos que
+        /// el armado no mide, para que las esquinas redondas no le pidan alto de más a la caja.
+        /// </summary>
+        public static Image Bordered(RectTransform rect, Color edge, Color fill, float width = 4f, float roundness = 1f)
+        {
+            Image outer = Layer(rect, "Borde", edge, roundness, 0f);
+            Layer(rect, "Relleno", fill, roundness, width).raycastTarget = false;
+            return outer;
+        }
+
+        private static Image Layer(RectTransform rect, string name, Color color, float roundness, float inset)
+        {
+            RectTransform layer = UiFactory.Child(rect, name);
+            layer.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            UiFactory.Stretch(layer);
+            layer.offsetMin = new Vector2(inset, inset);
+            layer.offsetMax = new Vector2(-inset, -inset);
+            layer.SetSiblingIndex(inset > 0f ? 1 : 0);
+            Image image = UiFactory.RoundedImage(layer.gameObject, color);
+            image.pixelsPerUnitMultiplier = roundness;
+            return image;
+        }
     }
 }

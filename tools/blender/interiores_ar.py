@@ -14,6 +14,7 @@ Lo que las hace porteñas o del conurbano, de verdad y no de adorno:
 Sin amarillo (es del jugador).
 """
 
+import arboles
 import barrio as br
 import comun as c
 import interiores as i
@@ -276,7 +277,7 @@ def dos_ambientes():
     portero_electrico(p["x0"], p["z0"] + 1.8)
     c.caja("Aire acondicionado", (p["x1"] - 1.2, 2.2, p["z1"] - 0.12), (0.8, 0.28, 0.2), _m("split", (0.95, 0.95, 0.94), 0.4), bisel=0.02)
     c.cilindro("Maceta del balcon", (p["lx1"] - 0.4, 0.2, p["z0"] - 0.9), 0.18, 0.4, _m("maceta_terracota", (0.62, 0.38, 0.26), 0.85), lados=14)
-    c.esfera("Arbusto", (p["lx1"] - 0.4, 0.6, p["z0"] - 0.9), 0.26, _m("follaje_terraza", (0.30, 0.46, 0.28), 0.9))
+    arboles.arbusto((p["lx1"] - 0.4, 0.6, p["z0"] - 0.9), 0.26, semilla=6)
     mate(p["x0"] + 1.9, 0.9, p["z1"] - 0.3)
     comedor(p["x0"] + 1.2, p["z0"] + 1.0, sillas=2, largo=0.9, color=(0.30, 0.22, 0.16))
     i._anclas_plano(p, cama_x=p["lx1"] + 1.4, tele_x=p["lx1"] - 0.9, mesa=(-1.6, 0.0, 0.4), sillon=(p["lx1"] - 0.45, 0.0, 0.4),
@@ -305,7 +306,7 @@ def ph():
     piso("Piso del patio", x0, x1, z0 - 2.2, z0 - GROSOR, calcareo, escala=1.4)
     for k, (dx, r) in enumerate(((0.5, 0.2), (1.2, 0.16), (x1 - x0 - 0.6, 0.24))):
         c.cilindro("Maceta del patio", (x0 + dx, 0.2, z0 - 1.8), r, 0.4, _m("maceta_terracota", (0.62, 0.38, 0.26), 0.85), lados=14)
-        c.esfera("Planta del patio", (x0 + dx, 0.55 + r, z0 - 1.8), r + 0.1, _m("follaje_terraza", (0.30, 0.46, 0.28), 0.9))
+        arboles.arbusto((x0 + dx, 0.55 + r, z0 - 1.8), r + 0.1, semilla=7)
     tiro_balanceado("z", x0, 0.8, 1)
     comedor(x0 + 1.5, z0 + 1.5, sillas=4, largo=1.3, color=(0.34, 0.24, 0.16))
     mate(x0 + 1.7, 0.76, z0 + 1.5)
@@ -391,7 +392,7 @@ def ph_reciclado():
         c.caja("Tirante de la pergola", (x0 + 0.2 + k * (lx1 - x0 - 0.4) / 8, 2.62, z0 - 1.4), (0.06, 0.12, 2.3), madera)
     for k, dx in enumerate((x1 - 0.5, x1 - 1.2, x1 - 1.9)):
         c.cilindro("Macetero", (dx, 0.3, z0 - 2.2), 0.22, 0.6, _m("macetero_gris", (0.45, 0.45, 0.44), 0.9), lados=14)
-        c.esfera("Arbusto", (dx, 0.85, z0 - 2.2), 0.32, _m("follaje_terraza", (0.30, 0.46, 0.28), 0.9))
+        arboles.arbusto((dx, 0.85, z0 - 2.2), 0.32, semilla=8)
     parrilla_ladrillo(x1 - 1.4, z0 - 1.0, ancho=1.2)
     c.caja("Isla", (x0 + 2.2, 0.46, z1 - 1.5), (1.8, 0.92, 0.8), _m("puertas_cocina_0.30", (0.30, 0.36, 0.34), 0.5))
     c.caja("Cubierta de la isla", (x0 + 2.2, 0.94, z1 - 1.5), (1.9, 0.04, 0.9), _m("cuarzo", (0.90, 0.90, 0.88), 0.25))

@@ -414,6 +414,10 @@ namespace MistakesLife.Unity
                                         || (renderer.transform.parent != null && renderer.transform.parent.name.StartsWith("gente.cejas", StringComparison.Ordinal));
                                     tinted.SetFloat("_Fine", fine ? 1f : 0f);
                                 }
+                                else if (color.Key == "polera" || color.Key == "pantalon")
+                                {
+                                    Cloth(tinted);
+                                }
                                 else if (color.Key == "piel" && faceSkin != null && InHead(renderer.transform))
                                 {
                                     tinted.mainTexture = faceSkin;
@@ -440,6 +444,25 @@ namespace MistakesLife.Unity
                     renderer.sharedMaterials = materials;
                 }
             }
+        }
+
+        /// <summary>La tela de una prenda: los pliegues que hace tools/blender/ropa.py para esa misma imagen y su tejido.</summary>
+        private static Shader? _cloth;
+
+        private static void Cloth(Material material)
+        {
+            _cloth ??= Resources.Load<Shader>("Shaders/Ropa");
+            Texture? drawing = material.HasProperty("_MainTex") ? material.mainTexture : null;
+            Texture2D? folds = drawing == null ? null : Resources.Load<Texture2D>("Superficies/" + drawing.name);
+            if (_cloth == null || folds == null)
+            {
+                return;
+            }
+
+            material.shader = _cloth;
+            material.SetTexture("_Folds", folds);
+            material.SetTexture("_Weave", Resources.Load<Texture2D>("Superficies/tela"));
+            material.SetFloat("_Glossiness", 0.12f);
         }
 
         private static bool InHead(Transform part) =>
