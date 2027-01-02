@@ -63,7 +63,7 @@ jobs:
           projectPath: unity
           unityVersion: auto
           targetPlatform: StandaloneLinux64
-          buildMethod: MistakesLife.Unity.Editor.SceneCaptures.Capture
+          buildMethod: MistakesLife.Unity.Editor.PhotoTimes.Measure
 
       - uses: game-ci/unity-builder@v4
         if: env.TIENE_LICENCIA == 'true' && steps.primer_intento.outcome == 'failure'
@@ -75,7 +75,7 @@ jobs:
           projectPath: unity
           unityVersion: auto
           targetPlatform: StandaloneLinux64
-          buildMethod: MistakesLife.Unity.Editor.SceneCaptures.Capture
+          buildMethod: MistakesLife.Unity.Editor.PhotoTimes.Measure
 
       - uses: actions/upload-artifact@v4
         if: env.TIENE_LICENCIA == 'true'
