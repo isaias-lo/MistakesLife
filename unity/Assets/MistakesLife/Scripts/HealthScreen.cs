@@ -520,7 +520,6 @@ namespace MistakesLife.Unity
             }
 
             Pieces.Section(_body, presenter.Text("ui.salud.cuidarte"));
-            RectTransform card = Pieces.SoftCard(_body, "Cuidarte");
             foreach (ActionView action in actions)
             {
                 string eventId = action.EventId;
@@ -530,7 +529,7 @@ namespace MistakesLife.Unity
                     gives.Add((action.Note, true));
                 }
 
-                Pieces.DeedRow(card, Icons.Action(action.Icon), action.Label, 0, null, gives, null, () =>
+                Pieces.DeedRow(_body, Icons.Action(action.Icon), action.Label, 0, null, gives, null, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     if (presenter.Session.Request(eventId))
