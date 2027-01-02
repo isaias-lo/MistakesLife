@@ -1628,6 +1628,16 @@ namespace MistakesLife.Core.Game
             return null;
         }
 
+        /// <summary>
+        /// El jugador fija (o suelta) su chat con esa persona: va arriba de la lista de Mensajito.
+        /// No cambia nada de la vida, así que se puede hacer con el tiempo parado.
+        /// </summary>
+        public void PinChat(int otherId, bool pin)
+        {
+            Character other = World.TryGetCharacter(otherId, out Character? found) ? found : throw new InvalidOperationException($"No existe #{otherId}.");
+            ChatPins.Pin(World.Player, other, pin);
+        }
+
         /// <summary>El jugador abre su conversación de Mensajito con esa persona: ve todos sus mensajes.</summary>
         public void ReadChat(int otherId)
         {

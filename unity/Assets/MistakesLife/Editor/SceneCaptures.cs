@@ -761,6 +761,42 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito.png"), phone: PhoneCapture.Chats);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-chat.png"), phone: PhoneCapture.Chat);
 
+            // Mensajito con vida (apps del celular, PR 2; bocetos MensajitoChats y MensajitoChatA): tu mamá
+            // te invita por nota de voz (fijada, espera respuesta) y un amigo te manda una foto desde su casa.
+            MistakesLife.Core.Characters.Character chatter = life.Session.World.Player;
+            if (chatter.Chats != null && chatter.MotherId.HasValue)
+            {
+                MistakesLife.Core.Worlds.World chatWorld = life.Session.World;
+                int mom = chatter.MotherId.Value;
+                MistakesLife.Core.Characters.Character? buddy = MistakesLife.Core.Devices.ChatSystem.PeopleAs(chatWorld, chatter, "amigo").FirstOrDefault(c => c.IsAlive);
+                if (buddy != null)
+                {
+                    chatter.Chats.Receive(buddy.Id, chatWorld.Date, "chat.amigo.juntarse", true);
+                }
+
+                chatter.Chats.Receive(mom, chatWorld.Date, "chat.madre.almuerzo_domingo", true);
+                try
+                {
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito-lista.png"), phone: PhoneCapture.Chats);
+                    Theme.LightMode = false;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito-lista-oscuro.png"), phone: PhoneCapture.Chats);
+                    PhoneScreen.OpenChatForCapture = mom;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito-chat-oscuro.png"), phone: PhoneCapture.Chat);
+                    Theme.LightMode = true;
+                    count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito-chat.png"), phone: PhoneCapture.Chat);
+                    if (buddy != null)
+                    {
+                        PhoneScreen.OpenChatForCapture = buddy.Id;
+                        count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-mensajito-foto.png"), phone: PhoneCapture.Chat);
+                    }
+                }
+                finally
+                {
+                    Theme.LightMode = true;
+                    PhoneScreen.OpenChatForCapture = null;
+                }
+            }
+
             // El celular sobre la escena (D16c): con la cara de tu mamá, que acaba de escribir.
             MistakesLife.Core.Characters.Character phoneOwner = life.Session.World.Player;
             if (phoneOwner.Chats != null && phoneOwner.MotherId.HasValue)
@@ -889,9 +925,8 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-menu-sin-vida.png"), emptyMenu: true, height: SketchHeight);
             count += MenuStore(content, folder, life);
             count += SettingsSheet(content, folder, life);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ajustes-vida.png"), pause: true);
             // Terminar esta vida (21-12-2026): la pregunta antes de terminar, con lo que pasa después.
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ajustes-vida-terminar.png"), pauseEnd: true);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ajustes-vida-terminar.png"), pauseEnd: true, height: SketchHeight);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez.png"), firstTime: 1, height: SketchHeight);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez-edad.png"), firstTime: 2, height: SketchHeight);
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-primera-vez-leer.png"), firstTime: 3, height: SketchHeight);
@@ -4808,22 +4843,29 @@ namespace MistakesLife.Unity.Editor
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-estadistica-salidas.png"), stat: "salud");
             // Los números te cuentan qué pasó: lo que más cambió este mes y en qué se fue la plata, de día y de noche.
             string moved = life.LifeBars().OrderByDescending(b => Mathf.Abs(b.Change)).First().Id;
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-porque.png"), stat: moved);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-porque-plata.png"), bar: "plata");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-porque.png"), stat: moved, height: SketchHeight);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-porque-plata.png"), bar: "plata", height: SketchHeight);
             Theme.LightMode = false;
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tiempo-libre-noche.png"), bar: "tiempo:salir");
             count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ciudad-noche.png"), bar: "ciudad");
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-porque-noche.png"), stat: moved);
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-porque-plata-noche.png"), bar: "plata");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-porque-noche.png"), stat: moved, height: SketchHeight);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-porque-plata-noche.png"), bar: "plata", height: SketchHeight);
             Theme.LightMode = true;
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-historia.png"), story: true);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-historia.png"), story: true, height: SketchHeight);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ajustes-vida.png"), pause: true, height: SketchHeight);
+            Theme.LightMode = false;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-ajustes-vida-noche.png"), pause: true, height: SketchHeight);
+            Theme.LightMode = true;
+            Theme.LightMode = false;
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-tu-historia-noche.png"), story: true, height: SketchHeight);
+            Theme.LightMode = true;
 
             // Dejó pasar una gripe (B3): el aviso puesto, la casa apagada, la cara cansada y en cama. Después sigue sano.
             session.World.Player.Untreated = new MistakesLife.Core.Health.UntreatedIllness("diagnostico.influenza", session.World.Date) { Months = 1 };
             int healthy = session.World.Player.Stats.Health;
             session.World.Player.Stats.Health = 34;
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo.png"));
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo-donde.png"), health: "donde");
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo.png"), height: SketchHeight);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo-donde.png"), health: "donde", height: SketchHeight);
 
             // En una copia de esa vida: la carta que te detiene y, ya atendido, qué tienes y por qué.
             var sick = new LifePresenter(LifeSession.Load(content, session.SaveToText()));
@@ -4836,9 +4878,15 @@ namespace MistakesLife.Unity.Editor
 
             if (sick.Session.Pending?.EventId == stillSick)
             {
-                count += CaptureScreen(content, sick, false, Path.Combine(folder, "pantalla-enfermo-carta.png"));
+                count += CaptureScreen(content, sick, false, Path.Combine(folder, "pantalla-enfermo-carta.png"), height: SketchHeight);
+                Theme.LightMode = false;
+                count += CaptureScreen(content, sick, false, Path.Combine(folder, "pantalla-enfermo-carta-noche.png"), height: SketchHeight);
+                Theme.LightMode = true;
                 sick.Choose(0);
-                count += CaptureScreen(content, sick, false, Path.Combine(folder, "pantalla-enfermo-porque.png"), health: "porque");
+                count += CaptureScreen(content, sick, false, Path.Combine(folder, "pantalla-enfermo-porque.png"), health: "porque", height: SketchHeight);
+                Theme.LightMode = false;
+                count += CaptureScreen(content, sick, false, Path.Combine(folder, "pantalla-enfermo-porque-noche.png"), health: "porque", height: SketchHeight);
+                Theme.LightMode = true;
             }
             else
             {
@@ -4846,7 +4894,8 @@ namespace MistakesLife.Unity.Editor
             }
 
             Theme.LightMode = false;
-            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo-noche.png"));
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo-noche.png"), height: SketchHeight);
+            count += CaptureScreen(content, life, false, Path.Combine(folder, "pantalla-enfermo-donde-noche.png"), health: "donde", height: SketchHeight);
             Theme.LightMode = true;
             session.World.Player.Untreated = null;
             session.World.Player.Stats.Health = healthy;
@@ -4868,13 +4917,16 @@ namespace MistakesLife.Unity.Editor
                     continue;
                 }
 
-                count += CaptureScreen(content, child, false, Path.Combine(folder, file + ".png"), guide: what);
+                count += CaptureScreen(content, child, false, Path.Combine(folder, file + ".png"), guide: what, height: SketchHeight);
                 Theme.LightMode = false;
-                count += CaptureScreen(content, child, false, Path.Combine(folder, file + "-noche.png"), guide: what);
+                count += CaptureScreen(content, child, false, Path.Combine(folder, file + "-noche.png"), guide: what, height: SketchHeight);
                 Theme.LightMode = true;
                 if (age == 14)
                 {
-                    count += CaptureScreen(content, child, false, Path.Combine(folder, "pantalla-guia-gasto.png"), guide: "gasto");
+                    count += CaptureScreen(content, child, false, Path.Combine(folder, "pantalla-guia-gasto.png"), guide: "gasto", height: SketchHeight);
+                    Theme.LightMode = false;
+                    count += CaptureScreen(content, child, false, Path.Combine(folder, "pantalla-guia-gasto-noche.png"), guide: "gasto", height: SketchHeight);
+                    Theme.LightMode = true;
                 }
             }
 

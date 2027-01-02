@@ -35,12 +35,12 @@ namespace MistakesLife.Unity
             foreach (HealthPlaceRowView place in places)
             {
                 HealthPlaceRowView chosen = place;
-                Pieces.EmojiRow(body, place.Shape == "cesfam" ? "🏥" : "🩺", place.Name, place.Line, Theme.Ink, () =>
+                Pieces.EmojiRow(body, place.Shape == "cesfam" ? "🏥" : "🩺", place.Name, place.Wait, Theme.Ink, () =>
                 {
                     Sounds.Play(Sound.PageTurn);
                     CloseSheet();
                     ShowPlace(presenter, chosen.Id);
-                });
+                }, place.Price);
             }
         }
 
@@ -57,9 +57,10 @@ namespace MistakesLife.Unity
             _whyShown = key;
             CloseSheet();
             _photos ??= new HousingPhotos(_studioOwner, RoomView);
-            string? shape = presenter.HealthSection().Places.FirstOrDefault(p => p.CanUse)?.Shape;
-            Texture? room = shape == null ? null : _photos.Get("salida." + shape, "vivienda.casa", "media");
-            _sheet = Pieces.CenterSheet(_parent, "Lo que tienes", consult.Title, consult.Doctor, CloseSheet, out RectTransform body, room);
+            // La foto es la del lugar donde te atendieron; si fue en urgencia, que no está en la lista, va sin foto.
+            HealthPlaceRowView? place = presenter.HealthSection().Places.FirstOrDefault(p => p.Id == consult.PlaceId);
+            Texture? room = place == null ? null : _photos.Get("salida." + place.Shape, "vivienda.casa", "media");
+            _sheet = Pieces.CenterSheet(_parent, "Lo que tienes", consult.Title, consult.Doctor, CloseSheet, out RectTransform body, room, place?.Name);
             _sheet.SetAsLastSibling();
             UiFactory.Label(body, presenter.Text("ui.consulta.segun"), TextSize.Emphasis, Theme.Ink, FontStyles.Bold);
             Pieces.WhyList(body, consult.Causes.Select(c => (c.Text, c.Active)).ToList());
@@ -72,7 +73,7 @@ namespace MistakesLife.Unity
                 {
                     Open(presenter, Page.Consult);
                 }
-            });
+            }, strong: true);
         }
 
         private void CloseSheet()

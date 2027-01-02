@@ -18,6 +18,7 @@ namespace MistakesLife.Unity
         private const string Painted = "pintado";
         private const string Plain = "liso";
         private const string Wood = "madera";
+        private const string Leaves = "ramas";
 
         /// <summary>Con menos color que esto, una madera está pintada de blanco, crema o gris y no muestra la veta.</summary>
         private const float WoodColor = 0.22f;
@@ -29,12 +30,16 @@ namespace MistakesLife.Unity
         private static readonly int Glossiness = Shader.PropertyToID("_Glossiness");
         private static readonly int Metallic = Shader.PropertyToID("_Metallic");
 
-        /// <summary>El material ya vestido de cada material de modelo, para que los objetos iguales lo compartan.</summary>
-        private static readonly Dictionary<Material, Material> Dressed = new Dictionary<Material, Material>();
+        /// <summary>
+        /// El material ya vestido de cada material de modelo, para que los objetos iguales lo compartan. Los muros de
+        /// afuera se ensucian desde el suelo, así que se guardan por la altura del suelo (la calle o un estudio de fotos).
+        /// </summary>
+        private static readonly Dictionary<(Material, int), Material> Dressed = new Dictionary<(Material, int), Material>();
 
         private static Dictionary<string, Kind>? _kinds;
         private static Dictionary<string, Kind>? _byWord;
         private static Shader? _shader;
+        private static Shader? _leafShader;
 
         /// <summary>Viste todos los materiales de un modelo recién puesto.</summary>
         public static void Dress(GameObject placed)
@@ -44,13 +49,14 @@ namespace MistakesLife.Unity
                 return;
             }
 
+            float floor = placed.transform.position.y;
             foreach (Renderer renderer in placed.GetComponentsInChildren<Renderer>(true))
             {
                 Material[] materials = renderer.sharedMaterials;
                 bool changed = false;
                 for (int i = 0; i < materials.Length; i++)
                 {
-                    Material? dressed = materials[i] == null ? null : Dress(materials[i]);
+                    Material? dressed = materials[i] == null ? null : Dress(materials[i], floor);
                     if (dressed != null && dressed != materials[i])
                     {
                         materials[i] = dressed;
@@ -92,25 +98,45 @@ namespace MistakesLife.Unity
             material.SetFloat("_Size", kind.Size);
             material.SetFloat("_Stain", kind.Stain * (drawn ? OverOwnDrawing : 1f));
             material.SetFloat("_Relief", kind.Relief);
+            material.SetFloat("_Dirt", kind.Dirt);
             return material;
         }
 
         private static string FirstWord(string name) => name.ToLowerInvariant().Split('_', '.', ' ')[0];
 
+        /// <summary>Las dos primeras palabras: "muro_block" es de ladrillo aunque un "muro" cualquiera sea liso.</summary>
+        private static string FirstWords(string name)
+        {
+            string[] words = name.ToLowerInvariant().Split('_', '.', ' ');
+            return words.Length < 2 ? words[0] : words[0] + "_" + words[1];
+        }
+
         /// <summary>Si es una madera a la vista, y no una pintada de blanco o gris.</summary>
         private static bool ShowsGrain(Color color) =>
             Mathf.Max(color.r, Mathf.Max(color.g, color.b)) - Mathf.Min(color.r, Mathf.Min(color.g, color.b)) >= WoodColor;
 
-        private static Material Dress(Material original)
+        private static Material Dress(Material original, float floor)
         {
-            if (Dressed.TryGetValue(original, out Material done) && done != null)
+            Kind? kind = KindOf(original);
+            (Material, int) key = (original, kind != null && kind.Dirt > 0f ? Mathf.RoundToInt(floor * 10f) : 0);
+            if (Dressed.TryGetValue(key, out Material done) && done != null)
             {
                 return done;
             }
 
             Material result = original;
-            Kind? kind = KindOf(original);
-            if (kind != null)
+            if (kind != null && kind.Name == Leaves)
+            {
+                if (_leafShader != null)
+                {
+                    result = new Material(_leafShader) { name = original.name, color = original.color, mainTexture = kind.Drawing };
+                    if (!Moves.Enabled)
+                    {
+                        result.SetFloat("_Wind", 0f);
+                    }
+                }
+            }
+            else if (kind != null)
             {
                 bool drawn = original.HasProperty(MainTex) && original.mainTexture != null;
                 // El mismo nombre: "pintura_" sigue sirviendo para pintar casas y autos (Models.Paint).
@@ -124,9 +150,10 @@ namespace MistakesLife.Unity
 
                 float gloss = original.HasProperty(Glossiness) ? original.GetFloat(Glossiness) : 0.3f;
                 Fill(result, kind, gloss, original.HasProperty(Metallic) ? original.GetFloat(Metallic) : 0f, drawn);
+                result.SetFloat("_Floor", floor);
             }
 
-            Dressed[original] = result;
+            Dressed[key] = result;
             return result;
         }
 
@@ -138,7 +165,7 @@ namespace MistakesLife.Unity
                 return null;
             }
 
-            if (!_byWord!.TryGetValue(FirstWord(material.name), out Kind kind))
+            if (!_byWord!.TryGetValue(FirstWords(material.name), out Kind kind) && !_byWord.TryGetValue(FirstWord(material.name), out kind))
             {
                 kind = _kinds![Painted];
             }
@@ -165,6 +192,7 @@ namespace MistakesLife.Unity
                 _kinds = new Dictionary<string, Kind>();
                 _byWord = new Dictionary<string, Kind>();
                 _shader = Resources.Load<Shader>("Shaders/Superficie");
+                _leafShader = Resources.Load<Shader>("Shaders/Hojas");
                 TextAsset? list = Resources.Load<TextAsset>(Folder + "nombres");
                 foreach (string line in (list != null ? list.text : string.Empty).Split('\n'))
                 {
@@ -177,7 +205,7 @@ namespace MistakesLife.Unity
 
                     string name = line.Substring(0, equals).Trim();
                     string[] numbers = line.Substring(equals + 1, colon - equals - 1).Split(',');
-                    var kind = new Kind(name, Resources.Load<Texture2D>(Folder + name), Number(numbers[0]), Number(numbers[1]), Number(numbers[2]));
+                    var kind = new Kind(name, Resources.Load<Texture2D>(Folder + name), Number(numbers[0]), Number(numbers[1]), Number(numbers[2]), numbers.Length > 3 ? Number(numbers[3]) : 0f);
                     _kinds[name] = kind;
                     foreach (string word in line.Substring(colon + 1).Split(new[] { ' ', '\r' }, StringSplitOptions.RemoveEmptyEntries))
                     {
@@ -193,13 +221,14 @@ namespace MistakesLife.Unity
 
         private sealed class Kind
         {
-            public Kind(string name, Texture2D? drawing, float size, float stain, float relief)
+            public Kind(string name, Texture2D? drawing, float size, float stain, float relief, float dirt)
             {
                 Name = name;
                 Drawing = drawing;
                 Size = size;
                 Stain = stain;
                 Relief = relief;
+                Dirt = dirt;
             }
 
             public string Name { get; }
@@ -212,6 +241,9 @@ namespace MistakesLife.Unity
             public float Stain { get; }
 
             public float Relief { get; }
+
+            /// <summary>Cuánto se ensucia de lluvia y polvo: solo los muros de afuera.</summary>
+            public float Dirt { get; }
         }
     }
 }

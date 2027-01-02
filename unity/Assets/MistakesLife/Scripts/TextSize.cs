@@ -43,6 +43,9 @@ namespace MistakesLife.Unity
         /// <summary>Un monto grande que es lo principal de la pantalla (el saldo de tu cuenta).</summary>
         public const int Amount = 74;
 
+        /// <summary>El signo de un botón redondo (la × de cerrar, la flecha de volver).</summary>
+        public const int RoundMark = 84;
+
         /// <summary>El nombre del juego en el menú de inicio.</summary>
         public const int Cover = 84;
 

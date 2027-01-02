@@ -114,7 +114,7 @@ namespace MistakesLife.Unity
             {
                 Sounds.Play(Sound.PencilTap);
                 CloseGuideLayer(ref _spentLayer);
-            });
+            }, strong: true);
         }
 
         /// <summary>Lo que pasó se abre después de contar el gasto: esta tarjeta vuelve a quedar encima.</summary>

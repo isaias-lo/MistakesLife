@@ -179,5 +179,41 @@ namespace MistakesLife.Unity
                 _pinBar.gameObject.SetActive(false);
             }
         }
+
+        /// <summary>Tu burbuja en el grupo de la familia (los colores de antes del rediseño de Mensajito).</summary>
+        private void Bubble(ChatBubbleView message)
+        {
+            RectTransform row = UiFactory.Child(_body, message.FromPlayer ? "Mensaje tuyo" : "Mensaje");
+            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = 0;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+
+            // El hueco del otro lado: la burbuja crece con el texto hasta dejarle ese mínimo.
+            if (message.FromPlayer)
+            {
+                Gap(row);
+            }
+
+            RectTransform bubble = UiFactory.Column(row, "Burbuja", 20, 0, message.FromPlayer ? Theme.BubbleMine : Theme.BubbleTheirs);
+            bubble.GetComponent<Image>().pixelsPerUnitMultiplier = 1.4f;
+            bubble.gameObject.AddComponent<LayoutElement>().flexibleWidth = 0;
+            TextMeshProUGUI text = UiFactory.Label(bubble, message.Text, TextSize.Body, Theme.PaperInk);
+            text.textWrappingMode = TextWrappingModes.Normal;
+
+            // Idea 56 (D8-E2c): el comprobante de la transferencia, como foto pegada al mensaje.
+            if (message.Receipt != null && _presenter != null)
+            {
+                bubble.GetComponent<VerticalLayoutGroup>().spacing = 12;
+                Pieces.TransferSlip(bubble, _presenter.Text("ui.chat.comprobante"), message.Receipt.Amount, message.Receipt.Detail);
+            }
+
+            if (!message.FromPlayer)
+            {
+                Gap(row);
+            }
+        }
     }
 }

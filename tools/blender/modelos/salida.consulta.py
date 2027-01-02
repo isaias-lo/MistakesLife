@@ -5,6 +5,7 @@ Salud en la pared, la camilla de cuero sintético con su papel, el biombo, un es
 y el estetoscopio, una planta y la ventana con persiana.
 """
 
+import arboles
 import barrio as b
 
 PISO = (0.70, 0.62, 0.52)
@@ -56,5 +57,5 @@ def armar():
         b.caja("Lama de la persiana", (2.2, 2.05 - i * 0.11, 2.71), (1.2, 0.03, 0.01), (0.92, 0.92, 0.90))
     b.cilindro("Macetero", (3.0, 0.25, 2.3), 0.2, 0.5, (0.85, 0.83, 0.78), lados=16)
     for dx, dy in ((0, 0.75), (0.1, 0.95), (-0.08, 1.05)):
-        b.esfera("Planta", (3.0 + dx, dy, 2.3), 0.26, b.mat("Planta", b.HOJAS[1], 0.9), detalle=1)
+        arboles.arbusto((3.0 + dx, dy, 2.3), 0.26, semilla=14)
     b.lampara_colgante((-1.2, 2.2, 2.0), color_luz=(0.98, 0.94, 0.86), largo=0.5)

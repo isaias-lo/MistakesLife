@@ -74,7 +74,7 @@ namespace MistakesLife.Core.Presentation
             "ui.dinero.salio", "ui.dinero.mes_en_sueldo", "ui.dinero.porcentaje", "ui.dinero.porcentaje.poco", "ui.dinero.debes", "ui.dinero.atrasada",
             "ui.cosas.tu_gente", "ui.cosas.volver", "ui.vista.girar",
             "ui.boton.vivir_mes", "ui.principal.quien", "ui.noticia.leer", "ui.noticia.ver", "ui.enfermo.mes", "ui.enfermo.meses", "ui.enfermo.grave", "ui.enfermo.ir", "ui.enfermo.titulo", "ui.enfermo.donde", "ui.lugar.cama", "ui.consulta.etiqueta", "ui.consulta.segun", "ui.consulta.tratar", "ui.consulta.entendido", "ui.ajustes.titulo", "ui.ajustes.salir", "ui.ajustes.salir_linea", "ui.ajustes.mas",
-            "ui.ajustes.mas_linea", "ui.ajustes.terminar_linea", "ui.porque.plata.abrir", "ui.guia.gasto", "ui.guia.gasto.linea", "ui.guia.cerrar", "ui.guia.entendido",
+            "ui.ajustes.mas_linea", "ui.ajustes.si", "ui.ajustes.no", "ui.ajustes.terminar_linea", "ui.porque.plata.abrir", "ui.guia.gasto", "ui.guia.gasto.linea", "ui.guia.cerrar", "ui.guia.entendido",
             "ui.barra.corta.felicidad", "ui.barra.corta.salud", "ui.barra.corta.inteligencia", "ui.barra.corta.apariencia", "ui.barra.corta.energia",
             "ui.origen.titulo", "ui.origen.elegiste",
             "ui.pasado.confirmar", "ui.pasado.confirmar_ultima", "ui.pasado.confirmar_si", "ui.pasado.confirmar_no",
@@ -6080,7 +6080,8 @@ namespace MistakesLife.Core.Presentation
                 string line = canUse
                     ? PriceFrom(place) + " · " + WaitLabel(place.WaitWeeks)
                     : T("ui.salud.lugar.no_tu_prevision");
-                places.Add(new HealthPlaceRowView(place.Id, T(place.Id), place.Shape, line, canUse));
+                places.Add(new HealthPlaceRowView(place.Id, T(place.Id), place.Shape, line, canUse,
+                    canUse ? PriceFrom(place) : string.Empty, canUse ? WaitLabel(place.WaitWeeks) : string.Empty));
             }
 
             int diagnoses = Health.MedicalRecordRules.Diagnoses(content, player, world.Date).Count;
@@ -6271,16 +6272,21 @@ namespace MistakesLife.Core.Presentation
                 }
 
                 Devices.ChatMessage last = chat.Messages[chat.Messages.Count - 1];
+                bool pinned = Devices.ChatPins.IsPinned(player, other);
                 views.Add(new ChatSummaryView(
                     other.Id,
                     ContactName(player, other),
                     ContactRelation(player, other),
-                    Shorten(ChatText(player, chat.OtherId, last)),
+                    Shorten(ChatPreview(player, chat.OtherId, last)),
                     last.FromPlayer,
                     WhenLabel(Session.World.Date.WeeksSince(last.Date)),
                     chat.Unread,
                     chat.AwaitingReply != null,
-                    other.Sex == Sex.Female));
+                    other.Sex == Sex.Female)
+                {
+                    Pinned = pinned,
+                    Archived = !pinned && chat.Unread == 0 && chat.AwaitingReply == null && Session.World.Date.WeeksSince(last.Date) > ChatArchiveWeeks,
+                });
             }
 
             return views;
@@ -6314,11 +6320,9 @@ namespace MistakesLife.Core.Presentation
                 return null;
             }
 
-            var bubbles = (chat?.Messages ?? (IReadOnlyList<Devices.ChatMessage>)Array.Empty<Devices.ChatMessage>())
-                .Select(m => new ChatBubbleView(ChatText(player, otherId, m), m.FromPlayer, WhenLabel(Session.World.Date.WeeksSince(m.Date)))
-                {
-                    Receipt = m.FromPlayer ? null : ChatReceipt(player, m),
-                })
+            IReadOnlyList<Devices.ChatMessage> messages = chat?.Messages ?? (IReadOnlyList<Devices.ChatMessage>)Array.Empty<Devices.ChatMessage>();
+            var bubbles = messages
+                .Select((m, i) => ChatBubble(player, other, m, messages, i))
                 .ToList();
             ChatDefinition? awaiting = chat?.AwaitingReply == null ? null : Session.Content.Chat(chat.AwaitingReply);
             bool eventFirst = Session.Pending != null;
@@ -6332,9 +6336,11 @@ namespace MistakesLife.Core.Presentation
             bool wrote = last != null && last.FromPlayer && Session.Content.ChatOpener(last.TextKey) != null;
             bool waitingAnswer = wrote && chat!.PlayerWrote != null;
             bool leftOnRead = wrote && chat!.PlayerWrote == null;
-            return new ChatView(other.Id, ContactName(player, other), ContactRelation(player, other), other.Sex == Sex.Female, bubbles, replies,
+            var view = new ChatView(other.Id, ContactName(player, other), ContactRelation(player, other), other.Sex == Sex.Female, bubbles, replies,
                 eventFirst && (awaiting != null || Devices.ChatSystem.OpenersFor(Session.World, Session.Content, player, other).Count > 0),
                 openers, waitingAnswer, leftOnRead);
+            FillChatLife(view, player, other, chat, replies.Count == 0 ? null : awaiting, waitingAnswer);
+            return view;
         }
 
         /// <summary>El jugador abre la conversación: ve todos los mensajes.</summary>

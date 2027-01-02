@@ -82,7 +82,7 @@ namespace MistakesLife.Unity
             }
 
             RectTransform sound = Pieces.EmojiRow(body, "🔊", presenter.Text("ui.pausa.sonido"), null, Theme.Ink, null);
-            Pieces.WordSwitch(sound, Settings.SoundOn, presenter.Text(Settings.SoundOn ? "ui.config.si" : "ui.config.no"), on =>
+            Pieces.WordSwitch(sound, Settings.SoundOn, presenter.Text(Settings.SoundOn ? "ui.ajustes.si" : "ui.ajustes.no"), on =>
             {
                 Settings.SoundOn = on;
                 Sounds.Play(Sound.PencilTap);

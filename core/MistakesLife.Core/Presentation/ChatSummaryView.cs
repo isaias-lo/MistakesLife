@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace MistakesLife.Core.Presentation
 {
     /// <summary>
@@ -42,5 +44,17 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Para el color de su foto de perfil.</summary>
         public bool IsFemale { get; }
+
+        /// <summary>Si va arriba, en "Fijados".</summary>
+        public bool Pinned { get; internal set; }
+
+        /// <summary>Si va en "Archivados": nadie escribe hace más de un año y no hay nada sin leer.</summary>
+        public bool Archived { get; internal set; }
+
+        /// <summary>Si es un grupo (el de tu familia): su foto son dos caras.</summary>
+        public bool IsGroup { get; internal set; }
+
+        /// <summary>Con un grupo, las dos personas de su foto (la última que escribió primero).</summary>
+        public IReadOnlyList<int> GroupFaces { get; internal set; } = new List<int>();
     }
 }

@@ -1,6 +1,7 @@
 # De qué está hecho cada material de los modelos de Blender (tarea D16b, texturas).
 # Lo leen el juego (Surfaces.cs) y la vista previa de Blender (tools/blender/superficies.py).
-# Cada línea: superficie = tamaño del dibujo en metros, fuerza de las manchas, fuerza del relieve : comienzos de nombre.
+# Cada línea: superficie = tamaño del dibujo en metros, fuerza de las manchas, fuerza del relieve y, si es de afuera, cuánto se ensucia : comienzos de nombre.
+# Un comienzo puede ser de dos palabras (muro_block): manda sobre el de una (muro).
 # Si el material ya trae su propio dibujo (una textura), las manchas se ponen a la mitad. Una madera pintada de
 # blanco o gris no muestra la veta: cuenta como "pintado".
 # Un material que no está aquí queda como "pintado". Los de "liso" no llevan dibujo (vidrio, pantallas, papeles, fotos, gente).
@@ -10,7 +11,11 @@ cuero = 0.14, 0.18, 0.7 : cuero zapatilla suela goma neumatico rueda parche corr
 muro = 1.8, 0.06, 0.13 : muro tabique pilar losa techo cielo fachada pintura revoque estuco medianera medianero torre edificio monoblock blocks porton cornisa alero revestimiento interior corredor panel fondo cuadrille
 hormigon = 1.6, 0.16, 0.3 : hormigon cemento radier vereda solera zocalo piedra granito marmol cuarzo loza adoquin baldosa calcareo explanada escalera peldano rampa junta canto laja asfalto avenida calle macetero maceta greda ladrillo tejas parque
 metal = 0.5, 0.12, 0.1 : fierro acero aluminio metal bronce cromo zinc manilla manija tirador perfil baranda barra poste riel gancho cadena llave refrigerador cocina estufa hervidor pava olla lata tanque cano rejilla ventilador lavadora hierro cable antena carretilla bici basurero carrocera
-tierra = 1.5, 0.22, 0.3 : tierra suelo arena maicillo pasto polvo yerba cafe carbon hollin cordillera llanura terraza
+tierra = 1.5, 0.22, 0.3 : tierra suelo arena maicillo polvo yerba cafe carbon hollin cordillera llanura terraza
+pasto = 1.7, 0.42, 0.45 : pasto
+estuco = 1.4, 0.16, 0.25, 0.85 : pintura_casa muro_pareada muro_casa muro_blanco muro_villa muro_torre torre_blanca revoque_ph revoque_casa blanco_ph casa_vecina fachada_dos fachada_tres medianera muro_colegio muro_almacen muro_kiosco muro_super
+ladrillo = 1.28, 0.55, 0.6, 0.75 : muro_block
+ramas = 1, 0, 0 : ramas
 planta = 0.25, 0.34, 0.6 : follaje hojas hoja planta helecho seto arbusto tallo jardinera arboles lechuga
 pintado = 1.1, 0.05, 0.08 : loza losa ceramica porcelanato azulejo mosaico marmol cuarzo plastico
 liso = 1, 0, 0 : vidrio cristal espejo pantalla luz luces foco bombilla farol llama brasas agua foto letrero aviso avisos afiche cartel carta papel papeles pagare contrato cuenta cuentas boleta sobre sello timbre folleto facsimil libreta cuaderno cuadernos agenda titulo certificado diploma resultados receta comprobante licencia mapa plano senal post postal etiqueta marca patente billete tarjeta pizarra dibujo calendario ecografia portarretrato retrato ojos boca iris esclera piel pelo pestanas polera pantalon zapatos numero dial reloj esfera hielo credencial escrito linea punta relieve chanchito nariz

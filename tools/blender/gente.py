@@ -35,9 +35,11 @@ import numpy as np
 
 import comun as c
 import humano as h
+import ropa
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 TEXTURAS = os.path.normpath(os.path.join(AQUI, "..", "..", "unity", "Assets", "MistakesLife", "Resources", "Modelos", "Texturas"))
+SUPERFICIES = os.path.normpath(os.path.join(TEXTURAS, "..", "..", "Superficies"))
 
 CABEZON = 1.13       # cuánto más grande que la real es la cabeza
 ALTO_ADULTO = 1.70   # estatura de los cuerpos
@@ -196,10 +198,10 @@ def _achicar(pix, veces):
     return pix[:a // veces * veces, :b // veces * veces].reshape(a // veces, veces, b // veces, veces, n).mean((1, 3))
 
 
-def _guardar(nombre, pix, jpg=False):
-    """Deja la textura en Modelos/Texturas y la carga desde ahí (varias piezas usan la misma)."""
-    ruta = os.path.join(TEXTURAS, nombre + (".jpg" if jpg else ".png"))
-    if not os.path.exists(ruta) or nombre not in _hechas:
+def _guardar(nombre, pix, jpg=False, carpeta=None):
+    """Deja la textura en Modelos/Texturas (o en otra carpeta) y la carga desde ahí (varias piezas usan la misma)."""
+    ruta = os.path.join(carpeta or TEXTURAS, nombre + (".jpg" if jpg else ".png"))
+    if not os.path.exists(ruta) or ruta not in _hechas:
         pix = np.clip(pix, 0, 1).astype(np.float32)
         if pix.shape[2] == 3:
             pix = np.concatenate([pix, np.ones(pix.shape[:2] + (1,), np.float32)], 2)
@@ -209,7 +211,7 @@ def _guardar(nombre, pix, jpg=False):
         img.filepath_raw = ruta
         img.save(quality=88) if jpg else img.save()
         bpy.data.images.remove(img)
-        _hechas.add(nombre)
+        _hechas.add(ruta)
     return bpy.data.images.load(ruta, check_existing=True)
 
 
@@ -740,22 +742,20 @@ CERRADA = ((42, 58, 34), (16, 14, 20))
 
 
 def _tela(d):
-    """La ropa en gris claro: la polera lisa (sin el dibujo que trae) y el pantalón con sus costuras, su desgaste
-    y la sombra de sus pliegues."""
-    nombre = "gente.ropa_" + d["ropa"].rsplit("_", 1)[1] + ("_mujer" if "female" in d["ropa"] else "")
-    pix = _achicar(_leer(d["ropa"] + "_dye"), 1)[..., :3].mean(2)
+    """La ropa en gris claro, con sus costuras y su desgaste (Modelos/Texturas), y el relieve de sus pliegues
+    (Superficies, para Ropa.shader). Ver ropa.py."""
+    mujer = "female" in d["ropa"]
+    nombre = "gente.ropa_" + d["ropa"].rsplit("_", 1)[1] + ("_mujer" if mujer else "")
+    pix = _leer(d["ropa"] + "_dye")[..., :3].mean(2)
     n = pix.shape[0]
     normal = _leer(d["ropa"] + "_normal")
     normal = _achicar(normal, normal.shape[0] // n)
-    # Los pliegues: lo que mira hacia abajo queda en sombra, como con la luz de la pieza.
-    luz = 1 + 0.55 * (normal[..., 1] - 0.5) + 0.25 * (normal[..., 0] - 0.5) - 0.35 * (1 - np.clip(normal[..., 2], 0, 1))
     v = (np.arange(n) + 0.5) / n
     # En la textura el pantalón va abajo; en la de mujer, las mangas van a su derecha.
-    es_pantalon = (v < 0.60)[:, None] & ((v < 0.78) if "female" in d["ropa"] else (v < 2))[None, :]
-    pantalon = np.clip(pix / np.percentile(pix[: n // 2], 80), 0.35, 1.12) * luz * 0.86
-    polera = 0.90 + c._ruido(n, n, 256, 31) * 0.05
-    q = np.where(es_pantalon, pantalon, polera)
-    return _guardar(nombre, np.dstack([q] * 3), jpg=True)
+    es_pantalon = (v < (0.573 if mujer else 0.60))[:, None] & ((v < 0.735) if mujer else (v < 2))[None, :]
+    color, relieve = ropa.vestir(pix[::-1], normal[::-1], es_pantalon[::-1], "mujer" if mujer else "hombre")
+    _guardar(nombre, _achicar(relieve[::-1], 2), carpeta=SUPERFICIES)
+    return _guardar(nombre, np.dstack([color[::-1]] * 3), jpg=True)
 
 
 def _zapatos(d):
