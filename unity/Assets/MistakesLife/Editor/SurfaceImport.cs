@@ -22,7 +22,11 @@ namespace MistakesLife.Unity.Editor
             importer.sRGBTexture = false;
             importer.wrapMode = TextureWrapMode.Repeat;
             importer.mipmapEnabled = true;
-            importer.anisoLevel = 4;
+            // El filtro para lo que se mira de lado sirve en pisos y muros, que usan el lugar y no las coordenadas del
+            // modelo. En la ropa y las hojas no: donde esas coordenadas saltan, el dibujo por programa de GitHub (sin
+            // tarjeta gráfica) recorría la imagen entera por cada punto y una foto carnet demoraba más de 7 minutos.
+            bool byModel = assetPath.Contains("/gente.") || assetPath.EndsWith("/tela.png") || assetPath.EndsWith("/ramas.png");
+            importer.anisoLevel = byModel ? 1 : 4;
             if (assetPath.EndsWith("/ramas.png"))
             {
                 // Las hojas sí son color, no se repiten y de lejos no deben ralearse.
