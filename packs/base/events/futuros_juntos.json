@@ -5,6 +5,7 @@
     "con": "amigo",
     "a_pedido": {
       "texto": "accion.persona.recomendar",
+      "icono": "pega",
       "por_ano": "0.08 + jugador.amabilidad / 1000"
     },
     "condiciones": "jugador.tiene_equipo && !jugador.renuncio && persona.edad >= 18 && persona.edad <= 60 && !persona.en_tu_equipo",
@@ -44,6 +45,7 @@
     "con": "colega",
     "a_pedido": {
       "texto": "accion.persona.recomendar",
+      "icono": "pega",
       "por_ano": "0.05"
     },
     "condiciones": "jugador.tiene_equipo && !jugador.renuncio && persona.edad >= 18 && persona.edad <= 60 && !persona.en_tu_equipo",
@@ -166,6 +168,7 @@
     "lugar": "lugar.casa",
     "a_pedido": {
       "texto": "accion.persona.vivir_juntos",
+      "icono": "casa",
       "por_ano": "0.06 + jugador.extraversion / 1000"
     },
     "condiciones": "jugador.cabe_roomie && !persona.vive_contigo && !jugador.vive_con_pareja && persona.edad >= 18",
@@ -310,6 +313,7 @@
     "lugar": "lugar.casa",
     "a_pedido": {
       "texto": "accion.persona.dejar_de_vivir_juntos",
+      "icono": "viaje",
       "por_ano": "0.12 + jugador.neuroticismo / 1000"
     },
     "condiciones": "jugador.comparte_arriendo",

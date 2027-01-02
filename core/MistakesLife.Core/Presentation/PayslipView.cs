@@ -9,14 +9,14 @@ namespace MistakesLife.Core.Presentation
     /// </summary>
     public sealed class PayslipView
     {
-        public PayslipView(string title, string heading, string grossLabel, IReadOnlyList<MoneyLineView> lines, string netLabel, string daysNote)
+        public PayslipView(string title, string heading, string grossLabel, IReadOnlyList<MoneyLineView> lines, string netLabel, string discountsNote)
         {
             Title = title;
             Heading = heading;
             GrossLabel = grossLabel;
             Lines = lines;
             NetLabel = netLabel;
-            DaysNote = daysNote;
+            DiscountsNote = discountsNote;
         }
 
         /// <summary>"Liquidación de sueldo".</summary>
@@ -34,8 +34,8 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Lo que te depositan: "$1.316.250".</summary>
         public string NetLabel { get; }
 
-        /// <summary>Cuánto se llevan los descuentos: "Los descuentos son 6 días de tu sueldo".</summary>
-        public string DaysNote { get; }
+        /// <summary>Cuánto se llevan los descuentos: "Los descuentos son el 18 % de tu sueldo bruto".</summary>
+        public string DiscountsNote { get; }
 
         /// <summary>"Tu sueldo en Chile"; vacío si el país no tiene sus tramos de ingresos.</summary>
         public string CountryTitle { get; set; } = string.Empty;

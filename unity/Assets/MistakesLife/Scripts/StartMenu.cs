@@ -114,9 +114,9 @@ namespace MistakesLife.Unity
             if (life == null)
             {
                 _layer = UiFactory.Overlay(_parent, "Portada", Theme.Brand);
-                Pieces.SplitCover(_layer, Pieces.CoverCut, first, second);
+                Pieces.SplitCover(_layer, Pieces.CoverCutMenu, first, second);
                 RectTransform card = Pieces.CoverCard(_layer);
-                Pieces.Button(card, Text("ui.inicio.nacer"), ButtonKind.Primary, ShowBirths);
+                Pieces.CoverButton(card, Text("ui.inicio.nacer"), true, ShowBirths, true);
                 Doors(card);
                 Pieces.CoverMusic(_layer);
                 return;
@@ -126,12 +126,12 @@ namespace MistakesLife.Unity
             Texture? face = CoverFace?.Invoke(life);
             (RectTransform sheet, RectTransform hole) = Pieces.HomeCover(_layer, first, second, face, life.Who, IsNight());
             UiFactory.Label(sheet, life.Headline, TextSize.Amount, Theme.Ink, FontStyles.Normal, Face.Title);
-            Pieces.Button(sheet, Text("ui.inicio.seguir"), ButtonKind.Primary, () =>
+            Pieces.CoverButton(sheet, Text("ui.inicio.seguir"), true, () =>
             {
                 Close();
                 ContinueChosen?.Invoke();
-            });
-            Pieces.Button(sheet, Text("ui.inicio.nacer_de_nuevo"), ButtonKind.Secondary, ShowReplaceWarning);
+            }, true);
+            Pieces.CoverButton(sheet, Text("ui.inicio.nacer_de_nuevo"), false, ShowReplaceWarning);
             Doors(sheet);
             Pieces.CoverMusic(_layer);
             HomeShown?.Invoke(_layer, hole);

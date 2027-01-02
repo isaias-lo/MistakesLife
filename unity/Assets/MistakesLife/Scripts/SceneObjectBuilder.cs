@@ -26,8 +26,27 @@ namespace MistakesLife.Unity
                 string? anchor = AnchorOf(id);
                 if (anchor != null)
                 {
-                    PlaceObject(kit, anchors[anchor], id, home.BankId);
+                    GameObject placed = PlaceObject(kit, anchors[anchor], id, home.BankId);
+                    if (id == Nightstand && home.HasKitchen)
+                    {
+                        ClearOfKitchen(placed.transform, anchors);
+                    }
                 }
+            }
+        }
+
+        private const string Nightstand = "escena.casa.licencia_reposo";
+
+        /// <summary>
+        /// En las casas chicas la cocina queda pegada a la cabecera: ahí el velador se corre hacia los pies de la
+        /// cama, para que no atraviese el mueble.
+        /// </summary>
+        private static void ClearOfKitchen(Transform nightstand, Anchors anchors)
+        {
+            Vector3 gap = anchors["ancla.cocina"].position - (anchors["ancla.cama"].position + new Vector3(1.36f, 0f, 0.72f));
+            if (Mathf.Abs(gap.x) < 0.70f && Mathf.Abs(gap.z) < 0.50f)
+            {
+                nightstand.localPosition += new Vector3(0f, 0f, -0.55f);
             }
         }
 

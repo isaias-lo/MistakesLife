@@ -72,7 +72,7 @@ namespace MistakesLife.Unity
         }
 
         /// <summary>
-        /// Una persona para elegir: su cara (o un dibujo, si es sin nadie) y su nombre. La elegida va en amarillo y con
+        /// Una persona para elegir: su cara (o un dibujo, si es sin nadie) y su nombre. La elegida va con borde grueso y con
         /// su marca, para que se note sin depender del color.
         /// </summary>
         public static RectTransform PickTile(Transform parent, Texture? face, string name, bool chosen, UnityAction onClick)
@@ -85,13 +85,14 @@ namespace MistakesLife.Unity
             LayoutElement width = tile.gameObject.AddComponent<LayoutElement>();
             width.minWidth = width.preferredWidth = 0f;
             width.flexibleWidth = 1f;
-            Image back = Soft(tile.gameObject, chosen ? Theme.Accent : Theme.Option, 36f);
+            Image back = chosen ? Framed(tile.gameObject, Theme.LetterChosen, Theme.Background, 36f, 6f)
+                : Framed(tile.gameObject, Theme.Rule, Theme.Card, 36f);
             if (face != null)
             {
                 FaceShape(tile, face, 104f);
             }
 
-            TextMeshProUGUI label = UiFactory.Label(tile, chosen ? "✓ " + name : name, TextSize.Note, chosen ? Theme.AccentText : Theme.Ink, FontStyles.Bold);
+            TextMeshProUGUI label = UiFactory.Label(tile, chosen ? "✓ " + name : name, TextSize.Note, Theme.Ink, FontStyles.Bold);
             OneLineCentered(label);
             Touch(tile, back, onClick);
             return tile;
@@ -181,7 +182,9 @@ namespace MistakesLife.Unity
             room.minWidth = 0f;
             room.flexibleWidth = 1f;
             UiFactory.Label(text, subject, TextSize.Body, Theme.PaperInk, FontStyles.Bold);
-            if (marks.Count > 0)
+            // Pocas notas caben al lado, como en el boceto; con más, van debajo del ramo.
+            bool beside = marks.Count <= (failing ? 2 : 3);
+            if (marks.Count > 0 && !beside)
             {
                 UiFactory.Label(text, string.Join("   ", marks), TextSize.Note, Theme.PaperMutedInk, FontStyles.Normal, Face.Mono);
             }
@@ -193,6 +196,11 @@ namespace MistakesLife.Unity
                 space.minWidth = space.preferredWidth = 270f;
                 space.minHeight = 70f;
                 Stamp(place, stamp, new Vector2(0.5f, 0.5f), Vector2.zero, Theme.BadPaperInk, Theme.Paper, Face.Mono);
+            }
+
+            if (marks.Count > 0 && beside)
+            {
+                KeepWhole(UiFactory.Label(line, string.Join(" ", marks), TextSize.Body, Theme.PaperInk, FontStyles.Normal, Face.Mono));
             }
 
             if (average.Length > 0)

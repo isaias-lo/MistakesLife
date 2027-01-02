@@ -677,5 +677,22 @@ namespace MistakesLife.Unity
             frame.color = color;
             frame.raycastTarget = false;
         }
+
+        /// <summary>
+        /// Acciones con íconos (regla de Isaias del 27-12-2026: "que no solo quede como una acción de texto"):
+        /// pone el ícono a la izquierda del texto de un botón hecho con <see cref="UiFactory.MakeButton(Transform, string, Color, Color, UnityAction)"/>,
+        /// del mismo color que su texto, y los deja juntos al centro.
+        /// </summary>
+        public static Button WithIcon(Button button, string icon)
+        {
+            HorizontalLayoutGroup layout = button.GetComponent<HorizontalLayoutGroup>();
+            layout.childForceExpandWidth = false;
+            layout.spacing = 14;
+            TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>();
+            float size = Mathf.Round(label.fontSize * 1.25f);
+            Image image = Icons.Place(button.transform, icon, size, label.color);
+            image.transform.SetAsFirstSibling();
+            return button;
+        }
     }
 }

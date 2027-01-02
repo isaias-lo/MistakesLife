@@ -28,6 +28,12 @@ namespace MistakesLife.Unity
         /// <summary>Títulos de una tarjeta o de una parte de la pantalla.</summary>
         public const int Title = 52;
 
+        /// <summary>El nombre de una fila que se toca o se cambia, y los timbres grandes (18 puntos en los bocetos).</summary>
+        public const int Row = 50;
+
+        /// <summary>La frase que acompaña a un título grande (20 puntos en los bocetos).</summary>
+        public const int Lead = 55;
+
         /// <summary>Títulos grandes: el nombre de una persona en su ficha, tu plata en la cabecera.</summary>
         public const int BigTitle = 58;
 
@@ -37,6 +43,9 @@ namespace MistakesLife.Unity
         /// <summary>Un monto grande que es lo principal de la pantalla (el saldo de tu cuenta).</summary>
         public const int Amount = 74;
 
+        /// <summary>El signo de un botón redondo (la × de cerrar, la flecha de volver).</summary>
+        public const int RoundMark = 84;
+
         /// <summary>El nombre del juego en el menú de inicio.</summary>
         public const int Cover = 84;
 
@@ -44,10 +53,13 @@ namespace MistakesLife.Unity
         public const int Score = 110;
 
         /// <summary>La edad de un momento de Tus 17 años: lo primero que se lee en la pantalla.</summary>
-        public const int Age = 250;
+        public const int Age = 288;
 
         /// <summary>El nombre del juego en la portada.</summary>
-        public const int Logo = 150;
+        public const int Logo = 160;
+
+        /// <summary>El mismo nombre cuando la tarjeta de abajo es alta y le deja menos lugar.</summary>
+        public const int LogoSmall = 128;
 
         /// <summary>La letra a mano del cuaderno donde estudias (lo que se anota encima: marcas y explicaciones).</summary>
         public const int Handwriting = 46;

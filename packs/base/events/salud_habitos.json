@@ -117,6 +117,7 @@
     "lugar": "lugar.casa",
     "a_pedido": {
       "texto": "accion.cuidarte.dejar_fumar",
+      "icono": "sin_cigarro",
       "por_ano": "0.15 + jugador.responsabilidad / 400"
     },
     "condiciones": "jugador.tiene('fuma')",

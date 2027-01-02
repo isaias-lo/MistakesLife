@@ -71,10 +71,10 @@ namespace MistakesLife.Core.Presentation
             "ui.boton.menu", "ui.boton.una_semana", "ui.boton.siguiente", "ui.boton.entendido",
             "ui.tutorial.1", "ui.tutorial.2", "ui.tutorial.3", "ui.tutorial.4", "ui.tutorial.5",
             "ui.dinero.titulo", "ui.dinero.tienes", "ui.dinero.movimientos", "ui.dinero.sin_movimientos", "ui.dinero.sueldo", "ui.dinero.cuotas",
-            "ui.dinero.salio", "ui.dinero.mes_en_dias", "ui.dinero.dias", "ui.dinero.un_dia", "ui.dinero.menos_de_un_dia", "ui.dinero.debes", "ui.dinero.atrasada",
+            "ui.dinero.salio", "ui.dinero.mes_en_sueldo", "ui.dinero.porcentaje", "ui.dinero.porcentaje.poco", "ui.dinero.debes", "ui.dinero.atrasada",
             "ui.cosas.tu_gente", "ui.cosas.volver", "ui.vista.girar",
-            "ui.boton.vivir_mes", "ui.principal.quien", "ui.noticia.leer", "ui.noticia.ver", "ui.salud.cuidarte", "ui.enfermo.mes", "ui.enfermo.meses", "ui.enfermo.grave", "ui.enfermo.ir", "ui.ajustes.titulo", "ui.ajustes.salir", "ui.ajustes.salir_linea", "ui.ajustes.mas",
-            "ui.ajustes.mas_linea", "ui.ajustes.terminar_linea", "ui.porque.plata.abrir", "ui.guia.gasto", "ui.guia.gasto.linea", "ui.guia.cerrar", "ui.guia.entendido",
+            "ui.boton.vivir_mes", "ui.principal.quien", "ui.noticia.leer", "ui.noticia.ver", "ui.salud.cuidarte", "ui.enfermo.mes", "ui.enfermo.meses", "ui.enfermo.grave", "ui.enfermo.ir", "ui.enfermo.titulo", "ui.enfermo.donde", "ui.lugar.cama", "ui.consulta.etiqueta", "ui.consulta.segun", "ui.consulta.tratar", "ui.consulta.entendido", "ui.ajustes.titulo", "ui.ajustes.salir", "ui.ajustes.salir_linea", "ui.ajustes.mas",
+            "ui.ajustes.mas_linea", "ui.ajustes.si", "ui.ajustes.no", "ui.ajustes.terminar_linea", "ui.porque.plata.abrir", "ui.guia.gasto", "ui.guia.gasto.linea", "ui.guia.cerrar", "ui.guia.entendido",
             "ui.barra.corta.felicidad", "ui.barra.corta.salud", "ui.barra.corta.inteligencia", "ui.barra.corta.apariencia", "ui.barra.corta.energia",
             "ui.origen.titulo", "ui.origen.elegiste",
             "ui.pasado.confirmar", "ui.pasado.confirmar_ultima", "ui.pasado.confirmar_si", "ui.pasado.confirmar_no",
@@ -185,6 +185,11 @@ namespace MistakesLife.Core.Presentation
             if (Health.SickLeaveRules.OnLeave(player, Session.World.Date))
             {
                 return T("ui.lugar.licencia");
+            }
+
+            if (InBed())
+            {
+                return T("ui.lugar.cama");
             }
 
             switch (PlaceOf(player))
@@ -515,7 +520,7 @@ namespace MistakesLife.Core.Presentation
             var colleagues = Work.WorkRules.Colleagues(world, player)
                 .OrderByDescending(c => RelationshipRules.Feelings(world, player, c).Affection)
                 .ThenBy(c => c.Id)
-                .Select(c => Person(c, BondWord(c)))
+                .Select(c => WithFeeling(Person(c, BondWord(c)), c))
                 .ToList();
             var left = player.Team!.LeftIds
                 .Where(id => world.TryGetCharacter(id, out Character? _))
@@ -533,7 +538,7 @@ namespace MistakesLife.Core.Presentation
             string? bossPhrase = bossView == null ? null : T(Work.WorkTaskRules.PhraseKey(bossView.Value));
             string? bossTitle = bossView == null ? null : T(boss?.Gender == Gender.Male ? "ui.jefa.titulo.m" : "ui.jefa.titulo.f");
             var tasks = (player.Job?.Tasks ?? new List<Work.WorkTask>()).Select(TaskRow).ToList();
-            return new TeamView(boss == null ? null : Person(boss, bossTag), colleagues, left, actions, ContractStatus(player), bossView, bossTitle, bossPhrase, tasks);
+            return new TeamView(boss == null ? null : Person(boss, bossTag), colleagues, left, actions, ContractStatus(player), bossView, bossTitle, bossPhrase, tasks) { NextStep = NextStep(player) };
         }
 
         /// <summary>Cuánta gente cabe en tu sala o tu aula además de ti (los puestos que se dibujan).</summary>
@@ -1308,7 +1313,7 @@ namespace MistakesLife.Core.Presentation
         public IReadOnlyList<ActionView> PersonActions(int personId) =>
             Session.RequestableWith(personId)
                 .Where(e => e.Place != WorkplacePlace && !IsStudyPlace(e.Place))
-                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey)))
+                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey), icon: e.OnRequest.Icon))
                 .ToList();
 
         /// <summary>El lugar de los momentos de la pega: sus botones van en la pantalla del equipo.</summary>
@@ -1322,7 +1327,7 @@ namespace MistakesLife.Core.Presentation
         public IReadOnlyList<ActionView> MoneyActions() =>
             Session.Requestable()
                 .Where(e => e.Place == WalletPlace)
-                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey), OpensBank(e)))
+                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey), OpensBank(e), icon: e.OnRequest.Icon))
                 .ToList();
 
         private static bool OpensBank(EventDefinition definition) =>
@@ -1339,7 +1344,7 @@ namespace MistakesLife.Core.Presentation
         public IReadOnlyList<ActionView> StudyActions() =>
             Session.Requestable()
                 .Where(e => IsStudyPlace(e.Place))
-                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey)))
+                .Select(e => new ActionView(e.Id, T(e.OnRequest!.TextKey), icon: e.OnRequest.Icon))
                 .ToList();
 
         /// <summary>Los lugares de los momentos del colegio y la u: sus botones van en Estudios.</summary>
@@ -2341,9 +2346,11 @@ namespace MistakesLife.Core.Presentation
 
             // Descargar apps (idea 7): la primera vez que se mira este celular, lo que tiene cuenta como
             // conocido; lo que llega después sale "Nueva" hasta que la abres.
+            // Vitrina no cuenta: en tu primer celular sale "Nueva" con su carta de bienvenida hasta que la abres
+            // (apps del celular, PR 1, 27-12-2026).
             if (player.Phone != null && player.Phone.Known == null)
             {
-                player.Phone.Know(installed);
+                player.Phone.Know(installed.Where(id => id != Devices.AppStoreRules.AppId));
             }
 
             IReadOnlyList<string>? known = player.Phone?.Known;
@@ -2415,9 +2422,6 @@ namespace MistakesLife.Core.Presentation
             return -1;
         }
 
-        /// <summary>Días de un mes de sueldo: un gasto se cuenta como parte de 30 días pagados.</summary>
-        public const int PaidDaysPerMonth = 30;
-
         /// <summary>
         /// Tu dinero (docs/diseno-app.md): lo que tienes, la cartola del último mes y lo que debes.
         /// Solo se lee lo que el núcleo ya cobró y pagó (la liquidación, los gastos del mes y las
@@ -2427,7 +2431,6 @@ namespace MistakesLife.Core.Presentation
         {
             Character player = Session.World.Player;
             decimal net = player.Job != null && player.LastPayslip != null ? Math.Max(0, player.LastPayslip.Net) : 0;
-            decimal perDay = net / PaidDaysPerMonth;
             var lines = new List<MoneyLineView>();
             if (net > 0)
             {
@@ -2445,14 +2448,14 @@ namespace MistakesLife.Core.Presentation
             {
                 if (line.Amount > 0)
                 {
-                    lines.Add(Outgoing(line.Id, T(line.Id), line.Amount, perDay));
+                    lines.Add(Outgoing(line.Id, T(line.Id), line.Amount, net));
                     spent += line.Amount;
                 }
             }
 
             if (player.LastDebtPayment > 0)
             {
-                lines.Add(Outgoing("ui.dinero.cuotas", T("ui.dinero.cuotas"), player.LastDebtPayment, perDay));
+                lines.Add(Outgoing("ui.dinero.cuotas", T("ui.dinero.cuotas"), player.LastDebtPayment, net));
                 spent += player.LastDebtPayment;
             }
 
@@ -2465,7 +2468,7 @@ namespace MistakesLife.Core.Presentation
                 MoneyLabel(player.Money),
                 lines,
                 spent > 0 ? "-" + MoneyLabel(spent) : string.Empty,
-                spent > 0 && perDay > 0 ? Text("ui.dinero.mes_en_dias", DaysOf(spent, perDay)) : string.Empty,
+                MonthInSalary(spent, net),
                 debts);
             DressMoney(view, player, net, spent);
             PlanMoney(view, player, spent);
@@ -2640,7 +2643,6 @@ namespace MistakesLife.Core.Presentation
             var groups = BudgetGroups.ToDictionary(g => g, g => new List<BudgetItemView>());
             var spentBy = BudgetGroups.ToDictionary(g => g, g => 0m);
             decimal income = player.Job != null && player.LastPayslip != null ? player.LastPayslip.Net : 0;
-            decimal perDay = income / PaidDaysPerMonth;
             decimal total = 0;
 
             decimal rent = ExpenseSystem.RentShare(world, Session.Content, player, index);
@@ -2674,7 +2676,7 @@ namespace MistakesLife.Core.Presentation
             {
                 var prices = groceries.Baskets.ToDictionary(b => b.Id, b => ExpenseSystem.GroceryShare(world, Session.Content, player, b.Id, index));
                 string? chosen = player.GroceryBasketId != null && prices.ContainsKey(player.GroceryBasketId) ? player.GroceryBasketId : null;
-                groups["comida"].Add(BudgetItem(GroceryItemId, T("ui.presupuesto.super"), groceries.Baskets.Select(b => b.Id).ToList(), prices, chosen, perDay, groceries.Icon));
+                groups["comida"].Add(BudgetItem(GroceryItemId, T("ui.presupuesto.super"), groceries.Baskets.Select(b => b.Id).ToList(), prices, chosen, income, groceries.Icon));
                 total += chosen == null ? 0 : prices[chosen];
                 spentBy["comida"] += chosen == null ? 0 : prices[chosen];
             }
@@ -2691,7 +2693,7 @@ namespace MistakesLife.Core.Presentation
                 decimal fee = chosen == null ? 0 : prices[chosen];
                 if (service.BudgetGroup != null)
                 {
-                    groups[service.BudgetGroup].Add(BudgetItem(service.Id, T(service.Id), service.Options.Select(o => o.Id).ToList(), prices, chosen, perDay, service.Icon));
+                    groups[service.BudgetGroup].Add(BudgetItem(service.Id, T(service.Id), service.Options.Select(o => o.Id).ToList(), prices, chosen, income, service.Icon));
                 }
                 else if (fee > 0)
                 {
@@ -2722,6 +2724,7 @@ namespace MistakesLife.Core.Presentation
                 BudgetGroups.Where(g => groups[g].Count > 0)
                     .Select(g => new BudgetGroupView(T("ui.presupuesto.grupo." + g), groups[g]) { Id = g, AmountLabel = spentBy[g] > 0 ? MoneyLabel(spentBy[g]) : string.Empty })
                     .ToList());
+            view.Spent = total + aside;
             DressBudget(view, spentBy, income, left);
             return view;
         }
@@ -5660,24 +5663,31 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Un saldo: sin "+", porque es lo que tienes y no algo que entró; con "-" si debes.</summary>
         private string BalanceOf(decimal amount) => amount < 0 ? "-" + MoneyLabel(-amount) : MoneyLabel(amount);
 
-        private MoneyLineView Outgoing(string id, string label, decimal amount, decimal perDay) =>
-            new MoneyLineView(id, label, "-" + MoneyLabel(amount), false, perDay > 0 ? DaysLabel(amount, perDay) : string.Empty);
-
-        /// <summary>"menos de un día de sueldo", "1 día de sueldo", "6 días de sueldo".</summary>
-        private string DaysLabel(decimal amount, decimal perDay)
-        {
-            int days = DaysOf(amount, perDay);
-            return days == 0 ? T("ui.dinero.menos_de_un_dia") : days == 1 ? T("ui.dinero.un_dia") : Text("ui.dinero.dias", days);
-        }
+        private MoneyLineView Outgoing(string id, string label, decimal amount, decimal salary) =>
+            new MoneyLineView(id, label, "-" + MoneyLabel(amount), false, ShareLabel(amount, salary));
 
         /// <summary>
-        /// Cuántos días de sueldo es un monto. Con un sueldo diminuto (una pensión de
-        /// centavos) el cociente no cabe en un int: se topa en <see cref="MaxDays"/>.
+        /// "el 20 % de tu sueldo", "menos del 1 % de tu sueldo". Vacío sin sueldo, o con uno tan chico (un mes casi
+        /// entero con licencia) que el porcentaje ya no dice nada. Antes se contaba en días: regla de tiempo del 05-12-2026.
         /// </summary>
-        internal static int DaysOf(decimal amount, decimal perDay) =>
-            (int)Math.Min(MaxDays, Math.Round(amount / perDay, 0, MidpointRounding.AwayFromZero));
+        private string ShareLabel(decimal amount, decimal salary)
+        {
+            if (salary <= 0 || amount > salary * MaxSalaryTimes)
+            {
+                return string.Empty;
+            }
 
-        private const decimal MaxDays = 99999m;
+            int percent = PercentOf(amount, salary);
+            return percent == 0 ? T("ui.dinero.porcentaje.poco") : Text("ui.dinero.porcentaje", percent);
+        }
+
+        private string MonthInSalary(decimal spent, decimal salary)
+        {
+            string share = spent > 0 ? ShareLabel(spent, salary) : string.Empty;
+            return share.Length == 0 ? string.Empty : Text("ui.dinero.mes_en_sueldo", share);
+        }
+
+        private const decimal MaxSalaryTimes = 10m;
 
         /// <summary>
         /// La bandeja de correo del jugador, del más nuevo al más viejo, como mucho
@@ -6070,7 +6080,8 @@ namespace MistakesLife.Core.Presentation
                 string line = canUse
                     ? PriceFrom(place) + " · " + WaitLabel(place.WaitWeeks)
                     : T("ui.salud.lugar.no_tu_prevision");
-                places.Add(new HealthPlaceRowView(place.Id, T(place.Id), place.Shape, line, canUse));
+                places.Add(new HealthPlaceRowView(place.Id, T(place.Id), place.Shape, line, canUse,
+                    canUse ? PriceFrom(place) : string.Empty, canUse ? WaitLabel(place.WaitWeeks) : string.Empty));
             }
 
             int diagnoses = Health.MedicalRecordRules.Diagnoses(content, player, world.Date).Count;
@@ -6915,7 +6926,7 @@ namespace MistakesLife.Core.Presentation
         private ActionView WorkDecision(Content.EventDefinition e)
         {
             string key = e.OnRequest!.TextKey;
-            return new ActionView(e.Id, T(key), false, HasText(key + ".nota") ? T(key + ".nota") : null);
+            return new ActionView(e.Id, T(key), false, HasText(key + ".nota") ? T(key + ".nota") : null, e.OnRequest.Icon);
         }
 
         private bool HasText(string key) =>

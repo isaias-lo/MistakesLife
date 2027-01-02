@@ -22,7 +22,7 @@ namespace MistakesLife.Core.Tests
             Assert.Empty(money.Lines);
             Assert.Empty(money.Debts);
             Assert.Equal(string.Empty, money.SpentLabel);
-            Assert.Equal(string.Empty, money.DaysLabel);
+            Assert.Equal(string.Empty, money.ShareLabel);
             Assert.StartsWith("$", money.BalanceLabel);
         }
 
@@ -40,13 +40,13 @@ namespace MistakesLife.Core.Tests
             Assert.Equal("-$150.000", money.Lines[0].AmountLabel);
             Assert.Equal("-$184.980", money.SpentLabel);
 
-            // Sin sueldo no hay días de sueldo que contar.
+            // Sin sueldo no hay con qué comparar.
             Assert.All(money.Lines, l => Assert.Equal(string.Empty, l.Note));
-            Assert.Equal(string.Empty, money.DaysLabel);
+            Assert.Equal(string.Empty, money.ShareLabel);
         }
 
         [Fact]
-        public void TuDinero_ConSueldo_PrimeroElSueldoYCadaGastoEnDiasDeSueldo()
+        public void TuDinero_ConSueldo_PrimeroElSueldoYCadaGastoComoParteDelSueldo()
         {
             LifePresenter presenter = NewGame();
             Character player = presenter.Session.World.Player;
@@ -61,16 +61,16 @@ namespace MistakesLife.Core.Tests
             Assert.True(salary.IsIncome);
             Assert.Equal("+$600.000", salary.AmountLabel);
 
-            // 600.000 al mes son 20.000 por día: el arriendo es 6 días y el celular menos de uno.
-            Assert.Equal("6 días de sueldo", money.Lines[1].Note);
-            Assert.Equal("menos de un día de sueldo", money.Lines[2].Note);
+            // Nunca en días (regla de tiempo): cuánto de tu sueldo se lleva cada cosa.
+            Assert.Equal("el 20 % de tu sueldo", money.Lines[1].Note);
+            Assert.Equal("el 1 % de tu sueldo", money.Lines[2].Note);
             Assert.Equal("Cuotas de tus deudas", money.Lines[3].Label);
-            Assert.Equal("2 días de sueldo", money.Lines[3].Note);
-            Assert.Equal("El mes te costó 8 días de sueldo", money.DaysLabel);
+            Assert.Equal("el 7 % de tu sueldo", money.Lines[3].Note);
+            Assert.Equal("El mes te costó el 28 % de tu sueldo", money.ShareLabel);
         }
 
         [Fact]
-        public void TuDinero_ConUnSueldoDeCasiNada_NoSeCae_YTopaLosDias()
+        public void TuDinero_ConUnSueldoDeCasiNada_NoSeCae_NiMuestraUnPorcentajeSinSentido()
         {
             // Un mes casi todo con licencia puede dejar una liquidación de unos pocos pesos.
             LifePresenter presenter = NewGame();
@@ -81,7 +81,8 @@ namespace MistakesLife.Core.Tests
 
             MoneyView money = presenter.Money();
 
-            Assert.Contains("9999", money.DaysLabel.Replace(".", string.Empty));
+            Assert.Equal(string.Empty, money.ShareLabel);
+            Assert.All(money.Lines.Where(l => !l.IsIncome), l => Assert.Equal(string.Empty, l.Note));
         }
 
         [Fact]
@@ -184,20 +185,13 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(new[] { "-$66.000", "-$42.000" }, payslip.Lines.Select(l => l.AmountLabel));
             Assert.Equal("Cotización AFP (10 % + comisión)", payslip.Lines[0].Label);
             Assert.Equal("$492.000", payslip.NetLabel);
-            Assert.Equal("Los descuentos son 5 días de sueldo", payslip.DaysNote);
+            Assert.Equal("Los descuentos son el 18 % de tu sueldo bruto", payslip.DiscountsNote);
         }
 
         [Fact]
         public void Liquidacion_SinTrabajo_NoHay()
         {
             Assert.Null(NewGame().Payslip());
-        }
-
-        [Fact]
-        public void UnSueldoDeCentavos_NoRevientaLosDiasDeSueldo()
-        {
-            Assert.Equal(99999, LifePresenter.DaysOf(500000m, 0.01m));
-            Assert.Equal(6, LifePresenter.DaysOf(60000m, 10000m));
         }
     }
 }

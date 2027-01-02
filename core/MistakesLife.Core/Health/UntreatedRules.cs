@@ -18,6 +18,9 @@ namespace MistakesLife.Core.Health
         /// <summary>Con esta salud o menos, una enfermedad sin tratar termina en urgencia aunque no se complique sola.</summary>
         public const int EmergencyHealth = 15;
 
+        /// <summary>El texto de lo que se siente con una enfermedad, sin nombrarla (<c>diagnostico.resfrio.sintoma</c>).</summary>
+        public const string SymptomSuffix = ".sintoma";
+
         /// <summary>Lo que se anota el primer mes que sigue mal: tu gente lo nota.</summary>
         public const string StillSickJournal = "diario.salud.sigues_mal";
 

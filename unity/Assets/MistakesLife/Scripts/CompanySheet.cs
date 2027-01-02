@@ -101,7 +101,7 @@ namespace MistakesLife.Unity
 
             if (company.Pay != null)
             {
-                Pieces.AskRow(body, presenter.Text("ui.trabajo.ultimo_sueldo"), company.Pay, true, false, () => Leave(OpenPayslip));
+                Pieces.AskRow(body, presenter.Text("ui.trabajo.ultimo_sueldo"), company.Pay, true, false, "plata", () => Leave(OpenPayslip));
             }
 
             if (company.Deeds.Count > 0)
@@ -151,7 +151,7 @@ namespace MistakesLife.Unity
             foreach (WorkAskView ask in company.Asks)
             {
                 string eventId = ask.EventId;
-                Pieces.AskRow(body, ask.Label, ask.Note, ask.Open, ask.Serious, () =>
+                Pieces.AskRow(body, ask.Label, ask.Note, ask.Open, ask.Serious, ask.Icon, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     if (presenter.Session.Request(eventId))

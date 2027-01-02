@@ -100,5 +100,20 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Hasta dos reseñas de tu gente, de quienes tienen edad para usarla (idea 2).</summary>
         public System.Collections.Generic.IReadOnlyList<VitrinaReviewView> Reviews { get; set; } = System.Array.Empty<VitrinaReviewView>();
+
+        /// <summary>La edad que pide la app (0 si no pide): agrupa "Cuando cumplas 18" en Vitrina.</summary>
+        public int MinAge { get; set; }
+
+        /// <summary>La categoría de la app ("plata"); vacía si no tiene (apps del celular, PR 1).</summary>
+        public string Category { get; set; } = string.Empty;
+
+        /// <summary>El nombre de su categoría para el jugador ("Plata").</summary>
+        public string CategoryLabel { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Las estrellas que le da tu gente: el promedio de sus reseñas, de 1 a 5, o 0 si nadie la ha
+        /// reseñado (entonces no se muestran estrellas).
+        /// </summary>
+        public double Rating => Reviews.Count == 0 ? 0 : System.Linq.Enumerable.Average(Reviews, r => r.Stars);
     }
 }

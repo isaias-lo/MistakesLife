@@ -187,6 +187,11 @@ namespace MistakesLife.Core.Events
         /// <summary>Lo que vale jugador.semanas_desde_atencion si nunca se ha atendido.</summary>
         public const int NeverAttendedWeeks = 9999;
 
+        /// <summary>El lugar de Salud donde se acaba de atender en este mismo momento, o null si esa atención no tiene lugar (la urgencia).</summary>
+        private string? AttendedPlace(EventScope scope) => scope.AttendedService == null
+            ? null
+            : MistakesLife.Core.Health.HealthPlaceRules.Places(scope.Content, _character).FirstOrDefault(p => p.Service == scope.AttendedService)?.Id;
+
         private readonly Character _character;
 
         /// <summary>
@@ -1940,7 +1945,7 @@ namespace MistakesLife.Core.Events
                     }
 
                     MistakesLife.Core.Health.MedicalRecordRules.Note(((EventScope)scope).World, ((EventScope)scope).Content, _character, args[0].AsText(method),
-                        args.Length == 2 ? args[1].AsText(method) : MistakesLife.Core.Health.MedicalEntry.Treated, ((EventScope)scope).Person, null);
+                        args.Length == 2 ? args[1].AsText(method) : MistakesLife.Core.Health.MedicalEntry.Treated, ((EventScope)scope).Person, AttendedPlace((EventScope)scope));
                     return Value.Null;
                 case "empezar_terapia":
                     // D8-4a: elige la forma de ir a la psicóloga después de que su médica lo derivó.
@@ -2382,7 +2387,7 @@ namespace MistakesLife.Core.Events
                 case "tratar_pendiente":
                     NoArguments(method, args);
                     ((EventScope)scope).RequireWritable("jugador." + method);
-                    MistakesLife.Core.Health.UntreatedRules.Treat(((EventScope)scope).World, ((EventScope)scope).Content, _character, null, null);
+                    MistakesLife.Core.Health.UntreatedRules.Treat(((EventScope)scope).World, ((EventScope)scope).Content, _character, null, AttendedPlace((EventScope)scope));
                     return Value.Null;
                 case "riesgo_enfermedad":
                     // Enfermedades comunes (parte 1): por cuánto multiplican hoy su riesgo las causas que tiene.
@@ -2634,6 +2639,7 @@ namespace MistakesLife.Core.Events
                     string attention = EventScope.SingleText("jugador." + method, args);
                     ((EventScope)scope).RequireWritable("jugador." + method);
                     Economy.HealthCareRules.Attend(((EventScope)scope).World, ((EventScope)scope).Content, _character, attention);
+                    ((EventScope)scope).AttendedService = attention;
                     return Value.Null;
                 case OpenAccountMethod:
                     string bankId = EventScope.SingleText("jugador." + method, args);

@@ -249,7 +249,9 @@ namespace MistakesLife.Core.Presentation
             // Si tu sueldo llega antes del cobro, alcanza con él: se dice, sin esconder lo que falta.
             decimal missing = total - Math.Max(0, player.Money);
             bool salary = player.Job != null && player.LastPayslip != null && player.LastPayslip.Net >= missing;
-            view.DueNote = Text(salary ? "ui.dinero.vence.falta_sueldo" : "ui.dinero.vence.falta", MoneyLabel(missing), MoneyLabel(total));
+            view.DueNote = missing == total
+                ? Text(salary ? "ui.dinero.vence.falta_todo_sueldo" : "ui.dinero.vence.falta_todo", MoneyLabel(total))
+                : Text(salary ? "ui.dinero.vence.falta_sueldo" : "ui.dinero.vence.falta", MoneyLabel(missing), MoneyLabel(total));
         }
 
         /// <summary>Una semana de ese mes (por su número de mes desde el año 1), para escribirlo como en todo el juego.</summary>

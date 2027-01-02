@@ -802,6 +802,7 @@
     "lugar": "lugar.salud.chile.cesfam",
     "a_pedido": {
       "texto": "accion.cuidarte.chequeo",
+      "icono": "chequeo",
       "por_ano": "0.1 + jugador.responsabilidad / 300 + si(jugador.edad >= 40, 0.2, 0)"
     },
     "condiciones": "jugador.edad >= 18 && jugador.semanas_desde_chequeo > 48",

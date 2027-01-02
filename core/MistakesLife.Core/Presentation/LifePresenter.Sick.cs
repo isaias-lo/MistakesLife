@@ -21,7 +21,7 @@ namespace MistakesLife.Core.Presentation
                 return null;
             }
 
-            return new SickView(T(illness.Serious ? "ui.enfermo.grave" : illness.Months > 1 ? "ui.enfermo.meses" : "ui.enfermo.mes"), illness.Serious);
+            return new SickView(T(illness.Serious ? "ui.enfermo.grave" : illness.Months > 1 ? "ui.enfermo.meses" : "ui.enfermo.mes"), illness.Serious, T(illness.DiagnosisId + UntreatedRules.SymptomSuffix));
         }
 
         /// <summary>Los botones de Salud para cuidarte por tu cuenta (el chequeo del año, dejar de fumar): sus claves empiezan así.</summary>

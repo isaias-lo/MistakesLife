@@ -53,7 +53,7 @@ namespace MistakesLife.Unity
                         Group(Icons.FreeTime, button, () => OpenLeisure(), Sound.PencilTap);
                         break;
                     case BarButtonView.Money:
-                        Group(Icons.Money, button, () => _money.Show(presenter), Sound.Register);
+                        Group(Icons.Money, button, () => _money.Show(presenter, barRoom: GroupBarHeight), Sound.Register, _openGroup == "dinero");
                         break;
                     case BarButtonView.City:
                         Group(Icons.City, button, OpenCity, Sound.PageTurn);
@@ -89,6 +89,7 @@ namespace MistakesLife.Unity
                 // Tocar cualquier botón cierra el globo; solo el que te mostraron lo da por visto.
                 CloseGuideLayer(ref _guideLayer);
                 _people.Close();
+                _money.Close();
                 open();
             });
             if (selected)
@@ -298,7 +299,7 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            Pieces.SoftSection(box, presenter.Text("ui.salida.titulo"));
+            UiFactory.Label(box, presenter.Text("ui.salida.titulo"), TextSize.Subtitle, Theme.Ink, FontStyles.Normal, Face.Title);
             foreach (StatExitView exit in exits)
             {
                 StatExitView chosen = exit;

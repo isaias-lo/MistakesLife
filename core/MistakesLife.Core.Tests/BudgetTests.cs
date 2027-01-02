@@ -228,7 +228,7 @@ namespace MistakesLife.Core.Tests
 
             Assert.Equal("Cuidando", bills.CurrentLabel);
             Assert.Contains(bills.Losses, l => l.Contains("frío"));
-            Assert.EndsWith("de sueldo", bills.DaysLabel);
+            Assert.EndsWith("de tu sueldo", bills.ShareLabel);
             Assert.EndsWith("al año", bills.Options.Single(o => o.Id == "servicio.cuentas.normal").YearLabel);
             Assert.Empty(bills.Options.Single(o => o.Selected).YearLabel);
         }

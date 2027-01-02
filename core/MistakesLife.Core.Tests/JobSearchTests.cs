@@ -82,6 +82,19 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void ConTituloYBuscando_EligeSuAreaLaMismaSemana_SinCompetirConLosMomentosAlAzar()
+        {
+            // Si esta elección espera su turno entre los momentos al azar, la búsqueda de quien tiene título se
+            // alarga semanas y sube la desocupación (N16 y 28-12-2026). Vale también para las carreras que se agreguen.
+            var choosing = RepoPacks.Content.Events
+                .Where(e => e.Id.EndsWith(".primer_trabajo", System.StringComparison.Ordinal))
+                .ToList();
+
+            Assert.NotEmpty(choosing);
+            Assert.All(choosing, e => Assert.Equal(1, e.AnnualProbability));
+        }
+
+        [Fact]
         public void SinElegirComoBuscar_NadieLoLlama()
         {
             var session = new LifeSession(RepoPacks.Content, 3, "pais.chile");

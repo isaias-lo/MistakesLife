@@ -53,7 +53,7 @@ namespace MistakesLife.Core.Presentation
             BudgetView? budget = Budget();
             if (budget != null)
             {
-                view.BudgetNote = Text("ui.dinero.puerta_presupuesto", budget.SpentPercent);
+                view.BudgetNote = budget.SpentPercent < 0 ? T("ui.presupuesto.sin_sueldo") : Text("ui.dinero.puerta_presupuesto", budget.SpentPercent);
             }
         }
 
@@ -171,8 +171,7 @@ namespace MistakesLife.Core.Presentation
                 .Select(l => new MoneyLineView(l.Id, T(l.Id), l.Amount > 0 ? "-" + MoneyLabel(l.Amount) : "+" + MoneyLabel(-l.Amount), l.Amount < 0, string.Empty))
                 .ToList();
             decimal discounts = payslip.Gross - payslip.Net;
-            decimal perDay = payslip.Gross / PaidDaysPerMonth;
-            string note = discounts > 0 && perDay > 0 ? Text("ui.liquidacion.descuentos", DaysLabel(discounts, perDay)) : string.Empty;
+            string note = discounts > 0 && payslip.Gross > 0 ? Text("ui.liquidacion.descuentos", PercentOf(discounts, payslip.Gross)) : string.Empty;
             var view = new PayslipView(T("ui.liquidacion.titulo"), string.Join(" · ", heading), MoneyLabel(payslip.Gross), lines, MoneyLabel(payslip.Net), note);
             CompareWithCountry(view, payslip.Net);
             CompareWithPast(view, payslip.Net);

@@ -93,6 +93,25 @@ namespace MistakesLife.Core.Tests
             Assert.Equal(presenter.Text("ui.consulta.consejo"), consult.Advice);
         }
 
+        [Theory]
+        [InlineData("atencion.chile.cesfam", true)]
+        [InlineData("atencion.chile.consulta_particular", true)]
+        [InlineData("atencion.chile.sapu", false)]
+        public void LaConsulta_RecuerdaElLugarDondeTeAtendiste_YLaUrgenciaVaSinLugar(string service, bool hasPlace)
+        {
+            LifePresenter presenter = Adult(30);
+            World world = presenter.Session.World;
+            var moment = new EventScope(world, Content, world.Player, null, readOnly: false);
+
+            Effect.Parse($"jugador.atenderse('{service}')").Apply(moment);
+            Effect.Parse("jugador.anotar_ficha('diagnostico.influenza')").Apply(moment);
+
+            string placeId = presenter.LastConsult()!.PlaceId;
+            string expected = hasPlace ? Content.HealthPlaces.First(p => p.Service == service).Id : string.Empty;
+            Assert.Equal(expected, placeId);
+            Assert.Equal(hasPlace, presenter.HealthSection().Places.Any(p => p.Id == placeId));
+        }
+
         [Fact]
         public void LoQueVaYViene_SeAnotaCadaVez_YLaFichaCuentaLasVeces()
         {

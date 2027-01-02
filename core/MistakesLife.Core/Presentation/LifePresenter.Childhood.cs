@@ -311,13 +311,12 @@ namespace MistakesLife.Core.Presentation
         private ChildhoodCarnetView Carnet(World world, Character player)
         {
             string country = player.Residence?.CountryId ?? string.Empty;
-            string low = T("ui.infancia.baja");
             var stats = new List<ChildhoodStatView>
             {
-                new ChildhoodStatView(T("ui.barra.corta.felicidad"), player.Stats.Happiness, low),
-                new ChildhoodStatView(T("ui.barra.corta.salud"), player.Stats.Health, low),
-                new ChildhoodStatView(T("ui.barra.corta.inteligencia"), player.Stats.Smarts, low),
-                new ChildhoodStatView(T("ui.barra.corta.apariencia"), player.Stats.Looks, low),
+                new ChildhoodStatView(T("ui.barra.corta.felicidad"), player.Stats.Happiness),
+                new ChildhoodStatView(T("ui.barra.corta.salud"), player.Stats.Health),
+                new ChildhoodStatView(T("ui.barra.corta.inteligencia"), player.Stats.Smarts),
+                new ChildhoodStatView(T("ui.barra.corta.apariencia"), player.Stats.Looks),
             };
 
             // Tu promedio de la enseñanza media que ya cursaste (o el del último año, si recién empieza).
@@ -329,17 +328,21 @@ namespace MistakesLife.Core.Presentation
 
             HomeMemberView you = Member(player, string.Empty, true);
             string age = Text("ui.edad.anos", player.AgeInYears(world.Date));
+            (string home, Character? homeFace) = LivingWith(world, player);
             return new ChildhoodCarnetView(
                 T("ui.infancia.llegas." + country),
                 you,
                 player.Residence == null ? age : age + ", " + T(player.Residence.CommuneId),
-                LivingWith(world, player),
+                home,
                 stats,
                 T("ui.infancia.promedio." + country),
                 marks.Count == 0 ? string.Empty : MarkText(Math.Round(marks.Skip(first).Average(), 1)),
                 years,
                 T("ui.infancia.proximo." + country),
-                T("ui.infancia.decides"));
+                T("ui.infancia.decides"))
+            {
+                HomeFace = homeFace == null ? null : Member(homeFace, string.Empty, false),
+            };
         }
 
         /// <summary>El alto de la barra de un año: desde la nota para aprobar hasta la nota máxima del país.</summary>
@@ -354,12 +357,21 @@ namespace MistakesLife.Core.Presentation
             return (float)Math.Max(Lowest, Math.Min(1.0, (mark - scale.Pass) / (scale.Max - scale.Pass)));
         }
 
-        /// <summary>Con quién vives hoy y cuántos hermanos tienes.</summary>
-        private string LivingWith(World world, Character player)
+        /// <summary>Con quién vives hoy, por su nombre si tienes un solo hermano, y de quién es la cara que lo acompaña.</summary>
+        private (string Words, Character? Face) LivingWith(World world, Character player)
         {
-            Character? mother = player.MotherId.HasValue && world.TryGetCharacter(player.MotherId.Value, out Character? m) && m.IsAlive ? m : null;
-            Character? father = player.FatherId.HasValue && world.TryGetCharacter(player.FatherId.Value, out Character? f) && f.IsAlive ? f : null;
+            Character? mother = Find(world, player.MotherId);
+            mother = mother != null && mother.IsAlive ? mother : null;
+            Character? father = Find(world, player.FatherId);
+            father = father != null && father.IsAlive ? father : null;
+            List<Character> siblings = world.Characters.Where(c => c.Id != player.Id && c.IsAlive
+                && ((player.MotherId.HasValue && c.MotherId == player.MotherId) || (player.FatherId.HasValue && c.FatherId == player.FatherId))).ToList();
+            string also = siblings.Count == 0 ? string.Empty
+                : siblings.Count == 1 ? siblings[0].FirstName
+                : Text("ui.infancia.tus_hermanos", siblings.Count);
+
             string who;
+            Character? face = null;
             if (player.Upbringing == Upbringing.Residence)
             {
                 who = T("ui.infancia.vive.residencia");
@@ -367,29 +379,29 @@ namespace MistakesLife.Core.Presentation
             else if (player.Upbringing == Upbringing.Relatives)
             {
                 who = T("ui.infancia.vive.abuela");
+                face = Find(world, player.LivesWithId);
             }
             else if (mother != null && father != null && mother.PartnerId == father.Id)
             {
-                who = T("ui.infancia.vive.ambos");
+                who = T(also.Length == 0 ? "ui.infancia.vive.ambos" : "ui.infancia.vive.ambos_y");
+                face = mother;
             }
             else if (father != null && (player.LivesWithId == father.Id || mother == null))
             {
                 who = T("ui.infancia.vive.papa");
+                face = father;
             }
             else if (mother != null)
             {
                 who = T("ui.infancia.vive.mama");
+                face = mother;
             }
             else
             {
                 who = T("ui.infancia.vive.familia");
             }
 
-            List<Character> siblings = world.Characters.Where(c => c.Id != player.Id && c.IsAlive
-                && ((player.MotherId.HasValue && c.MotherId == player.MotherId) || (player.FatherId.HasValue && c.FatherId == player.FatherId))).ToList();
-            return siblings.Count == 0 ? who
-                : siblings.Count == 1 ? Text(siblings[0].Sex == Sex.Female ? "ui.infancia.una_hermana" : "ui.infancia.un_hermano", who)
-                : Text("ui.infancia.hermanos", who, siblings.Count);
+            return (also.Length == 0 ? who : Text("ui.infancia.y", who, also), face);
         }
     }
 }

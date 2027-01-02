@@ -33,6 +33,9 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Las opciones para elegir (vacío si no se cambia aquí).</summary>
         public IReadOnlyList<BudgetOptionView> Options { get; }
 
+        /// <summary>El gasto como pregunta ("¿Cómo te mueves?"), para la carta de elegir.</summary>
+        public string Question { get; set; } = string.Empty;
+
         /// <summary>El emoji del gasto, o vacío si no tiene. Va siempre junto a su nombre.</summary>
         public string Icon { get; set; } = string.Empty;
 
@@ -48,8 +51,8 @@ namespace MistakesLife.Core.Presentation
         /// <summary>Hace cuánto vives así ("Elegido hace 8 meses"), o vacío si no se sabe.</summary>
         public string SinceLabel { get; set; } = string.Empty;
 
-        /// <summary>Lo que pagas hoy en días de sueldo ("menos de un día de sueldo"), o vacío sin sueldo.</summary>
-        public string DaysLabel { get; set; } = string.Empty;
+        /// <summary>Lo que pagas hoy como parte de tu sueldo ("el 5 % de tu sueldo"), o vacío sin sueldo.</summary>
+        public string ShareLabel { get; set; } = string.Empty;
 
         /// <summary>El cambio que pediste y rige el mes que viene ("Desde febrero: Plan · $15.990"), o vacío.</summary>
         public string PendingLabel { get; set; } = string.Empty;

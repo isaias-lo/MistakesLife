@@ -148,6 +148,18 @@ namespace MistakesLife.Unity
         /// <summary>Para las capturas: abre "entrada", "lugar" (el primer lugar donde atenderse, con su primer médico elegido), "ficha", "licencia" o "invalidez".</summary>
         public void OpenForCapture(LifePresenter presenter, string page)
         {
+            if (page == "donde")
+            {
+                AskWhere(presenter);
+                return;
+            }
+
+            if (page == "porque")
+            {
+                ShowWhy(presenter);
+                return;
+            }
+
             HealthView health = presenter.HealthSection();
             if (page == "lugar" && health.Places.Count > 0)
             {
@@ -508,10 +520,17 @@ namespace MistakesLife.Unity
             }
 
             Pieces.Section(_body, presenter.Text("ui.salud.cuidarte"));
+            RectTransform card = Pieces.SoftCard(_body, "Cuidarte");
             foreach (ActionView action in actions)
             {
                 string eventId = action.EventId;
-                Pieces.Row(_body, action.Label, "›", action.Note, RowTone.Normal, () =>
+                var gives = new List<(string Text, bool Good)>();
+                if (action.Note != null)
+                {
+                    gives.Add((action.Note, true));
+                }
+
+                Pieces.DeedRow(card, Icons.Action(action.Icon), action.Label, 0, null, gives, null, () =>
                 {
                     Sounds.Play(Sound.PencilTap);
                     if (presenter.Session.Request(eventId))

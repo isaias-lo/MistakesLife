@@ -72,7 +72,8 @@ namespace MistakesLife.Unity
         {
             Close();
             LifePresenter presenter = _presenter!;
-            _layer = Pieces.HalfSheet(_parent, "Ajustes de esta vida", Close, out RectTransform body);
+            string title = presenter.Text(_askingEnd ? "ui.pausa.terminar_pregunta" : "ui.ajustes.titulo");
+            _layer = Pieces.CenterSheet(_parent, "Ajustes de esta vida", title, null, Close, out RectTransform body);
             _layer.SetAsLastSibling();
             if (_askingEnd)
             {
@@ -80,9 +81,8 @@ namespace MistakesLife.Unity
                 return;
             }
 
-            UiFactory.Label(body, presenter.Text("ui.ajustes.titulo"), TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
             RectTransform sound = Pieces.EmojiRow(body, "🔊", presenter.Text("ui.pausa.sonido"), null, Theme.Ink, null);
-            Pieces.SettingSwitch(sound, Settings.SoundOn, presenter.Text("ui.config.si"), presenter.Text("ui.config.no"), on =>
+            Pieces.WordSwitch(sound, Settings.SoundOn, presenter.Text(Settings.SoundOn ? "ui.ajustes.si" : "ui.ajustes.no"), on =>
             {
                 Settings.SoundOn = on;
                 Sounds.Play(Sound.PencilTap);
@@ -120,7 +120,6 @@ namespace MistakesLife.Unity
         /// </summary>
         private void AskEnd(RectTransform body, LifePresenter presenter)
         {
-            UiFactory.Label(body, presenter.Text("ui.pausa.terminar_pregunta"), TextSize.Title, Theme.Ink, FontStyles.Normal, Face.Title);
             UiFactory.Label(body, presenter.Text(presenter.Session.Heirs.Count > 0 || HasChildren(presenter)
                 ? "ui.pausa.terminar_con_hijos" : "ui.pausa.terminar_sin_hijos"), TextSize.Body, Theme.Ink);
             UiFactory.Label(body, presenter.Text("ui.pausa.terminar_pasado"), TextSize.Note, Theme.MutedInk);
