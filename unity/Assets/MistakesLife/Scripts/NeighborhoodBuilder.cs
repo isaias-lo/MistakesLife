@@ -461,16 +461,19 @@ namespace MistakesLife.Unity
                 ? anchors["ancla.colegio"].localPosition + new Vector3(0f, 0.04f, 3.6f)
                 : anchors["ancla.paradero"].localPosition + new Vector3(0f, 0.08f, 0f);
 
+        /// <summary>El pasto de los sitios: verde apagado, como el que se riega poco.</summary>
+        private static readonly Color Grass = new Color(0.50f, 0.58f, 0.36f);
+
         private static void Ground(ShapeKit kit, StreetView? street)
         {
             // Con la calle de la comuna el suelo llega más atrás y a los lados: los edificios son grandes.
             if (street == null)
             {
-                kit.Box("Suelo", new Vector3(0f, -0.06f, 0f), new Vector3(44f, 0.1f, 32f), new Color(0.62f, 0.68f, 0.55f));
+                kit.Box("Pasto", new Vector3(0f, -0.06f, 0f), new Vector3(44f, 0.1f, 32f), Grass);
             }
             else
             {
-                kit.Box("Suelo", new Vector3(0f, -0.06f, 14f), new Vector3(72f, 0.1f, 60f), new Color(0.62f, 0.68f, 0.55f));
+                kit.Box("Pasto", new Vector3(0f, -0.06f, 14f), new Vector3(72f, 0.1f, 60f), Grass);
             }
 
             float wide = street == null ? 44f : 72f;
@@ -494,7 +497,11 @@ namespace MistakesLife.Unity
             int count = street == null ? 3 : Mathf.Clamp(street.Trees, 0, trees.Length);
             for (int i = 0; i < count; i++)
             {
-                Tree(kit, Spot(kit, "Lugar del arbol", new Vector3(trees[i], 0f, StreetZ + 3.4f)));
+                // El mismo modelo, girado y de otro porte: en la calle no hay dos árboles iguales.
+                Transform spot = Spot(kit, "Lugar del arbol", new Vector3(trees[i], 0f, StreetZ + 3.4f));
+                spot.localRotation = Quaternion.Euler(0f, i * 137f, 0f);
+                spot.localScale = new Vector3(1f, 1f + (0.09f * ((i * 2) % 3)), 1f) * (0.95f + (0.08f * (i % 3)));
+                Tree(kit, spot);
             }
         }
 

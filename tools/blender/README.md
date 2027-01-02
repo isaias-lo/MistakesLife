@@ -126,4 +126,7 @@ El dibujo fino de cada cosa (veta, trama, estuco, poros) no va dentro de cada mo
 
 - Al crear un material, empieza su nombre con de qué es (`madera_clara`, `tela_cortina`, `fierro_negro`). La lista de palabras está en `unity/Assets/MistakesLife/Resources/Superficies/nombres.txt`; si falta una, agrégala ahí.
 - Un material que no está en la lista queda como "pintado" (una variación apenas visible). Los de la línea `liso` (vidrio, pantallas, papeles, fotos, gente) no llevan dibujo.
-- `python tools/blender/superficies.py` vuelve a hacer las imágenes.
+- Una entrada de dos palabras manda sobre la de una: `muro_block` es ladrillo aunque `muro` sea un muro de adentro. El cuarto número de una superficie es cuánto se ensucia con la lluvia: solo para muros de afuera.
+- `python tools/blender/superficies.py` vuelve a hacer las imágenes (con un nombre al final, solo esa).
+- **Árboles y arbustos:** siempre con `arboles.arbol(...)` y `arboles.arbusto(...)`, nunca con esferas. Son láminas con una ramita dibujada (`ramas.png`) que Unity recorta y mece con `Shaders/Hojas.shader`.
+- **Ropa:** `ropa.py` saca de cada prenda su color parejo y sus pliegues al armar la gente; la trama la pone `Shaders/Ropa.shader`.

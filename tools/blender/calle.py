@@ -17,6 +17,7 @@ import numpy as np
 
 import comun as c
 import oficios as of
+import arboles
 import papeles as p
 
 
@@ -112,16 +113,6 @@ def textura_maicillo(nombre="maicillo"):
     pix[piedras, :3] *= 0.75
     return _textura(nombre, pix)
 
-
-def textura_follaje(nombre="follaje", color=(0.27, 0.45, 0.25)):
-    tamano = 256
-    pix = np.ones((tamano, tamano, 4))
-    manchas = c._ruido(tamano, tamano, 6, 51) * 0.35 + c._ruido(tamano, tamano, 30, 52) * 0.2
-    pix[..., :3] = np.array(color) * (0.7 + manchas[..., None])
-    return _textura(nombre, pix)
-
-
-# ------------------------------------------------------------------ piezas de casa
 
 def _pintura():
     """La pintura del muro: Unity le pone el color de cada casa (Models.Paint)."""
@@ -241,9 +232,8 @@ def _patio(ancho, desde, hasta, pasto=False):
         o = c.caja("Antejardin", (0, 0.02, zc), (ancho, 0.04, largo), verde)
         c.uv_plano_arriba(o)
         c.caja("Camino", (-0.8, 0.045, zc), (0.9, 0.02, largo), _mat("baldosa_camino", (0.72, 0.70, 0.66), 0.85))
-        hoja = _mat("arbusto", (0.24, 0.42, 0.24), 0.8)
         for i, x in enumerate((0.6, 1.2, 1.8)):
-            c.esfera("Arbusto", (x, 0.28, hasta - 0.3), 0.3, hoja, escala=(1.1, 0.9, 1.0), lados=12)
+            arboles.arbusto((x, 0.28, hasta - 0.3), 0.3, escala=(1.1, 0.9, 1.0), semilla=1)
     else:
         cem = c.material("radier", (1, 1, 1), aspereza=0.95, textura=textura_cemento("radier", juntas=64))
         o = c.caja("Radier", (0, 0.015, zc), (ancho, 0.03, largo), cem)
@@ -276,7 +266,7 @@ def casa_media():
     reja(-fondo / 2 - 1.6, ancho + 1.2, porton=-0.8)
     # Un macetero en la entrada.
     c.cilindro("Macetero", (0.2, 0.18, -fondo / 2 - 0.4), 0.16, 0.36, _mat("greda", (0.62, 0.36, 0.24), 0.8), lados=16)
-    c.esfera("Planta", (0.2, 0.52, -fondo / 2 - 0.4), 0.22, _mat("planta_entrada", (0.26, 0.44, 0.24), 0.8), lados=12)
+    arboles.arbusto((0.2, 0.52, -fondo / 2 - 0.4), 0.22, semilla=2)
 
 
 def casa_acomodada():
@@ -299,29 +289,8 @@ def casa_acomodada():
 # ------------------------------------------------------------------ árbol
 
 def arbol(x=0.0, z=0.0, semilla=1, alto=1.0, mostrar_raiz=True):
-    """Árbol de vereda (como los plátanos orientales de Santiago): tronco que se afina, ramas y copa."""
-    rng = np.random.default_rng(semilla)
-    corteza = _mat("corteza", (0.38, 0.30, 0.23), 0.9)
-    follaje = [
-        _con_textura("follaje", lambda: textura_follaje("follaje")),
-        _con_textura("follaje_claro", lambda: textura_follaje("follaje_claro", (0.33, 0.52, 0.28))),
-    ]
-    _cono("Tronco", (x, 0.85 * alto, z), 0.14, 0.09, 1.7 * alto, corteza, lados=10)
-    for k in range(3):
-        ang = k * 120 + rng.random() * 40
-        rama = c.cilindro("Rama", (x + 0.22 * math.cos(math.radians(ang)), 1.85 * alto, z + 0.22 * math.sin(math.radians(ang))), 0.045, 0.7 * alto, corteza, lados=6)
-        rama.rotation_euler = (math.radians(28) * math.sin(math.radians(ang)), math.radians(28) * math.cos(math.radians(ang)) * -1, 0)
-    centros = [(0, 2.45, 0, 1.0)] + [
-        (0.65 * math.cos(a), 2.2 + rng.random() * 0.5, 0.65 * math.sin(a), 0.7 + rng.random() * 0.15)
-        for a in np.linspace(0, 2 * math.pi, 6, endpoint=False) + rng.random()
-    ] + [(0.0, 2.95, 0.1, 0.7)]
-    for i, (dx, dy, dz, r) in enumerate(centros):
-        o = c.esfera("Copa", (x + dx, dy * alto, z + dz), r * alto, follaje[i % 2], lados=16)
-        # Una copa irregular: los puntos de cada esfera se corren un poco, siempre igual.
-        for v in o.data.vertices:
-            n = v.co.normalized()
-            v.co += n * (0.12 * math.sin(v.co.x * 7 + semilla) * math.cos(v.co.y * 6) + 0.06 * math.sin(v.co.z * 11)) * alto
-        c.uv_cubo(o, 0.6)
+    """Árbol de vereda (como los plátanos orientales de Santiago), con hojas de verdad: ver arboles.py."""
+    arboles.arbol(x, z, alto=alto, semilla=semilla)
     if mostrar_raiz:
         tierra = _mat("tierra_arbol", (0.36, 0.28, 0.20), 1.0)
         c.caja("Taza del arbol", (x, 0.085, z), (0.8, 0.01, 0.8), tierra)

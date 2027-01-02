@@ -11,6 +11,7 @@ ahí no va nada. La mesa queda detrás, como si se hubieran parado a saludarse.
 
 import math
 
+import arboles
 import barrio as b
 
 PISO = (0.42, 0.43, 0.45)
@@ -110,7 +111,7 @@ def armar():
         b.taza((-2.5 + dx + 0.4, 0.83, 1.85))
     b.cilindro("Macetero", (3.05, 0.25, 2.25), 0.22, 0.5, (0.85, 0.83, 0.78), lados=16)
     for dx, dy, dz in ((0.0, 0.8, 0.0), (0.12, 1.05, 0.05), (-0.1, 1.2, -0.05), (0.05, 1.4, 0.02)):
-        b.esfera("Planta", (3.05 + dx, dy, 2.25 + dz), 0.27, b.mat("Planta", b.HOJAS[1], 0.9), detalle=1)
+        arboles.arbusto((3.05 + dx, dy, 2.25 + dz), 0.27, semilla=15)
 
     # Las luces del cielo de la oficina, colgando sobre la mesa.
     for x in (-0.6, 0.6):

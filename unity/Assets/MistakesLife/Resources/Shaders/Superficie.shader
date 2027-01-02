@@ -14,6 +14,8 @@ Shader "MistakesLife/Superficie"
         _Size ("Tamaño del dibujo en metros", Float) = 1
         _Stain ("Fuerza de las manchas", Range(0, 1)) = 0.2
         _Relief ("Fuerza del relieve", Range(0, 1)) = 0.5
+        _Dirt ("Suciedad del pie del muro y chorreo de lluvia", Range(0, 1)) = 0
+        _Floor ("Altura del suelo", Float) = 0
     }
 
     SubShader
@@ -32,12 +34,15 @@ Shader "MistakesLife/Superficie"
         float _Size;
         half _Stain;
         half _Relief;
+        half _Dirt;
+        float _Floor;
 
         struct Input
         {
             float2 uv_MainTex;
             float3 place;
             float3 side;
+            float height;
         };
 
         // Dónde está el punto y hacia dónde mira, en metros y sin el giro del objeto: así el dibujo viaja con él.
@@ -47,6 +52,7 @@ Shader "MistakesLife/Superficie"
             float3 scale = float3(length(unity_ObjectToWorld._m00_m10_m20), length(unity_ObjectToWorld._m01_m11_m21), length(unity_ObjectToWorld._m02_m12_m22));
             o.place = v.vertex.xyz * scale;
             o.side = v.normal;
+            o.height = mul(unity_ObjectToWorld, v.vertex).y - _Floor;
             // El relieve necesita saber hacia dónde corre el dibujo en cada cara.
             float3 a = abs(v.normal);
             float3 along = a.y > a.x && a.y > a.z ? float3(1, 0, 0) : a.x > a.z ? float3(0, 0, 1) : float3(1, 0, 0);
@@ -61,10 +67,20 @@ Shader "MistakesLife/Superficie"
             float2 at = a.y > a.x && a.y > a.z ? IN.place.xz : a.x > a.z ? IN.place.zy : IN.place.xy;
             fixed3 detail = tex2D(_Detail, at / _Size).rgb;
             fixed3 color = tex2D(_MainTex, IN.uv_MainTex).rgb * _Color.rgb;
-            // El mismo dibujo mucho más grande y corrido: en un pasto o una calle larga no se nota que se repite.
-            half wide = tex2D(_Detail, (at.yx / (_Size * 6.3)) + 0.37).b;
+            // El mismo dibujo mucho más grande, corrido y borroso: en un pasto o una calle larga no se nota que se repite.
+            half wide = tex2Dbias(_Detail, float4((at.yx / (_Size * 6.3)) + 0.37, 0, 3)).b;
             half stain = ((detail.b - 0.5) + (wide - 0.5)) * 1.3;
-            o.Albedo = saturate(color * (1 + (stain * _Stain)));
+            color *= 1 + (stain * _Stain);
+            // Afuera, la lluvia y el polvo oscurecen el pie del muro y bajan en chorreos, más en unos lados que en otros.
+            if (_Dirt > 0)
+            {
+                half drip = tex2Dbias(_Detail, float4(at.x / 2.7, at.y / 31, 0, 2)).b;
+                half foot = saturate(1 - (IN.height / (0.35 + (wide * 0.9))));
+                half dirt = (foot * foot * 0.9) + (saturate((drip - 0.5) * 3) * 0.35);
+                color *= lerp(fixed3(1, 1, 1), fixed3(0.60, 0.55, 0.48), saturate(dirt * _Dirt * (1 - a.y)));
+            }
+
+            o.Albedo = saturate(color);
             o.Metallic = _Metallic;
             o.Smoothness = saturate(_Glossiness * (1 + (stain * 0.35)));
             half2 slope = ((detail.rg * 2) - 1) * _Relief;

@@ -11,13 +11,13 @@ import bmesh
 import bpy
 import numpy as np
 
+import arboles
 import comun as c
 
 # Colores de la maqueta, sobrios y de verdad (nada de colores de juguete).
 VEREDA = (0.74, 0.72, 0.68)
 SOLERA = (0.62, 0.61, 0.58)
 PASTO = (0.47, 0.58, 0.38)
-TRONCO = (0.36, 0.27, 0.19)
 HOJAS = ((0.27, 0.45, 0.28), (0.32, 0.50, 0.30), (0.24, 0.41, 0.26))
 VIDRIO = (0.46, 0.58, 0.68)
 MARCO = (0.93, 0.93, 0.91)
@@ -101,17 +101,9 @@ def pasto(centro, tamano, color=PASTO):
 
 
 def arbol(pos, alto=1.0, semilla=1):
-    """Un árbol de calle: tronco que se afina y una copa de tres masas, siempre igual con la misma semilla."""
-    rng = np.random.default_rng(semilla)
+    """Un árbol de `alto` metros con hojas de verdad (arboles.py). En el mapa, chico y visto de lejos, lleva menos."""
     x, y, z = pos
-    tronco = c.caja("Tronco", (x, y + alto * 0.28, z), (0.08 * alto, alto * 0.56, 0.08 * alto), mat("Tronco", TRONCO), ahusado=1.4)
-    tronco.modifiers.clear()
-    hojas = mat("Hojas %d" % (semilla % 3), HOJAS[semilla % 3], 0.9)
-    for i in range(3):
-        ang = rng.random() * math.tau
-        r = 0.14 * alto
-        esfera("Copa", (x + math.cos(ang) * r, y + alto * (0.72 + rng.random() * 0.18), z + math.sin(ang) * r),
-               alto * (0.28 + rng.random() * 0.08), hojas, escala=(1.0, 0.85, 1.0), detalle=2)
+    arboles.arbol(x, z, y, alto=alto / 3.6, semilla=semilla, detalle=1.0 if alto > 1.5 else 0.45)
 
 
 def techo_dos_aguas(nombre, centro, largo, ancho, alto, color, alero=0.08, eje="x"):
