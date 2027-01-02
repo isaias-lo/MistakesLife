@@ -21,49 +21,16 @@ namespace MistakesLife.Unity.Editor
             Directory.CreateDirectory("../capturas");
             try
             {
-                var camera = new GameObject("c").AddComponent<Camera>();
-                camera.transform.position = new Vector3(0f, 1f, -5f);
-                camera.fieldOfView = 32f;
-                var sun = new GameObject("s").AddComponent<Light>();
-                sun.type = LightType.Directional;
-                sun.transform.rotation = Quaternion.Euler(45f, -25f, 0f);
-
-                foreach (int aa in new[] { 1, 4 })
+                new System.Threading.Thread(Watch) { IsBackground = true }.Start();
+                TextSetup.Ensure();
+                var content = CoreLoader.LoadContent();
+                foreach (string part in new[] { "Childhood", "Screens" })
                 {
-                    One(camera, aa, "Standard", new Material(Shader.Find("Standard")), 1);
-                    One(camera, aa, "Superficie", Surface(0f), 1);
-                    One(camera, aa, "Superficie sucia", Surface(0.8f), 1);
-                    One(camera, aa, "Ropa", Cloth(), 1);
-                    One(camera, aa, "Pelo", new Material(Resources.Load<Shader>("Shaders/Pelo")) { mainTexture = Resources.Load<Texture2D>("Superficies/ramas") }, 1);
-                    One(camera, aa, "Hojas", Leaves(), 1);
-                    One(camera, aa, "Hojas x60", Leaves(), 60);
+                    Stopwatch watch = Stopwatch.StartNew();
+                    UnityEngine.Debug.Log("TIEMPO empieza " + part);
+                    typeof(SceneCaptures).GetMethod(part, System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.Invoke(null, new object[] { content, "../capturas" });
+                    Say(part + ": " + (watch.ElapsedMilliseconds / 1000) + " s");
                 }
-
-                foreach (string id in new[] { "barrio.arbol", "salida.casa", "salida.plaza", "salida.parque" })
-                {
-                    GameObject? model = Models.Find(id);
-                    if (model == null)
-                    {
-                        Say(id + ": no hay");
-                        continue;
-                    }
-
-                    GameObject copy = Object.Instantiate(model);
-                    Surfaces.Dress(copy);
-                    Shoot(camera, 4, id, 2);
-                    Object.DestroyImmediate(copy);
-                }
-
-                // Lo mismo sin el filtro de las superficies miradas de lado.
-                foreach (Texture2D drawing in Resources.LoadAll<Texture2D>("Superficies"))
-                {
-                    drawing.anisoLevel = 1;
-                }
-
-                One(camera, 4, "Superficie, sin filtro de lado", Surface(0f), 1);
-                One(camera, 4, "Superficie sucia, sin filtro de lado", Surface(0.8f), 1);
-                One(camera, 4, "Ropa, sin filtro de lado", Cloth(), 1);
-                One(camera, 4, "Hojas, sin filtro de lado", Leaves(), 1);
             }
             catch (Exception ex)
             {
@@ -72,6 +39,63 @@ namespace MistakesLife.Unity.Editor
 
             File.WriteAllText("../capturas/tiempos.txt", Report.ToString());
             EditorApplication.Exit(0);
+        }
+
+        /// <summary>Cada 20 segundos anota qué hilos y programas están ocupados: dice si una espera es trabajo o un bloqueo.</summary>
+        private static void Watch()
+        {
+            var before = new System.Collections.Generic.Dictionary<string, long>();
+            while (true)
+            {
+                var busy = new System.Collections.Generic.List<(long, string)>();
+                foreach (string process in Directory.GetDirectories("/proc"))
+                {
+                    if (!char.IsDigit(Path.GetFileName(process)[0]))
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        foreach (string task in Directory.GetDirectories(process + "/task"))
+                        {
+                            string stat = File.ReadAllText(task + "/stat");
+                            int open = stat.IndexOf('(');
+                            int close = stat.LastIndexOf(')');
+                            string[] rest = stat.Substring(close + 2).Split(' ');
+                            long ticks = long.Parse(rest[11]) + long.Parse(rest[12]);
+                            string wait = string.Empty;
+                            try
+                            {
+                                wait = File.ReadAllText(task + "/wchan");
+                            }
+                            catch (Exception)
+                            {
+                            }
+
+                            before.TryGetValue(task, out long old);
+                            before[task] = ticks;
+                            if (ticks - old > 100)
+                            {
+                                busy.Add((ticks - old, stat.Substring(open, close - open + 1) + Path.GetFileName(process) + "/" + Path.GetFileName(task) + " " + rest[0] + " " + wait));
+                            }
+                        }
+                    }
+                    catch (Exception)
+                    {
+                    }
+                }
+
+                busy.Sort((x, y) => y.Item1.CompareTo(x.Item1));
+                var line = new StringBuilder("VIGIA");
+                for (int i = 0; i < Math.Min(8, busy.Count); i++)
+                {
+                    line.Append(" | ").Append(busy[i].Item1).Append(' ').Append(busy[i].Item2);
+                }
+
+                Console.WriteLine(line.ToString());
+                System.Threading.Thread.Sleep(20000);
+            }
         }
 
         private static Material Surface(float dirt)

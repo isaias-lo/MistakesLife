@@ -198,7 +198,23 @@ namespace MistakesLife.Unity
             }
 
             _camera.targetTexture = photo;
+            var clock = System.Diagnostics.Stopwatch.StartNew();
             _camera.Render();
+            long drawn = clock.ElapsedMilliseconds;
+            RenderTexture.active = _camera.targetTexture;
+            var probe = new Texture2D(4, 4);
+            probe.ReadPixels(new Rect(0, 0, 4, 4), 0, 0);
+            RenderTexture.active = null;
+            string what = string.Empty;
+            foreach (Transform part in _root.GetComponentsInChildren<Transform>())
+            {
+                if (part.name.EndsWith("(modelo)"))
+                {
+                    what += part.name + ", ";
+                }
+            }
+
+            Debug.Log("TIEMPO foto " + GetType().Name + " dibujo " + drawn + " lectura " + clock.ElapsedMilliseconds + " ms: " + what);
             _camera.targetTexture = null;
 
             holder.gameObject.SetActive(false);
