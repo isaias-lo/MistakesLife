@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }} · {{ site.juego }}</title>
+  <style>
+    /* Letra grande, buen contraste y nada que se mueva (regla de accesibilidad del proyecto). */
+    :root { --papel: #fbf8f1; --tinta: #1d1d1b; --marca: #0f4c5c; --suave: #5b5a55; }
+    @media (prefers-color-scheme: dark) {
+      :root { --papel: #1e2426; --tinta: #ece6da; --marca: #8cc7d4; --suave: #b9b2a5; }
+    }
+    html { font-size: 19px; }
+    body { margin: 0; background: var(--papel); color: var(--tinta);
+           font-family: Georgia, "Source Serif 4", serif; line-height: 1.6; }
+    main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1.2rem 4rem; }
+    h1, h2, h3 { font-family: system-ui, sans-serif; line-height: 1.25; }
+    h1 { font-size: 1.7rem; color: var(--marca); }
+    h2 { font-size: 1.3rem; margin-top: 2.2rem; }
+    a { color: var(--marca); text-decoration: underline; text-underline-offset: 3px; }
+    .fecha { color: var(--suave); }
+    nav { font-family: system-ui, sans-serif; padding: .8rem 0; border-bottom: 2px solid var(--marca); }
+    nav a { display: inline-block; padding: .5rem .6rem .5rem 0; min-height: 44px; }
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+    th, td { border: 1px solid var(--suave); padding: .5rem; text-align: left; vertical-align: top; }
+  </style>
+</head>
+<body>
+<main>
+  <nav aria-label="Páginas legales">
+    <a href="{{ '/' | relative_url }}">Inicio</a>
+    <a href="{{ '/privacidad' | relative_url }}">Privacidad</a>
+    <a href="{{ '/condiciones' | relative_url }}">Condiciones</a>
+    <a href="{{ '/borrar-datos' | relative_url }}">Borrar tus datos</a>
+  </nav>
+  {{ content }}
+</main>
+</body>
+</html>

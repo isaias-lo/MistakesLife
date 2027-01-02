@@ -1,0 +1,65 @@
+name: Páginas legales
+
+# Publica docs/legal/ (privacidad y borrar datos) en GitHub Pages.
+# En un PR solo revisa que las páginas se puedan armar; al unirse a main, las publica.
+# Requisito de una sola vez: en GitHub, Settings → Pages → Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/legal/**"
+      - ".github/workflows/legal.yml"
+  pull_request:
+    paths:
+      - "docs/legal/**"
+      - ".github/workflows/legal.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: paginas-legales
+  cancel-in-progress: false
+
+jobs:
+  armar:
+    name: Armar las páginas legales
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Una página pública nunca debe salir con un dato a medio llenar.
+      - name: Revisar que no quede nada pendiente
+        if: github.event_name != 'pull_request'
+        run: |
+          if grep -rn "PENDIENTE" docs/legal; then
+            echo "::error::Falta llenar un dato en docs/legal/_config.yml"
+            exit 1
+          fi
+
+      - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
+
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: docs/legal
+          destination: ./_site
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+
+  publicar:
+    name: Publicar en GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: armar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - id: publicar
+        uses: actions/deploy-pages@v4
