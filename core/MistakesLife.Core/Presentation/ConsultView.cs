@@ -11,8 +11,9 @@ namespace MistakesLife.Core.Presentation
     {
         public ConsultView(string diagnosisId, string title, string doctor, string when, string rest, string medicine,
             IReadOnlyList<ConsultCauseView> causes, string advice, string medicineBox = "",
-            IReadOnlyList<MedicineChoiceView>? medicineChoices = null, string medicineBought = "", bool today = false)
+            IReadOnlyList<MedicineChoiceView>? medicineChoices = null, string medicineBought = "", bool today = false, string placeId = "")
         {
+            PlaceId = placeId;
             Today = today;
             MedicineBox = medicineBox;
             MedicineChoices = medicineChoices ?? new List<MedicineChoiceView>();
@@ -35,6 +36,9 @@ namespace MistakesLife.Core.Presentation
 
         /// <summary>Si la consulta fue hoy: el juego te muestra al tiro el porqué.</summary>
         public bool Today { get; }
+
+        /// <summary>El lugar donde te atendieron (<c>atencion.chile.cesfam</c>), o vacío si no quedó anotado.</summary>
+        public string PlaceId { get; }
 
         /// <summary>"Dra. Paula Rojas" o, si no fue con alguien con nombre, el lugar ("Cesfam").</summary>
         public string Doctor { get; }

@@ -1,8 +1,8 @@
 """Con licencia médica (escena.casa.licencia_reposo, D8-2b): la pieza de alguien que hace reposo.
 
 Junto a la cabecera de la cama, un velador con la licencia impresa con su timbre, los remedios,
-el vaso de agua, el termómetro y la lámpara encendida. Sobre la cama, una bandeja con una taza
-de té y un plato con galletas, y un cojín extra para estar sentado. Las medidas son desde el
+el vaso de agua, el termómetro y la lámpara encendida. La cama queda libre: ahí va la persona
+acostada (HomePeople.cs). Las medidas son desde el
 ancla de la cama (ancla.cama): la cama va centrada en x = 0,3, mide 1,90 m a lo largo de z y su
 colchón queda a 0,5 m; la cabecera está hacia +z. El velador va a la derecha, fuera de la cama de
 dos plazas (1,60 m), para que calce con las dos camas de adulto.
@@ -11,7 +11,6 @@ dos plazas (1,60 m), para que calce con las dos camas de adulto.
 import comun as c
 import papeles as p
 
-ALTO_COLCHON = 0.5
 VELADOR_X = 1.36
 VELADOR_Z = 0.72
 VELADOR_ALTO = 0.52
@@ -81,32 +80,6 @@ def sobre_el_velador():
     c.caja("Pantalla lampara", (VELADOR_X + 0.12, arriba + 0.27, VELADOR_Z + 0.02), (0.18, 0.15, 0.18), c.material("pantalla_lampara", (0.96, 0.86, 0.62), aspereza=0.9), bisel=0.01, ahusado=0.7)
 
 
-def sobre_la_cama():
-    # Un cojín extra apoyado en la cabecera, para estar sentado en cama.
-    funda = c.material("cojin_reposo", (1, 1, 1), aspereza=0.9, textura=c.textura_tela("tela_cojin_reposo", (0.78, 0.70, 0.55), semilla=17))
-    cojin = c.caja("Cojin", (0.3, ALTO_COLCHON + 0.2, 0.68), (0.5, 0.36, 0.14), funda, bisel=0.06, segmentos=4)
-    c.girar_x(cojin, -18)
-
-    # La bandeja con la taza de té y el plato con galletas, sobre la frazada.
-    madera = c.material("bandeja", (0.70, 0.55, 0.38), aspereza=0.5)
-    y = ALTO_COLCHON + 0.02  # la cara de arriba de la frazada queda a 0,51 m
-    bandeja = c.caja("Bandeja", (0.32, y, -0.15), (0.44, 0.016, 0.3), madera, bisel=0.004)
-    c.girar_y(bandeja, 8)
-    for dx, dz, largo, ancho in ((0, 0.145, 0.44, 0.02), (0, -0.145, 0.44, 0.02)):
-        borde = c.caja("Borde bandeja", (0.32 + dx, y + 0.02, -0.15 + dz), (largo, 0.03, ancho), madera, bisel=0.003)
-        c.girar_y(borde, 8)
-    loza = c.material("loza", (0.96, 0.95, 0.92), aspereza=0.3)
-    te = c.material("te", (0.45, 0.22, 0.08), aspereza=0.1)
-    c.cilindro("Taza", (0.24, y + 0.048, -0.12), 0.042, 0.08, loza, lados=20)
-    c.cilindro("Te", (0.24, y + 0.08, -0.12), 0.038, 0.012, te, lados=20)
-    c.cilindro("Asa", (0.29, y + 0.05, -0.12), 0.018, 0.012, loza, eje="z", lados=12)
-    c.cilindro("Plato", (0.42, y + 0.014, -0.18), 0.075, 0.012, loza, lados=24)
-    galleta = c.material("galleta", (0.80, 0.62, 0.38), aspereza=0.8)
-    for i, (dx, dz) in enumerate(((-0.025, 0.0), (0.02, 0.02), (0.015, -0.03))):
-        c.cilindro("Galleta", (0.42 + dx, y + 0.024 + i * 0.006, -0.18 + dz), 0.025, 0.007, galleta, lados=16)
-
-
 def armar():
     velador()
     sobre_el_velador()
-    sobre_la_cama()

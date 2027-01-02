@@ -74,7 +74,7 @@ namespace MistakesLife.Core.Presentation
             "ui.dinero.salio", "ui.dinero.mes_en_sueldo", "ui.dinero.porcentaje", "ui.dinero.porcentaje.poco", "ui.dinero.debes", "ui.dinero.atrasada",
             "ui.cosas.tu_gente", "ui.cosas.volver", "ui.vista.girar",
             "ui.boton.vivir_mes", "ui.principal.quien", "ui.noticia.leer", "ui.noticia.ver", "ui.enfermo.mes", "ui.enfermo.meses", "ui.enfermo.grave", "ui.enfermo.ir", "ui.enfermo.titulo", "ui.enfermo.donde", "ui.lugar.cama", "ui.consulta.etiqueta", "ui.consulta.segun", "ui.consulta.tratar", "ui.consulta.entendido", "ui.ajustes.titulo", "ui.ajustes.salir", "ui.ajustes.salir_linea", "ui.ajustes.mas",
-            "ui.ajustes.mas_linea", "ui.ajustes.terminar_linea", "ui.porque.plata.abrir", "ui.guia.gasto", "ui.guia.gasto.linea", "ui.guia.cerrar", "ui.guia.entendido",
+            "ui.ajustes.mas_linea", "ui.ajustes.si", "ui.ajustes.no", "ui.ajustes.terminar_linea", "ui.porque.plata.abrir", "ui.guia.gasto", "ui.guia.gasto.linea", "ui.guia.cerrar", "ui.guia.entendido",
             "ui.barra.corta.felicidad", "ui.barra.corta.salud", "ui.barra.corta.inteligencia", "ui.barra.corta.apariencia", "ui.barra.corta.energia",
             "ui.origen.titulo", "ui.origen.elegiste",
             "ui.pasado.confirmar", "ui.pasado.confirmar_ultima", "ui.pasado.confirmar_si", "ui.pasado.confirmar_no",
@@ -6080,7 +6080,8 @@ namespace MistakesLife.Core.Presentation
                 string line = canUse
                     ? PriceFrom(place) + " · " + WaitLabel(place.WaitWeeks)
                     : T("ui.salud.lugar.no_tu_prevision");
-                places.Add(new HealthPlaceRowView(place.Id, T(place.Id), place.Shape, line, canUse));
+                places.Add(new HealthPlaceRowView(place.Id, T(place.Id), place.Shape, line, canUse,
+                    canUse ? PriceFrom(place) : string.Empty, canUse ? WaitLabel(place.WaitWeeks) : string.Empty));
             }
 
             int diagnoses = Health.MedicalRecordRules.Diagnoses(content, player, world.Date).Count;

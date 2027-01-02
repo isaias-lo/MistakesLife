@@ -207,6 +207,8 @@ namespace MistakesLife.Core.Tests
             Assert.Contains("85", lasCondes.Commune[0].Value);
             Assert.Equal("Sin dato público para esta comuna", Assert.Single(laPintana.Commune).Value);
             Assert.Equal(2, lasCondes.Places.Count);
+            // El precio y la espera también van por separado: la ventanita "¿Dónde te atiendes?" pone el precio a la derecha.
+            Assert.All(lasCondes.Places.Where(p => p.CanUse), p => Assert.Equal(p.Line, p.Price + " · " + p.Wait));
         }
 
         [Fact]

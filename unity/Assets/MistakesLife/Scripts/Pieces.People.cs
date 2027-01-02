@@ -132,7 +132,7 @@ namespace MistakesLife.Unity
             UnityEngine.UI.Button button = rect.gameObject.AddComponent<UnityEngine.UI.Button>();
             button.targetGraphic = back;
             button.onClick.AddListener(onClick);
-            TextMeshProUGUI label = UiFactory.Label(rect, mark, TextSize.BigTitle, Theme.Ink, FontStyles.Bold);
+            TextMeshProUGUI label = UiFactory.Label(rect, mark, TextSize.RoundMark, Theme.Ink, FontStyles.Bold);
             UiFactory.Stretch(label.rectTransform);
             label.alignment = TextAlignmentOptions.Center;
             return button;
@@ -288,8 +288,8 @@ namespace MistakesLife.Unity
             return line;
         }
 
-        /// <summary>Un botón blando con su texto al centro y su costo debajo: amarillo lo principal, con borde lo otro.</summary>
-        public static UnityEngine.UI.Button SoftButton(Transform parent, string text, bool main, UnityAction onClick, int freeTime = 0, string? price = null, string? icon = null, bool onNote = false)
+        /// <summary>Un botón blando con su texto al centro y su costo debajo: amarillo lo principal, con borde lo otro. Con <paramref name="strong"/> va en la letra de los títulos, como el botón final de una ventanita.</summary>
+        public static UnityEngine.UI.Button SoftButton(Transform parent, string text, bool main, UnityAction onClick, int freeTime = 0, string? price = null, string? icon = null, bool strong = false, bool onNote = false)
         {
             RectTransform rect = UiFactory.Column(parent, text, 0, 4);
             VerticalLayoutGroup layout = rect.GetComponent<VerticalLayoutGroup>();
@@ -314,7 +314,7 @@ namespace MistakesLife.Unity
             }
             else
             {
-                UiFactory.Label(rect, text, TextSize.Emphasis, ink, FontStyles.Bold).alignment = TextAlignmentOptions.Center;
+                UiFactory.Label(rect, text, strong ? TextSize.Subtitle : TextSize.Emphasis, ink, strong ? FontStyles.Normal : FontStyles.Bold, strong ? Face.Title : Face.Body).alignment = TextAlignmentOptions.Center;
             }
 
             if (freeTime > 0 || !string.IsNullOrEmpty(price))
