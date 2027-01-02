@@ -75,6 +75,17 @@ namespace MistakesLife.Core.Tests
         }
 
         [Fact]
+        public void Casa_MientrasFumas_TieneElCeniceroEnLaMesa()
+        {
+            LifePresenter presenter = NewGame(7);
+            Assert.DoesNotContain("escena.casa.cigarros", presenter.Snapshot().Home.SceneObjects);
+
+            presenter.Session.World.Player.SetFlag("fuma");
+
+            Assert.Contains("escena.casa.cigarros", presenter.Snapshot().Home.SceneObjects);
+        }
+
+        [Fact]
         public void Casa_ConObjetosDistintos_TieneOtraFirma()
         {
             LifePresenter presenter = NewGame(7);
